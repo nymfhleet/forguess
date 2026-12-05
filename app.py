@@ -789,8 +789,13 @@ def make_pack_plan(engine: dict, pack_id: str, rng: random.Random) -> list:
     return plan[:DAILY_ROUNDS]
 
 
-def pick_endless_round(engine: dict, seen_targets: set, recent_cats: list, round_idx: int, difficulty: str = "normal") -> tuple:
+def pick_endless_round(engine: dict, seen_targets: set, recent_cats: list, round_idx: int, difficulty: str = "normal", pack_id: str = "") -> tuple:
     clues = engine["clues"]
+    pack = PACK_BY_ID.get(pack_id) if pack_id else None
+    pool = [(ci, c) for ci, c in enumerate(clues) if (not pack or c["category"] in pack["categories"])]
+    if not pool:
+        pool = list(enumerate(clues))
+
     if difficulty == "easy":
         pref_levels = {1} if round_idx < 4 else ({1, 2} if round_idx < 8 else {1, 2, 3})
     elif difficulty == "hard":
@@ -798,23 +803,34 @@ def pick_endless_round(engine: dict, seen_targets: set, recent_cats: list, round
     else:
         pref_levels = {1} if round_idx < 2 else ({1, 2} if round_idx < 5 else {1, 2, 3})
 
+    avoid_n = 2 if len(pool) <= 6 else 3
+    recent_set = set(recent_cats[-avoid_n:])
+
     candidates = []
-    for ci, c in enumerate(clues):
-        if c["level"] not in pref_levels or ci in recent_cats[-3:]:
+    for ci, c in pool:
+        if c["level"] not in pref_levels or ci in recent_set:
             continue
         for t in c["targets"]:
             if t not in seen_targets:
                 candidates.append((ci, t))
 
     if not candidates:
-        for ci, c in enumerate(clues):
+        for ci, c in pool:
+            if ci in recent_set and len(pool) > 2:
+                continue
+            for t in c["targets"]:
+                if t not in seen_targets:
+                    candidates.append((ci, t))
+
+    if not candidates:
+        for ci, c in pool:
             for t in c["targets"]:
                 if t not in seen_targets:
                     candidates.append((ci, t))
 
     if not candidates:
         seen_targets.clear()
-        for ci, c in enumerate(clues):
+        for ci, c in pool:
             for t in c["targets"]:
                 candidates.append((ci, t))
 
@@ -950,13 +966,60 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
     return out
 
 
+GENERIC_HINT_WORDS = {
+    "red", "blue", "green", "yellow", "white", "black", "brown", "orange", "purple", "pink", "gray", "grey",
+    "big", "small", "tiny", "huge", "large", "tall", "short", "long", "fast", "slow", "hot", "cold", "warm",
+    "cool", "sweet", "soft", "hard", "old", "new", "dark", "light", "bright", "loud", "quiet", "good", "bad",
+    "water", "air", "fire", "earth", "wood", "metal", "stone", "rock", "food", "drink", "animal", "plant",
+    "tree", "bird", "fish", "bug", "insect", "fruit", "vegetable", "herb", "sport", "game", "music", "art",
+    "place", "city", "country", "world", "time", "day", "night", "year", "sea", "ocean", "sky", "land",
+    "house", "room", "hat", "shoe", "tool", "weapon", "item", "thing", "object", "word", "phrase", "history",
+    "science", "nature", "life", "man", "woman", "person", "people", "ancient", "modern", "classic", "famous",
+    "great", "little", "indoor", "outdoor", "play", "round", "flat", "sharp", "high", "low", "deep", "wide",
+    "middle", "part", "body", "leaf", "leaves", "skin", "color", "sound", "shape", "move", "use", "make",
+}
+
+
 def hint_options(ctx: dict, tried: list, engine: dict) -> list:
     t = ctx["target"]
     parts = t.split()
+    cat = ctx.get("category", "")
+    clue = ctx.get("clue", "")
+
+    # Never suggest a hint word that repeats the category, clue, target, or already-tried words
+    shown_text = f"{cat} {clue} {t} " + " ".join(tried)
+    shown_tokens = set(normalize_phrase(shown_text).split())
+    shown_stems = word_stems(shown_text)
+
+    def _is_repetitive(w: str) -> bool:
+        if any(same_word(w, x) for x in tried):
+            return True
+        ws = word_stems(w)
+        if ws & shown_stems:
+            return True
+        for st_w in ws:
+            if len(st_w) >= 4:
+                for tok in shown_tokens:
+                    if len(tok) >= 4 and (st_w in tok or tok in st_w):
+                        return True
+        return False
+
+    w2i = engine["w2i"]
+    core_w = [w for w in ctx.get("core", []) if w in w2i and not _is_repetitive(w)]
+    loose_w = [w for w in ctx.get("loose", []) if w in w2i and not _is_repetitive(w)]
+    desc_w = [w for w in ctx.get("desc", []) if w in w2i and not _is_repetitive(w)]
+
+    best_cands = (
+        [w for w in core_w if w not in GENERIC_HINT_WORDS]
+        + [w for w in loose_w if w not in GENERIC_HINT_WORDS]
+        + [w for w in core_w if w in GENERIC_HINT_WORDS]
+        + [w for w in loose_w if w in GENERIC_HINT_WORDS]
+        + [w for w in desc_w if w not in GENERIC_HINT_WORDS]
+    )
+
     opts = []
-    cands = [w for w in ctx["core"] if w in engine["w2i"] and not any(same_word(w, x) for x in tried)]
-    if cands:
-        opts.append(f"Linked to: {cands[0]}")
+    if best_cands:
+        opts.append(f"Linked to: {best_cands[0]}")
     if len(parts) > 1:
         lens = ", ".join(str(len(p)) for p in parts)
         opts.append(f"Starts with “{t[0].upper()}” · {len(parts)} words ({lens} letters)")
@@ -1118,7 +1181,7 @@ for key, default in {
     "fx_event": None, "fx_id": 0,
     "pending_correction": None, "corr_id": 0,
     "last_rejected": None, "rej_id": 0,
-    "pending_unl_name": "", "profile_synced": False, "player_rev": 0,
+    "pending_unl_name": "", "pending_unl_pack_id": "", "profile_synced": False, "player_rev": 0,
 }.items():
     ss.setdefault(key, default)
 
@@ -1207,7 +1270,7 @@ def begin_round(keep_fx: bool = False) -> None:
         clue_idx, target = g["plan"][g["idx"]]
     else:
         clue_idx, target = pick_endless_round(
-            engine, g["seen_targets"], g["recent_cats"], g["idx"], g.get("difficulty", "normal")
+            engine, g["seen_targets"], g["recent_cats"], g["idx"], g.get("difficulty", "normal"), g.get("pack_id", "")
         )
         g["seen_targets"].add(target)
         g["recent_cats"].append(clue_idx)
@@ -1241,13 +1304,14 @@ def begin_round(keep_fx: bool = False) -> None:
     ss.reveal_ts = time.time()
     ss.flash = None
     ss.phase = "reveal"
-    if not keep_fx:
+    if not keep_fx and g.get("streak", 0) <= 0:
         trigger_fx("pull_out", heat=0, intensity=1)
 
 
-def open_difficulty_select(name: str) -> None:
+def open_difficulty_select(name: str, pack_id: str = "") -> None:
     clean = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
     ss.pending_unl_name = clean
+    ss.pending_unl_pack_id = pack_id if pack_id in PACK_BY_ID else ""
     ss.player["name"] = clean
     save_player()
     ss.phase = "difficulty"
@@ -1267,7 +1331,7 @@ def start_game(
     if mode == "daily" and daily_done():
         return
 
-    is_unlimited = (mode == "unlimited")
+    is_unlimited = mode in ("unlimited", "pack_unlimited")
     fixed_rounds = not is_unlimited
 
     diff_key = difficulty if difficulty in DIFFICULTIES else "normal"
@@ -1308,7 +1372,11 @@ def start_game(
         rng = random.Random()
         plan = make_pack_plan(engine, pack_id, rng)
         p_obj = PACK_BY_ID.get(pack_id, {})
-        mode_label = p_obj.get("name", "THEMED PACK")
+        mode_label = f"{p_obj.get('name', 'CATEGORIES')} · QUICKPLAY"
+    elif mode == "pack_unlimited":
+        plan = []
+        p_obj = PACK_BY_ID.get(pack_id, {})
+        mode_label = f"{p_obj.get('name', 'CATEGORIES')} · {diff_info['short']}"
     else:
         plan = []
         mode_label = f"UNLIMITED · {diff_info['short']}"
@@ -1767,6 +1835,10 @@ def finalize_game() -> None:
         pks = ss.player.setdefault("packs_done", {})
         pid = g["pack_id"]
         pks[pid] = max(float(pks.get(pid, 0.0)), final)
+    elif g_mode == "pack_unlimited" and g.get("pack_id"):
+        pks_u = ss.player.setdefault("packs_unl_done", {})
+        pid = g["pack_id"]
+        pks_u[pid] = max(float(pks_u.get(pid, 0.0)), final)
     save_player()
 
     rec = record_longest_streak(ss.player)
@@ -1805,14 +1877,16 @@ def end_and_restart_unlimited() -> None:
     g = ss.game
     player_name = g["name"] if g else ss.player.get("name", "PLAYER")
     diff = g.get("difficulty", "normal") if g else "normal"
-    if g and g.get("mode") == "unlimited" and g.get("results") and ss.phase != "final":
+    pid = g.get("pack_id", "") if g else ""
+    target_mode = "pack_unlimited" if pid else "unlimited"
+    if g and g.get("mode") in ("unlimited", "pack_unlimited") and g.get("results") and ss.phase != "final":
         finalize_game()
-    start_game("unlimited", name=player_name, force_skip_intro=True, difficulty=diff)
+    start_game(target_mode, name=player_name, force_skip_intro=True, pack_id=pid, difficulty=diff)
 
 
 def end_unlimited_to_results() -> None:
     g = ss.game
-    if g and g.get("mode") == "unlimited" and g.get("results"):
+    if g and g.get("mode") in ("unlimited", "pack_unlimited") and g.get("results"):
         finalize_game()
         ss.phase = "final"
     else:
@@ -1851,7 +1925,7 @@ def hydrate_browser_profile(blob: dict) -> None:
     if not leaderboard_store.is_cloud_enabled() and ss.player.get("name"):
         return
     allowed = {
-        "name", "cfg", "cfg_ver", "daily", "archive_done", "packs_done", "stats",
+        "name", "cfg", "cfg_ver", "daily", "archive_done", "packs_done", "packs_unl_done", "stats",
         "longest_streak", "longest_streak_tier", "longest_streak_holder",
         "fast_pace", "low_power", "colorblind", "preview_corrections",
         "clear_rejected", "skip_unl_intro",
@@ -1874,13 +1948,17 @@ def handle_event(ev: dict) -> None:
     if a == "sync_profile":
         hydrate_browser_profile(ev.get("profile"))
     elif a == "choose_unl":
-        open_difficulty_select(str(ev.get("name", "")))
+        open_difficulty_select(str(ev.get("name", "")), pack_id=str(ev.get("pack_id", "")))
     elif a == "pick_diff" and ss.phase == "difficulty":
         diff_id = str(ev.get("difficulty", "normal"))
+        pid = ss.pending_unl_pack_id
         if diff_id == "cancel":
+            ss.pending_unl_pack_id = ""
             ss.phase = "home"
         else:
-            start_game("unlimited", ss.pending_unl_name or ss.player.get("name", "PLAYER"), difficulty=diff_id)
+            ss.pending_unl_pack_id = ""
+            mode_to_run = "pack_unlimited" if pid else "unlimited"
+            start_game(mode_to_run, ss.pending_unl_name or ss.player.get("name", "PLAYER"), pack_id=pid, difficulty=diff_id)
     elif a == "start":
         mode = str(ev.get("mode", "daily" if ev.get("daily") else "unlimited"))
         if mode == "unlimited" and not ev.get("difficulty"):
@@ -1950,7 +2028,12 @@ def handle_event(ev: dict) -> None:
     elif a == "end_run":
         end_unlimited_to_results()
     elif a == "restart_unlimited":
-        open_difficulty_select(ss.game["name"] if ss.game else ss.player.get("name", "PLAYER"))
+        g = ss.game
+        open_difficulty_select(g["name"] if g else ss.player.get("name", "PLAYER"), pack_id=(g.get("pack_id", "") if g else ""))
+    elif a == "replay_pack":
+        g = ss.game
+        if g and g.get("pack_id"):
+            start_game("pack", g["name"], pack_id=g["pack_id"])
     elif a in ("home", "quit"):
         reset_to_home()
     elif a == "cfg":
@@ -2015,19 +2098,25 @@ def slim(scores: list) -> list:
 
 
 def packs_summary() -> list:
-    done_map = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
+    done_qp = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
+    done_unl = ss.player.get("packs_unl_done", {}) if isinstance(ss.player.get("packs_unl_done"), dict) else {}
     out = []
     for p in THEMED_PACKS:
         cats = [c for c in engine["clues"] if c["category"] in p["categories"]]
         n_words = sum(len(c["targets"]) for c in cats)
+        b_qp = float(done_qp.get(p["id"], 0.0))
+        b_unl = float(done_unl.get(p["id"], 0.0))
         out.append({
             "id": p["id"],
             "name": p["name"],
             "desc": p["desc"],
             "color": p["color"],
+            "bg": f"assets/bg_cat_{p['id']}.png",
             "cat_count": len(cats),
             "word_count": n_words,
-            "best": float(done_map.get(p["id"], 0.0)),
+            "best": max(b_qp, b_unl),
+            "best_qp": b_qp,
+            "best_unl": b_unl,
         })
     return out
 
@@ -2067,6 +2156,9 @@ def build_state() -> dict:
     pstats = ensure_stats(ss.player)
     arch_done = ss.player.get("archive_done", {}) if isinstance(ss.player.get("archive_done"), dict) else {}
     packs_done = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
+    packs_unl_done = ss.player.get("packs_unl_done", {}) if isinstance(ss.player.get("packs_unl_done"), dict) else {}
+    all_packs_done = set(packs_done.keys()) | set(packs_unl_done.keys())
+    pending_pk_obj = PACK_BY_ID.get(ss.pending_unl_pack_id) if ss.pending_unl_pack_id else None
 
     state = {
         "phase": p,
@@ -2076,6 +2168,7 @@ def build_state() -> dict:
         "cfg": ss.cfg,
         "daily_cfg": DAILY_CFG,
         "difficulties": difficulties_summary(),
+        "pending_pack": ({"id": pending_pk_obj["id"], "name": pending_pk_obj["name"], "color": pending_pk_obj["color"]} if pending_pk_obj else None),
         "daily_done": daily_done(),
         "daily_score": float(daily["score"]) if daily else 0.0,
         "skip_unl_intro": bool(ss.player.get("skip_unl_intro", False)),
@@ -2093,7 +2186,7 @@ def build_state() -> dict:
         "stats": {
             **pstats,
             "archive_completed": len(arch_done),
-            "packs_completed": len(packs_done),
+            "packs_completed": len(all_packs_done),
             "total_packs": len(THEMED_PACKS),
             "total_categories": len(engine["clues"]),
             "total_targets": sum(len(c["targets"]) for c in engine["clues"]),
@@ -2139,6 +2232,7 @@ def build_state() -> dict:
             last_round=g.get("last_round"),
             idx=g["idx"],
             game_mode=g.get("mode", "daily" if g["fixed_rounds"] else "unlimited"),
+            pack_id=g.get("pack_id", ""),
             mode_label=g.get("mode_label", "DAILY FORGE"),
             difficulty=g.get("difficulty", "normal"),
             difficulty_name=g.get("difficulty_name", "BLACKSMITH"),

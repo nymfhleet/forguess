@@ -12,8 +12,8 @@
 html, body {width:100%; height:100%; overflow:hidden; background:#000;}
 body {font-family:'Press Start 2P','Courier New',monospace; color:#fff; -webkit-font-smoothing:none;}
 :root {--acc:#00E8FF; --acc-dark:#00879F; --st-col:#8A7C78; --card-col:#726A70; --card-glow:transparent;}
-.layer {position:fixed; top:-4px; left:-4px; right:-4px; bottom:-4px; background-size:cover; background-position:center bottom; image-rendering:pixelated; transition:opacity 1.2s ease, filter .35s ease;}
-#bg-start {background-image:url(assets/bg_start.png);} #bg-cold {background-image:url(assets/bg_cold.png);} #bg-hot {background-image:url(assets/bg_hot.png);}
+.layer {position:fixed; top:-10px; left:-10px; right:-10px; bottom:-10px; background-size:cover; background-position:center bottom; image-rendering:pixelated; transition:opacity 1.2s ease, filter .35s ease; will-change:transform;}
+#bg-start {background-image:url(assets/bg_home_lair.png);} #bg-cold {background-image:url(assets/bg_cold.png);} #bg-hot {background-image:url(assets/bg_hot.png);} #bg-cat {background-size:cover; background-position:center bottom;}
 #vig-cold {background-image:url(assets/vig_cold.png); background-size:100% 100%;} #vig-hot {background-image:url(assets/vig_hot.png); background-size:100% 100%;}
 #shade {background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) 38%, rgba(0,0,0,0.54) 70%, rgba(0,0,0,0.97) 100%);}
 #stage {position:fixed; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center center; transition:filter .35s ease;}
@@ -30,11 +30,11 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 
 /* ---- Masterwork Crit Flash & Banner ---- */
 #crit-flash {position:fixed; inset:0; pointer-events:none; z-index:120; opacity:0;}
-#crit-banner {position:absolute; left:0; width:1920px; top:168px; z-index:125; text-align:center; pointer-events:none; opacity:0;}
-.crit-text {display:inline-block; padding:12px 26px; font-size:30px; color:#FF2A3C; background:#070204; letter-spacing:2px;
-  text-shadow:4px 4px 0 #5c0010, -2px -2px 0 #FFF3B0;
-  box-shadow:0 -5px 0 0 #FF2A3C, 0 5px 0 0 #FF2A3C, -5px 0 0 0 #FF2A3C, 5px 0 0 0 #FF2A3C, 0 0 38px rgba(255,42,60,.95);}
-.crit-sub {display:block; margin-top:10px; font-size:13px; color:#FFF3B0; text-shadow:3px 3px 0 #000;}
+#crit-banner {position:absolute; left:0; width:1920px; top:604px; z-index:125; text-align:center; pointer-events:none; opacity:0;}
+.crit-text {display:inline-block; padding:10px 22px; font-size:24px; color:#FF2A3C; background:#070204; letter-spacing:2px;
+  text-shadow:3px 3px 0 #5c0010, -2px -2px 0 #FFF3B0;
+  box-shadow:0 -4px 0 0 #FF2A3C, 0 4px 0 0 #FF2A3C, -4px 0 0 0 #FF2A3C, 4px 0 0 0 #FF2A3C, 0 0 34px rgba(255,42,60,.92);}
+.crit-sub {display:block; margin-top:8px; font-size:11px; color:#FFF3B0; text-shadow:2px 2px 0 #000;}
 @keyframes critPop {
   0% {opacity:0; transform:scale(0.55);}
   14% {opacity:1; transform:scale(1.16);}
@@ -81,6 +81,7 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 .btn.red {background:#331010; box-shadow:0 -5px 0 0 #F54A4A, 0 5px 0 0 #F54A4A, -5px 0 0 0 #F54A4A, 5px 0 0 0 #F54A4A, 12px 12px 0 0 rgba(0,0,0,.4);}
 .btn.amber {background:#2d160c; box-shadow:0 -5px 0 0 #FF9F1C, 0 5px 0 0 #FF9F1C, -5px 0 0 0 #FF9F1C, 5px 0 0 0 #FF9F1C, 12px 12px 0 0 rgba(0,0,0,.4);}
 .btn.cyan {background:#0f242c; box-shadow:0 -5px 0 0 #00E8FF, 0 5px 0 0 #00E8FF, -5px 0 0 0 #00E8FF, 5px 0 0 0 #00E8FF, 10px 10px 0 0 rgba(0,0,0,.4);}
+.btn.royal {background:#23132b; box-shadow:0 -5px 0 0 #C084FC, 0 5px 0 0 #C084FC, -5px 0 0 0 #C084FC, 5px 0 0 0 #C084FC, 12px 12px 0 0 rgba(0,0,0,.4);}
 .btn.acc {background:var(--acc-dark); box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000;}
 .btn.forge-next {background:#FF7B00; box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000, inset 0 6px 0 0 rgba(255,255,255,.22), 10px 10px 0 0 rgba(0,0,0,.4);}
 
@@ -202,28 +203,30 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 #name {left:680px; top:624px; width:560px; height:66px; background:rgba(30, 16, 17, 0.94); border:none; color:#fff; font-family:inherit; font-size:22px; text-align:center; outline:none; z-index:20;
   box-shadow:0 -4px 0 0 #604343, 0 4px 0 0 #604343, -4px 0 0 0 #604343, 4px 0 0 0 #604343;}
 #name:focus {box-shadow:0 -4px 0 0 #F54A4A, 0 4px 0 0 #F54A4A, -4px 0 0 0 #F54A4A, 4px 0 0 0 #F54A4A;}
-#begin, #unl {top:714px; width:600px; height:152px; flex-direction:column; gap:14px; padding:16px 24px; z-index:20;}
-#begin {left:330px;}
-#unl {left:990px;}
-#begin:hover:not(:disabled), #unl:hover:not(:disabled) {transform:translateY(-5px);}
-.mode-main {font-size:28px; letter-spacing:1px; text-shadow:4px 4px 0 #000;}
-.mode-sub {font-size:11px; color:#D8C8BC; line-height:1.65;}
+#begin, #unl, #catbtn {top:714px; width:516px; height:152px; flex-direction:column; gap:14px; padding:16px 20px; z-index:20;}
+#begin {left:150px;}
+#unl {left:702px;}
+#catbtn {left:1254px;}
+#begin:hover:not(:disabled), #unl:hover:not(:disabled), #catbtn:hover:not(:disabled) {transform:translateY(-5px);}
+.mode-main {font-size:24px; letter-spacing:1px; text-shadow:4px 4px 0 #000;}
+.mode-sub {font-size:10px; color:#D8C8BC; line-height:1.65;}
 #begin .mode-main {color:#FF6B6B;}
 #unl .mode-main {color:#FFB733;}
+#catbtn .mode-main {color:#D8B4FE;}
 #lbbtn {left:540px; top:892px; width:390px; height:56px; font-size:14px; z-index:20;}
 #homelab {left:990px; top:892px; width:390px; height:56px; font-size:13px; color:#00E8FF; z-index:20;}
 #rules {left:0; width:1920px; top:974px; font-size:12px; color:#C4D2E4; text-shadow:3px 3px 0 #0c1421; z-index:20;}
 
 /* ---- TOP PIXEL SWORD ROUND INDICATORS ---- */
-#segs {left:0; width:1920px; top:22px; height:48px; display:flex; align-items:center; justify-content:center; gap:10px; z-index:20;}
-.px-sword {width:42px; height:42px; image-rendering:pixelated; display:block; flex-shrink:0; transition:transform .25s, filter .3s;}
+#segs {left:0; width:1920px; top:12px; height:42px; display:flex; align-items:center; justify-content:center; gap:10px; z-index:20;}
+.px-sword {width:38px; height:38px; image-rendering:pixelated; display:block; flex-shrink:0; transition:transform .25s, filter .3s;}
 .px-sword.now {animation:swordPulse 1s steps(2) infinite; filter:drop-shadow(0 0 8px var(--acc));}
-.px-sword.shiny {filter:drop-shadow(0 0 10px #FFD700); animation:shinyGlint 1.4s steps(3) infinite;}
+.px-sword.shiny {filter:drop-shadow(0 0 8px #FFD700); animation:shinyGlint 1.4s steps(3) infinite;}
 .px-sword.steel {filter:drop-shadow(0 0 5px rgba(170,215,255,.5));}
 .px-sword.rusty {opacity:.88;}
 @keyframes swordPulse {50% {opacity:.5; transform:translateY(-3px);}}
-@keyframes shinyGlint {0%, 100% {filter:drop-shadow(0 0 7px #FFD700) brightness(1);} 50% {filter:drop-shadow(0 0 16px #FFF6B0) brightness(1.3);}}
-#roundlabel {left:0; width:1920px; top:76px; font-size:13px; color:#D2C4BC; text-shadow:2px 2px 0 rgba(0,0,0,.8); z-index:20;}
+@keyframes shinyGlint {0%, 100% {filter:drop-shadow(0 0 6px #FFD700) brightness(1);} 50% {filter:drop-shadow(0 0 14px #FFF6B0) brightness(1.28);}}
+#roundlabel {left:0; width:1920px; top:64px; height:28px; padding:3px 20px; font-size:14px; line-height:22px; color:#E2D6CE; text-shadow:2px 2px 0 rgba(0,0,0,.88); z-index:21; overflow:visible;}
 
 /* ---- MERGED SCORE + STREAK BOARD ---- */
 #scorebox {right:44px; top:28px; width:225px; min-height:96px; padding:15px 22px; z-index:30;
@@ -289,7 +292,7 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 #streakcue.cue-broken .cue-badge {color:#FF3B3B;}
 
 /* ---- UPPER-CENTER CLUE & HINTS CARD (Matches Mockup!) ---- */
-#card {left:618px; top:116px; width:684px; height:246px; background:rgba(26, 15, 17, 0.92); z-index:20;
+#card {left:618px; top:108px; width:684px; height:252px; background:rgba(26, 15, 17, 0.92); z-index:20;
   box-shadow:0 -4px 0 0 var(--card-col), 0 4px 0 0 var(--card-col), -4px 0 0 0 var(--card-col), 4px 0 0 0 var(--card-col), 12px 12px 0 0 rgba(0,0,0,.45);
   filter:drop-shadow(0 0 14px var(--card-glow));
   display:flex; flex-direction:column; justify-content:flex-start; padding:18px 36px 14px 38px;
@@ -455,123 +458,142 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
 .corr-btn.yes {background:#0891b2; box-shadow:0 -2px 0 0 #00E8FF, 0 2px 0 0 #00E8FF, -2px 0 0 0 #00E8FF, 2px 0 0 0 #00E8FF;}
 .corr-btn.no {background:#2b1a20; color:#cbd5e1; box-shadow:0 -2px 0 0 #64748b, 0 2px 0 0 #64748b, -2px 0 0 0 #64748b, 2px 0 0 0 #64748b;}
 
-/* ---- KRILLION-INSPIRED RETRO CRT MODALS (Separate MENU & SETTINGS Tabs!) ---- */
-.modal {position:fixed; inset:0; background:rgba(4, 7, 14, 0.78); z-index:220; display:flex; align-items:center; justify-content:center; padding:18px;}
-.kpanel {position:relative; width:min(680px, 94vw); max-height:92vh; overflow-y:auto; padding:30px 34px 26px;
-  background-color:#0e1320;
-  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px);
-  border:3px solid #22324d;
-  box-shadow:0 0 0 3px #070b13, 0 22px 54px rgba(0,0,0,.78), inset 0 0 40px rgba(0, 200, 255, 0.04);}
+/* ---- FORGUESS OBSIDIAN-IRON & MOLTEN-EMBER MODALS (Original Blacksmith Styling!) ---- */
+.modal {position:fixed; inset:0; background:rgba(8, 3, 4, 0.80); z-index:220; display:flex; align-items:center; justify-content:center; padding:18px;}
+.kpanel {position:relative; width:min(700px, 94vw); max-height:92vh; overflow-y:auto; padding:30px 34px 26px;
+  background-color:#1a0d0f;
+  background-image:url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:4px solid #6b382e;
+  box-shadow:0 0 0 4px #120607, 0 0 0 6px #3a1d19, 0 24px 56px rgba(0,0,0,.85), inset 0 0 46px rgba(255, 118, 28, 0.08);}
+.kpanel::before, .kpanel::after {content:""; position:absolute; top:10px; width:10px; height:10px; pointer-events:none;
+  background:#8a5648; box-shadow:inset 2px 2px 0 #c9927a, inset -2px -2px 0 #3b1e19;}
+.kpanel::before {left:10px;}
+.kpanel::after {right:76px;}
 .kpanel::-webkit-scrollbar {width:10px;}
-.kpanel::-webkit-scrollbar-track {background:#0a0e18;}
-.kpanel::-webkit-scrollbar-thumb {background:#334666; border:2px solid #0a0e18;}
-.k-eyebrow {font-size:11px; color:#00E8FF; letter-spacing:2px; margin-bottom:10px;}
-.k-title {font-size:32px; color:#FFFFFF; letter-spacing:2px; margin-bottom:20px;
-  text-shadow:-3px 0 0 rgba(0, 232, 255, 0.75), 3px 0 0 rgba(255, 59, 107, 0.75);}
-.k-close {position:absolute; right:22px; top:22px; width:46px; height:46px; font-size:16px;
-  background:#141c2e; color:#CBD5E1; border:2px solid #2b3d5c; cursor:pointer; font-family:inherit;
-  display:flex; align-items:center; justify-content:center;}
-.k-close:hover {background:#1e2b45; color:#fff; border-color:#00E8FF;}
-.k-divider {display:flex; align-items:center; gap:12px; font-size:10px; color:#7c90b2; letter-spacing:1.4px; margin:18px 0 14px;}
-.k-divider::after {content:""; flex:1; border-bottom:2px dashed #24344f;}
-.k-hr {border:none; border-top:2px dashed #22324d; margin:18px 0 14px;}
+.kpanel::-webkit-scrollbar-track {background:#120708;}
+.kpanel::-webkit-scrollbar-thumb {background:#6e3b30; border:2px solid #120708;}
+.k-eyebrow {display:flex; align-items:center; gap:9px; font-size:10px; color:#FFB733; letter-spacing:2px; margin-bottom:10px;}
+.k-eyebrow::before {content:""; width:18px; height:18px; display:inline-block; background:url(assets/anvil_icon.png) center/contain no-repeat; image-rendering:pixelated;}
+.k-title {font-size:30px; color:#FFF4E6; letter-spacing:2px; margin-bottom:20px;
+  text-shadow:4px 4px 0 #090304, -2px 0 0 rgba(255, 130, 0, 0.72), 2px 0 0 rgba(245, 74, 74, 0.72);}
+.k-close {position:absolute; right:20px; top:20px; width:46px; height:46px; font-size:16px;
+  background:#2d1414; color:#E8CFC4; border:3px solid #6b382e; cursor:pointer; font-family:inherit;
+  display:flex; align-items:center; justify-content:center; box-shadow:4px 4px 0 #0a0404;}
+.k-close:hover {background:#471d1b; color:#FFD166; border-color:#FF8200;}
+.k-divider {display:flex; align-items:center; gap:12px; font-size:10px; color:#D4A58C; letter-spacing:1.4px; margin:18px 0 14px;}
+.k-divider::before {content:"◆"; color:#FF8200; font-size:9px;}
+.k-divider::after {content:""; flex:1; border-bottom:3px solid #45231e; box-shadow:0 1px 0 rgba(255,155,65,.14);}
+.k-hr {border:none; border-top:3px solid #45231e; margin:18px 0 14px;}
 
-/* 2-Column Retro Menu Tile Grid */
+/* 2-Column Forged Iron Menu Tile Grid */
 .k-grid {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;}
-.k-tile {background:#121a2b; border:2px solid #243554; color:#DCE7F7; font-family:inherit;
-  padding:20px 14px 18px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
-  text-align:center; min-height:112px; box-shadow:0 4px 0 #070b14; transition:transform .12s, border-color .15s, background-color .15s, filter .15s;}
-.k-tile:hover:not(:disabled) {background:#17233b; border-color:#00E8FF; transform:translateY(-2px); color:#fff;}
+.k-tile {background:rgba(36, 17, 19, 0.92); border:3px solid #59312a; color:#EFE0D5; font-family:inherit;
+  padding:20px 14px 18px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px;
+  text-align:center; min-height:112px; box-shadow:5px 5px 0 #090304; transition:transform .12s, border-color .15s, background-color .15s, filter .15s;}
+.k-tile:hover:not(:disabled) {background:#34191b; border-color:#FFB733; transform:translateY(-2px); color:#fff;}
 .k-tile:disabled {opacity:.48; cursor:default;}
-.k-tile.primary {border-color:#FF4D6D; background:#1a1424; box-shadow:0 0 16px rgba(255,77,109,0.22), 0 4px 0 #070b14;}
-.k-tile.primary:hover:not(:disabled) {border-color:#FF758F; background:#241930;}
-.k-tile.primary .kt-lbl {color:#FF6B81;}
-.k-tile.amber-hi {border-color:#FF9F1C; background:#1c1718;}
+.k-tile.primary {border-color:#F54A4A; background:rgba(48, 16, 18, 0.95); box-shadow:0 0 16px rgba(245,74,74,0.24), 5px 5px 0 #090304;}
+.k-tile.primary:hover:not(:disabled) {border-color:#FF7A7A; background:#3d1518;}
+.k-tile.primary .kt-lbl {color:#FF7B7B;}
+.k-tile.amber-hi {border-color:#FF9F1C; background:rgba(44, 22, 12, 0.95);}
 .k-tile.amber-hi .kt-lbl {color:#FFB733;}
 .kt-ico {width:28px; height:28px; display:flex; align-items:center; justify-content:center;}
 .kt-lbl {font-size:11px; letter-spacing:1px; line-height:1.5;}
-.kt-sub {font-size:8px; color:#7c90b2;}
+.kt-sub {font-size:8px; color:#A88B80;}
 
-/* Wide Feature Banner Cards (Menu bottom & Settings profile) */
-.k-banner {width:100%; background:#121a2b; border:2px solid #243554; color:#fff; font-family:inherit;
+/* Wide Feature Banner Cards */
+.k-banner {width:100%; background:rgba(36, 17, 19, 0.94); border:3px solid #59312a; color:#fff; font-family:inherit;
   padding:16px 18px; margin-top:12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:14px;
-  text-align:left; box-shadow:0 4px 0 #070b14; transition:border-color .15s, background-color .15s, transform .12s;}
-.k-banner:hover {background:#17233b; border-color:#00E8FF; transform:translateY(-2px);}
-.k-banner.cyan-b {border-color:#0e7490;}
-.k-banner.amber-b {border-color:#b45309;}
-.k-banner.red-b {border-color:#9f1239; background:#1c1118;}
+  text-align:left; box-shadow:5px 5px 0 #090304; transition:border-color .15s, background-color .15s, transform .12s;}
+.k-banner:hover {background:#361a1c; border-color:#FFB733; transform:translateY(-2px);}
+.k-banner.cyan-b {border-color:#00879F; background:rgba(16, 32, 39, 0.92);}
+.k-banner.cyan-b:hover {border-color:#00E8FF; background:rgba(20, 44, 54, 0.95);}
+.k-banner.amber-b {border-color:#D97706; background:rgba(44, 22, 11, 0.94);}
+.k-banner.red-b {border-color:#B91C1C; background:rgba(46, 14, 16, 0.94);}
 .kb-left {display:flex; align-items:center; gap:14px;}
 .kb-t {font-size:12px; color:#00E8FF; margin-bottom:6px; letter-spacing:.6px;}
 .k-banner.amber-b .kb-t {color:#FFB733;}
-.k-banner.red-b .kb-t {color:#FF6B81;}
-.kb-d {font-size:9px; color:#8ca0bf; line-height:1.6;}
-.kb-arr {font-size:16px; color:#00E8FF; flex-shrink:0;}
+.k-banner.red-b .kb-t {color:#FF7B7B;}
+.kb-d {font-size:9px; color:#B99F94; line-height:1.6;}
+.kb-arr {font-size:16px; color:#FFB733; flex-shrink:0;}
+.k-banner.cyan-b .kb-arr {color:#00E8FF;}
 
-/* Krillion-Style Settings Toggle Rows with Pixel Sliding ON/OFF Switch */
-.st-row-item {display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 0;
-  border-bottom:1px solid rgba(56, 82, 122, 0.32);}
-.st-row-item:last-of-type {border-bottom:none;}
+/* Forged Hearth Settings Rows with Molten Ember / Cold Iron Switches */
+.st-row-item {display:flex; align-items:center; justify-content:space-between; gap:18px; padding:13px 14px; margin-bottom:8px;
+  background:rgba(24, 11, 13, 0.78); border:2px solid #3f211e; transition:border-color .2s, background-color .2s;}
+.st-row-item.is-on {border-color:#7c4128; background:rgba(38, 17, 14, 0.88);}
 .st-info {flex:1;}
-.st-name {font-size:12px; color:#F1F5F9; margin-bottom:8px; letter-spacing:.6px; transition:color .2s;}
-.st-row-item.is-on .st-name {color:#00E8FF;}
-.st-desc {font-size:9px; color:#8096b8; line-height:1.75;}
+.st-name {font-size:11.5px; color:#F5EAE4; margin-bottom:7px; letter-spacing:.6px; transition:color .2s;}
+.st-row-item.is-on .st-name {color:#FFD166; text-shadow:2px 2px 0 #090304;}
+.st-desc {font-size:9px; color:#A88D84; line-height:1.75;}
 
-/* Crisp Pixel ON/OFF Switch Button */
-.px-toggle {position:relative; width:96px; height:40px; padding:4px; background:#070b13; border:2px solid #2b3f60;
-  cursor:pointer; font-family:inherit; flex-shrink:0; display:flex; align-items:center; transition:border-color .18s, box-shadow .18s;}
-.px-toggle .knob {width:44px; height:28px; background:#7c8ea8; color:#09101d; font-size:9px;
+/* Molten Forge Pixel Toggle Switch (Cold Iron OFF <-> Glowing Ember ON) */
+.px-toggle {position:relative; width:100px; height:42px; padding:4px; background:#120809; border:3px solid #54322d;
+  cursor:pointer; font-family:inherit; flex-shrink:0; display:flex; align-items:center;
+  box-shadow:inset 0 3px 0 rgba(0,0,0,.6), 3px 3px 0 #080303; transition:border-color .18s, box-shadow .18s, background-color .18s;}
+.px-toggle .knob {width:44px; height:28px; background:#6f6164; color:#14090a; font-size:9px;
   display:flex; align-items:center; justify-content:center;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.28);
-  transform:translateX(0); transition:transform .16s steps(4), background-color .16s;}
-.px-toggle.on {border-color:#00E8FF; box-shadow:0 0 14px rgba(0, 232, 255, 0.42);}
-.px-toggle.on .knob {transform:translateX(40px); background:#22E8FF; color:#04151e;}
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.32), inset 0 -3px 0 rgba(0,0,0,.35);
+  transform:translateX(0); transition:transform .16s steps(4), background-color .16s, color .16s;}
+.px-toggle.on {background:#381408; border-color:#FF8200;
+  box-shadow:0 0 14px rgba(255, 130, 0, 0.45), inset 0 3px 0 rgba(0,0,0,.45), 3px 3px 0 #080303;}
+.px-toggle.on .knob {transform:translateX(42px); background:#FFB733; color:#2b0e04;
+  box-shadow:inset 0 3px 0 #FFF3B0, inset 0 -3px 0 #C25900;}
 
 /* Pre-Game Setup Sliders inside Settings */
-.sl-wrap.locked {opacity:.45; pointer-events:none;}
-.sl-row {display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:11px; color:#dce7f7; margin:13px 0;}
-.sl-row input[type=range] {width:240px; accent-color:#00E8FF; cursor:pointer;}
-.k-cta {width:100%; height:52px; margin-top:8px; background:#141e33; border:2px solid #2b3f60; color:#DCE7F7;
+.sl-wrap {background:rgba(24, 11, 13, 0.78); border:2px solid #442420; padding:8px 16px;}
+.sl-wrap.locked {opacity:.48; pointer-events:none;}
+.sl-row {display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:11px; color:#F2E3DA; margin:12px 0;}
+.sl-row input[type=range] {width:240px; accent-color:#FF8200; cursor:pointer;}
+.k-cta {width:100%; height:52px; margin-top:8px; background:#2b1414; border:3px solid #6b382e; color:#FFE6D5;
   font-family:inherit; font-size:12px; letter-spacing:1px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
-  box-shadow:0 4px 0 #070b14;}
-.k-cta:hover {background:#1a2844; border-color:#00E8FF; color:#fff;}
-.k-foot {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; font-size:9px; color:#6c80a2; flex-wrap:wrap;}
+  box-shadow:5px 5px 0 #090304;}
+.k-cta:hover {background:#3f1d18; border-color:#FFB733; color:#FFD166;}
+.k-foot {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; font-size:9px; color:#9E8076; flex-wrap:wrap;}
 .k-links {display:flex; gap:16px;}
-.k-link {background:none; border:none; color:#7c94b8; font-family:inherit; font-size:9px; cursor:pointer; letter-spacing:.8px; padding:2px 0;}
-.k-link:hover {color:#00E8FF; text-decoration:underline;}
+.k-link {background:none; border:none; color:#C4A092; font-family:inherit; font-size:9px; cursor:pointer; letter-spacing:.8px; padding:2px 0;}
+.k-link:hover {color:#FFD166; text-decoration:underline;}
 
-/* Sub-modals: Archive List, Themed Packs Grid, My Forge Stats, FAQ */
+/* Sub-modals: Archive List, Categories Grid with Live Pixel Scene Previews, My Forge Stats, FAQ */
 .arch-grid {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
-.arch-card {background:#121a2b; border:2px solid #243554; padding:12px 14px; color:#fff; font-family:inherit; cursor:pointer;
-  display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; transition:border-color .15s, background-color .15s;}
-.arch-card:hover {background:#18243d; border-color:#00E8FF;}
-.arch-card.done {border-color:#10b981;}
-.ac-d {font-size:11px; color:#fff; margin-bottom:5px;}
-.ac-w {font-size:8px; color:#7c90b2;}
+.arch-card {background:rgba(34, 16, 18, 0.92); border:3px solid #562f29; padding:12px 14px; color:#fff; font-family:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; box-shadow:4px 4px 0 #090304;
+  transition:border-color .15s, background-color .15s;}
+.arch-card:hover {background:#421e1b; border-color:#FFB733;}
+.arch-card.done {border-color:#34D399;}
+.ac-d {font-size:11px; color:#FFF3E8; margin-bottom:5px;}
+.ac-w {font-size:8px; color:#A88D84;}
 .ac-s {font-size:9px; color:#34d399; text-align:right;}
-.pack-card {background:#121a2b; border:2px solid var(--pk-c, #00E8FF); padding:16px; color:#fff; font-family:inherit; cursor:pointer;
-  display:flex; flex-direction:column; justify-content:space-between; gap:10px; text-align:left; min-height:132px;
-  box-shadow:0 4px 0 #070b14; transition:transform .12s, background-color .15s;}
-.pack-card:hover {background:#18243d; transform:translateY(-3px);}
-.pk-n {font-size:11px; color:var(--pk-c, #00E8FF); line-height:1.5;}
-.pk-d {font-size:8.5px; color:#9bb0ce; line-height:1.65;}
-.pk-f {display:flex; justify-content:space-between; font-size:8px; color:#cbd5e1; padding-top:8px; border-top:1px solid rgba(255,255,255,.08);}
+.pack-card {position:relative; overflow:hidden; background:#1c0e10; border:3px solid var(--pk-c, #FFB733); padding:0; color:#fff; font-family:inherit; cursor:pointer;
+  display:flex; flex-direction:column; justify-content:space-between; text-align:left; min-height:178px;
+  box-shadow:6px 6px 0 #090304; transition:transform .14s, filter .15s;}
+.pack-card:hover {transform:translateY(-4px); filter:brightness(1.14);}
+.pk-art {width:100%; height:72px; background-size:cover; background-position:center; image-rendering:pixelated;
+  border-bottom:3px solid var(--pk-c, #FFB733); position:relative;}
+.pk-art::after {content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, rgba(16,7,9,0.72) 100%);}
+.pk-body {padding:12px 14px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; flex:1;}
+.pk-n {font-size:10.5px; color:var(--pk-c, #FFB733); line-height:1.5; text-shadow:2px 2px 0 #000;}
+.pk-d {font-size:8px; color:#D4BEB3; line-height:1.65;}
+.pk-f {display:flex; justify-content:space-between; font-size:8px; color:#F5E5DA; padding-top:8px; border-top:2px solid rgba(255,255,255,.10);}
 .stat-grid {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:14px 0;}
-.stat-box {background:#121a2b; border:2px solid #243554; padding:14px 10px; text-align:center;}
-.sb-v {font-size:20px; color:#00E8FF; margin-bottom:8px;}
-.sb-k {font-size:8px; color:#8ca0bf; line-height:1.5;}
-.faq-item {background:#121a2b; border:2px solid #22324d; padding:14px 16px; margin-bottom:10px;}
-.faq-q {font-size:10.5px; color:#00E8FF; margin-bottom:8px; line-height:1.5;}
-.faq-a {font-size:9px; color:#CBD5E1; line-height:1.8;}
+.stat-box {background:rgba(32, 15, 17, 0.92); border:3px solid #562f29; padding:14px 10px; text-align:center; box-shadow:4px 4px 0 #090304;}
+.sb-v {font-size:20px; color:#FFB733; margin-bottom:8px; text-shadow:2px 2px 0 #000;}
+.sb-k {font-size:8px; color:#B3968B; line-height:1.5;}
+.faq-item {background:rgba(32, 15, 17, 0.92); border:3px solid #522d27; padding:14px 16px; margin-bottom:10px; box-shadow:4px 4px 0 #090304;}
+.faq-q {font-size:10.5px; color:#FFB733; margin-bottom:8px; line-height:1.5;}
+.faq-a {font-size:9px; color:#E8D8CE; line-height:1.8;}
 .tabs {display:flex; gap:12px; margin-bottom:18px;}
-.tab {flex:1; height:44px; font-size:12px; background:#121a2b; border:2px solid #243554; color:#9bb0ce; font-family:inherit; cursor:pointer;}
-.tab.on {background:#102b3d; border-color:#00E8FF; color:#00E8FF;}
+.tab {flex:1; height:44px; font-size:12px; background:#251214; border:3px solid #562f29; color:#B99F94; font-family:inherit; cursor:pointer; box-shadow:4px 4px 0 #090304;}
+.tab.on {background:#3d1a11; border-color:#FF8200; color:#FFD166;}
 
 /* ---- MULTI-WORD BADGE, DIFFICULTY PICKER & GLOBAL LEADERBOARD BADGES ---- */
 .card-badges {display:flex; align-items:center; gap:8px;}
 #cardwc {font-size:9px; padding:4px 7px; background:#122436; color:#7dd3fc;
   box-shadow:0 -2px 0 0 #38bdf8, 0 2px 0 0 #38bdf8, -2px 0 0 0 #38bdf8, 2px 0 0 0 #38bdf8;}
 .diff-grid {display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; width:100%;}
-.diff-card {background:#121a2b; border:none; color:#fff; font-family:inherit; padding:22px 16px 18px; cursor:pointer;
+.diff-card {background:#211012; background-image:url(assets/forge_plate.png); background-size:64px 64px; border:none; color:#fff; font-family:inherit; padding:22px 16px 18px; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:14px; text-align:center; min-height:292px;
   box-shadow:0 -4px 0 0 var(--dc, #00E8FF), 0 4px 0 0 var(--dc, #00E8FF), -4px 0 0 0 var(--dc, #00E8FF), 4px 0 0 0 var(--dc, #00E8FF), 10px 10px 0 0 rgba(0,0,0,.55);
   transition:transform .14s, filter .15s;}
@@ -580,24 +602,184 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
   box-shadow:inset 0 0 0 2px var(--dc, #00E8FF);}
 .dc-name {font-size:14px; color:#fff; text-shadow:2px 2px 0 #000; line-height:1.4;}
 .dc-desc {font-size:8.5px; color:#9bb0ce; line-height:1.7;}
-.dc-stats {width:100%; background:#0a0f1c; padding:10px 10px; display:flex; flex-direction:column; gap:6px; font-size:9px; color:#dce7f7; text-align:left;
+.dc-stats {width:100%; background:rgba(16,7,8,0.85); padding:10px 10px; display:flex; flex-direction:column; gap:6px; font-size:9px; color:#dce7f7; text-align:left;
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);}
 .dc-stats b {color:var(--dc, #00E8FF);}
 .lb-status-bar {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
 .lb-pill {font-size:9px; padding:5px 10px; letter-spacing:.6px; background:#0d221c; color:#34d399; border:2px solid #10b981;}
 .lb-pill.local {background:#1e1828; color:#94a3b8; border-color:#475569;}
-.lb-ref {background:#121a2b; border:2px solid #2b3f60; color:#00E8FF; font-family:inherit; font-size:9px; padding:6px 10px; cursor:pointer;}
-.lb-ref:hover {border-color:#00E8FF; background:#192842;}
+.lb-ref {background:#2a1314; border:2px solid #6b382e; color:#FFD166; font-family:inherit; font-size:9px; padding:6px 10px; cursor:pointer;}
+.lb-ref:hover {border-color:#FF8200; background:#401c16;}
 .lbdiff {font-size:8px; padding:2px 5px; background:#101726; color:#93c5fd; border:1px solid #334666;}
 .lbdiff.hard {color:#FF6B81; border-color:#FF4D6D;}
 .lbdiff.easy {color:#34D399; border-color:#10B981;}
 .lbdiff.normal {color:#FFB733; border-color:#D97706;}
+
+/* ---- STREAK-SCALED BACKGROUND TREMOR ON HAMMER IMPACTS (Text & Input stay razor-sharp!) ---- */
+@keyframes bgTremble1 {
+  0%, 100% {transform:translate(0, 0);}
+  35% {transform:translate(-1px, 1px);}
+  70% {transform:translate(1px, -1px);}
+}
+@keyframes bgTremble2 {
+  0%, 100% {transform:translate(0, 0);}
+  25% {transform:translate(-2px, 1.5px);}
+  55% {transform:translate(2px, -1.5px);}
+  80% {transform:translate(-1px, 1px);}
+}
+@keyframes bgTremble3 {
+  0%, 100% {transform:translate(0, 0);}
+  20% {transform:translate(-3.5px, 2.5px);}
+  45% {transform:translate(3.5px, -2px);}
+  70% {transform:translate(-2px, 1.5px);}
+}
+@keyframes bgTremble4 {
+  0%, 100% {transform:translate(0, 0);}
+  18% {transform:translate(-5px, 3.5px);}
+  40% {transform:translate(5px, -3px);}
+  65% {transform:translate(-3px, 2px);}
+  85% {transform:translate(2px, -1px);}
+}
+@keyframes bgTremble5 {
+  0%, 100% {transform:translate(0, 0);}
+  16% {transform:translate(-6.5px, 4.5px);}
+  36% {transform:translate(6.5px, -4px);}
+  58% {transform:translate(-4px, 3px);}
+  80% {transform:translate(2.5px, -2px);}
+}
+@keyframes smithyRecoil {
+  0%, 100% {transform:translateY(0);}
+  35% {transform:translateY(2px);}
+}
+body.bg-tremble-1 .layer {animation:bgTremble1 .16s steps(3) 1;}
+body.bg-tremble-2 .layer {animation:bgTremble2 .18s steps(4) 1;}
+body.bg-tremble-3 .layer {animation:bgTremble3 .20s steps(4) 1;}
+body.bg-tremble-4 .layer {animation:bgTremble4 .22s steps(5) 1;}
+body.bg-tremble-5 .layer {animation:bgTremble5 .24s steps(5) 1;}
+#smithy.recoil {animation:smithyRecoil .15s steps(2) 1;}
+body.low-power .layer {animation:none !important;}
+
+/* ---- UNIFIED RETRO HAMMERED-IRON TEXTURE ACROSS THE ENTIRE UI (Matches Settings!) ---- */
+.px {
+  background-color:#1c0e10;
+  background-image:linear-gradient(rgba(28, 13, 15, 0.36), rgba(14, 6, 8, 0.56)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  box-shadow:0 -4px 0 0 #5b312a, 0 4px 0 0 #5b312a, -4px 0 0 0 #5b312a, 4px 0 0 0 #5b312a, inset 0 0 24px rgba(255,118,28,0.06), 10px 10px 0 0 rgba(0,0,0,.46);
+}
+#scorebox.has-streak {
+  background-image:linear-gradient(rgba(36, 14, 14, 0.44), rgba(18, 7, 8, 0.58)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+#card {
+  background-color:#1c0e10;
+  background-image:linear-gradient(var(--card-tint, rgba(24, 12, 14, 0.48)), var(--card-tint, rgba(16, 8, 10, 0.58))), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+}
+#lastbox {
+  background-color:#1a0c0e;
+  background-image:linear-gradient(rgba(22, 10, 12, 0.42), rgba(14, 6, 8, 0.55)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+#name, #guess {
+  background-color:#180b0d;
+  background-image:linear-gradient(rgba(16, 7, 9, 0.55), rgba(10, 4, 6, 0.65)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+}
+#track {
+  background-color:#160a0b;
+  background-image:linear-gradient(rgba(12, 5, 6, 0.55), rgba(18, 8, 9, 0.65)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.rec-pill, .att-pill, .lives-pill, #streakcue, #corrbar {
+  background-image:linear-gradient(rgba(22, 10, 12, 0.48), rgba(14, 6, 8, 0.60)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+}
+.btn.dark {
+  background-color:#261213;
+  background-image:linear-gradient(rgba(40, 17, 18, 0.42), rgba(22, 9, 10, 0.55)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  box-shadow:0 -4px 0 0 #683c35, 0 4px 0 0 #683c35, -4px 0 0 0 #683c35, 4px 0 0 0 #683c35, 5px 5px 0 0 rgba(0,0,0,.42);
+}
+.btn.red {
+  background-color:#2e1112;
+  background-image:linear-gradient(rgba(62, 18, 20, 0.45), rgba(28, 9, 11, 0.58)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.btn.amber {
+  background-color:#2b150c;
+  background-image:linear-gradient(rgba(64, 28, 12, 0.46), rgba(30, 13, 7, 0.58)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.btn.royal {
+  background-color:#24122b;
+  background-image:linear-gradient(rgba(54, 22, 66, 0.48), rgba(26, 11, 34, 0.60)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.btn.cyan {
+  background-color:#11232b;
+  background-image:linear-gradient(rgba(14, 42, 54, 0.50), rgba(9, 24, 32, 0.62)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+#mathbtn {
+  background-image:linear-gradient(rgba(15, 38, 48, 0.52), rgba(9, 24, 32, 0.64)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+#fastbtn {
+  background-image:linear-gradient(rgba(34, 16, 17, 0.48), rgba(20, 10, 11, 0.60)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+#fastbtn.on {
+  background-image:linear-gradient(rgba(68, 32, 10, 0.50), rgba(38, 18, 7, 0.60)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.wrow, .lbrow {
+  background-color:#3a1d1f;
+  background-image:linear-gradient(rgba(66, 30, 32, 0.48), rgba(40, 18, 20, 0.58)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.alg-pill, .ftab {
+  background-image:linear-gradient(rgba(28, 13, 15, 0.52), rgba(16, 7, 9, 0.64)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.ftab.on {
+  background-image:linear-gradient(rgba(14, 42, 54, 0.56), rgba(10, 28, 36, 0.66)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+}
+.pu-card, .guide-card {
+  background-color:#1f0f11;
+  background-image:linear-gradient(rgba(32, 15, 17, 0.36), rgba(18, 8, 10, 0.54)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+}
+.pu-stat, .guide-list {
+  background:rgba(14, 6, 8, 0.78);
+}
+
+/* ---- CATEGORY CARDS WITH QUICKPLAY (7R) & UNLIMITED BUTTONS ---- */
+.pack-card {cursor:default; min-height:208px;
+  background-image:linear-gradient(rgba(28, 13, 15, 0.38), rgba(16, 7, 9, 0.54)), url(assets/forge_plate.png);
+  background-size:64px 64px;}
+.pack-card:hover {transform:translateY(-2px); filter:none;}
+.pk-bests {display:flex; justify-content:space-between; gap:6px; font-size:7.5px; color:#C4A89C; padding-top:6px; border-top:2px solid rgba(255,255,255,.09);}
+.pk-acts {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;}
+.pk-btn {border:2px solid #5e342c; background:#291315; color:#F5E5DA; font-family:inherit; font-size:8px; padding:9px 6px;
+  cursor:pointer; text-align:center; letter-spacing:.4px; box-shadow:3px 3px 0 #080303; transition:transform .1s, border-color .14s, background-color .14s, color .14s;}
+.pk-btn:hover {transform:translateY(-2px);}
+.pk-btn.qp {border-color:#00879F; background:#112630; color:#7DD3FC;}
+.pk-btn.qp:hover {border-color:#00E8FF; background:#163847; color:#fff;}
+.pk-btn.unl {border-color:#D97706; background:#31180b; color:#FFD166;}
+.pk-btn.unl:hover {border-color:#FFB733; background:#47220d; color:#fff;}
 </style>
 </head>
 <body class="loading">
 <div class="layer" id="bg-start"></div>
 <div class="layer" id="bg-cold"></div>
 <div class="layer" id="bg-hot" style="opacity:0"></div>
+<div class="layer" id="bg-cat" style="opacity:0"></div>
 <div class="layer" id="vig-cold"></div>
 <div class="layer" id="vig-hot" style="opacity:0"></div>
 <div class="layer" id="shade"></div>
@@ -759,6 +941,7 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
       <input class="abs" id="name" maxlength="20" placeholder="YOUR NAME" autocomplete="off">
       <button class="abs btn red" id="begin"></button>
       <button class="abs btn amber" id="unl"></button>
+      <button class="abs btn royal" id="catbtn"></button>
       <button class="abs btn dark" id="lbbtn">LEADERBOARD</button>
       <button class="abs btn cyan" id="homelab">FORMULAS &amp; MATH LAB</button>
       <div class="abs center" id="rules"></div>
@@ -937,8 +1120,8 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
           <rect x="1" y="7" width="4" height="4"/><rect x="7" y="7" width="4" height="4"/>
         </svg>
       </div>
-      <div class="kt-lbl">THEMED PACKS</div>
-      <div class="kt-sub">6 PACKS · 58 CATS</div>
+      <div class="kt-lbl">CATEGORIES</div>
+      <div class="kt-sub">6 REALMS · 58 TOPICS</div>
     </button>
 
     <button class="k-tile" id="mt-profile">
@@ -969,7 +1152,7 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
           <rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/>
           <rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
           <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
-          <rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#121a2b"/>
+          <rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#241113"/>
         </svg>
       </div>
       <div class="kt-lbl">SETTINGS</div>
@@ -1078,9 +1261,9 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
 
   <div class="k-divider" id="setup-div">PRE-GAME SETUP</div>
   <div class="sl-wrap" id="setup-sliders">
-    <div class="sl-row"><span>ROUND TIMER <b id="tval" style="color:#00E8FF"></b>s</span><input type="range" id="trange" min="10" max="120" step="5"></div>
-    <div class="sl-row"><span>UNLIMITED LIVES <b id="lval" style="color:#00E8FF"></b></span><input type="range" id="lrange" min="1" max="10" step="1"></div>
-    <div class="sl-row"><span>UNLIMITED HINTS <b id="hval" style="color:#00E8FF"></b></span><input type="range" id="hrange" min="0" max="20" step="1"></div>
+    <div class="sl-row"><span>ROUND TIMER <b id="tval" style="color:#FFD166"></b>s</span><input type="range" id="trange" min="10" max="120" step="5"></div>
+    <div class="sl-row"><span>UNLIMITED LIVES <b id="lval" style="color:#FFD166"></b></span><input type="range" id="lrange" min="1" max="10" step="1"></div>
+    <div class="sl-row"><span>UNLIMITED HINTS <b id="hval" style="color:#FFD166"></b></span><input type="range" id="hrange" min="0" max="20" step="1"></div>
   </div>
   <div class="st-desc" id="setup-lock-note" style="margin-top:4px"></div>
 
@@ -1094,7 +1277,7 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v13 · MATH 018</span>
+    <span>v14.1 · MATH 018</span>
   </div>
 </div></div>
 
@@ -1107,12 +1290,12 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
   <div class="arch-grid" id="archgrid"></div>
 </div></div>
 
-<!-- ================= 4. THEMED PACKS MODAL (6 Curated Packs) ================= -->
+<!-- ================= 4. CATEGORIES MODAL (6 Animated Realms) ================= -->
 <div class="modal hide" id="packs"><div class="kpanel">
   <button class="k-close" id="packsclose">X</button>
   <div class="k-eyebrow">FORGUESS</div>
-  <div class="k-title">THEMED PACKS</div>
-  <div class="st-desc" style="margin-bottom:16px">Play a focused 7-round forge drawn exclusively from one themed pack across our 58 categories (867 words &amp; phrases).</div>
+  <div class="k-title">CATEGORIES</div>
+  <div class="st-desc" style="margin-bottom:16px">Pick any realm and launch either Quickplay (7 rounds) or Unlimited (endless with difficulty, streaks &amp; power-ups) — each with its own custom animated pixel backdrop!</div>
   <div class="k-grid" id="packsgrid"></div>
 </div></div>
 
@@ -1123,8 +1306,8 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
   <div class="k-title">MY FORGE</div>
   <div class="k-divider">BLACKSMITH PROFILE</div>
   <div style="display:flex;gap:10px;margin-bottom:10px">
-    <input id="profname" maxlength="20" placeholder="YOUR NAME" style="flex:1;height:48px;background:#0a0f1c;border:2px solid #2b3f60;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
-    <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#00E8FF;color:#00E8FF">SAVE</button>
+    <input id="profname" maxlength="20" placeholder="YOUR NAME" style="flex:1;height:48px;background:#14090a;border:3px solid #6b382e;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
+    <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#FF8200;color:#FFD166">SAVE</button>
   </div>
   <div class="k-divider">CAREER STATS</div>
   <div class="stat-grid" id="profstats"></div>
@@ -1321,16 +1504,48 @@ const ForgeFX = (() => {
   const canvas = $('fx-canvas');
   const ctx = canvas.getContext('2d');
 
-  // Dripping cave stalactite positions (aligned with cave background pillars on left & right)
+  // Multi-Scene Background Animation Pools (Home Lair, Upgraded Cavern, and 6 Category Realms!)
   const dripSpouts = [
     {x: 266, y: 318}, {x: 470, y: 244}, {x: 1002, y: 310},
     {x: 1412, y: 256}, {x: 1680, y: 282}, {x: 184, y: 218}
   ];
-  const drips = [];
-  const splashes = [];
-  const particles = [];
-  const bolts = [];
-  const rings = [];
+  const crystalSpots = [
+    {x: 154, y: 286, ph: 0.4}, {x: 368, y: 402, ph: 1.7}, {x: 522, y: 218, ph: 2.9},
+    {x: 1384, y: 294, ph: 0.9}, {x: 1588, y: 412, ph: 4.1}, {x: 1762, y: 266, ph: 2.1},
+    {x: 224, y: 690, ph: 3.4}, {x: 1696, y: 718, ph: 5.0},
+  ];
+  const lavaSeams = [
+    {x: 140, y: 924, w: 120, ph: 0.3}, {x: 348, y: 954, w: 94, ph: 1.9},
+    {x: 1430, y: 930, w: 136, ph: 2.8}, {x: 1648, y: 960, w: 112, ph: 4.4},
+    {x: 266, y: 760, w: 46, ph: 1.1}, {x: 1612, y: 748, w: 54, ph: 3.7},
+  ];
+  const drips = [], splashes = [], bgItems = [], particles = [], bolts = [], rings = [];
+  const bgStars = Array.from({length: 34}, (_, i) => ({
+    x: (i * 197 + 73) % 1860 + 30,
+    y: (i * 89 + 41) % 420 + 24,
+    ph: i * 0.77,
+    s: i % 4 === 0 ? 5 : 3,
+  }));
+  const fireflies = Array.from({length: 18}, (_, i) => ({
+    x: (i < 9 ? 70 + (i * 58) % 440 : 1410 + ((i - 9) * 58) % 440),
+    y: 520 + (i * 67) % 360,
+    vx: ((i % 2) * 2 - 1) * (0.28 + (i % 3) * 0.14),
+    vy: Math.sin(i) * 0.25,
+    ph: i * 0.9,
+  }));
+  const skyLanterns = Array.from({length: 10}, (_, i) => ({
+    x: 160 + (i * 172) % 1620,
+    y: 120 + (i * 93) % 720,
+    spd: 0.28 + (i % 4) * 0.11,
+    ph: i * 1.1,
+  }));
+  const worldClouds = [
+    {x: 220, y: 150, w: 156, spd: 0.22},
+    {x: 840, y: 112, w: 196, spd: 0.16},
+    {x: 1420, y: 205, w: 138, spd: 0.26},
+  ];
+  const meteors = [];
+  let bgTick = 0, activeScene = 'home';
   let ambientHeat = 0, ambientStreak = 0, ambientTier = 0, ambientColor = '#00E8FF', showSmithy = true;
 
   function spawnParticle(x, y, vx, vy, size, color, life, gravity = 0.08, drag = 0.98) {
@@ -1352,17 +1567,25 @@ const ForgeFX = (() => {
     bolts.push({pts, color, thick, life, maxLife: life});
   }
 
-  function burstSparks(heat, smallIdle = false) {
+  function burstSparks(heat, smallIdle = false, streakTier = 0) {
     const [cx, cy] = smithyPoint(85, 50);
-    const count = smallIdle ? (heat >= 60 ? 7 : 4) : (heat >= 80 ? 34 : (heat >= 50 ? 22 : 12));
-    const cols = heat >= 80 ? ['#FF3B3B', '#FF8200', '#FFF3B0']
-      : (heat >= 45 ? ['#FF8200', '#FFD166', '#FFF3B0'] : ['#FFD166', '#7dd3fc', '#e2e8f0']);
+    const st = clamp(streakTier || 0, 0, 5);
+    const count = smallIdle
+      ? (heat <= 5 ? 3 : ((heat >= 60 ? 7 : 4) + st * 2))
+      : (heat >= 80 ? 34 : (heat >= 50 ? 22 : 12));
+    const cols = (heat <= 5 && st === 0)
+      ? ['#94a3b8', '#7dd3fc', '#cbd5e1']
+      : (heat >= 80 || st >= 4) ? ['#FF3B3B', '#FF8200', '#FFF3B0']
+      : (heat >= 45 || st >= 2) ? ['#FF8200', '#FFD166', '#FFF3B0']
+      : ['#FFD166', '#7dd3fc', '#e2e8f0'];
     for (let i = 0; i < count; i++) {
       const ang = -Math.PI * (0.12 + Math.random() * 0.78);
-      const spd = smallIdle ? (2.2 + Math.random() * 4.5) : (4 + Math.random() * (heat >= 68 ? 12 : 7));
+      const spd = smallIdle
+        ? (2.0 + st * 0.65 + Math.random() * (4.0 + st * 0.9))
+        : (4 + Math.random() * (heat >= 68 ? 12 : 7));
       spawnParticle(cx + (Math.random() - 0.5) * 18, cy, Math.cos(ang) * spd, Math.sin(ang) * spd,
-        smallIdle ? 4 : (Math.random() < 0.4 ? 6 : 4),
-        cols[i % cols.length], smallIdle ? (14 + Math.random() * 14) : (22 + Math.random() * 20), 0.34, 0.97);
+        (smallIdle && st < 3) ? 4 : (Math.random() < 0.4 ? 6 : 4),
+        cols[i % cols.length], smallIdle ? (14 + st * 2 + Math.random() * 14) : (22 + Math.random() * 20), 0.34, 0.97);
     }
   }
 
@@ -1435,7 +1658,7 @@ const ForgeFX = (() => {
     shakeStage(lv >= 2 ? 'heavy' : 'light');
 
     const [ax, ay] = smithyPoint(85, 50);
-    const origins = lv >= 3 ? [[ax, ay], [960, 260]] : [[ax, ay]];
+    const origins = lv >= 3 ? [[ax, ay], [960, 620]] : [[ax, ay]];
     const boltCount = 5 + lv * 4;
     origins.forEach(([ox, oy]) => {
       rings.push({x: ox, y: oy, r: 16, maxR: 170 + lv * 65, color: '#080204', life: 22, maxLife: 22, thick: 12});
@@ -1460,36 +1683,289 @@ const ForgeFX = (() => {
   }
 
   function loop() {
-    // 1. Background cave water drips from stalactites (skipped in Low-Power Mode)
+    // 1. Dynamic Scene-Specific Background Animations (Home Lair, Upgraded Cavern, and 6 Category Realms!)
+    bgTick++;
     bgCtx.clearRect(0, 0, 1920, 1080);
-    if (!isLowPower && Math.random() < 0.032) {
-      const sp = dripSpouts[Math.floor(Math.random() * dripSpouts.length)];
-      drips.push({x: sp.x + (Math.random() - 0.5) * 14, y: sp.y, vy: 1.4, floor: 912 + Math.random() * 14});
-    }
-    const dripCol = themeS > 0.5 ? 'rgba(255, 196, 140, 0.55)' : 'rgba(125, 220, 255, 0.72)';
-    for (let i = drips.length - 1; i >= 0; i--) {
-      const d = drips[i];
-      d.vy = Math.min(13, d.vy + 0.28);
-      d.y += d.vy;
-      bgCtx.fillStyle = dripCol;
-      bgCtx.fillRect(Math.round(d.x), Math.round(d.y), 4, 12);
-      if (d.y >= d.floor) {
-        for (let k = -1; k <= 1; k += 2) {
-          splashes.push({x: d.x, y: d.floor, vx: k * (1.5 + Math.random() * 1.8), vy: -2.6 - Math.random() * 1.5, life: 16});
+    if (!isLowPower) {
+      const tSec = bgTick * 0.016;
+
+      if (activeScene === 'home') {
+        // HOME: Outside the Blacksmith's Lair — chimney smoke, sparks, twinkling stars, lantern halo & pine fireflies!
+        bgStars.forEach(st => {
+          const a = 0.22 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * 2.1 + st.ph));
+          bgCtx.globalAlpha = a;
+          bgCtx.fillStyle = '#FFF6D6';
+          bgCtx.fillRect(st.x, st.y, st.s, st.s);
+        });
+        // Occasional shooting star in the dusk sky
+        if (Math.random() < 0.004 && meteors.length < 2) {
+          meteors.push({x: 300 + Math.random() * 1200, y: 40 + Math.random() * 180, vx: -11, vy: 4.5, life: 30, max: 30, col: '#FFF3B0'});
         }
-        drips.splice(i, 1);
+        // Chimney smoke puffs rising from exact stone chimney mouth (x=1296, y=258)
+        if (bgTick % 14 === 0) {
+          bgItems.push({kind: 'smoke', x: 1296 + (Math.random() - 0.5) * 26, y: 256, vx: 0.35 + Math.random() * 0.45, vy: -0.95 - Math.random() * 0.4, sz: 18 + Math.random() * 12, life: 150, max: 150});
+        }
+        if (Math.random() < 0.14) {
+          bgItems.push({kind: 'ember', x: 1296 + (Math.random() - 0.5) * 22, y: 262, vx: (Math.random() - 0.3) * 0.9, vy: -1.4 - Math.random() * 1.4, sz: 4, col: Math.random() < 0.5 ? '#FF8200' : '#FFD166', life: 68, max: 68});
+        }
+        // Flickering porch lantern pulse (x=630, y=600)
+        const lPulse = 0.14 + 0.08 * Math.sin(tSec * 6.5);
+        bgCtx.globalAlpha = lPulse;
+        bgCtx.fillStyle = '#FFB733';
+        bgCtx.beginPath(); bgCtx.arc(630, 600, 62 + Math.sin(tSec * 5) * 8, 0, Math.PI * 2); bgCtx.fill();
+        // Warm fireflies drifting among the flanking pines
+        fireflies.forEach(ff => {
+          ff.x += ff.vx; ff.y += Math.sin(tSec * 1.6 + ff.ph) * 0.35;
+          if (ff.x < 40) ff.vx = Math.abs(ff.vx);
+          if (ff.x > 1880) ff.vx = -Math.abs(ff.vx);
+          if (ff.x > 520 && ff.x < 1400) ff.vx = ff.x < 960 ? -Math.abs(ff.vx) : Math.abs(ff.vx);
+          const glow = 0.2 + 0.75 * (0.5 + 0.5 * Math.sin(tSec * 3.1 + ff.ph));
+          bgCtx.globalAlpha = glow;
+          bgCtx.fillStyle = '#FFE066';
+          bgCtx.fillRect(Math.round(ff.x), Math.round(ff.y), 5, 5);
+        });
+
+      } else if (activeScene === 'default') {
+        // UPGRADED DEFAULT CAVERN: Cold ice crystals + floor mist + drips <-> Hot glowing magma seams + volcanic embers!
+        if (Math.random() < 0.032) {
+          const sp = dripSpouts[Math.floor(Math.random() * dripSpouts.length)];
+          drips.push({x: sp.x + (Math.random() - 0.5) * 14, y: sp.y, vy: 1.4, floor: 912 + Math.random() * 14});
+        }
+        const dripCol = themeS > 0.5 ? 'rgba(255, 196, 140, 0.55)' : 'rgba(125, 220, 255, 0.76)';
+        for (let i = drips.length - 1; i >= 0; i--) {
+          const d = drips[i];
+          d.vy = Math.min(13, d.vy + 0.28);
+          d.y += d.vy;
+          bgCtx.globalAlpha = 0.9;
+          bgCtx.fillStyle = dripCol;
+          bgCtx.fillRect(Math.round(d.x), Math.round(d.y), 4, 12);
+          if (d.y >= d.floor) {
+            for (let k = -1; k <= 1; k += 2) splashes.push({x: d.x, y: d.floor, vx: k * (1.5 + Math.random() * 1.8), vy: -2.6 - Math.random() * 1.5, life: 16});
+            drips.splice(i, 1);
+          }
+        }
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          const sp = splashes[i];
+          sp.life--;
+          if (sp.life <= 0) { splashes.splice(i, 1); continue; }
+          sp.vy += 0.22; sp.x += sp.vx; sp.y += sp.vy;
+          bgCtx.fillStyle = dripCol;
+          bgCtx.globalAlpha = sp.life / 16;
+          bgCtx.fillRect(Math.round(sp.x), Math.round(sp.y), 4, 4);
+        }
+
+        // Cold mode: shimmering bioluminescent ice crystal glints & drifting cool cave mist!
+        if (themeS < 0.75) {
+          const coldAlpha = 1.0 - themeS * 1.1;
+          crystalSpots.forEach(cs => {
+            const tw = 0.5 + 0.5 * Math.sin(tSec * 2.8 + cs.ph);
+            if (tw > 0.52) {
+              bgCtx.globalAlpha = (tw - 0.52) * 1.6 * coldAlpha;
+              bgCtx.fillStyle = '#A5F3FC';
+              bgCtx.fillRect(cs.x - 6, cs.y, 16, 4);
+              bgCtx.fillRect(cs.x, cs.y - 6, 4, 16);
+            }
+          });
+          if (bgTick % 26 === 0) {
+            bgItems.push({kind: 'mist', x: Math.random() < 0.5 ? -80 : 1960, y: 840 + Math.random() * 90, vx: (Math.random() < 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.4), vy: -0.05, sz: 90 + Math.random() * 70, life: 220, max: 220});
+          }
+        }
+        // Heating/Molten mode: pulsing magma floor veins + rising volcanic ash & embers across the cavern!
+        if (themeS > 0.15) {
+          lavaSeams.forEach(ls => {
+            const p = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * 3.4 + ls.ph));
+            bgCtx.globalAlpha = p * themeS * 0.62;
+            bgCtx.fillStyle = '#FF5500';
+            bgCtx.fillRect(ls.x, ls.y, ls.w, 6);
+            bgCtx.fillStyle = '#FFD166';
+            bgCtx.fillRect(ls.x + 12, ls.y + 1, Math.max(12, ls.w - 24), 3);
+          });
+          if (Math.random() < 0.22 * themeS) {
+            const ex = Math.random() < 0.5 ? (60 + Math.random() * 460) : (1400 + Math.random() * 460);
+            bgItems.push({kind: 'ember', x: ex, y: 940 + Math.random() * 60, vx: (Math.random() - 0.5) * 0.9, vy: -1.1 - Math.random() * 1.6, sz: Math.random() < 0.4 ? 6 : 4, col: Math.random() < 0.45 ? '#FF3B3B' : '#FF9F1C', life: 95, max: 95});
+          }
+        }
+
+      } else if (activeScene === 'world') {
+        // WORLD & GEOGRAPHY: Drifting clouds, rotating coastal lighthouse beam (x=1608, y=300), shimmering ocean & birds!
+        worldClouds.forEach(c => {
+          c.x += c.spd;
+          if (c.x > 2020) c.x = -220;
+          bgCtx.globalAlpha = 0.26;
+          bgCtx.fillStyle = '#BAE6FD';
+          bgCtx.fillRect(Math.round(c.x), c.y, c.w, 16);
+          bgCtx.fillRect(Math.round(c.x + 24), c.y - 10, c.w - 48, 10);
+        });
+        // Sweeping Lighthouse Searchlight Beam
+        const lx = 1608, ly = 300;
+        const sweep = Math.sin(tSec * 0.75);
+        const beamLen = 680 * Math.abs(sweep) + 120;
+        const dir = sweep >= 0 ? -1 : 1;
+        bgCtx.save();
+        bgCtx.globalAlpha = 0.14 + 0.08 * Math.abs(sweep);
+        bgCtx.fillStyle = '#FEF08A';
+        bgCtx.beginPath();
+        bgCtx.moveTo(lx, ly);
+        bgCtx.lineTo(lx + dir * beamLen, ly - 58);
+        bgCtx.lineTo(lx + dir * beamLen, ly + 88);
+        bgCtx.closePath();
+        bgCtx.fill();
+        bgCtx.restore();
+        // Twinkling water glints on ocean (y=720..900)
+        for (let i = 0; i < 8; i++) {
+          const sx = 640 + ((i * 137 + Math.floor(bgTick / 16) * 43) % 680);
+          const sy = 735 + ((i * 53) % 150);
+          bgCtx.globalAlpha = 0.35 + 0.45 * Math.sin(tSec * 3.5 + i);
+          bgCtx.fillStyle = '#E0F2FE';
+          bgCtx.fillRect(sx, sy, 22, 4);
+        }
+
+      } else if (activeScene === 'history') {
+        // HISTORY, MYTH & ARTS: Flickering temple brazier flames & rising golden embers (x=576 & 1344, y=710)
+        [576, 1344].forEach((bx, idx) => {
+          const fl = 0.22 + 0.12 * Math.sin(tSec * 7.2 + idx * 2.1);
+          bgCtx.globalAlpha = fl;
+          bgCtx.fillStyle = '#FF9F1C';
+          bgCtx.beginPath(); bgCtx.arc(bx, 710, 68 + Math.sin(tSec * 6 + idx) * 10, 0, Math.PI * 2); bgCtx.fill();
+          if (Math.random() < 0.24) {
+            bgItems.push({kind: 'ember', x: bx + (Math.random() - 0.5) * 34, y: 706, vx: (Math.random() - 0.5) * 0.9, vy: -1.4 - Math.random() * 1.5, sz: 5, col: Math.random() < 0.5 ? '#FFD166' : '#FF7B00', life: 80, max: 80});
+          }
+        });
+        bgStars.slice(0, 18).forEach(st => {
+          bgCtx.globalAlpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 2.4 + st.ph));
+          bgCtx.fillStyle = '#FDE68A';
+          bgCtx.fillRect(st.x, st.y * 0.65, 4, 4);
+        });
+
+      } else if (activeScene === 'science') {
+        // SCIENCE, SPACE & TECH: Twinkling starfield, streaking meteors & pulsing cyan spire beacon (x=252, y=606)!
+        bgStars.forEach(st => {
+          bgCtx.globalAlpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(tSec * 3.0 + st.ph));
+          bgCtx.fillStyle = st.s > 3 ? '#A5F3FC' : '#E9D5FF';
+          bgCtx.fillRect(st.x, st.y, st.s, st.s);
+        });
+        if (Math.random() < 0.018 && meteors.length < 3) {
+          meteors.push({x: 300 + Math.random() * 1500, y: 30 + Math.random() * 280, vx: -14 - Math.random() * 5, vy: 5 + Math.random() * 3, life: 28, max: 28, col: '#67E8F9'});
+        }
+        // Pulsing cyan research spire beacon
+        const bp = 0.5 + 0.5 * Math.sin(tSec * 4.2);
+        bgCtx.globalAlpha = 0.16 + 0.24 * bp;
+        bgCtx.fillStyle = '#00E8FF';
+        bgCtx.beginPath(); bgCtx.arc(252, 606, 22 + bp * 32, 0, Math.PI * 2); bgCtx.fill();
+
+      } else if (activeScene === 'language') {
+        // VERBS, TRAITS & FEELINGS: Gently rising glowing sky lanterns & floating twilight petals!
+        skyLanterns.forEach(ln => {
+          ln.y -= ln.spd;
+          if (ln.y < -40) { ln.y = 920; ln.x = 120 + Math.random() * 1680; }
+          const lx = Math.round(ln.x + Math.sin(tSec * 1.1 + ln.ph) * 18);
+          const ly = Math.round(ln.y);
+          bgCtx.globalAlpha = 0.22;
+          bgCtx.fillStyle = '#FB7185';
+          bgCtx.beginPath(); bgCtx.arc(lx + 7, ly + 9, 26, 0, Math.PI * 2); bgCtx.fill();
+          bgCtx.globalAlpha = 0.92;
+          bgCtx.fillStyle = '#F43F5E';
+          bgCtx.fillRect(lx, ly, 14, 18);
+          bgCtx.fillStyle = '#FEF08A';
+          bgCtx.fillRect(lx + 3, ly + 4, 8, 10);
+        });
+        if (Math.random() < 0.08) {
+          bgItems.push({kind: 'leaf', x: Math.random() * 1920, y: -12, vx: -0.7 - Math.random() * 0.5, vy: 0.7 + Math.random() * 0.6, sz: 6, col: '#FDA4AF', life: 220, max: 220});
+        }
+
+      } else if (activeScene === 'nature') {
+        // FOOD, WILDLIFE & NATURE: Glowing fireflies, animated waterfall foam streaks & falling forest leaves!
+        // Waterfall animated rushing water lines (x=1386..1476, y=552..896)
+        for (let i = 0; i < 6; i++) {
+          const wy = 556 + ((bgTick * 4 + i * 56) % 336);
+          const wx = 1396 + (i * 15) % 66;
+          bgCtx.globalAlpha = 0.55;
+          bgCtx.fillStyle = '#E0F2FE';
+          bgCtx.fillRect(wx, wy, 14, 24);
+        }
+        if (bgTick % 12 === 0) {
+          bgItems.push({kind: 'mist', x: 1434 + (Math.random() - 0.5) * 60, y: 890, vx: (Math.random() - 0.5) * 0.7, vy: -0.55 - Math.random() * 0.4, sz: 34 + Math.random() * 24, life: 70, max: 70});
+        }
+        fireflies.forEach(ff => {
+          ff.x += ff.vx * 1.15; ff.y += Math.sin(tSec * 2.0 + ff.ph) * 0.45;
+          if (ff.x < 30 || ff.x > 1890) ff.vx *= -1;
+          const glow = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(tSec * 3.4 + ff.ph));
+          bgCtx.globalAlpha = glow * 0.25;
+          bgCtx.fillStyle = '#86EFAC';
+          bgCtx.beginPath(); bgCtx.arc(ff.x + 3, ff.y + 3, 14, 0, Math.PI * 2); bgCtx.fill();
+          bgCtx.globalAlpha = glow;
+          bgCtx.fillStyle = '#FEF08A';
+          bgCtx.fillRect(Math.round(ff.x), Math.round(ff.y), 6, 6);
+        });
+        if (Math.random() < 0.05) {
+          bgItems.push({kind: 'leaf', x: Math.random() * 1920, y: -12, vx: -0.6 + Math.random() * 1.2, vy: 0.9 + Math.random() * 0.6, sz: 6, col: '#4ADE80', life: 220, max: 220});
+        }
+
+      } else if (activeScene === 'craft') {
+        // WORKSHOP, PLAY & LIFE: Rotating pixel clockwork gears, warm chandelier halos & workshop dust!
+        [[348, 216], [1572, 216]].forEach(([lx, ly], idx) => {
+          bgCtx.globalAlpha = 0.14 + 0.07 * Math.sin(tSec * 6 + idx);
+          bgCtx.fillStyle = '#FFB733';
+          bgCtx.beginPath(); bgCtx.arc(lx, ly, 76, 0, Math.PI * 2); bgCtx.fill();
+        });
+        // Subtle rotating clockwork gear silhouettes in upper workshop beams
+        [[210, 170, 38, 1], [1710, 170, 38, -1]].forEach(([gx, gy, gr, dir]) => {
+          bgCtx.save();
+          bgCtx.translate(gx, gy);
+          bgCtx.rotate(tSec * 0.45 * dir);
+          bgCtx.globalAlpha = 0.28;
+          bgCtx.strokeStyle = '#D97706';
+          bgCtx.lineWidth = 8;
+          bgCtx.beginPath(); bgCtx.arc(0, 0, gr, 0, Math.PI * 2); bgCtx.stroke();
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8;
+            bgCtx.fillStyle = '#F59E0B';
+            bgCtx.fillRect(Math.cos(a) * (gr + 2) - 5, Math.sin(a) * (gr + 2) - 5, 10, 10);
+          }
+          bgCtx.restore();
+        });
+        if (Math.random() < 0.10) {
+          bgItems.push({kind: 'ember', x: 100 + Math.random() * 1720, y: 820 + Math.random() * 100, vx: (Math.random() - 0.5) * 0.5, vy: -0.6 - Math.random() * 0.7, sz: 4, col: '#FDE68A', life: 110, max: 110});
+        }
       }
-    }
-    for (let i = splashes.length - 1; i >= 0; i--) {
-      const sp = splashes[i];
-      sp.life--;
-      if (sp.life <= 0) { splashes.splice(i, 1); continue; }
-      sp.vy += 0.22;
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      bgCtx.fillStyle = dripCol;
-      bgCtx.globalAlpha = sp.life / 16;
-      bgCtx.fillRect(Math.round(sp.x), Math.round(sp.y), 4, 4);
+
+      // Render shared background items (smoke, mist, embers, falling leaves, meteors)
+      for (let i = bgItems.length - 1; i >= 0; i--) {
+        const it = bgItems[i];
+        it.life--;
+        if (it.life <= 0) { bgItems.splice(i, 1); continue; }
+        it.x += it.vx; it.y += it.vy;
+        const frac = it.life / it.max;
+        if (it.kind === 'smoke') {
+          it.sz += 0.22;
+          bgCtx.globalAlpha = Math.min(0.32, frac * 0.36);
+          bgCtx.fillStyle = '#6B5B7B';
+          bgCtx.fillRect(Math.round(it.x - it.sz / 2), Math.round(it.y - it.sz / 2), Math.round(it.sz), Math.round(it.sz * 0.78));
+        } else if (it.kind === 'mist') {
+          bgCtx.globalAlpha = Math.sin(frac * Math.PI) * 0.13;
+          bgCtx.fillStyle = '#BAE6FD';
+          bgCtx.fillRect(Math.round(it.x - it.sz / 2), Math.round(it.y), Math.round(it.sz), 18);
+        } else if (it.kind === 'leaf') {
+          it.x += Math.sin(tSec * 2.5 + i) * 0.45;
+          bgCtx.globalAlpha = Math.min(0.85, frac * 1.2);
+          bgCtx.fillStyle = it.col;
+          bgCtx.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz - 2);
+        } else {
+          bgCtx.globalAlpha = frac * 0.85;
+          bgCtx.fillStyle = it.col || '#FF9F1C';
+          bgCtx.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
+        }
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.life--;
+        if (m.life <= 0) { meteors.splice(i, 1); continue; }
+        m.x += m.vx; m.y += m.vy;
+        bgCtx.globalAlpha = m.life / m.max;
+        bgCtx.strokeStyle = m.col;
+        bgCtx.lineWidth = 4;
+        bgCtx.beginPath(); bgCtx.moveTo(m.x, m.y); bgCtx.lineTo(m.x - m.vx * 3.5, m.y - m.vy * 3.5); bgCtx.stroke();
+      }
     }
     bgCtx.globalAlpha = 1;
 
@@ -1564,6 +2040,12 @@ const ForgeFX = (() => {
   requestAnimationFrame(loop);
 
   return {
+    setScene: (sc) => {
+      if (activeScene !== sc) {
+        activeScene = sc || 'default';
+        bgItems.length = 0; drips.length = 0; splashes.length = 0; meteors.length = 0;
+      }
+    },
     setAmbient: (isVisible, heat, streak, tierIdx, color) => {
       showSmithy = isVisible;
       ambientHeat = heat || 0;
@@ -1586,7 +2068,26 @@ function shakeStage(kind) {
   el.classList.add(kind === 'heavy' ? 'shake-heavy' : 'shake-light');
 }
 
-function setBlacksmithPose(cls, quenchBlade, resetAfterMs) {
+let bgTrembleTimer = null;
+function trembleBackground(tier) {
+  if (isLowPower || !tier || tier <= 0) return;
+  const lv = clamp(Math.round(tier), 1, 5);
+  document.body.classList.remove('bg-tremble-1', 'bg-tremble-2', 'bg-tremble-3', 'bg-tremble-4', 'bg-tremble-5');
+  void document.body.offsetWidth;
+  document.body.classList.add('bg-tremble-' + lv);
+  const sm = $('smithy');
+  sm.classList.remove('recoil');
+  void sm.offsetWidth;
+  sm.classList.add('recoil');
+  clearTimeout(bgTrembleTimer);
+  bgTrembleTimer = setTimeout(() => {
+    document.body.classList.remove('bg-tremble-1', 'bg-tremble-2', 'bg-tremble-3', 'bg-tremble-4', 'bg-tremble-5');
+    sm.classList.remove('recoil');
+  }, 260);
+}
+
+let isColdHammerMode = false;
+function setBlacksmithPose(cls, quenchBlade, resetAfterMs, returnToColdAnvil = false) {
   const sm = $('smithy');
   sm.classList.remove('st-idle-tap', 'st-strike', 'st-crit', 'st-stagger', 'st-quench', 'st-pull');
   void sm.offsetWidth;
@@ -1600,12 +2101,17 @@ function setBlacksmithPose(cls, quenchBlade, resetAfterMs) {
   if (resetAfterMs) {
     smithBusyUntil = Date.now() + resetAfterMs;
     forgeStateTimer = setTimeout(() => {
-      sm.classList.remove('st-idle-tap', 'st-strike', 'st-crit', 'st-stagger', 'st-pull');
+      sm.classList.remove('st-idle-tap', 'st-strike', 'st-crit', 'st-stagger', 'st-quench', 'st-pull');
       $('smith-eye-l').setAttribute('fill', '#140c0c');
       $('smith-eye-r').setAttribute('fill', '#140c0c');
+      if (returnToColdAnvil) {
+        show('anvil-blade', true);
+        show('quench-blade', false);
+        // Cool dull iron look for cold hammering
+        $('blade-metal').setAttribute('fill', '#475569');
+        $('blade-glow').setAttribute('fill', '#64748b');
+      }
     }, resetAfterMs);
-  } else if (quenchBlade) {
-    smithBusyUntil = Date.now() + 999999; // stays quenched until next round!
   }
 }
 
@@ -1644,28 +2150,33 @@ function toggleFanAuto() {
 function handleForgeFX(fx) {
   if (!fx) return;
   if (fx.kind === 'strike') {
-    setBlacksmithPose('st-strike', false, 450);
+    isColdHammerMode = false;
+    setBlacksmithPose('st-strike', false, 420);
     ForgeFX.burstSparks(fx.heat, false);
     if (fx.heat >= 45) fanFlames(false);
     if (fx.heat >= 68) shakeStage('light');
   } else if (fx.kind === 'crit_strike' || fx.kind === 'black_flash') {
-    setBlacksmithPose('st-crit', false, 1150);
+    isColdHammerMode = false;
+    setBlacksmithPose('st-crit', false, 680);
     ForgeFX.triggerCritStrike(fx.intensity || 1, fx.label);
   } else if (fx.kind === 'quench') {
-    setBlacksmithPose('st-quench', true, 0);
-    ForgeFX.burstSteam(26);
+    isColdHammerMode = true;
+    setBlacksmithPose('st-quench', true, 620, true);
+    ForgeFX.burstSteam(24);
   } else if (fx.kind === 'stagger_quench') {
-    setBlacksmithPose('st-stagger', false, 640);
+    isColdHammerMode = true;
+    setBlacksmithPose('st-stagger', false, 520);
     ForgeFX.burstStagger();
     shakeStage('heavy');
     forgeStateTimer = setTimeout(() => {
-      setBlacksmithPose('st-quench', true, 0);
-      ForgeFX.burstSteam(26);
-    }, 620);
+      setBlacksmithPose('st-quench', true, 540, true);
+      ForgeFX.burstSteam(24);
+    }, 520);
   } else if (fx.kind === 'pull_out') {
+    isColdHammerMode = false;
     smithBusyUntil = 0;
-    setBlacksmithPose('st-pull', false, 700);
-    ForgeFX.burstSteam(10);
+    setBlacksmithPose('st-pull', false, 540);
+    ForgeFX.burstSteam(8);
   } else if (fx.kind === 'invalid') {
     const inp = $('guess');
     inp.classList.remove('bad-shake');
@@ -1765,6 +2276,43 @@ const SoundFX = (() => {
     toggle: () => { SoundFX.setMuted(!muted); },
     isMuted: () => muted,
     isHammerOn: () => hammerOn,
+    playUiHover: (() => {
+      let lastHov = 0;
+      return () => {
+        if (muted || !ctx || ctx.state !== 'running') return;
+        const nowMs = Date.now();
+        if (nowMs - lastHov < 48) return;
+        lastHov = nowMs;
+        tone(860, 0.022, 'triangle', 0.015, 0, 960);
+      };
+    })(),
+    playUiClick: (kind = 'default', toggleOn = null) => {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const run = () => {
+        if (kind === 'close') {
+          tone(430, 0.042, 'triangle', 0.052, 0, 290);
+          tone(280, 0.048, 'square', 0.022, 0.025, 220);
+        } else if (kind === 'toggle') {
+          const up = toggleOn !== false;
+          tone(up ? 520 : 620, 0.038, 'triangle', 0.055, 0, up ? 790 : 390);
+          noiseBurst(0.012, 0.020, 0, 2600);
+        } else if (kind === 'primary') {
+          tone(587.33, 0.045, 'triangle', 0.058, 0, 740);
+          tone(880.00, 0.068, 'triangle', 0.042, 0.032, 932);
+          noiseBurst(0.014, 0.022, 0, 2400);
+        } else {
+          tone(640, 0.036, 'triangle', 0.050, 0, 760);
+          noiseBurst(0.012, 0.018, 0, 2800);
+        }
+      };
+      if (c.state === 'suspended') {
+        c.resume().then(run).catch(() => {});
+      } else {
+        run();
+      }
+    },
     playFanFlames: (heat) => {
       if (muted) return;
       const c = ensureCtx();
@@ -1791,16 +2339,17 @@ const SoundFX = (() => {
       src.connect(flt); flt.connect(g); g.connect(c.destination);
       src.start(now);
     },
-    playHammerTap: (heat, isBigStrike = false) => {
+    playHammerTap: (heat, isBigStrike = false, streakTier = 0) => {
       if (muted || (!isBigStrike && !hammerOn)) return;
       const c = ensureCtx();
       if (!c || c.state !== 'running') return;
-      // Authentic, gentle hammer-hitting-anvil acoustics:
-      // Hotter words make the anvil ring cleaner, warmer, and more resonant (never harsh/loud)!
+      // Authentic hammer-hitting-anvil acoustics:
+      // Cold hammering = dry, muted cold-iron clink; hotter words & higher streaks add resonant weight!
       const h = clamp(heat || 0, 0, 100);
       const t = h / 100;
+      const st = clamp(streakTier || 0, 0, 5);
       const now = c.currentTime;
-      const master = isBigStrike ? 0.062 : 0.036;
+      const master = isBigStrike ? 0.062 : (0.032 + st * 0.006);
 
       // 1) Crisp steel-on-steel impact click (bandpass transient)
       const clickDur = 0.022;
@@ -1811,7 +2360,7 @@ const SoundFX = (() => {
       nSrc.buffer = buf;
       const bp = c.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = 2600 + t * 1500;
+      bp.frequency.value = 2400 + t * 1500 + st * 140;
       bp.Q.value = 2.4;
       const nGain = c.createGain();
       nGain.gain.setValueAtTime(master * 0.9, now);
@@ -1819,12 +2368,16 @@ const SoundFX = (() => {
       nSrc.connect(bp); bp.connect(nGain); nGain.connect(c.destination);
       nSrc.start(now);
 
-      // 2) Heavy iron thud body (subtle low-mid weight)
-      tone(175 + t * 35, 0.055, 'triangle', master * 0.55, 0, 110);
+      // 2) Heavy iron thud body (deeper & weightier as streak climbs!)
+      tone(165 + t * 30 - st * 10, 0.055 + st * 0.014, 'triangle', master * (0.55 + st * 0.14), 0, 92 - st * 6);
+      if (st >= 2 && !isBigStrike) {
+        // Subtle sub-anvil rumble punch that pairs with the faint background tremor
+        tone(82 - st * 4, 0.09 + st * 0.015, 'sine', master * (0.40 + st * 0.10), 0, 46);
+      }
 
-      // 3) Characteristic anvil metallic overtones (brighter & longer ring as forge heats up!)
-      const f0 = 640 + t * 560 + (Math.random() - 0.5) * 18;
-      const decay = 0.11 + t * 0.22; // cold: dry 110ms clink -> scorching: singing 330ms bell ring!
+      // 3) Characteristic anvil metallic overtones (cold = dry 95ms clink -> hot/streak = singing bell ring!)
+      const f0 = 600 + t * 560 + st * 35 + (Math.random() - 0.5) * 18;
+      const decay = 0.095 + t * 0.21 + st * 0.028;
       const partials = t >= 0.65
         ? [[1.0, 0.72, decay], [2.02, 0.42, decay * 0.85], [2.76, 0.26, decay * 0.7], [3.98, 0.14, decay * 0.52]]
         : (t >= 0.35
@@ -1901,28 +2454,76 @@ SoundFX.syncUI();
 // Unlock Web Audio cleanly on first pointer or key interaction so continuous hammering audio works immediately
 ['pointerdown', 'keydown'].forEach(evt => window.addEventListener(evt, () => SoundFX.unlock(), {passive: true}));
 
-/* ---------- Steady 1-Strike-Per-Second Blacksmith Hammering (IN-GAME ONLY!) ---------- */
+/* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
+(() => {
+  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .lb-ref, .corr-btn, .lbrow.clickable, #lastbox';
+  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'corr-no', 'menuquit', 'finalhome']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'catbtn', 'intro-go', 'next', 'again', 'profsave', 'corr-yes']);
+  let lastHoverEl = null;
+
+  document.addEventListener('pointerover', e => {
+    const el = e.target && e.target.closest ? e.target.closest(BTN_SEL) : null;
+    if (!el || el === lastHoverEl || el.disabled) {
+      if (!el) lastHoverEl = null;
+      return;
+    }
+    lastHoverEl = el;
+    SoundFX.playUiHover();
+  }, {passive: true});
+
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const el = e.target && e.target.closest ? e.target.closest(BTN_SEL) : null;
+    if (!el || el.disabled) return;
+    const id = el.id || '';
+    // Avoid double-chime on mute switches (setMuted handles its own sound)
+    if (id === 'mutebtn' || id === 'tog-sfx') return;
+    if (CLOSE_IDS.has(id) || el.classList.contains('k-close')) {
+      SoundFX.playUiClick('close');
+    } else if (el.classList.contains('px-toggle') || id === 'fastbtn' || el.classList.contains('tab') || el.classList.contains('ftab')) {
+      const willBeOn = el.classList.contains('px-toggle') || id === 'fastbtn' ? !el.classList.contains('on') : true;
+      SoundFX.playUiClick('toggle', willBeOn);
+    } else if (PRIMARY_IDS.has(id) || el.classList.contains('diff-card') || el.classList.contains('pu-card') || el.classList.contains('pk-btn') || el.classList.contains('arch-card')) {
+      SoundFX.playUiClick('primary');
+    } else {
+      SoundFX.playUiClick('default');
+    }
+  }, {passive: true});
+})();
+
+/* ---------- Continuous In-Game Hammering (Streaks Carry Over, Misses = Cold Hammering, Streak Tremor!) ---------- */
 (function scheduleHammerBeat() {
-  // Never hammers on the Main Menu — only starts hammering actively during gameplay!
-  const canHammer = S && S.phase === 'play'
+  const activePhases = S && (S.phase === 'play' || S.phase === 'reveal' || S.phase === 'result');
+  const canHammer = activePhases
     && !document.hidden
     && !anyModalOpen()
     && Date.now() > smithBusyUntil;
 
   if (canHammer) {
+    const failedResult = (S.phase === 'result' && !S.solved);
+    const streak = (!S.is_daily && !failedResult) ? (S.streak || 0) : 0;
+    const stTier = (streak > 0 && S.streak_tier) ? (S.streak_tier.idx || 0) : 0;
+    // Failed round => cold hammering (heat 0, tier 0); active streak carries warm resonance across rounds!
+    const effHeat = (failedResult || isColdHammerMode)
+      ? 0
+      : Math.max(currentHeat, streak > 0 ? Math.min(86, 28 + streak * 7) : 0);
+
     const sm = $('smithy');
     sm.classList.remove('st-idle-tap');
     void sm.offsetWidth;
     sm.classList.add('st-idle-tap');
     // Strike lands ~105ms into animation
     setTimeout(() => {
-      if (Date.now() > smithBusyUntil && S && S.phase === 'play') {
-        ForgeFX.burstSparks(currentHeat, true);
-        SoundFX.playHammerTap(currentHeat, false);
+      const stillActive = S && (S.phase === 'play' || S.phase === 'reveal' || S.phase === 'result');
+      if (Date.now() > smithBusyUntil && stillActive && !anyModalOpen()) {
+        ForgeFX.burstSparks(effHeat, true, stTier);
+        SoundFX.playHammerTap(effHeat, false, stTier);
+        if (stTier > 0) {
+          trembleBackground(stTier);
+        }
       }
     }, 105);
   }
-  // Fixed steady 1 strike per second (1000ms) — hotter words improve resonance & tone instead of speeding up!
   setTimeout(scheduleHammerBeat, 1000);
 })();
 
@@ -1995,7 +2596,10 @@ function applyTheme(heat) {
   const dark = mix([0, 135, 159], [159, 81, 0], s);
   document.documentElement.style.setProperty('--acc', rgb(acc));
   document.documentElement.style.setProperty('--acc-dark', rgb(dark));
-  $('bg-hot').style.opacity = s; $('vig-hot').style.opacity = s; $('vig-cold').style.opacity = 1 - s;
+  const isCatMode = S && (S.game_mode === 'pack' || S.game_mode === 'pack_unlimited') && S.pack_id;
+  $('bg-hot').style.opacity = isCatMode ? 0 : s;
+  $('vig-hot').style.opacity = isCatMode ? (s * 0.55) : s;
+  $('vig-cold').style.opacity = isCatMode ? ((1 - s) * 0.45) : (1 - s);
   themeS = s; $('timerimg').src = 'assets/' + (s > .5 ? 'timer_hot.png' : 'timer_cold.png');
   return s;
 }
@@ -2022,9 +2626,18 @@ function render() {
   show('intro-overlay', p === 'intro');
   show('pu-overlay', p === 'powerup');
 
-  $('bg-start').style.opacity = onStart ? 1 : 0; $('bg-cold').style.opacity = onStart ? 0 : 1;
-  if (onStart) $('bg-hot').style.opacity = 0;
-  $('shade').style.opacity = onStart ? .42 : 1;
+  const catId = (!onStart && (S.game_mode === 'pack' || S.game_mode === 'pack_unlimited') && S.pack_id) ? S.pack_id : '';
+  $('bg-start').style.opacity = onStart ? 1 : 0;
+  $('bg-cold').style.opacity = (onStart || catId) ? 0 : 1;
+  if (onStart || catId) $('bg-hot').style.opacity = 0;
+  if (catId) {
+    $('bg-cat').style.backgroundImage = `url(assets/bg_cat_${catId}.png)`;
+    $('bg-cat').style.opacity = 1;
+  } else {
+    $('bg-cat').style.opacity = 0;
+  }
+  ForgeFX.setScene(onStart ? 'home' : (catId || 'default'));
+  $('shade').style.opacity = onStart ? .38 : (catId ? .76 : 1);
   $('vig-cold').style.display = onStart ? 'none' : ''; $('vig-hot').style.display = onStart ? 'none' : '';
 
   isLowPower = !!S.low_power;
@@ -2062,6 +2675,7 @@ function render() {
   }
   renderMenu();
   if (lastPhase !== p) {
+    if (p === 'home' || p === 'play') isColdHammerMode = false;
     lastPhase = p;
     lastRevealSec = -1;
     lastPlayTickSec = -1;
@@ -2091,11 +2705,25 @@ function renderHome() {
     b.disabled = false;
   }
   const u = $('unl');
-  u.innerHTML = `<div class="mode-main">&gt; UNLIMITED &lt;</div><div class="mode-sub">CHOOSE DIFFICULTY · ENDLESS STREAKS &amp; POWER-UPS</div>`;
+  u.innerHTML = `<div class="mode-main">&gt; UNLIMITED &lt;</div><div class="mode-sub">DIFFICULTY MODES · STREAKS &amp; POWER-UPS</div>`;
+  const cb = $('catbtn');
+  cb.innerHTML = `<div class="mode-main">&gt; CATEGORIES &lt;</div><div class="mode-sub">6 REALMS · QUICKPLAY (7R) OR UNLIMITED</div>`;
 }
 
 function renderDifficulty() {
   const diffs = S.difficulties || [];
+  const pp = S.pending_pack;
+  const kEl = document.querySelector('#diff-overlay .pu-kicker');
+  const tEl = document.querySelector('#diff-overlay .pu-title');
+  if (pp) {
+    kEl.textContent = '⚒ CATEGORY UNLIMITED · SELECT DIFFICULTY ⚒';
+    kEl.style.color = pp.color || '#FFD700';
+    tEl.textContent = pp.name;
+  } else {
+    kEl.textContent = '⚒ SELECT FORGE DIFFICULTY ⚒';
+    kEl.style.color = '#FFD700';
+    tEl.textContent = 'UNLIMITED MODE';
+  }
   $('diff-grid').innerHTML = diffs.map((d, idx) => {
     const multStr = d.diff_mult.toFixed(2).replace(/0$/, '') + 'x';
     return `
@@ -2199,12 +2827,16 @@ function updateForgeScene(hasInput, heat, res, solved) {
   $('blade-glow').setAttribute('fill', bGlow);
   $('fire-glow').style.background = glowCss;
 
-  if (res && !solved) {
+  if (res && !solved && Date.now() < smithBusyUntil) {
     show('anvil-blade', false);
     show('quench-blade', true);
   } else {
     show('anvil-blade', true);
     show('quench-blade', false);
+    if (res && !solved) {
+      $('blade-metal').setAttribute('fill', '#475569');
+      $('blade-glow').setAttribute('fill', '#64748b');
+    }
     if (!res) $('smithy').classList.remove('st-quench');
   }
 }
@@ -2375,11 +3007,12 @@ function renderGame() {
     const cCol = rgb(cRGB);
     document.documentElement.style.setProperty('--card-col', cCol);
     document.documentElement.style.setProperty('--card-glow', shownHeat >= 50 ? rgba(cRGB, 0.45) : rgba(cRGB, 0.22));
-    $('card').style.backgroundColor = shownHeat >= 68 ? 'rgba(35,17,13,0.94)' : (shownHeat >= 45 ? 'rgba(34,23,14,0.94)' : 'rgba(22,22,32,0.94)');
+    const tint = shownHeat >= 68 ? 'rgba(54, 20, 12, 0.56)' : (shownHeat >= 45 ? 'rgba(50, 30, 14, 0.54)' : 'rgba(18, 28, 42, 0.56)');
+    document.documentElement.style.setProperty('--card-tint', tint);
   } else {
-    document.documentElement.style.setProperty('--card-col', '#726A70');
+    document.documentElement.style.setProperty('--card-col', '#8A6F68');
     document.documentElement.style.setProperty('--card-glow', 'transparent');
-    $('card').style.backgroundColor = 'rgba(26,15,17,0.92)';
+    document.documentElement.style.setProperty('--card-tint', 'rgba(22, 11, 13, 0.48)');
   }
 
   updateForgeScene(hasInput, shownHeat, res, S.solved);
@@ -2431,7 +3064,8 @@ function renderGame() {
     if (!res) swordsHtml += pixelSwordSVG('empty', true, `Round ${S.idx + 1} (Active)`);
     const solvedCnt = (S.results || []).filter(r => r.solved).length;
     const dTag = S.difficulty_short ? ` [${S.difficulty_short}${(S.diff_mult && S.diff_mult !== 1) ? ' ' + S.diff_mult.toFixed(2).replace(/0$/, '') + 'x' : ''}]` : '';
-    $('roundlabel').textContent = `ROUND ${S.idx + 1} · UNLIMITED${dTag} · ${solvedCnt} FORGED · BEST x${S.best_streak || 0}`;
+    const baseTag = S.pack_id ? (S.mode_label || 'CATEGORIES').split(' · ')[0] : 'UNLIMITED';
+    $('roundlabel').textContent = `ROUND ${S.idx + 1} · ${baseTag}${dTag} · ${solvedCnt} FORGED · BEST x${S.best_streak || 0}`;
   }
   $('segs').innerHTML = swordsHtml;
 
@@ -2722,7 +3356,7 @@ function renderFinal() {
   const f = S.final, res = S.results;
   const avg = f.rounds_played ? f.final / f.rounds_played : 0;
   applyTheme(avg >= 80 ? 80 : (avg >= 50 ? 50 : 10));
-  $('ftitle').textContent = S.game_mode === 'unlimited' ? 'UNLIMITED RUN OVER' : `${S.mode_label || 'DAILY FORGE'} RESULTS`;
+  $('ftitle').textContent = (S.game_mode === 'unlimited' || S.game_mode === 'pack_unlimited') ? `${S.pack_id ? (S.mode_label || 'CATEGORY') : 'UNLIMITED'} · RUN OVER` : `${S.mode_label || 'DAILY FORGE'} RESULTS`;
   const denom = S.is_daily ? ` / ${f.max_accuracy + f.max_bonus}` : ' PTS';
   const recBadge = f.new_record ? ' <span style="color:#FFD700">&#9733; NEW RECORD!</span>' : '';
   const totalStreakExtras = Math.round((f.streak_bonus || 0) + (f.strike_bonus || 0));
@@ -2732,7 +3366,7 @@ function renderFinal() {
   const modeLine = S.is_real_daily
     ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · RANK #${f.rank} TODAY`
     : (S.is_daily ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · ${S.mode_label || 'RUN COMPLETE'}`
-      : `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · RANK #${f.rank} ALL-TIME`);
+      : (S.game_mode === 'pack_unlimited' ? `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · ${S.mode_label || 'CATEGORY UNLIMITED'}` : `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · RANK #${f.rank} ALL-TIME`));
   $('fscore').innerHTML = `<div class="flabel">FINAL SCORE · ${esc(S.name)}</div><div class="fbig">${Math.round(f.final)}${denom}</div>`
     + `<div class="fline">ACCURACY ${Math.round(f.accuracy)} · SPEED +${Math.round(f.bonus)}<br>${streakLine}${modeLine} · TIME ${fmtT(f.time)}</div>`;
 
@@ -2751,7 +3385,7 @@ function renderFinal() {
     el.onclick = () => { SoundFX.unlock(); send('lab', {round_idx: +el.dataset.ridx}); };
   });
 
-  $('again').textContent = S.is_daily ? 'PLAY UNLIMITED >' : 'RESTART UNLIMITED >';
+  $('again').textContent = S.game_mode === 'pack' ? 'TRY THIS CATEGORY UNLIMITED >' : (S.game_mode === 'pack_unlimited' ? 'RESTART CATEGORY UNLIMITED >' : (S.is_daily ? 'PLAY UNLIMITED >' : 'RESTART UNLIMITED >'));
 }
 
 function setToggleUI(btnId, rowId, isOn) {
@@ -2766,7 +3400,7 @@ function setToggleUI(btnId, rowId, isOn) {
 function renderMenu() {
   const isHome = S.phase === 'home';
   const inRun = ['intro', 'reveal', 'play', 'result', 'powerup'].includes(S.phase);
-  const inUnl = (S.game_mode === 'unlimited') && inRun;
+  const inUnl = (S.game_mode === 'unlimited' || S.game_mode === 'pack_unlimited') && inRun;
   const hasCompletedRounds = S.results && S.results.length > 0;
 
   // 1. MENU modal dynamic items
@@ -2816,24 +3450,40 @@ function renderMenu() {
     };
   });
 
-  // 4. THEMED PACKS modal grid
+  // 4. CATEGORIES modal grid (Quickplay 7R + Unlimited per realm!)
   const packs = S.packs || [];
-  $('packsgrid').innerHTML = packs.map(pk => `
-    <button class="pack-card" data-pid="${esc(pk.id)}" style="--pk-c:${pk.color}">
-      <div>
-        <div class="pk-n">${esc(pk.name)}</div>
-        <div class="pk-d" style="margin-top:8px">${esc(pk.desc)}</div>
+  $('packsgrid').innerHTML = packs.map(pk => {
+    const qpTxt = pk.best_qp > 0 ? `QP ${Math.round(pk.best_qp)}` : 'QP —';
+    const unlTxt = pk.best_unl > 0 ? `UNL ${Math.round(pk.best_unl)}` : 'UNL —';
+    return `
+      <div class="pack-card" style="--pk-c:${pk.color}">
+        <div class="pk-art" style="background-image:url(${esc(pk.bg || ('assets/bg_cat_' + pk.id + '.png'))})"></div>
+        <div class="pk-body">
+          <div>
+            <div class="pk-n">${esc(pk.name)}</div>
+            <div class="pk-d" style="margin-top:5px">${esc(pk.desc)}</div>
+          </div>
+          <div class="pk-bests">
+            <span>${pk.cat_count} TOPICS · ${pk.word_count} WORDS</span>
+            <span style="color:${pk.best > 0 ? '#34d399' : '#A88D84'}">${qpTxt} · ${unlTxt}</span>
+          </div>
+          <div class="pk-acts">
+            <button class="pk-btn qp" data-pid="${esc(pk.id)}" data-cmode="pack">QUICKPLAY (7R)</button>
+            <button class="pk-btn unl" data-pid="${esc(pk.id)}" data-cmode="pack_unlimited">UNLIMITED &gt;</button>
+          </div>
+        </div>
       </div>
-      <div class="pk-f">
-        <span>${pk.cat_count} CATS · ${pk.word_count} WORDS</span>
-        <span style="color:${pk.best > 0 ? '#34d399' : '#00E8FF'}">${pk.best > 0 ? `BEST ${Math.round(pk.best)}` : 'PLAY &gt;'}</span>
-      </div>
-    </button>
-  `).join('');
-  $('packsgrid').querySelectorAll('.pack-card').forEach(btn => {
+    `;
+  }).join('');
+  $('packsgrid').querySelectorAll('.pk-btn').forEach(btn => {
     btn.onclick = () => {
       closeAllModals(); SoundFX.unlock();
-      send('start', {mode: 'pack', pack_id: btn.dataset.pid, name: getPlayerName()});
+      const pid = btn.dataset.pid;
+      if (btn.dataset.cmode === 'pack_unlimited') {
+        send('choose_unl', {name: getPlayerName(), pack_id: pid});
+      } else {
+        send('start', {mode: 'pack', pack_id: pid, name: getPlayerName()});
+      }
     };
   });
 
@@ -2847,7 +3497,7 @@ function renderMenu() {
     <div class="stat-box"><div class="sb-v" style="color:#FF6B81">${Math.round(st.best_daily || 0)}</div><div class="sb-k">BEST DAILY</div></div>
     <div class="stat-box"><div class="sb-v" style="color:#FFB733">${Math.round(st.best_unlimited || 0)}</div><div class="sb-k">BEST UNLIMITED</div></div>
   `;
-  $('profprog').textContent = `ARCHIVE ${st.archive_completed || 0}/14 · PACKS ${st.packs_completed || 0}/${st.total_packs || 6} · ${st.total_targets || 867} TARGET WORDS`;
+  $('profprog').textContent = `ARCHIVE ${st.archive_completed || 0}/14 · CATEGORIES ${st.packs_completed || 0}/${st.total_packs || 6} · ${st.total_targets || 867} TARGET WORDS`;
 
   renderLb();
 }
@@ -2965,6 +3615,12 @@ $('unl').onclick = () => {
   const n = $('name').value.trim();
   if (!n) { $('name').focus(); $('namelabel').textContent = 'PLEASE ENTER YOUR NAME FIRST'; $('namelabel').style.color = '#ff8a8a'; return; }
   send('choose_unl', {name: n});
+};
+$('catbtn').onclick = () => {
+  SoundFX.unlock();
+  const n = $('name').value.trim();
+  if (n) send('name', {name: n});
+  openModal('packs');
 };
 $('name').addEventListener('change', () => send('name', {name: $('name').value.trim()}));
 $('burger').onclick = () => { SoundFX.unlock(); openModal('menu'); };
