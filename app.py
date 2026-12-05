@@ -1,0 +1,2242 @@
+# ---------------------------------------------------------------------------
+# FORGUESS — Fan the Flames (a Linear Algebra word deduction game)
+#
+#   pip install -r requirements.txt
+#   Run locally:  streamlit run app.py
+#   Deploy online: see DEPLOY_GUIDE.md
+# ---------------------------------------------------------------------------
+import difflib
+import json
+import math
+import os
+import random
+import time
+from datetime import datetime, timedelta
+
+import numpy as np
+import streamlit as st
+import streamlit.components.v1 as components
+
+import forge_data
+import leaderboard_store
+import linalg_lab
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_ANVIL_ICON = os.path.join(HERE, "forge_ui", "assets", "anvil_icon.png")
+
+GAME_NAME = "FORGUESS"
+st.set_page_config(
+    page_title="Forguess — Fan the Flames",
+    page_icon=_ANVIL_ICON if os.path.exists(_ANVIL_ICON) else "⚒️",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# ===========================================================================
+# CONFIG - tune everything here
+# ===========================================================================
+CFG_VERSION = 6
+DAILY_ROUNDS = 7
+LEVEL_PLAN = [(1, 2), (2, 3), (3, 2)]
+REVEAL_SECONDS = 3.0
+REVEAL_SECONDS_FAST = 1.15
+ATTEMPTS_FIXED = 5
+DEFAULT_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 5, "hints": 4}
+DAILY_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 0, "hints": 0}
+
+# Unlimited Mode Difficulty Presets (all game systems adapt dynamically!)
+DIFFICULTIES = {
+    "easy": {
+        "id": "easy",
+        "name": "APPRENTICE",
+        "short": "EASY",
+        "desc": "Forgiving forge — extra time, more hearts, and gentle ramp.",
+        "color": "#34D399",
+        "time": 45,
+        "lives": 7,
+        "hints": 6,
+        "attempts": 6,
+        "diff_mult": 0.90,
+    },
+    "normal": {
+        "id": "normal",
+        "name": "BLACKSMITH",
+        "short": "NORMAL",
+        "desc": "Classic balanced forge with progressive difficulty ramp.",
+        "color": "#FFB733",
+        "time": 30,
+        "lives": 5,
+        "hints": 4,
+        "attempts": 5,
+        "diff_mult": 1.00,
+    },
+    "hard": {
+        "id": "hard",
+        "name": "MASTERWORK",
+        "short": "HARD",
+        "desc": "High stakes! Tight clock, fewer tries, tougher words, 1.35x score.",
+        "color": "#FF4D6D",
+        "time": 20,
+        "lives": 3,
+        "hints": 2,
+        "attempts": 4,
+        "diff_mult": 1.35,
+    },
+    "custom": {
+        "id": "custom",
+        "name": "CUSTOM FORGE",
+        "short": "CUSTOM",
+        "desc": "Uses your own Round Timer, Lives & Hints sliders from Settings.",
+        "color": "#00E8FF",
+        "time": None,
+        "lives": None,
+        "hints": None,
+        "attempts": 5,
+        "diff_mult": 1.00,
+    },
+}
+
+MAX_EXTRA_HINTS_DAILY = 1
+MAX_EXTRA_HINTS_UNLIMITED = 2
+HINT_COST = 0
+
+POWERUP_STREAK_STEP = 10
+MAX_GOLDEN_LIVES = 3
+POWERUP_BONUS_HINTS = 3
+POWERUP_BONUS_MULT = 0.25
+
+SOLVED_BASE = 92
+UNSOLVED_MAX = 65
+UNSOLVED_EXPONENT = 1.5
+TIME_BONUS_PER_ROUND = 10
+
+STREAK_TIERS = [
+    (0,  "COLD IRON", 1.00, "#8A7C78"),
+    (1,  "SPARK",     1.10, "#00E8FF"),
+    (3,  "KINDLED",   1.20, "#FFD166"),
+    (5,  "BLAZING",   1.35, "#FF8200"),
+    (8,  "INFERNO",   1.50, "#FF3B3B"),
+    (10, "WHITE HOT", 1.75, "#FFF3B0"),
+]
+
+# 6 Curated Themed Packs covering all 58 categories (867 single + multi-word targets!)
+THEMED_PACKS = [
+    {
+        "id": "world",
+        "name": "WORLD & GEOGRAPHY",
+        "desc": "Countries, cities, wonders, rivers & landforms",
+        "color": "#38BDF8",
+        "categories": {
+            "A country", "A famous city", "A famous landmark or wonder",
+            "A river, sea, or geographic region", "A natural landform",
+            "A famous place or city", "A world wonder or landmark",
+        },
+    },
+    {
+        "id": "history",
+        "name": "HISTORY, MYTH & ARTS",
+        "desc": "Legends, historical figures, eras, festivals & phrases",
+        "color": "#F59E0B",
+        "categories": {
+            "A famous historical figure", "A mythological or literary figure",
+            "A mythical or legendary being", "A historical era or movement",
+            "A holiday, festival, or event", "A literary or artistic form",
+            "A historical weapon or defense", "A genre of music or dance",
+            "History, culture, or phrase",
+        },
+    },
+    {
+        "id": "science",
+        "name": "SCIENCE, SPACE & TECH",
+        "desc": "Cosmos, sciences, computing, minerals & phenomena",
+        "color": "#A78BFA",
+        "categories": {
+            "Something in space", "Science or measurement gear",
+            "A field of study or science", "Modern technology or computing",
+            "A rock, mineral, or metal", "A unit of measurement",
+            "An abstract concept or phenomenon", "Space, science, or tech",
+        },
+    },
+    {
+        "id": "language",
+        "name": "VERBS, TRAITS & FEELINGS",
+        "desc": "Action verbs, mental verbs, adjectives & emotions",
+        "color": "#FB7185",
+        "categories": {
+            "A physical action (verb)", "A mental or creative action (verb)",
+            "A descriptive adjective", "A feeling or human emotion",
+        },
+    },
+    {
+        "id": "nature",
+        "name": "FOOD, WILDLIFE & NATURE",
+        "desc": "Animals, sea life, birds, plants, weather & famous dishes",
+        "color": "#34D399",
+        "categories": {
+            "A fruit", "A vegetable or herb", "A dessert or sweet",
+            "A drink or beverage", "A bread, pastry, or dish",
+            "A famous food or drink", "A wild creature (multi-word)",
+            "An animal on land", "A sea creature", "A bird",
+            "A reptile, amphibian, or bug", "A tree or plant",
+            "A weather event or climate",
+        },
+    },
+    {
+        "id": "craft",
+        "name": "WORKSHOP, PLAY & LIFE",
+        "desc": "Tools, instruments, sports, rides, vehicles, homes & icons",
+        "color": "#FB923C",
+        "categories": {
+            "A tool or workshop item", "A musical instrument",
+            "A piece of clothing", "A land vehicle", "A water or air vehicle",
+            "A kitchen or cooking item", "A job or role",
+            "A part of the human body", "A building or place",
+            "A room or part of a house", "A classic game or pastime",
+            "A fabric or material", "A vintage or everyday gadget",
+            "A sport", "A winter or outdoor activity",
+            "A sport, game, or ride", "An iconic object or creation",
+        },
+    },
+]
+PACK_BY_ID = {p["id"]: p for p in THEMED_PACKS}
+
+RANK_ANCHORS = [(1, 99), (10, 94), (50, 82), (250, 66), (1000, 48), (5000, 26)]
+CORE_HEAT = 88
+DESC_HEAT = 84
+DESC_SYN_HEAT = 76
+LOOSE_HEAT = 72
+PARTIAL_WORD_HEAT = 85
+SIBLING_CAP = 82
+CONTRAST_CAP = 24
+FALLBACK_VEC_HEAT = 15
+MIN_TARGETS_PER_CLUE = 4
+
+DATA_DIR = os.path.join(HERE, "data")
+PLAYER_FILE = os.path.join(HERE, "player.json")
+ALPHA = "abcdefghijklmnopqrstuvwxyz"
+STOP_WORDS = forge_data.STOP_WORDS
+
+TIERS = [
+    (0, 29, "🧊", "Ice Cold", "No heat at all"),
+    (30, 49, "❄️", "Chilly", "A faint glow"),
+    (50, 67, "🌤️", "Warm", "Starting to heat up"),
+    (68, 82, "🔥", "Piping Hot", "Keep pumping the bellows!"),
+    (83, 94, "🌋", "Scorching", "Almost ready to strike!"),
+    (95, 99, "⚒️", "Almost Forged", "One hammer blow away!"),
+    (100, 100, "🏆", "Forged!", "Perfectly forged!"),
+]
+
+
+# ===========================================================================
+# 1. LINEAR ALGEBRA ENGINE (Single & Composite Multi-Word Phrase Vectors)
+# ===========================================================================
+def dot_product(u, v) -> float:
+    return float(np.dot(u, v))
+
+
+def vector_norm(v) -> float:
+    return float(np.sqrt(dot_product(v, v)))
+
+
+def cosine_similarity(u, v) -> float:
+    d = vector_norm(u) * vector_norm(v)
+    return 0.0 if d == 0 else dot_product(u, v) / d
+
+
+def angle_degrees(cos_sim: float) -> float:
+    return float(np.degrees(np.arccos(np.clip(cos_sim, -1.0, 1.0))))
+
+
+def euclidean_distance(u, v) -> float:
+    return vector_norm(np.asarray(u) - np.asarray(v))
+
+
+def normalize_phrase(text: str) -> str:
+    """Lowercase, convert hyphens to spaces, collapse whitespace."""
+    cleaned = "".join(ch if (ch.isalpha() or ch in " -") else " " for ch in (text or "").lower())
+    return " ".join(cleaned.replace("-", " ").split())
+
+
+def content_tokens(phrase: str) -> list:
+    toks = [t for t in normalize_phrase(phrase).split() if t.isalpha()]
+    content = [t for t in toks if t not in STOP_WORDS]
+    return content if content else toks
+
+
+def phrase_vector(engine: dict, text: str):
+    """
+    Compute the L2-normalized 100D vector for a single word or multi-word phrase.
+    For multi-word phrases: v_phrase = (sum v_{w_j}) / ||sum v_{w_j}||_2.
+    Returns (unit_float64_vec, mean_hub_bias, token_indices) or (None, 0.0, []).
+    """
+    V, w2i, hb = engine["V"], engine["w2i"], engine["hub_bias"]
+    clean = normalize_phrase(text)
+    if not clean:
+        return None, 0.0, []
+    if clean in w2i:
+        i = w2i[clean]
+        return V[i].astype(np.float64), float(hb[i]), [i]
+    toks = clean.split()
+    if len(toks) > 4:
+        return None, 0.0, []
+    ctoks = content_tokens(clean)
+    if not ctoks or not all(t in w2i for t in ctoks):
+        return None, 0.0, []
+    # Also ensure any non-content tokens are valid stop words or in vocab
+    if not all((t in w2i or t in STOP_WORDS) for t in toks):
+        return None, 0.0, []
+    idxs = [w2i[t] for t in ctoks]
+    vec = np.sum([V[i].astype(np.float64) for i in idxs], axis=0)
+    nrm = float(np.linalg.norm(vec))
+    if nrm == 0:
+        return None, 0.0, []
+    return vec / nrm, float(np.mean([hb[i] for i in idxs])), idxs
+
+
+# ===========================================================================
+# 2. ADJECTIVE-AWARE SEMANTIC LOGIC & MULTI-WORD AUTO-CORRECTION
+# ===========================================================================
+SUFFIX_RULES = [
+    ("ies", "y"), ("ied", "y"), ("ier", "y"), ("iest", "y"), ("ily", "y"),
+    ("iness", "y"), ("ness", ""), ("ment", ""), ("tion", ""), ("sion", ""),
+    ("ical", ""), ("ically", ""), ("able", ""), ("ible", ""), ("less", ""),
+    ("ful", ""), ("ous", ""), ("ive", ""), ("ish", ""), ("ing", ""),
+    ("ed", ""), ("es", ""), ("er", ""), ("est", ""), ("ly", ""),
+    ("al", ""), ("ic", ""), ("en", ""), ("y", ""), ("s", ""),
+]
+
+IRREGULAR_STEMS = {
+    "icy": "ice", "fiery": "fire", "wooden": "wood", "metallic": "metal",
+    "silky": "silk", "woolly": "wool", "woolen": "wool", "stony": "stone",
+    "glassy": "glass", "golden": "gold", "silvery": "silver",
+    "spiky": "spike", "spiny": "spine", "thorny": "thorn", "prickly": "prickle",
+    "flaky": "flake", "crispy": "crisp", "crunchy": "crunch", "juicy": "juice",
+    "fruity": "fruit", "sugary": "sugar", "salty": "salt", "spicy": "spice",
+    "creamy": "cream", "buttery": "butter", "tasty": "taste", "smoky": "smoke",
+    "noisy": "noise", "cloudy": "cloud", "windy": "wind", "snowy": "snow",
+    "rainy": "rain", "stormy": "storm", "foggy": "fog", "misty": "mist",
+    "dusty": "dust", "rusty": "rust", "sandy": "sand", "muddy": "mud",
+    "grassy": "grass", "leafy": "leaf", "watery": "water", "airy": "air",
+    "wintry": "winter", "aquatic": "water", "marine": "ocean", "oceanic": "ocean",
+    "coastal": "coast", "tropical": "tropic", "polar": "arctic", "glacial": "ice",
+    "lunar": "moon", "solar": "sun", "stellar": "star", "cosmic": "space",
+    "floral": "flower", "herbal": "herb", "culinary": "kitchen", "musical": "music",
+    "magical": "magic", "mythical": "myth", "historical": "history",
+    "protective": "protect", "defensive": "defense", "explosive": "explode",
+    "venomous": "venom", "poisonous": "poison", "toxic": "poison",
+    "spotted": "spot", "striped": "stripe", "winged": "wing", "feathered": "feather",
+    "armored": "armor", "curved": "curve", "pointed": "point", "twisted": "twist",
+    "folded": "fold", "woven": "weave", "knitted": "knit", "braided": "braid",
+    "carved": "carve", "forged": "forge", "baked": "bake", "fried": "fry",
+    "boiled": "boil", "roasted": "roast", "frozen": "freeze", "melted": "melt",
+    "glowing": "glow", "burning": "burn", "spinning": "spin", "flying": "fly",
+    "swimming": "swim", "floating": "float", "drifting": "drift", "climbing": "climb",
+    "burrowing": "burrow", "nocturnal": "night", "edible": "eat",
+    "wearable": "wear", "tallest": "tall", "taller": "tall", "smallest": "small",
+    "smaller": "small", "largest": "large", "larger": "large", "fastest": "fast",
+    "faster": "fast", "heaviest": "heavy", "heavier": "heavy", "sharpest": "sharp",
+    "sharper": "sharp", "softest": "soft", "softer": "soft", "hardest": "hard",
+    "harder": "hard", "hotter": "hot", "hottest": "hot", "colder": "cold", "coldest": "cold",
+    "drier": "dry", "driest": "dry", "wetter": "wet", "wettest": "wet",
+    "brighter": "bright", "brightest": "bright", "darker": "dark", "darkest": "dark",
+    "louder": "loud", "loudest": "loud", "quieter": "quiet", "thickest": "thick",
+    "thicker": "thick", "thinner": "thin", "reddish": "red", "greenish": "green",
+    "yellowish": "yellow", "whitish": "white", "brownish": "brown",
+}
+
+TRAIT_GROUPS = {
+    "red": {"red", "crimson", "scarlet", "ruby", "reddish", "pink", "rosy", "burgundy", "maroon"},
+    "orange": {"orange", "amber", "tangerine", "peach", "coral"},
+    "yellow": {"yellow", "golden", "gold", "yellowish", "blond", "blonde"},
+    "green": {"green", "emerald", "jade", "greenish", "leafy", "olive", "verdant", "lime"},
+    "blue": {"blue", "azure", "indigo", "sapphire", "navy", "turquoise", "teal", "cyan"},
+    "purple": {"purple", "violet", "lavender", "magenta", "plum"},
+    "white": {"white", "pale", "whitish", "ivory", "snowy"},
+    "black": {"black", "ebony", "charcoal", "jet"},
+    "brown": {"brown", "brownish", "tan", "beige", "earthy", "wooden", "rusty", "chestnut", "mahogany"},
+    "gray": {"gray", "grey", "silver", "silvery", "ashy", "slate"},
+    "hot": {"hot", "warm", "fiery", "burning", "boiling", "molten", "scorching", "blazing", "steamy", "heated", "sweltering", "sizzling", "toasted", "thermal", "tropical", "sunny"},
+    "cold": {"cold", "icy", "frozen", "chilly", "frigid", "freezing", "frosty", "arctic", "polar", "glacial", "wintry", "snowy", "cool", "chilled"},
+    "sweet": {"sweet", "sugary", "honey", "syrup", "sweetened", "dessert", "candy"},
+    "sour": {"sour", "tart", "acidic", "tangy", "citrus", "zesty", "vinegar"},
+    "bitter": {"bitter", "acerbic", "astringent"},
+    "salty": {"salty", "salted", "savory", "briny", "brine"},
+    "spicy": {"spicy", "pungent", "peppery", "chili", "spiced"},
+    "edible": {"edible", "delicious", "tasty", "flavorful", "nutritious", "fresh", "raw", "cooked", "baked", "fried", "boiled", "roasted", "grilled", "crunchy", "creamy", "fruity", "ripe", "juicy"},
+    "tall": {"tall", "towering", "high", "lofty", "lanky", "elongated", "elevated", "upright"},
+    "long": {"long", "lengthy", "stretched", "extended"},
+    "huge": {"huge", "giant", "massive", "large", "big", "enormous", "colossal", "gigantic", "immense", "vast", "grand"},
+    "small": {"small", "tiny", "little", "short", "miniature", "petite", "compact", "minuscule"},
+    "narrow": {"narrow", "thin", "slim", "slender", "fine", "delicate", "skinny"},
+    "wide": {"wide", "broad", "thick", "bulky", "expansive"},
+    "heavy": {"heavy", "dense", "hefty", "weighty", "weighted"},
+    "light": {"light", "lightweight", "airy", "feathered", "buoyant"},
+    "hard": {"hard", "solid", "rigid", "stiff", "tough", "sturdy", "durable", "armored", "metallic", "iron", "steel", "stone", "rocky", "forged", "crystalline"},
+    "soft": {"soft", "fluffy", "plush", "velvet", "silky", "cozy", "fuzzy", "cushioned", "supple", "woolly", "woolen", "fleece", "padded", "tender"},
+    "gentle": {"gentle", "calm", "peaceful", "mild", "docile", "tame", "friendly", "harmless"},
+    "fierce": {"fierce", "ferocious", "predatory", "savage", "violent", "aggressive", "brutal", "deadly", "lethal", "dangerous", "venomous", "poisonous", "toxic"},
+    "sharp": {"sharp", "spiky", "prickly", "thorny", "spiny", "jagged", "barbed", "pointed", "bladed", "cutting", "piercing", "razor", "keen", "toothed"},
+    "smooth": {"smooth", "sleek", "polished", "glossy", "shiny", "satin", "blunt"},
+    "rough": {"rough", "coarse", "rugged", "bumpy", "grainy", "gritty", "crusty", "craggy"},
+    "dry": {"dry", "arid", "parched", "desert", "dusty", "barren", "sandy", "crumbly", "crisp", "crispy", "flaky"},
+    "wet": {"wet", "damp", "moist", "watery", "liquid", "fluid", "rainy", "humid", "soggy", "soaked", "slippery"},
+    "fast": {"fast", "quick", "swift", "rapid", "speedy", "nimble", "agile", "supersonic", "brisk"},
+    "slow": {"slow", "sluggish", "gradual", "patient", "stationary", "still", "motionless", "leisurely", "sedentary"},
+    "loud": {"loud", "noisy", "booming", "roaring", "thunderous", "blaring", "shrill", "resonant", "percussive", "ringing"},
+    "quiet": {"quiet", "silent", "muted", "whisper", "hushed", "tranquil", "serene"},
+    "clear": {"clear", "transparent", "translucent", "sheer", "glassy", "crystalline"},
+    "opaque": {"opaque", "murky", "cloudy", "foggy", "misty", "hazy"},
+    "bright": {"bright", "glowing", "luminous", "sparkling", "radiant", "shimmering", "vibrant", "colorful"},
+    "dark": {"dark", "dim", "shadowy", "gloomy", "nocturnal"},
+    "wild": {"wild", "untamed", "safari", "jungle", "savanna", "wilderness"},
+    "domestic": {"domestic", "tame", "farm", "indoor", "household", "home", "pet", "pastoral"},
+    "ancient": {"ancient", "old", "antique", "vintage", "historical", "medieval", "classic", "traditional", "prehistoric", "archaic", "retro", "aged", "ancestral"},
+    "modern": {"modern", "new", "digital", "electric", "electronic", "contemporary", "futuristic", "automated", "wireless"},
+    "protective": {"protective", "safe", "safety", "shielded", "armored", "defensive", "secure", "bulletproof", "waterproof"},
+    "flying": {"flying", "aerial", "winged", "airborne", "soaring", "gliding", "hovering", "feathered"},
+    "aquatic": {"aquatic", "marine", "oceanic", "underwater", "swimming", "floating", "coastal", "tidal", "freshwater", "nautical"},
+    "terrestrial": {"terrestrial", "land", "ground", "forest", "woods", "mountain", "savanna", "farm", "pasture", "prairie", "underground"},
+    "space": {"space", "cosmic", "celestial", "planetary", "lunar", "solar", "stellar", "orbital", "galactic", "astronomical", "interstellar"},
+    "musical": {"musical", "melodic", "rhythmic", "harmonic", "acoustic", "orchestral", "classical", "operatic", "jazzy", "lyrical", "vocal"},
+    "wearable": {"wearable", "worn", "tailored", "knitted", "woven", "fitted", "fashionable", "stylish", "formal", "casual"},
+    "patterned": {"spotted", "striped", "checkered", "plaid", "speckled", "patterned", "mottled", "multicolored", "decorative", "ornate"},
+    "curved": {"curved", "round", "circular", "oval", "ringed", "spiral", "twisted", "arched", "crescent", "domed", "coiled", "bent", "cylindrical"},
+    "flat": {"flat", "straight", "level", "horizontal", "square", "rectangular", "planar"},
+    "magical": {"magical", "mythical", "mythic", "legendary", "fantasy", "mystical", "supernatural", "enchanted", "immortal"},
+    "scientific": {"scientific", "optical", "chemical", "biological", "medical", "surgical", "magnetic", "accurate", "measuring", "analytical"},
+}
+
+CONTRAST_AXES = [
+    ("hot", "cold"),
+    ("sweet", "sour"), ("sweet", "bitter"), ("sweet", "salty"), ("sweet", "spicy"),
+    ("tall", "small"), ("huge", "small"), ("long", "small"),
+    ("narrow", "wide"),
+    ("heavy", "light"),
+    ("hard", "soft"),
+    ("gentle", "fierce"),
+    ("sharp", "soft"), ("sharp", "smooth"),
+    ("smooth", "rough"),
+    ("dry", "wet"), ("dry", "aquatic"),
+    ("fast", "slow"),
+    ("loud", "quiet"),
+    ("clear", "opaque"),
+    ("bright", "dark"),
+    ("wild", "domestic"),
+    ("ancient", "modern"),
+    ("terrestrial", "aquatic"), ("terrestrial", "space"), ("aquatic", "space"),
+    ("red", "blue"), ("red", "green"), ("red", "yellow"), ("red", "purple"), ("red", "black"), ("red", "white"),
+    ("blue", "orange"), ("blue", "yellow"), ("blue", "green"), ("blue", "brown"),
+    ("green", "purple"), ("green", "orange"), ("green", "white"), ("green", "black"),
+    ("yellow", "purple"), ("yellow", "black"), ("yellow", "brown"),
+    ("white", "black"),
+]
+
+FOOD_CATEGORIES = {
+    "A fruit", "A vegetable or herb", "A dessert or sweet",
+    "A drink or beverage", "A bread, pastry, or dish", "A famous food or drink",
+}
+TASTE_GROUPS = {"sweet", "sour", "bitter", "salty", "spicy", "edible"}
+
+
+def word_forms(w: str) -> set:
+    forms = {w, w + "s", w + "es"}
+    if w.endswith("y"):
+        forms.add(w[:-1] + "ies")
+    if w.endswith("ies"):
+        forms.add(w[:-3] + "y")
+    if w.endswith("es"):
+        forms.add(w[:-2])
+    if w.endswith("s"):
+        forms.add(w[:-1])
+    return forms
+
+
+def same_word(a: str, b: str) -> bool:
+    """True if single- or multi-word phrases represent the same word/phrase (handles plurals & spacing)."""
+    na, nb = normalize_phrase(a), normalize_phrase(b)
+    if not na or not nb:
+        return False
+    if na == nb or na.replace(" ", "") == nb.replace(" ", ""):
+        return True
+    ta, tb = na.split(), nb.split()
+    if len(ta) == 1 and len(tb) == 1:
+        return tb[0] in word_forms(ta[0]) or ta[0] in word_forms(tb[0])
+    if len(ta) == len(tb):
+        return ta[:-1] == tb[:-1] and (tb[-1] in word_forms(ta[-1]) or ta[-1] in word_forms(tb[-1]))
+    # Compare space-collapsed pluralized forms too (e.g., "hotdogs" vs "hot dog")
+    ca, cb = "".join(ta), "".join(tb)
+    return cb in word_forms(ca) or ca in word_forms(cb)
+
+
+def word_stems(w: str) -> set:
+    stems = set()
+    for tok in normalize_phrase(w).split():
+        stems.add(tok)
+        if tok in IRREGULAR_STEMS:
+            stems.add(IRREGULAR_STEMS[tok])
+        for suf, rep in SUFFIX_RULES:
+            if len(tok) > len(suf) + 2 and tok.endswith(suf):
+                base = tok[:-len(suf)] + rep
+                stems.add(base)
+                if len(base) >= 3 and base[-1] == base[-2] and base[-1] not in "lsz":
+                    stems.add(base[:-1])
+                if suf in ("ed", "ing", "er", "est", "y") and not base.endswith("e"):
+                    stems.add(base + "e")
+    return stems
+
+
+def _edits1(w: str) -> set:
+    splits = [(w[:i], w[i:]) for i in range(len(w) + 1)]
+    deletes = [L + R[1:] for L, R in splits if R]
+    transposes = [L + R[1] + R[0] + R[2:] for L, R in splits if len(R) > 1]
+    replaces = [L + c + R[1:] for L, R in splits if R for c in ALPHA]
+    inserts = [L + c + R for L, R in splits for c in ALPHA]
+    return set(deletes + transposes + replaces + inserts)
+
+
+def autocorrect_token(word: str, engine: dict):
+    w2i = engine["w2i"]
+    if len(word) < 3 or not word.isalpha() or word in w2i or word in STOP_WORDS:
+        return None
+    cands1 = [w for w in _edits1(word) if w in w2i]
+    if cands1:
+        cands1.sort(key=lambda w: w2i[w])
+        if len(word) <= 3 and len(cands1) > 2:
+            trans = {word[:i] + word[i + 1] + word[i] + word[i + 2:] for i in range(len(word) - 1)}
+            tc = [w for w in cands1 if w in trans]
+            return tc[0] if tc else None
+        return cands1[0]
+    if len(word) >= 5:
+        pool = [w for w in engine["by_first"].get(word[0], []) if abs(len(w) - len(word)) <= 2]
+        matches = difflib.get_close_matches(word, pool, n=3, cutoff=0.82)
+        if matches:
+            matches.sort(key=lambda w: (-difflib.SequenceMatcher(None, word, w).ratio(), w2i[w]))
+            return matches[0]
+    return None
+
+
+def autocorrect_phrase(phrase: str, engine: dict, target: str = ""):
+    """Autocorrect single or multi-word guesses (returns corrected phrase or None)."""
+    clean = normalize_phrase(phrase)
+    if not clean:
+        return None
+    # Check close match against target phrase first (e.g. "eifel tower" or "icecream")
+    if target:
+        nt = normalize_phrase(target)
+        if same_word(clean, nt):
+            return None
+        if len(clean) >= 4 and difflib.SequenceMatcher(None, clean.replace(" ", ""), nt.replace(" ", "")).ratio() >= 0.86:
+            return nt
+    toks = clean.split()
+    if len(toks) > 4:
+        return None
+    changed = False
+    out = []
+    for tok in toks:
+        if tok in engine["w2i"] or tok in STOP_WORDS:
+            out.append(tok)
+        else:
+            fix = autocorrect_token(tok, engine)
+            if not fix:
+                return None
+            out.append(fix)
+            changed = True
+    if not changed:
+        return None
+    cand = " ".join(out)
+    v, _, _ = phrase_vector(engine, cand)
+    return cand if v is not None else None
+
+
+STEM_TO_GROUPS = {}
+for _grp, _members in TRAIT_GROUPS.items():
+    for _m in _members:
+        for _st in word_stems(_m):
+            STEM_TO_GROUPS.setdefault(_st, set()).add(_grp)
+
+OPPOSITE_GROUPS = {}
+for _a, _b in CONTRAST_AXES:
+    OPPOSITE_GROUPS.setdefault(_a, set()).add(_b)
+    OPPOSITE_GROUPS.setdefault(_b, set()).add(_a)
+
+
+def groups_of(word: str) -> set:
+    out = set()
+    for st_w in word_stems(word):
+        out |= STEM_TO_GROUPS.get(st_w, set())
+    return out
+
+
+def rank_of(sorted_ascending: np.ndarray, value: float) -> int:
+    return int(1 + len(sorted_ascending) - np.searchsorted(sorted_ascending, value, side="right"))
+
+
+def rank_to_heat(rank: int, n_vocab: int) -> float:
+    anchors = [(r, h) for r, h in RANK_ANCHORS if r < n_vocab] + [(max(n_vocab, 2), 0)]
+    xs = [math.log(r) for r, _ in anchors]
+    ys = [h for _, h in anchors]
+    return float(np.interp(math.log(max(rank, 1)), xs, ys))
+
+
+def tier_index(heat: int) -> int:
+    for i, (lo, hi, *_r) in enumerate(TIERS):
+        if lo <= heat <= hi:
+            return i
+    return 0
+
+
+def attempt_eval_info(attempts_used: int, attempts_max: int) -> tuple:
+    """Scale attempt strike bonuses dynamically for 4, 5, or 6 attempts!"""
+    if attempts_used <= 1:
+        return ("ONE-SHOT FORGE!", 20.0, "high1")
+    if attempts_used == 2:
+        return ("RAZOR SHARP!", 12.0, "high2")
+    if attempts_used >= attempts_max:
+        return ("CLOSE CALL!", 0.0, "close")
+    return ("SOLID STRIKE", 5.0, "good")
+
+
+def streak_tier_info(streak: int, bonus_mult: float = 0.0) -> dict:
+    if streak <= 0:
+        return {
+            "idx": 0, "name": STREAK_TIERS[0][1], "base_mult": 1.0, "bonus_mult": 0.0,
+            "mult": 1.0, "color": STREAK_TIERS[0][3], "next_at": STREAK_TIERS[1][0], "is_high": False,
+        }
+    t_idx = 0
+    for i, (min_s, *_r) in enumerate(STREAK_TIERS):
+        if streak >= min_s:
+            t_idx = i
+    min_s, name, base_mult, color = STREAK_TIERS[t_idx]
+    nxt = STREAK_TIERS[t_idx + 1][0] if t_idx < len(STREAK_TIERS) - 1 else min_s
+    eff_mult = round(base_mult + bonus_mult, 2)
+    return {
+        "idx": t_idx,
+        "name": name,
+        "base_mult": base_mult,
+        "bonus_mult": round(bonus_mult, 2),
+        "mult": eff_mult,
+        "color": color,
+        "next_at": nxt,
+        "is_high": t_idx >= 3,
+    }
+
+
+def plain_tip(relation: str, vec_heat: float) -> str:
+    if relation == "partial":
+        return "Part of the exact phrase!"
+    if relation == "core":
+        return "Strongly tied to the target"
+    if relation == "desc":
+        return "Directly describes the target"
+    if relation == "desc_syn":
+        return "Describes a key trait of the target"
+    if relation == "loose":
+        return "Connected to the target"
+    if relation == "contrast":
+        return "Opposite or mismatched trait"
+    if relation == "sibling":
+        return "Same category, different word"
+    if vec_heat >= 62:
+        return "Very close in meaning"
+    if vec_heat >= 38:
+        return "A faint connection"
+    return "No real connection"
+
+
+# ===========================================================================
+# 3. DATA LOADING (cached), CSLS hubness, corpus SVD & 5-layer scoring
+# ===========================================================================
+@st.cache_resource(show_spinner="Loading word vectors...")
+def load_engine() -> dict:
+    vec_p, words_p, meta_p = (os.path.join(DATA_DIR, n) for n in ("vectors.npy", "words.txt", "meta.json"))
+    status = "fallback"
+    meta_doc = {}
+    if all(os.path.exists(p) for p in (vec_p, words_p, meta_p)):
+        try:
+            with open(meta_p, encoding="utf-8") as f:
+                meta_doc = json.load(f)
+                status = "glove" if meta_doc.get("signature") == forge_data.data_signature() else "stale"
+        except (OSError, ValueError):
+            status = "stale"
+    if status == "glove":
+        V = np.load(vec_p).astype(np.float32)
+        with open(words_p, encoding="utf-8") as f:
+            words = f.read().split("\n")
+        if len(words) != len(V):
+            raise ValueError("data/words.txt and data/vectors.npy do not match. Run setup_data.py again.")
+    else:
+        targets = [t for c in forge_data.CLUES for t in c["targets"]]
+        words = sorted(forge_data.required_words())
+        idx = {w: i for i, w in enumerate(words)}
+        V = np.zeros((len(words), len(targets)), dtype=np.float32)
+        for j, (c, t) in enumerate([(c, t) for c in forge_data.CLUES for t in c["targets"]]):
+            info = c["targets"][t]
+            toks = list(content_tokens(t))
+            for grp in (info["desc"], info["core"], info["loose"]):
+                for w in grp:
+                    toks.extend(content_tokens(w))
+            for tok in toks:
+                if tok in idx:
+                    V[idx[tok], j] = 1.0
+        nrms = np.linalg.norm(V, axis=1, keepdims=True)
+        V = V / np.where(nrms == 0, 1.0, nrms)
+
+    w2i = {w: i for i, w in enumerate(words)}
+    by_first = {}
+    for w in words:
+        if w:
+            by_first.setdefault(w[0], []).append(w)
+
+    def _target_ok(t_str: str) -> bool:
+        ct = content_tokens(t_str)
+        return bool(ct) and all(tok in w2i for tok in ct)
+
+    clues = []
+    for c in forge_data.CLUES:
+        present = [t for t in c["targets"] if _target_ok(t)]
+        if len(present) >= MIN_TARGETS_PER_CLUE:
+            clues.append({
+                "category": c["category"],
+                "level": c["level"],
+                "targets": present,
+                "rel": {t: c["targets"][t] for t in present},
+            })
+
+    hub_bias = np.zeros(len(words), dtype=np.float64)
+    corpus_svd = None
+    if status == "glove":
+        t_vecs = []
+        for c in clues:
+            for t in c["targets"]:
+                ct = content_tokens(t)
+                if len(ct) == 1:
+                    t_vecs.append(V[w2i[ct[0]]])
+                else:
+                    mv = np.sum([V[w2i[tok]] for tok in ct], axis=0)
+                    nm = float(np.linalg.norm(mv))
+                    if nm > 0:
+                        t_vecs.append((mv / nm).astype(np.float32))
+        if len(t_vecs) >= 25:
+            T_mat = np.vstack(t_vecs).astype(np.float32)
+            sim_all = (V @ T_mat.T).astype(np.float32)
+            k = min(20, sim_all.shape[1])
+            part = np.partition(sim_all, -k, axis=1)[:, -k:]
+            hub_bias = part.mean(axis=1).astype(np.float64)
+        if meta_doc.get("post_svd_top5") and meta_doc.get("post_var_top5"):
+            corpus_svd = {
+                "post_svd_top5": meta_doc["post_svd_top5"],
+                "post_var_top5": meta_doc["post_var_top5"],
+                "pre_svd_top5": meta_doc.get("pre_svd_top5"),
+            }
+        else:
+            V64 = V.astype(np.float64)
+            eig = np.maximum(np.linalg.eigvalsh(V64.T @ V64)[::-1], 0.0)
+            sv = np.sqrt(eig)
+            tot = float(np.sum(eig)) or 1.0
+            corpus_svd = {
+                "post_svd_top5": [round(float(x), 4) for x in sv[:5]],
+                "post_var_top5": [round(float(x / tot * 100.0), 2) for x in eig[:5]],
+                "pre_svd_top5": None,
+            }
+
+    missing = sorted(w for w in forge_data.required_words() if w not in w2i)
+    return {
+        "words": words, "w2i": w2i, "by_first": by_first, "V": V,
+        "hub_bias": hub_bias, "corpus_svd": corpus_svd,
+        "status": status, "clues": clues, "missing": missing,
+    }
+
+
+def make_daily_plan(engine: dict, rng: random.Random) -> list:
+    clues = engine["clues"]
+    used, plan = set(), []
+    for level, count in LEVEL_PLAN:
+        pool = [i for i, c in enumerate(clues) if c["level"] == level and i not in used]
+        for ci in rng.sample(pool, min(count, len(pool))):
+            used.add(ci)
+            plan.append(ci)
+    rest = [i for i in range(len(clues)) if i not in used]
+    while len(plan) < DAILY_ROUNDS and rest:
+        ci = rest.pop(rng.randrange(len(rest)))
+        plan.append(ci)
+    return [(ci, rng.choice(clues[ci]["targets"])) for ci in plan[:DAILY_ROUNDS]]
+
+
+def make_pack_plan(engine: dict, pack_id: str, rng: random.Random) -> list:
+    pack = PACK_BY_ID.get(pack_id)
+    if not pack:
+        return make_daily_plan(engine, rng)
+    clues = engine["clues"]
+    allowed_cis = [i for i, c in enumerate(clues) if c["category"] in pack["categories"]]
+    if not allowed_cis:
+        return make_daily_plan(engine, rng)
+    plan = []
+    used_targets = set()
+    order = list(allowed_cis)
+    rng.shuffle(order)
+    while len(plan) < DAILY_ROUNDS:
+        for ci in order:
+            if len(plan) >= DAILY_ROUNDS:
+                break
+            t_pool = [t for t in clues[ci]["targets"] if t not in used_targets]
+            if t_pool:
+                t = rng.choice(t_pool)
+                used_targets.add(t)
+                plan.append((ci, t))
+        rng.shuffle(order)
+        if not any(t not in used_targets for ci in allowed_cis for t in clues[ci]["targets"]):
+            break
+    return plan[:DAILY_ROUNDS]
+
+
+def pick_endless_round(engine: dict, seen_targets: set, recent_cats: list, round_idx: int, difficulty: str = "normal") -> tuple:
+    clues = engine["clues"]
+    if difficulty == "easy":
+        pref_levels = {1} if round_idx < 4 else ({1, 2} if round_idx < 8 else {1, 2, 3})
+    elif difficulty == "hard":
+        pref_levels = {2} if round_idx < 2 else {2, 3}
+    else:
+        pref_levels = {1} if round_idx < 2 else ({1, 2} if round_idx < 5 else {1, 2, 3})
+
+    candidates = []
+    for ci, c in enumerate(clues):
+        if c["level"] not in pref_levels or ci in recent_cats[-3:]:
+            continue
+        for t in c["targets"]:
+            if t not in seen_targets:
+                candidates.append((ci, t))
+
+    if not candidates:
+        for ci, c in enumerate(clues):
+            for t in c["targets"]:
+                if t not in seen_targets:
+                    candidates.append((ci, t))
+
+    if not candidates:
+        seen_targets.clear()
+        for ci, c in enumerate(clues):
+            for t in c["targets"]:
+                candidates.append((ci, t))
+
+    return random.choice(candidates)
+
+
+def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
+    V, w2i = engine["V"], engine["w2i"]
+    cat_entry = engine["clues"][clue_idx]
+    info = cat_entry["rel"][target]
+    desc = info.get("desc", [])
+    core = info["core"]
+    loose = info["loose"]
+    siblings = {t for t in cat_entry["targets"] if t != target}
+
+    v_t, _, t_idxs = phrase_vector(engine, target)
+    t_tokens = content_tokens(target)
+    t_groups = set()
+    for w in desc:
+        t_groups |= groups_of(w)
+    is_food = cat_entry["category"] in FOOD_CATEGORIES or "edible" in t_groups
+
+    opposing = set()
+    for tg in t_groups:
+        opposing |= OPPOSITE_GROUPS.get(tg, set())
+    opposing -= t_groups
+
+    ctx = {
+        "category": cat_entry["category"],
+        "clue": info.get("clue", ""),
+        "target": target,
+        "ti": t_idxs[0] if len(t_idxs) == 1 else -1,
+        "v_t": v_t,
+        "t_tokens": t_tokens,
+        "word_count": len(target.split()),
+        "desc": desc,
+        "core": core,
+        "loose": loose,
+        "siblings": siblings,
+        "t_groups": t_groups,
+        "opposing": opposing,
+        "is_food": is_food,
+    }
+    if engine["status"] == "glove" and v_t is not None:
+        v_c = 0.72 * v_t.astype(np.float64)
+        core_vecs = [V[w2i[w]] for w in core if w in w2i]
+        desc_vecs = [V[w2i[w]] for w in desc if w in w2i]
+        if core_vecs:
+            mc = np.mean(core_vecs, axis=0)
+            v_c += 0.16 * (mc / (np.linalg.norm(mc) + 1e-9))
+        if desc_vecs:
+            md = np.mean(desc_vecs, axis=0)
+            v_c += 0.12 * (md / (np.linalg.norm(md) + 1e-9))
+        v_c = v_c / (np.linalg.norm(v_c) + 1e-9)
+
+        raw_sims = (V @ v_c).astype(np.float64)
+        adj_sims = raw_sims - 0.35 * engine["hub_bias"]
+        if len(t_idxs) == 1:
+            adj_sims[t_idxs[0]] = -np.inf
+        ctx.update(v_c=v_c, raw_sims=raw_sims, adj_sims=adj_sims, sorted_adj=np.sort(adj_sims))
+    return ctx
+
+
+def score_guess(engine: dict, ctx: dict, word: str) -> dict:
+    """5-layer adjective-aware semantic heat engine supporting single & multi-word phrases."""
+    u, g_hb, _ = phrase_vector(engine, word)
+    v = ctx["v_t"]
+    cos = cosine_similarity(u, v)
+    out = {
+        "word": word, "dot": dot_product(u, v), "nu": vector_norm(u), "nv": vector_norm(v),
+        "cos": cos, "angle": angle_degrees(cos), "dist": euclidean_distance(u, v), "rank_t": None,
+    }
+
+    if engine["status"] == "glove":
+        raw_c = float(np.dot(u, ctx["v_c"]))
+        adj_c = raw_c - 0.35 * g_hb
+        rank_t = rank_of(ctx["sorted_adj"], adj_c)
+        out["rank_t"] = rank_t
+        r_heat = rank_to_heat(rank_t, len(engine["V"]))
+        cos_heat = float(np.interp(raw_c, [-0.10, 0.10, 0.25, 0.42, 0.62, 0.80], [0, 18, 42, 68, 88, 99]))
+        vec_heat = 0.65 * r_heat + 0.35 * cos_heat
+    else:
+        vec_heat = FALLBACK_VEC_HEAT
+
+    g_stems = word_stems(word)
+    g_tokens = content_tokens(word)
+    t_tokens = ctx.get("t_tokens", content_tokens(ctx["target"]))
+
+    # Reward guessing one of the exact words inside a multi-word target!
+    partial_match = (len(t_tokens) >= 2) and any(any(same_word(gt, tt) for tt in t_tokens) for gt in g_tokens)
+    desc_match = any(g_stems & word_stems(d) for d in ctx["desc"])
+    core_match = any(g_stems & word_stems(c) for c in ctx["core"])
+    loose_match = any(g_stems & word_stems(l) for l in ctx["loose"])
+
+    g_groups = groups_of(word)
+    shared_trait = bool(g_groups & ctx["t_groups"])
+    is_contrast = bool(g_groups & ctx["opposing"]) and not shared_trait and not desc_match and not core_match and not partial_match
+    if not ctx["is_food"] and (g_groups & TASTE_GROUPS) and not desc_match and not core_match and not loose_match and not shared_trait and not partial_match:
+        is_contrast = True
+
+    is_sibling = any(same_word(word, s) for s in ctx["siblings"])
+
+    heat = vec_heat
+    rel = None
+    if partial_match:
+        heat = max(heat, float(PARTIAL_WORD_HEAT))
+        rel = "partial"
+    if core_match:
+        heat = max(heat, CORE_HEAT)
+        rel = rel or "core"
+    if desc_match:
+        bonus = max(0.0, min(8.0, (vec_heat - 45.0) * 0.18))
+        heat = max(heat, DESC_HEAT + bonus)
+        rel = rel or "desc"
+    elif shared_trait and not is_contrast:
+        bonus = max(0.0, min(6.0, (vec_heat - 40.0) * 0.14))
+        heat = max(heat, DESC_SYN_HEAT + bonus)
+        rel = rel or "desc_syn"
+    elif loose_match and not is_contrast:
+        heat = max(heat, LOOSE_HEAT)
+        rel = rel or "loose"
+
+    if is_contrast:
+        heat = min(heat * 0.32, float(CONTRAST_CAP))
+        rel = "contrast"
+    elif is_sibling and not core_match and not desc_match and not partial_match:
+        if heat > SIBLING_CAP:
+            heat = float(SIBLING_CAP)
+            rel = "sibling"
+
+    out.update(relation=rel, heat=int(min(99, max(0, round(heat)))), tip=plain_tip(rel, vec_heat))
+    out["tier"] = tier_index(out["heat"])
+    return out
+
+
+def hint_options(ctx: dict, tried: list, engine: dict) -> list:
+    t = ctx["target"]
+    parts = t.split()
+    opts = []
+    cands = [w for w in ctx["core"] if w in engine["w2i"] and not any(same_word(w, x) for x in tried)]
+    if cands:
+        opts.append(f"Linked to: {cands[0]}")
+    if len(parts) > 1:
+        lens = ", ".join(str(len(p)) for p in parts)
+        opts.append(f"Starts with “{t[0].upper()}” · {len(parts)} words ({lens} letters)")
+        opts.append(f"2nd word starts with “{parts[1][0].upper()}” · ends with “{t[-1].upper()}”")
+    else:
+        opts.append(f"Starts with “{t[0].upper()}” · {len(t)} letters")
+        opts.append(f"Ends with “{t[-1].upper()}”")
+    return opts
+
+
+def next_unused_hint(ctx: dict, r: dict, engine: dict):
+    already = {h["text"] for h in r["hints"]}
+    opts = hint_options(ctx, [x["word"] for x in r["guesses"]], engine)
+    for opt in opts:
+        if opt not in already:
+            return opt
+    return None
+
+
+# ===========================================================================
+# 4. SCORING, BROWSER-ISOLATED PLAYER PROFILE & GLOBAL SHARED LEADERBOARD
+# ===========================================================================
+def round_points(solved: bool, attempts_max: int, used: int, best_heat: int, paid_hints: int = 0) -> float:
+    if solved:
+        base = 100.0 if attempts_max <= 1 else SOLVED_BASE + (100 - SOLVED_BASE) * (attempts_max - used) / (attempts_max - 1)
+    else:
+        base = UNSOLVED_MAX * (min(best_heat, 99) / 99) ** UNSOLVED_EXPONENT
+    return max(0.0, base - HINT_COST * paid_hints)
+
+
+def round_speed_bonus(solved: bool, elapsed: float, round_timer: int) -> float:
+    if not solved or round_timer <= 0:
+        return 0.0
+    return TIME_BONUS_PER_ROUND * max(0.0, 1.0 - elapsed / float(round_timer))
+
+
+def fmt_time(sec: float) -> str:
+    sec = int(round(sec))
+    return f"{sec // 60}:{sec % 60:02d}"
+
+
+def today() -> str:
+    return datetime.now().strftime("%Y-%m-%d")
+
+
+def archive_dates(days: int = 14) -> list:
+    now = datetime.now()
+    out = []
+    for offset_d in range(1, days + 1):
+        dt = now - timedelta(days=offset_d)
+        out.append({
+            "date": dt.strftime("%Y-%m-%d"),
+            "label": dt.strftime("%b %d").upper(),
+            "dow": dt.strftime("%a").upper(),
+        })
+    return out
+
+
+def _read_json(path: str, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError, TypeError):
+        return default
+
+
+def _write_json(path: str, data) -> None:
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+    except OSError:
+        pass
+
+
+def load_player() -> dict:
+    # In Cloud/Global mode, each browser owns its own profile in localStorage (never shared disk!)
+    if leaderboard_store.is_cloud_enabled():
+        return {}
+    p = _read_json(PLAYER_FILE, {})
+    return p if isinstance(p, dict) else {}
+
+
+def load_scores() -> list:
+    return leaderboard_store.load_scores()
+
+
+def sort_scores(scores: list) -> list:
+    return sorted(scores, key=lambda d: (-float(d["score"]), float(d["time"])))
+
+
+def board(mode: str, day: str = "") -> list:
+    return [d for d in load_scores()
+            if d.get("mode", "free") == mode and (mode != "daily" or d.get("day") == day)]
+
+
+def save_score(entry: dict) -> None:
+    leaderboard_store.save_score(entry)
+
+
+def rank_for(score: float, total_time: float, mode: str, day: str) -> int:
+    better = sum(1 for d in board(mode, day) if (-float(d["score"]), float(d["time"])) < (-score, total_time))
+    return better + 1
+
+
+def record_longest_streak(player: dict) -> dict:
+    best = int(player.get("longest_streak", 0) or 0)
+    tier = str(player.get("longest_streak_tier", "COLD IRON") or "COLD IRON")
+    holder = str(player.get("longest_streak_holder", player.get("name", "")) or "")
+    for d in load_scores():
+        s = int(d.get("best_streak", 0) or 0)
+        if s > best:
+            best = s
+            tier = str(d.get("best_streak_tier", tier) or tier)
+            holder = str(d.get("name", holder) or holder)
+    return {"streak": best, "tier": tier, "holder": holder}
+
+
+def ensure_stats(player: dict) -> dict:
+    st_d = player.get("stats")
+    if not isinstance(st_d, dict):
+        st_d = {}
+    for k in ("games_played", "rounds_played", "words_forged", "one_shots"):
+        st_d.setdefault(k, 0)
+    for k in ("best_daily", "best_unlimited"):
+        st_d.setdefault(k, 0.0)
+    player["stats"] = st_d
+    return st_d
+
+
+# ===========================================================================
+# >>> UI BELOW
+# ===========================================================================
+engine = load_engine()
+ss = st.session_state
+
+if "player" not in ss:
+    ss.player = load_player()
+    cfg = ss.player.get("cfg", {}) if isinstance(ss.player.get("cfg"), dict) else {}
+    saved_ver = int(ss.player.get("cfg_ver", 0) or 0)
+    default_hints = DEFAULT_CFG["hints"] if saved_ver < CFG_VERSION else int(cfg.get("hints", DEFAULT_CFG["hints"]))
+    ss.cfg = {
+        "time": int(cfg.get("time", DEFAULT_CFG["time"])),
+        "attempts": ATTEMPTS_FIXED,
+        "lives": int(min(10, max(1, cfg.get("lives", DEFAULT_CFG["lives"])))),
+        "hints": int(min(20, max(0, default_hints))),
+    }
+    ensure_stats(ss.player)
+    if saved_ver < CFG_VERSION and not leaderboard_store.is_cloud_enabled():
+        ss.player["cfg_ver"] = CFG_VERSION
+        ss.player["cfg"] = dict(ss.cfg)
+        _write_json(PLAYER_FILE, ss.player)
+
+for key, default in {
+    "phase": "home", "settings": None, "game": None, "round": None, "ctx": None,
+    "flash": None, "flash_id": 0, "reveal_ts": 0.0, "reveal_dur": REVEAL_SECONDS,
+    "show_math": False, "last_event": (0, 0),
+    "lab_return": "home", "lab_entered_ts": 0.0, "lab_selected_round": None,
+    "sfx_event": None, "sfx_id": 0,
+    "fx_event": None, "fx_id": 0,
+    "pending_correction": None, "corr_id": 0,
+    "last_rejected": None, "rej_id": 0,
+    "pending_unl_name": "", "profile_synced": False, "player_rev": 0,
+}.items():
+    ss.setdefault(key, default)
+
+forge_ui = components.declare_component("forge_ui", path=os.path.join(HERE, "forge_ui"))
+
+FULLSCREEN_CSS = """
+<style>
+header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stSidebar"],
+[data-testid="collapsedControl"], footer, #MainMenu {display:none !important;}
+.stApp {background:#000;}
+.block-container {padding:0 !important; max-width:100% !important;}
+iframe[title*="forge_ui"], iframe[src*="forge_ui"] {position:fixed !important; top:0; left:0; width:100vw !important; height:100vh !important;
+  border:0 !important; z-index:99999;}
+</style>
+"""
+
+
+def trigger_sfx(kind: str, heat: int = 0, intensity: int = 1) -> None:
+    ss.sfx_id += 1
+    ss.sfx_event = {"id": ss.sfx_id, "kind": kind, "heat": int(heat), "intensity": int(intensity)}
+
+
+def trigger_fx(kind: str, heat: int = 0, intensity: int = 1, label: str = "") -> None:
+    ss.fx_id += 1
+    ss.fx_event = {"id": ss.fx_id, "kind": kind, "heat": int(heat), "intensity": int(intensity), "label": label}
+
+
+def save_player() -> None:
+    ss.cfg["attempts"] = ATTEMPTS_FIXED
+    ss.player["cfg_ver"] = CFG_VERSION
+    ss.player["cfg"] = dict(ss.cfg)
+    ss.player_rev += 1
+    if not leaderboard_store.is_cloud_enabled():
+        _write_json(PLAYER_FILE, ss.player)
+
+
+def is_fast_pace() -> bool:
+    return bool(ss.player.get("fast_pace", False))
+
+
+def is_preview_corrections() -> bool:
+    return bool(ss.player.get("preview_corrections", True))
+
+
+def is_clear_rejected() -> bool:
+    return bool(ss.player.get("clear_rejected", False))
+
+
+def is_low_power() -> bool:
+    return bool(ss.player.get("low_power", False))
+
+
+def is_colorblind() -> bool:
+    return bool(ss.player.get("colorblind", False))
+
+
+def daily_done() -> bool:
+    d = ss.player.get("daily")
+    return isinstance(d, dict) and d.get("date") == today()
+
+
+def reset_to_home() -> None:
+    for k in ("game", "round", "ctx", "flash", "settings", "pending_correction", "last_rejected"):
+        ss[k] = None
+    ss.reveal_ts = 0.0
+    ss.phase = "home"
+
+
+def set_flash(kind: str, text: str) -> None:
+    ss.flash_id += 1
+    ss.flash = {"kind": kind, "text": text, "id": ss.flash_id}
+
+
+def auto_hint_thresholds() -> tuple:
+    """Return (auto_hint_seconds, auto_hint_attempts) scaled cleanly to current round settings."""
+    t_sec = int(ss.settings["time"])
+    a_max = int(ss.settings["attempts"])
+    sec_trig = min(10, max(5, t_sec // 3))
+    att_trig = max(2, a_max - 2)
+    return sec_trig, att_trig
+
+
+def begin_round(keep_fx: bool = False) -> None:
+    g = ss.game
+    if g["fixed_rounds"]:
+        clue_idx, target = g["plan"][g["idx"]]
+    else:
+        clue_idx, target = pick_endless_round(
+            engine, g["seen_targets"], g["recent_cats"], g["idx"], g.get("difficulty", "normal")
+        )
+        g["seen_targets"].add(target)
+        g["recent_cats"].append(clue_idx)
+    ss.ctx = build_ctx(engine, clue_idx, target)
+    ss.round = {
+        "category": ss.ctx["category"],
+        "clue": ss.ctx["clue"],
+        "target": target,
+        "word_count": ss.ctx["word_count"],
+        "guesses": [],
+        "attempts_used": 0,
+        "start_ts": None,
+        "best_heat": 0,
+        "hints": [],
+        "auto_hint_used": False,
+        "extra_hints_used": 0,
+        "paid_hints": 0,
+        "life_lost": False,
+        "golden_lost": False,
+        "strike_bonus": 0.0,
+        "streak_bonus": 0.0,
+        "diff_bonus": 0.0,
+        "streak_eval": "",
+        "streak_grade": "",
+        "streak_cue": None,
+        "new_record": False,
+    }
+    ss.pending_correction = None
+    ss.last_rejected = None
+    ss.reveal_dur = REVEAL_SECONDS_FAST if is_fast_pace() else REVEAL_SECONDS
+    ss.reveal_ts = time.time()
+    ss.flash = None
+    ss.phase = "reveal"
+    if not keep_fx:
+        trigger_fx("pull_out", heat=0, intensity=1)
+
+
+def open_difficulty_select(name: str) -> None:
+    clean = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
+    ss.pending_unl_name = clean
+    ss.player["name"] = clean
+    save_player()
+    ss.phase = "difficulty"
+
+
+def start_game(
+    mode: str,
+    name: str,
+    force_skip_intro: bool = False,
+    archive_date: str = "",
+    pack_id: str = "",
+    difficulty: str = "normal",
+) -> None:
+    name = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
+    ss.player["name"] = name
+    save_player()
+    if mode == "daily" and daily_done():
+        return
+
+    is_unlimited = (mode == "unlimited")
+    fixed_rounds = not is_unlimited
+
+    diff_key = difficulty if difficulty in DIFFICULTIES else "normal"
+    diff_info = DIFFICULTIES[diff_key]
+
+    if is_unlimited:
+        if diff_key == "custom":
+            ss.settings = {
+                "time": int(ss.cfg["time"]),
+                "attempts": ATTEMPTS_FIXED,
+                "lives": int(ss.cfg["lives"]),
+                "hints": int(ss.cfg["hints"]),
+            }
+        else:
+            ss.settings = {
+                "time": int(diff_info["time"]),
+                "attempts": int(diff_info["attempts"]),
+                "lives": int(diff_info["lives"]),
+                "hints": int(diff_info["hints"]),
+            }
+        diff_mult = float(diff_info["diff_mult"])
+    else:
+        ss.settings = dict(DAILY_CFG)
+        ss.settings["attempts"] = ATTEMPTS_FIXED
+        diff_key = "daily"
+        diff_mult = 1.0
+
+    if mode == "daily":
+        rng = random.Random(f"forguess-{today()}")
+        plan = make_daily_plan(engine, rng)
+        mode_label = "DAILY FORGE"
+    elif mode == "archive":
+        ad = archive_date or today()
+        rng = random.Random(f"forguess-{ad}")
+        plan = make_daily_plan(engine, rng)
+        mode_label = f"ARCHIVE · {ad}"
+    elif mode == "pack":
+        rng = random.Random()
+        plan = make_pack_plan(engine, pack_id, rng)
+        p_obj = PACK_BY_ID.get(pack_id, {})
+        mode_label = p_obj.get("name", "THEMED PACK")
+    else:
+        plan = []
+        mode_label = f"UNLIMITED · {diff_info['short']}"
+
+    lives_max = int(ss.settings["lives"]) if is_unlimited else 0
+    hints_total = int(ss.settings["hints"]) if is_unlimited else 0
+    rec = record_longest_streak(ss.player)
+    ss.game = {
+        "mode": mode,
+        "mode_label": mode_label,
+        "difficulty": diff_key,
+        "difficulty_name": diff_info["name"] if is_unlimited else "STANDARD",
+        "difficulty_short": diff_info["short"] if is_unlimited else "DAILY",
+        "difficulty_color": diff_info["color"] if is_unlimited else "#FF4D6D",
+        "diff_mult": diff_mult,
+        "archive_date": archive_date,
+        "pack_id": pack_id,
+        "fixed_rounds": fixed_rounds,
+        "total_rounds": len(plan) if fixed_rounds else 0,
+        "plan": plan,
+        "seen_targets": set(),
+        "recent_cats": [],
+        "idx": 0,
+        "results": [],
+        "daily": fixed_rounds,
+        "is_real_daily": (mode == "daily"),
+        "name": name,
+        "lives_max": lives_max,
+        "lives_left": lives_max,
+        "golden_lives": 0,
+        "hints_total": hints_total,
+        "hints_left": hints_total,
+        "streak": 0,
+        "bonus_mult": 0.0,
+        "best_streak": 0,
+        "best_streak_tier": 0,
+        "record_at_start": rec["streak"],
+        "broke_record_in_run": False,
+        "streak_event_id": 0,
+        "last_streak_cue": None,
+        "last_round": None,
+        "pending_powerup": False,
+        "final": None,
+    }
+    if is_unlimited and not force_skip_intro and not bool(ss.player.get("skip_unl_intro", False)):
+        ss.phase = "intro"
+    else:
+        trigger_sfx("start")
+        begin_round()
+
+
+def time_left() -> float:
+    return ss.settings["time"] - (time.time() - ss.round["start_ts"])
+
+
+def grant_auto_hint(play_sfx: bool = True) -> bool:
+    r = ss.round
+    if ss.phase != "play" or r["auto_hint_used"]:
+        return False
+    text = next_unused_hint(ss.ctx, r, engine)
+    if not text:
+        return False
+    r["hints"].append({"text": text, "auto": True})
+    r["auto_hint_used"] = True
+    if play_sfx:
+        trigger_sfx("hint")
+    return True
+
+
+def finish_round(reason: str) -> None:
+    r, s, g = ss.round, ss.settings, ss.game
+    ss.pending_correction = None
+    ss.last_rejected = None
+    solved = reason == "solved"
+    elapsed = float(s["time"]) if reason == "timeout" else min(time.time() - r["start_ts"], float(s["time"]))
+    d_mult = float(g.get("diff_mult", 1.0))
+
+    raw_pts = round_points(solved, s["attempts"], r["attempts_used"], r["best_heat"], r["paid_hints"])
+    pts = round(raw_pts * d_mult, 1)
+    speed_pts = round(round_speed_bonus(solved, elapsed, s["time"]) * d_mult, 1)
+    best_tier = tier_index(100 if solved else r["best_heat"])
+
+    cos_vals = [float(x["cos"]) for x in r["guesses"] if "cos" in x]
+    ang_vals = [float(x["angle"]) for x in r["guesses"] if "angle" in x]
+    dist_vals = [float(x["dist"]) for x in r["guesses"] if "dist" in x]
+    if solved:
+        cos_vals.append(1.0)
+        ang_vals.append(0.0)
+        dist_vals.append(0.0)
+    best_cos = max(cos_vals) if cos_vals else 0.0
+    avg_cos = float(np.mean(cos_vals)) if cos_vals else 0.0
+    best_angle = min(ang_vals) if ang_vals else 90.0
+    avg_angle = float(np.mean(ang_vals)) if ang_vals else 90.0
+    avg_dist = float(np.mean(dist_vals)) if dist_vals else math.sqrt(2.0)
+
+    life_lost = False
+    golden_lost = False
+    strike_bonus = 0.0
+    streak_bonus = 0.0
+    streak_eval = ""
+    streak_grade = ""
+    streak_cue = None
+    new_record = False
+    sfx_kind = "crit_strike" if solved else "quench"
+    bf_intensity = 1
+    open_powerup = False
+    broke_streak = False
+
+    if not g["fixed_rounds"]:
+        prev_streak = g["streak"]
+        prev_tier_idx = streak_tier_info(g["streak"], g["bonus_mult"])["idx"]
+        if solved:
+            ev_label, flat_bonus, ev_grade = attempt_eval_info(r["attempts_used"], s["attempts"])
+            g["streak"] += 1
+            t_info = streak_tier_info(g["streak"], g["bonus_mult"])
+            g["best_streak"] = max(g["best_streak"], g["streak"])
+            g["best_streak_tier"] = max(g["best_streak_tier"], t_info["idx"])
+            bf_intensity = 4 if t_info["idx"] >= 5 else (3 if t_info["idx"] >= 3 else (2 if t_info["idx"] >= 2 else 1))
+
+            cur_rec = int(ss.player.get("longest_streak", 0) or 0)
+            if g["streak"] > cur_rec:
+                ss.player["longest_streak"] = g["streak"]
+                ss.player["longest_streak_tier"] = t_info["name"]
+                ss.player["longest_streak_holder"] = g["name"]
+                save_player()
+                new_record = True
+                g["broke_record_in_run"] = True
+
+            strike_bonus = round(float(flat_bonus) * d_mult, 1)
+            streak_bonus = round((pts + strike_bonus) * (t_info["mult"] - 1.0), 1)
+            streak_eval = ev_label
+            streak_grade = ev_grade
+            tier_up = t_info["idx"] > prev_tier_idx
+            g["streak_event_id"] += 1
+            streak_cue = {
+                "id": g["streak_event_id"],
+                "kind": "tier_up" if tier_up else "up",
+                "eval_label": ev_label,
+                "grade": ev_grade,
+                "streak": g["streak"],
+                "tier_idx": t_info["idx"],
+                "tier_name": t_info["name"],
+                "mult": t_info["mult"],
+                "bonus_mult": g["bonus_mult"],
+                "color": t_info["color"],
+                "strike_bonus": strike_bonus,
+                "bonus": streak_bonus,
+                "broken_from": 0,
+                "new_record": new_record,
+            }
+            g["last_streak_cue"] = streak_cue
+
+            if g["streak"] % POWERUP_STREAK_STEP == 0:
+                open_powerup = True
+                g["pending_powerup"] = True
+                sfx_kind = "powerup_ready"
+        else:
+            if g["golden_lives"] > 0:
+                g["golden_lives"] -= 1
+                golden_lost = True
+            else:
+                g["lives_left"] = max(0, g["lives_left"] - 1)
+                life_lost = True
+            g["streak"] = 0
+            g["bonus_mult"] = 0.0
+            if prev_streak > 0:
+                broke_streak = True
+                streak_eval = "STREAK BROKEN!"
+                streak_grade = "broken"
+                g["streak_event_id"] += 1
+                streak_cue = {
+                    "id": g["streak_event_id"],
+                    "kind": "broken",
+                    "eval_label": "STREAK BROKEN!",
+                    "grade": "broken",
+                    "streak": 0,
+                    "tier_idx": 0,
+                    "tier_name": "COLD IRON",
+                    "mult": 1.0,
+                    "bonus_mult": 0.0,
+                    "color": "#FF3B3B",
+                    "strike_bonus": 0.0,
+                    "bonus": 0.0,
+                    "broken_from": prev_streak,
+                    "new_record": False,
+                }
+                g["last_streak_cue"] = streak_cue
+                sfx_kind = "streak_broken"
+            else:
+                g["last_streak_cue"] = None
+    else:
+        if solved:
+            bf_intensity = 3 if r["attempts_used"] == 1 else (2 if r["attempts_used"] == 2 else 1)
+
+    if solved and ((not g["fixed_rounds"] and g["streak"] >= 2) or r["attempts_used"] <= 2):
+        sword_tier = "shiny"
+    elif solved or r["best_heat"] >= 60:
+        sword_tier = "steel"
+    else:
+        sword_tier = "rusty"
+
+    round_total_pts = round(pts + speed_pts + strike_bonus + streak_bonus, 1)
+    r.update(
+        reason=reason,
+        solved=solved,
+        elapsed=elapsed,
+        points=pts,
+        speed_bonus=speed_pts,
+        strike_bonus=strike_bonus,
+        streak_bonus=streak_bonus,
+        streak_eval=streak_eval,
+        streak_grade=streak_grade,
+        streak_cue=streak_cue,
+        best_tier=best_tier,
+        sword_tier=sword_tier,
+        life_lost=life_lost,
+        golden_lost=golden_lost,
+        new_record=new_record,
+    )
+    round_record = {
+        "category": r["category"],
+        "clue": r["clue"],
+        "target": r["target"],
+        "solved": solved,
+        "attempts": r["attempts_used"],
+        "best_heat": r["best_heat"],
+        "best_tier": best_tier,
+        "sword_tier": sword_tier,
+        "elapsed": elapsed,
+        "hints": len(r["hints"]),
+        "paid_hints": r["paid_hints"],
+        "points": pts,
+        "speed_bonus": speed_pts,
+        "strike_bonus": strike_bonus,
+        "streak_bonus": streak_bonus,
+        "streak_eval": streak_eval,
+        "guess_words": [x["word"] for x in r["guesses"]],
+        "best_cos": round(best_cos, 4),
+        "avg_cos": round(avg_cos, 4),
+        "best_angle": round(best_angle, 2),
+        "avg_angle": round(avg_angle, 2),
+        "avg_dist": round(avg_dist, 4),
+        "guess_count": len(r["guesses"]),
+    }
+    g["results"].append(round_record)
+    g["last_round"] = {
+        "round_idx": len(g["results"]) - 1,
+        "word": r["target"],
+        "solved": solved,
+        "points": round_total_pts,
+        "best_heat": 100 if solved else r["best_heat"],
+        "sword_tier": sword_tier,
+        "eval": streak_eval or ("FORGED!" if solved else "QUENCHED"),
+        "broke_streak": broke_streak,
+    }
+
+    if solved:
+        trigger_fx("crit_strike", heat=100, intensity=bf_intensity, label=streak_eval or "PERFECT FORGE!")
+    elif broke_streak:
+        trigger_fx("stagger_quench", heat=r["best_heat"], intensity=2, label="STREAK BROKEN!")
+    else:
+        trigger_fx("quench", heat=r["best_heat"], intensity=1, label="QUENCHED")
+    trigger_sfx(sfx_kind, 100 if solved else r["best_heat"], intensity=bf_intensity)
+
+    game_is_over = (g["idx"] >= g["total_rounds"] - 1) if g["fixed_rounds"] else (g["lives_left"] <= 0 and g["golden_lives"] <= 0)
+
+    if open_powerup:
+        ss.phase = "powerup"
+    elif is_fast_pace() and not game_is_over:
+        g["idx"] += 1
+        begin_round(keep_fx=True)
+    elif is_fast_pace() and game_is_over:
+        finalize_game()
+        ss.phase = "final"
+    else:
+        ss.phase = "result"
+
+
+def choose_powerup(choice: str) -> None:
+    if ss.phase != "powerup":
+        return
+    g = ss.game
+    if choice == "heart":
+        if g["lives_left"] < g["lives_max"]:
+            g["lives_left"] += 1
+        elif g["golden_lives"] < MAX_GOLDEN_LIVES:
+            g["golden_lives"] += 1
+        else:
+            return
+    elif choice == "hints":
+        g["hints_left"] += POWERUP_BONUS_HINTS
+    elif choice == "mult":
+        g["bonus_mult"] = round(g["bonus_mult"] + POWERUP_BONUS_MULT, 2)
+    else:
+        return
+
+    g["pending_powerup"] = False
+    trigger_sfx("powerup_pick")
+    g["idx"] += 1
+    begin_round()
+
+
+def submit_guess(raw: str, force_accept: bool = False) -> None:
+    r, s = ss.round, ss.settings
+    raw_word = normalize_phrase(raw)
+    if not raw_word:
+        return
+    if time_left() <= 0:
+        finish_round("timeout")
+        return
+
+    ss.pending_correction = None
+    word = raw_word
+    autocorrected_from = None
+    target = r["target"]
+
+    # Check if raw phrase already has a valid vector (or matches target)
+    vec_u, _, _ = phrase_vector(engine, word)
+    if vec_u is None and not same_word(word, target):
+        fixed = autocorrect_phrase(word, engine, target=target)
+        if fixed:
+            if is_preview_corrections() and not force_accept:
+                ss.corr_id += 1
+                ss.pending_correction = {"id": ss.corr_id, "raw": raw_word, "suggested": fixed}
+                trigger_sfx("hint")
+                return
+            autocorrected_from = word
+            word = fixed
+            vec_u, _, _ = phrase_vector(engine, word)
+
+    if any(same_word(word, g["word"]) for g in r["guesses"]):
+        set_flash("info", f"You already tried “{word}”. No attempt used.")
+        ss.rej_id += 1
+        ss.last_rejected = {"id": ss.rej_id, "word": raw_word}
+        trigger_sfx("invalid")
+        trigger_fx("invalid")
+        return
+
+    if same_word(word, target):
+        if autocorrected_from:
+            set_flash("auto", f"Auto-corrected “{autocorrected_from}” → “{target}”")
+        r["attempts_used"] += 1
+        prev_heat = r["guesses"][-1]["heat"] if r["guesses"] else None
+        r["best_heat"] = 100
+        r["guesses"].append({
+            "word": target, "heat": 100, "delta": (100 - prev_heat) if prev_heat is not None else None,
+            "tier": tier_index(100), "tip": "Perfectly forged!",
+            "cos": 1.0, "angle": 0.0, "dist": 0.0, "dot": 1.0, "nu": 1.0, "nv": 1.0, "rank_t": 0, "relation": "exact",
+        })
+        finish_round("solved")
+        return
+
+    if vec_u is None or len(word.replace(" ", "")) < 2:
+        set_flash("warn", f"“{raw_word}” isn't in my word list. Try another word or phrase (no attempt used).")
+        ss.rej_id += 1
+        ss.last_rejected = {"id": ss.rej_id, "word": raw_word}
+        trigger_sfx("invalid")
+        trigger_fx("invalid")
+        return
+
+    if autocorrected_from:
+        set_flash("auto", f"Auto-corrected “{autocorrected_from}” → “{word}”")
+
+    g = score_guess(engine, ss.ctx, word)
+    prev_heat = r["guesses"][-1]["heat"] if r["guesses"] else None
+    g["delta"] = (g["heat"] - prev_heat) if prev_heat is not None else None
+    r["attempts_used"] += 1
+    r["best_heat"] = max(r["best_heat"], g["heat"])
+    r["guesses"].append(g)
+
+    sec_trig, att_trig = auto_hint_thresholds()
+    if r["attempts_used"] >= s["attempts"]:
+        finish_round("attempts")
+    else:
+        if not r["auto_hint_used"] and (r["attempts_used"] >= att_trig or time_left() <= sec_trig):
+            grant_auto_hint(play_sfx=False)
+        trigger_fx("strike", heat=g["heat"], intensity=2 if g["heat"] >= 68 else 1)
+        trigger_sfx("guess", g["heat"])
+
+
+def use_hint() -> None:
+    r, g = ss.round, ss.game
+    if ss.phase != "play":
+        return
+    max_round = MAX_EXTRA_HINTS_DAILY if g["fixed_rounds"] else MAX_EXTRA_HINTS_UNLIMITED
+    if r["extra_hints_used"] >= max_round:
+        return
+    if not g["fixed_rounds"] and g["hints_left"] <= 0:
+        return
+    text = next_unused_hint(ss.ctx, r, engine)
+    if not text:
+        return
+    r["hints"].append({"text": text, "auto": False})
+    r["extra_hints_used"] += 1
+    if not g["fixed_rounds"]:
+        g["hints_left"] = max(0, g["hints_left"] - 1)
+    trigger_sfx("hint")
+
+
+def finalize_game() -> None:
+    g, s = ss.game, ss.settings
+    res = g["results"]
+    accuracy = sum(x["points"] for x in res)
+    speed_bonus = sum(x["speed_bonus"] for x in res)
+    strike_bonus = sum(x.get("strike_bonus", 0.0) for x in res)
+    streak_bonus = sum(x.get("streak_bonus", 0.0) for x in res)
+    total_time = sum(x["elapsed"] for x in res)
+    solved_count = sum(1 for x in res if x["solved"])
+    one_shots = sum(1 for x in res if x["solved"] and x.get("attempts") == 1)
+    final = round(accuracy + speed_bonus + strike_bonus + streak_bonus, 1)
+
+    g_mode = g.get("mode", "daily" if g["fixed_rounds"] else "unlimited")
+    day = today()
+    entry_id = f"{time.time_ns()}"
+    best_tier_name = STREAK_TIERS[g["best_streak_tier"]][1]
+    diff_id = g.get("difficulty", "normal")
+    settings_str = f"{s['time']}s / {s['attempts']} att" if g["fixed_rounds"] else f"{diff_id} · {s['time']}s / {g['lives_max']}L / {s['attempts']}A"
+
+    pstats = ensure_stats(ss.player)
+    if len(res) > 0:
+        pstats["games_played"] += 1
+        pstats["rounds_played"] += len(res)
+        pstats["words_forged"] += solved_count
+        pstats["one_shots"] += one_shots
+        if g_mode == "daily":
+            pstats["best_daily"] = max(float(pstats.get("best_daily", 0.0)), final)
+        elif g_mode == "unlimited":
+            pstats["best_unlimited"] = max(float(pstats.get("best_unlimited", 0.0)), final)
+
+    board_mode = "daily" if g_mode == "daily" else ("free" if g_mode == "unlimited" else g_mode)
+    if len(res) > 0 and g_mode in ("daily", "unlimited"):
+        save_score({
+            "id": entry_id,
+            "name": g["name"],
+            "score": final,
+            "time": round(total_time, 1),
+            "rounds": len(res),
+            "solved": solved_count,
+            "best_streak": g["best_streak"],
+            "best_streak_tier": best_tier_name,
+            "date": day,
+            "day": day,
+            "mode": "daily" if g_mode == "daily" else "free",
+            "difficulty": diff_id if g_mode == "unlimited" else "daily",
+            "settings": settings_str,
+        })
+    rank = rank_for(final, total_time, board_mode, day) if board_mode in ("daily", "free") else 1
+
+    if g_mode == "daily":
+        ss.player["daily"] = {"date": day, "score": final}
+    elif g_mode == "archive" and g.get("archive_date"):
+        arch = ss.player.setdefault("archive_done", {})
+        ad = g["archive_date"]
+        arch[ad] = max(float(arch.get(ad, 0.0)), final)
+    elif g_mode == "pack" and g.get("pack_id"):
+        pks = ss.player.setdefault("packs_done", {})
+        pid = g["pack_id"]
+        pks[pid] = max(float(pks.get(pid, 0.0)), final)
+    save_player()
+
+    rec = record_longest_streak(ss.player)
+    total_guesses = sum(int(x.get("guess_count", x.get("attempts", 0))) for x in res)
+    avg_cos_run = float(np.mean([x.get("best_cos", 0.0) for x in res])) if res else 0.0
+    avg_ang_run = float(np.mean([x.get("avg_angle", 90.0) for x in res])) if res else 90.0
+    avg_dist_run = float(np.mean([x.get("avg_dist", math.sqrt(2.0)) for x in res])) if res else math.sqrt(2.0)
+    tot_r = g["total_rounds"] if g["fixed_rounds"] else len(res)
+
+    g["final"] = {
+        "accuracy": accuracy,
+        "bonus": speed_bonus,
+        "strike_bonus": strike_bonus,
+        "streak_bonus": streak_bonus,
+        "final": final,
+        "time": total_time,
+        "rank": rank,
+        "solved_count": solved_count,
+        "rounds_played": len(res),
+        "best_streak": g["best_streak"],
+        "best_streak_tier_name": best_tier_name,
+        "all_time_streak": rec["streak"],
+        "all_time_streak_tier": rec["tier"],
+        "new_record": g["broke_record_in_run"],
+        "max_accuracy": tot_r * 100,
+        "max_bonus": tot_r * TIME_BONUS_PER_ROUND,
+        "entry_id": entry_id,
+        "total_guesses": total_guesses,
+        "avg_cos": round(avg_cos_run, 3),
+        "avg_angle": round(avg_ang_run, 1),
+        "avg_dist": round(avg_dist_run, 3),
+    }
+
+
+def end_and_restart_unlimited() -> None:
+    g = ss.game
+    player_name = g["name"] if g else ss.player.get("name", "PLAYER")
+    diff = g.get("difficulty", "normal") if g else "normal"
+    if g and g.get("mode") == "unlimited" and g.get("results") and ss.phase != "final":
+        finalize_game()
+    start_game("unlimited", name=player_name, force_skip_intro=True, difficulty=diff)
+
+
+def end_unlimited_to_results() -> None:
+    g = ss.game
+    if g and g.get("mode") == "unlimited" and g.get("results"):
+        finalize_game()
+        ss.phase = "final"
+    else:
+        reset_to_home()
+
+
+def next_round() -> None:
+    if ss.phase != "result":
+        return
+    g = ss.game
+    if g["fixed_rounds"]:
+        if g["idx"] >= g["total_rounds"] - 1:
+            finalize_game()
+            ss.phase = "final"
+        else:
+            g["idx"] += 1
+            begin_round()
+    else:
+        if g["lives_left"] <= 0 and g["golden_lives"] <= 0:
+            finalize_game()
+            ss.phase = "final"
+        else:
+            g["idx"] += 1
+            begin_round()
+
+
+# ===========================================================================
+# Events from the component
+# ===========================================================================
+def hydrate_browser_profile(blob: dict) -> None:
+    """Hydrate this visitor's session profile from browser localStorage (safe for multi-user cloud!)."""
+    if not isinstance(blob, dict) or ss.profile_synced:
+        return
+    ss.profile_synced = True
+    # Only apply non-empty browser data when in cloud mode or when server profile is empty
+    if not leaderboard_store.is_cloud_enabled() and ss.player.get("name"):
+        return
+    allowed = {
+        "name", "cfg", "cfg_ver", "daily", "archive_done", "packs_done", "stats",
+        "longest_streak", "longest_streak_tier", "longest_streak_holder",
+        "fast_pace", "low_power", "colorblind", "preview_corrections",
+        "clear_rejected", "skip_unl_intro",
+    }
+    for k in allowed:
+        if k in blob:
+            ss.player[k] = blob[k]
+    cfg = ss.player.get("cfg", {}) if isinstance(ss.player.get("cfg"), dict) else {}
+    ss.cfg = {
+        "time": int(min(120, max(10, cfg.get("time", DEFAULT_CFG["time"])))),
+        "attempts": ATTEMPTS_FIXED,
+        "lives": int(min(10, max(1, cfg.get("lives", DEFAULT_CFG["lives"])))),
+        "hints": int(min(20, max(0, cfg.get("hints", DEFAULT_CFG["hints"])))),
+    }
+    ensure_stats(ss.player)
+
+
+def handle_event(ev: dict) -> None:
+    a = ev.get("action")
+    if a == "sync_profile":
+        hydrate_browser_profile(ev.get("profile"))
+    elif a == "choose_unl":
+        open_difficulty_select(str(ev.get("name", "")))
+    elif a == "pick_diff" and ss.phase == "difficulty":
+        diff_id = str(ev.get("difficulty", "normal"))
+        if diff_id == "cancel":
+            ss.phase = "home"
+        else:
+            start_game("unlimited", ss.pending_unl_name or ss.player.get("name", "PLAYER"), difficulty=diff_id)
+    elif a == "start":
+        mode = str(ev.get("mode", "daily" if ev.get("daily") else "unlimited"))
+        if mode == "unlimited" and not ev.get("difficulty"):
+            open_difficulty_select(str(ev.get("name", "")))
+        else:
+            start_game(
+                mode,
+                str(ev.get("name", "")),
+                archive_date=str(ev.get("archive_date", "")),
+                pack_id=str(ev.get("pack_id", "")),
+                difficulty=str(ev.get("difficulty", "normal")),
+            )
+    elif a == "intro_done" and ss.phase == "intro":
+        if bool(ev.get("skip")):
+            ss.player["skip_unl_intro"] = True
+            save_player()
+        trigger_sfx("start")
+        begin_round()
+    elif a == "pref":
+        k = str(ev.get("key", ""))
+        v = bool(ev.get("value"))
+        if k in ("fast_pace", "low_power", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro"):
+            ss.player[k] = v
+            save_player()
+            if k == "preview_corrections" and not v:
+                ss.pending_correction = None
+        elif k == "show_math":
+            ss.show_math = v
+    elif a == "skip_intro":
+        ss.player["skip_unl_intro"] = bool(ev.get("value"))
+        save_player()
+    elif a == "fast_pace":
+        ss.player["fast_pace"] = bool(ev.get("value"))
+        save_player()
+    elif a == "refresh_lb":
+        leaderboard_store.refresh_cache()
+    elif a == "guess" and ss.phase == "play":
+        submit_guess(str(ev.get("word", "")), force_accept=False)
+    elif a == "accept_correction" and ss.phase == "play" and ss.pending_correction:
+        sugg = ss.pending_correction["suggested"]
+        ss.pending_correction = None
+        submit_guess(sugg, force_accept=True)
+    elif a == "dismiss_correction":
+        ss.pending_correction = None
+    elif a == "hint":
+        use_hint()
+    elif a == "auto_hint" and ss.phase == "play":
+        r = ss.round
+        sec_trig, att_trig = auto_hint_thresholds()
+        if not r["auto_hint_used"] and (time_left() <= sec_trig + 0.6 or r["attempts_used"] >= att_trig):
+            grant_auto_hint(play_sfx=True)
+    elif a == "powerup" and ss.phase == "powerup":
+        choose_powerup(str(ev.get("choice", "")))
+    elif a == "reveal_done" and ss.phase == "reveal":
+        ss.round["start_ts"] = ss.reveal_ts + ss.reveal_dur
+        ss.phase = "play"
+        sec_trig, _ = auto_hint_thresholds()
+        if ss.settings["time"] <= sec_trig:
+            grant_auto_hint(play_sfx=False)
+        trigger_sfx("ready")
+    elif a == "timeout" and ss.phase == "play" and time_left() <= 1.0:
+        finish_round("timeout")
+    elif a == "next":
+        next_round()
+    elif a == "end_restart":
+        end_and_restart_unlimited()
+    elif a == "end_run":
+        end_unlimited_to_results()
+    elif a == "restart_unlimited":
+        open_difficulty_select(ss.game["name"] if ss.game else ss.player.get("name", "PLAYER"))
+    elif a in ("home", "quit"):
+        reset_to_home()
+    elif a == "cfg":
+        ss.cfg = {
+            "time": int(min(120, max(10, ev.get("time", ss.cfg["time"])))),
+            "attempts": ATTEMPTS_FIXED,
+            "lives": int(min(10, max(1, ev.get("lives", ss.cfg["lives"])))),
+            "hints": int(min(20, max(0, ev.get("hints", ss.cfg["hints"])))),
+        }
+        save_player()
+    elif a == "name":
+        ss.player["name"] = str(ev.get("name", ""))[:20]
+        save_player()
+    elif a == "math":
+        ss.show_math = bool(ev.get("value"))
+    elif a == "lab":
+        ss.lab_return = ss.phase
+        ss.lab_entered_ts = time.time()
+        r_idx = ev.get("round_idx")
+        ss.lab_selected_round = int(r_idx) if isinstance(r_idx, (int, float)) else None
+        ss.phase = "lab"
+
+
+def process_event() -> None:
+    ev = ss.get("forge_ev")
+    if not isinstance(ev, dict):
+        return
+    eid = (ev.get("t", 0), ev.get("n", 0))
+    if eid <= tuple(ss.last_event):
+        return
+    ss.last_event = eid
+    handle_event(ev)
+
+
+# ===========================================================================
+# State sent to the component
+# ===========================================================================
+def guess_json(g: dict) -> dict:
+    d = {
+        "word": g["word"], "heat": int(g["heat"]), "tier": int(g["tier"]),
+        "tip": g.get("tip", ""), "delta": g.get("delta"), "relation": g.get("relation"),
+    }
+    if ss.show_math and "dot" in g:
+        d.update({k: g[k] for k in ("dot", "nu", "nv", "cos", "angle", "dist", "rank_t")})
+    return d
+
+
+def slim(scores: list) -> list:
+    return [
+        {
+            "id": d.get("id", ""),
+            "name": str(d["name"]),
+            "score": float(d["score"]),
+            "time": float(d["time"]),
+            "solved": int(d.get("solved", 0)),
+            "rounds": int(d.get("rounds", 0)),
+            "best_streak": int(d.get("best_streak", 0)),
+            "difficulty": str(d.get("difficulty", "normal") or "normal"),
+        }
+        for d in sort_scores(scores)[:15]
+    ]
+
+
+def packs_summary() -> list:
+    done_map = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
+    out = []
+    for p in THEMED_PACKS:
+        cats = [c for c in engine["clues"] if c["category"] in p["categories"]]
+        n_words = sum(len(c["targets"]) for c in cats)
+        out.append({
+            "id": p["id"],
+            "name": p["name"],
+            "desc": p["desc"],
+            "color": p["color"],
+            "cat_count": len(cats),
+            "word_count": n_words,
+            "best": float(done_map.get(p["id"], 0.0)),
+        })
+    return out
+
+
+def archive_summary() -> list:
+    done_map = ss.player.get("archive_done", {}) if isinstance(ss.player.get("archive_done"), dict) else {}
+    out = []
+    for item in archive_dates(14):
+        d = item["date"]
+        out.append({**item, "best": float(done_map.get(d, 0.0))})
+    return out
+
+
+def difficulties_summary() -> list:
+    out = []
+    for key in ("easy", "normal", "hard", "custom"):
+        d = dict(DIFFICULTIES[key])
+        if key == "custom":
+            d["time"] = int(ss.cfg["time"])
+            d["lives"] = int(ss.cfg["lives"])
+            d["hints"] = int(ss.cfg["hints"])
+        out.append(d)
+    return out
+
+
+def build_state() -> dict:
+    p = ss.phase
+    note = ""
+    if engine["status"] == "fallback":
+        note = "FALLBACK MODE: word vectors not found. Run python setup_data.py."
+    elif engine["status"] == "stale":
+        note = "Word data is out of date. Run python setup_data.py again."
+    elif engine["missing"]:
+        note = f"{len(engine['missing'])} curated words are not in the vocabulary."
+    daily = ss.player.get("daily") if daily_done() else None
+    rec = record_longest_streak(ss.player)
+    pstats = ensure_stats(ss.player)
+    arch_done = ss.player.get("archive_done", {}) if isinstance(ss.player.get("archive_done"), dict) else {}
+    packs_done = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
+
+    state = {
+        "phase": p,
+        "now_ms": int(time.time() * 1000),
+        "rounds": DAILY_ROUNDS,
+        "name": ss.player.get("name", ""),
+        "cfg": ss.cfg,
+        "daily_cfg": DAILY_CFG,
+        "difficulties": difficulties_summary(),
+        "daily_done": daily_done(),
+        "daily_score": float(daily["score"]) if daily else 0.0,
+        "skip_unl_intro": bool(ss.player.get("skip_unl_intro", False)),
+        "fast_pace": is_fast_pace(),
+        "low_power": is_low_power(),
+        "colorblind": is_colorblind(),
+        "preview_corrections": is_preview_corrections(),
+        "clear_rejected": is_clear_rejected(),
+        "longest_streak": rec["streak"],
+        "longest_streak_tier": rec["tier"],
+        "longest_streak_holder": rec["holder"],
+        "lb_backend": leaderboard_store.backend_mode(),
+        "player_rev": ss.player_rev,
+        "player_blob": ss.player,
+        "stats": {
+            **pstats,
+            "archive_completed": len(arch_done),
+            "packs_completed": len(packs_done),
+            "total_packs": len(THEMED_PACKS),
+            "total_categories": len(engine["clues"]),
+            "total_targets": sum(len(c["targets"]) for c in engine["clues"]),
+        },
+        "packs": packs_summary(),
+        "archive": archive_summary(),
+        "boards": {"daily": slim(board("daily", today())), "free": slim(board("free"))},
+        "tiers": [{"emoji": t[2], "name": t[3], "tagline": t[4]} for t in TIERS],
+        "show_math": bool(ss.show_math),
+        "engine_status": engine["status"],
+        "engine_note": note,
+        "sfx": ss.sfx_event,
+        "fx": ss.fx_event,
+        "pending_correction": ss.pending_correction,
+        "last_rejected": ss.last_rejected,
+    }
+    g, r, s = ss.game, ss.round, ss.settings
+    if g and p in ("intro", "reveal", "play", "result", "powerup", "final"):
+        results = [
+            {
+                "category": x["category"],
+                "clue": x["clue"],
+                "target": x["target"],
+                "points": x["points"],
+                "speed_bonus": x["speed_bonus"],
+                "strike_bonus": x.get("strike_bonus", 0.0),
+                "streak_bonus": x.get("streak_bonus", 0.0),
+                "streak_eval": x.get("streak_eval", ""),
+                "best_heat": x["best_heat"],
+                "sword_tier": x.get("sword_tier", "steel" if x["solved"] else "rusty"),
+                "solved": x["solved"],
+                "elapsed": x["elapsed"],
+                "attempts": x.get("attempts", 0),
+                "best_cos": x.get("best_cos", 0.0),
+                "avg_angle": x.get("avg_angle", 90.0),
+                "avg_dist": x.get("avg_dist", 1.414),
+            }
+            for x in g["results"]
+        ]
+        st_info = streak_tier_info(g["streak"], g["bonus_mult"])
+        state.update(
+            results=results,
+            last_round=g.get("last_round"),
+            idx=g["idx"],
+            game_mode=g.get("mode", "daily" if g["fixed_rounds"] else "unlimited"),
+            mode_label=g.get("mode_label", "DAILY FORGE"),
+            difficulty=g.get("difficulty", "normal"),
+            difficulty_name=g.get("difficulty_name", "BLACKSMITH"),
+            difficulty_short=g.get("difficulty_short", "NORMAL"),
+            difficulty_color=g.get("difficulty_color", "#FFB733"),
+            diff_mult=float(g.get("diff_mult", 1.0)),
+            total_rounds=g.get("total_rounds", DAILY_ROUNDS),
+            is_daily=g["fixed_rounds"],
+            is_real_daily=g.get("is_real_daily", False),
+            name=g["name"],
+            time_total=s["time"],
+            attempts_total=s["attempts"],
+            lives_max=g["lives_max"],
+            lives_left=g["lives_left"],
+            golden_lives=g["golden_lives"],
+            max_golden_lives=MAX_GOLDEN_LIVES,
+            game_hints_total=g["hints_total"],
+            game_hints_left=g["hints_left"],
+            streak=g["streak"],
+            bonus_mult=g["bonus_mult"],
+            best_streak=g["best_streak"],
+            streak_tier=st_info,
+            streak_cue=g["last_streak_cue"],
+        )
+    if g and r and p in ("reveal", "play", "result", "powerup"):
+        score_total = sum(x["points"] + x["speed_bonus"] + x.get("strike_bonus", 0.0) + x.get("streak_bonus", 0.0) for x in g["results"])
+        if p in ("reveal", "play"):
+            score_total += round_points(False, s["attempts"], r["attempts_used"], r["best_heat"], r["paid_hints"]) * float(g.get("diff_mult", 1.0))
+        max_round = MAX_EXTRA_HINTS_DAILY if g["fixed_rounds"] else MAX_EXTRA_HINTS_UNLIMITED
+        extra_left_round = max_round - r["extra_hints_used"]
+        has_unused = next_unused_hint(ss.ctx, r, engine) is not None if ss.ctx else False
+        can_use_hint = has_unused and (extra_left_round > 0) and (g["fixed_rounds"] or g["hints_left"] > 0)
+        sec_trig, att_trig = auto_hint_thresholds()
+        state.update(
+            category=r["category"],
+            clue=r["clue"],
+            word_count=r.get("word_count", 1),
+            guesses=[guess_json(x) for x in r["guesses"]],
+            attempts_total=s["attempts"],
+            attempts_used=r["attempts_used"],
+            hints=r["hints"],
+            auto_hint_used=r["auto_hint_used"],
+            auto_hint_sec=sec_trig,
+            auto_hint_att=att_trig,
+            extra_hints_left=extra_left_round,
+            can_use_hint=can_use_hint,
+            paid_hints=r["paid_hints"],
+            hint_cost=HINT_COST,
+            flash=ss.flash,
+            time_total=s["time"],
+            play_at_ms=int((ss.reveal_ts + ss.reveal_dur) * 1000),
+            deadline_ms=int((r["start_ts"] + s["time"]) * 1000) if r["start_ts"] else 0,
+            best_heat=r["best_heat"],
+            best_tier=tier_index(100 if (p in ("result", "powerup") and r["solved"]) else r["best_heat"]),
+            score_total=score_total,
+        )
+        if p in ("result", "powerup"):
+            state.update(
+                reason=r["reason"],
+                solved=r["solved"],
+                target=r["target"],
+                round_points=r["points"],
+                speed_bonus=r["speed_bonus"],
+                strike_bonus=r["strike_bonus"],
+                streak_bonus=r["streak_bonus"],
+                streak_eval=r["streak_eval"],
+                streak_grade=r["streak_grade"],
+                round_streak_cue=r["streak_cue"],
+                elapsed=r["elapsed"],
+                life_lost=r["life_lost"],
+                golden_lost=r["golden_lost"],
+                new_record=r["new_record"],
+            )
+        if p == "powerup":
+            heart_can = (g["lives_left"] < g["lives_max"]) or (g["golden_lives"] < MAX_GOLDEN_LIVES)
+            heart_is_gold = (g["lives_left"] >= g["lives_max"])
+            state["powerup"] = {
+                "streak": g["streak"],
+                "heart_can": heart_can,
+                "heart_is_gold": heart_is_gold,
+                "bonus_hints": POWERUP_BONUS_HINTS,
+                "bonus_mult_add": POWERUP_BONUS_MULT,
+            }
+    if g and p == "final":
+        state["final"] = g["final"]
+    return json.loads(json.dumps(state, default=lambda x: x.item() if hasattr(x, "item") else float(x)))
+
+
+# ===========================================================================
+# Main
+# ===========================================================================
+if len(engine["clues"]) < DAILY_ROUNDS:
+    st.error(f"Need at least {DAILY_ROUNDS} usable categories, found {len(engine['clues'])}. Check forge_data.py.")
+    st.stop()
+
+process_event()
+if ss.phase == "lab":
+    linalg_lab.render_linalg_inspector(engine, build_ctx, score_guess, TIERS, ss)
+else:
+    st.markdown(FULLSCREEN_CSS, unsafe_allow_html=True)
+    forge_ui(state=build_state(), key="forge_ev", default=None, on_change=process_event)

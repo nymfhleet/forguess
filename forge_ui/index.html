@@ -1,0 +1,3047 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Forguess — Fan the Flames</title>
+<link rel="icon" type="image/png" href="assets/anvil_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Virtual 1920 x 1080 pixel stage scaled cleanly to any viewport */
+* {box-sizing:border-box; margin:0; padding:0;}
+html, body {width:100%; height:100%; overflow:hidden; background:#000;}
+body {font-family:'Press Start 2P','Courier New',monospace; color:#fff; -webkit-font-smoothing:none;}
+:root {--acc:#00E8FF; --acc-dark:#00879F; --st-col:#8A7C78; --card-col:#726A70; --card-glow:transparent;}
+.layer {position:fixed; top:-4px; left:-4px; right:-4px; bottom:-4px; background-size:cover; background-position:center bottom; image-rendering:pixelated; transition:opacity 1.2s ease, filter .35s ease;}
+#bg-start {background-image:url(assets/bg_start.png);} #bg-cold {background-image:url(assets/bg_cold.png);} #bg-hot {background-image:url(assets/bg_hot.png);}
+#vig-cold {background-image:url(assets/vig_cold.png); background-size:100% 100%;} #vig-hot {background-image:url(assets/vig_hot.png); background-size:100% 100%;}
+#shade {background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) 38%, rgba(0,0,0,0.54) 70%, rgba(0,0,0,0.97) 100%);}
+#stage {position:fixed; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center center; transition:filter .35s ease;}
+#stage-inner {position:absolute; inset:0;}
+#bg-canvas {position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none; z-index:4; image-rendering:pixelated;}
+#fx-canvas {position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none; z-index:90; image-rendering:pixelated;}
+body.loading #stage {opacity:0;}
+body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); pointer-events:none;}
+#boot {position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center;
+  font-size:20px; color:#00E8FF; text-shadow:3px 3px 0 #101B2D; pointer-events:none;}
+.abs {position:absolute;}
+.hide {display:none !important;}
+.center {text-align:center;}
+
+/* ---- Masterwork Crit Flash & Banner ---- */
+#crit-flash {position:fixed; inset:0; pointer-events:none; z-index:120; opacity:0;}
+#crit-banner {position:absolute; left:0; width:1920px; top:168px; z-index:125; text-align:center; pointer-events:none; opacity:0;}
+.crit-text {display:inline-block; padding:12px 26px; font-size:30px; color:#FF2A3C; background:#070204; letter-spacing:2px;
+  text-shadow:4px 4px 0 #5c0010, -2px -2px 0 #FFF3B0;
+  box-shadow:0 -5px 0 0 #FF2A3C, 0 5px 0 0 #FF2A3C, -5px 0 0 0 #FF2A3C, 5px 0 0 0 #FF2A3C, 0 0 38px rgba(255,42,60,.95);}
+.crit-sub {display:block; margin-top:10px; font-size:13px; color:#FFF3B0; text-shadow:3px 3px 0 #000;}
+@keyframes critPop {
+  0% {opacity:0; transform:scale(0.55);}
+  14% {opacity:1; transform:scale(1.16);}
+  28% {opacity:1; transform:scale(0.98);}
+  78% {opacity:1; transform:scale(1.02);}
+  100% {opacity:0; transform:scale(1.12) translateY(-18px);}
+}
+#crit-banner.show {animation:critPop 1.15s steps(10) forwards;}
+
+/* ---- Screen & Micro Shakes ---- */
+@keyframes shakeLight {
+  0%, 100% {transform:translate(0,0);}
+  25% {transform:translate(-5px, 3px);}
+  50% {transform:translate(5px, -3px);}
+  75% {transform:translate(-3px, 2px);}
+}
+@keyframes shakeHeavy {
+  0%, 100% {transform:translate(0,0);}
+  12% {transform:translate(-15px, 9px);}
+  25% {transform:translate(15px, -10px);}
+  38% {transform:translate(-12px, -7px);}
+  52% {transform:translate(11px, 8px);}
+  68% {transform:translate(-6px, 4px);}
+  84% {transform:translate(4px, -3px);}
+}
+@keyframes inputShake {
+  0%, 100% {transform:translateX(0);}
+  20% {transform:translateX(-12px);}
+  40% {transform:translateX(12px);}
+  60% {transform:translateX(-8px);}
+  80% {transform:translateX(8px);}
+}
+#stage-inner.shake-light {animation:shakeLight .26s steps(4) 1;}
+#stage-inner.shake-heavy {animation:shakeHeavy .46s steps(7) 1;}
+#guess.bad-shake {animation:inputShake .36s steps(5) 1;
+  box-shadow:0 -4px 0 0 #FF3B3B, 0 4px 0 0 #FF3B3B, -4px 0 0 0 #FF3B3B, 4px 0 0 0 #FF3B3B !important;}
+
+/* ---- pixel panels / buttons ---- */
+.px {background:rgba(32, 18, 19, 0.92); box-shadow:0 -4px 0 0 #331010, 0 4px 0 0 #331010, -4px 0 0 0 #331010, 4px 0 0 0 #331010, 10px 10px 0 0 rgba(0,0,0,.38);}
+.btn {border:none; cursor:pointer; font-family:inherit; color:#fff; display:flex; align-items:center; justify-content:center; text-align:center; transition:background-color .6s, filter .15s, transform .12s;}
+.btn:hover:not(:disabled) {filter:brightness(1.22);}
+.btn:disabled {cursor:default; opacity:.55;}
+.btn.dark {background:#331010; box-shadow:0 -4px 0 0 #604343, 0 4px 0 0 #604343, -4px 0 0 0 #604343, 4px 0 0 0 #604343;}
+.btn.red {background:#331010; box-shadow:0 -5px 0 0 #F54A4A, 0 5px 0 0 #F54A4A, -5px 0 0 0 #F54A4A, 5px 0 0 0 #F54A4A, 12px 12px 0 0 rgba(0,0,0,.4);}
+.btn.amber {background:#2d160c; box-shadow:0 -5px 0 0 #FF9F1C, 0 5px 0 0 #FF9F1C, -5px 0 0 0 #FF9F1C, 5px 0 0 0 #FF9F1C, 12px 12px 0 0 rgba(0,0,0,.4);}
+.btn.cyan {background:#0f242c; box-shadow:0 -5px 0 0 #00E8FF, 0 5px 0 0 #00E8FF, -5px 0 0 0 #00E8FF, 5px 0 0 0 #00E8FF, 10px 10px 0 0 rgba(0,0,0,.4);}
+.btn.acc {background:var(--acc-dark); box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000;}
+.btn.forge-next {background:#FF7B00; box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000, inset 0 6px 0 0 rgba(255,255,255,.22), 10px 10px 0 0 rgba(0,0,0,.4);}
+
+/* ---- TOP LEFT UTILITY BAR (MENU on top, SETTINGS directly below!) ---- */
+#burger {left:43px; top:36px; width:62px; height:48px; z-index:50;}
+#burger img {width:34px; height:28px; image-rendering:pixelated;}
+#settingsbtn {left:43px; top:94px; width:62px; height:48px; z-index:50; color:#CBD5E1;}
+#settingsbtn svg {width:26px; height:26px; display:block;}
+#mutebtn {left:115px; top:36px; width:92px; height:48px; font-size:10px; z-index:50; color:#C8C8C8;}
+#mathbtn {left:217px; top:36px; width:112px; height:48px; font-size:10px; z-index:50; color:#00E8FF;
+  background:#11232b; box-shadow:0 -4px 0 0 #00879F, 0 4px 0 0 #00879F, -4px 0 0 0 #00879F, 4px 0 0 0 #00879F;}
+#fastbtn {left:339px; top:36px; width:132px; height:48px; font-size:10px; z-index:50; color:#A89A94;
+  background:#221314; box-shadow:0 -4px 0 0 #553b3b, 0 4px 0 0 #553b3b, -4px 0 0 0 #553b3b, 4px 0 0 0 #553b3b;}
+#fastbtn.on {color:#FFD166; background:#301b0a;
+  box-shadow:0 -4px 0 0 #FF9F1C, 0 4px 0 0 #FF9F1C, -4px 0 0 0 #FF9F1C, 4px 0 0 0 #FF9F1C;}
+
+/* ---- TOP-LEFT LAST WORD SUMMARY BOX (neatly beside SETTINGS button!) ---- */
+#lastbox {left:115px; top:94px; width:356px; min-height:70px; padding:10px 14px; z-index:40;
+  background:rgba(20, 11, 14, 0.9); cursor:pointer;
+  box-shadow:0 -3px 0 0 #5c3a3a, 0 3px 0 0 #5c3a3a, -3px 0 0 0 #5c3a3a, 3px 0 0 0 #5c3a3a, 8px 8px 0 0 rgba(0,0,0,.45);
+  display:flex; align-items:center; justify-content:space-between; gap:12px; transition:filter .15s;}
+#lastbox:hover {filter:brightness(1.18);}
+#lastbox.won {box-shadow:0 -3px 0 0 #FF9F1C, 0 3px 0 0 #FF9F1C, -3px 0 0 0 #FF9F1C, 3px 0 0 0 #FF9F1C, 8px 8px 0 0 rgba(0,0,0,.45);}
+#lastbox.lost {box-shadow:0 -3px 0 0 #FF3B3B, 0 3px 0 0 #FF3B3B, -3px 0 0 0 #FF3B3B, 3px 0 0 0 #FF3B3B, 8px 8px 0 0 rgba(0,0,0,.45);}
+.lb-k {font-size:9px; color:#9A8C86; margin-bottom:6px;}
+.lb-w {font-size:15px; color:#fff;}
+.lb-r {text-align:right;}
+.lb-pts {font-size:14px; color:#FFD166; margin-bottom:5px;}
+.lb-tag {font-size:9px; color:#00E8FF;}
+
+/* ---- SEAMLESS PIXEL STONE PLATFORM SMITHY (Shared across Home & Gameplay!) ---- */
+#smithy {position:absolute; z-index:15; pointer-events:none; transition:top .45s ease, left .45s ease, width .45s ease, height .45s ease;}
+#smithy.home-mode {left:610px; top:250px; width:700px; height:336px;}
+#smithy.game-mode {left:640px; top:576px; width:640px; height:346px;}
+#fire-glow {position:absolute; left:-18%; top:-22%; width:76%; height:130%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 42% 58%, rgba(0, 215, 255, 0.34) 0%, rgba(0, 140, 220, 0.14) 40%, rgba(0,0,0,0) 72%);
+  mix-blend-mode:screen; animation:glowFlicker .42s steps(3) infinite; transition:background .6s ease, opacity .6s ease;}
+@keyframes glowFlicker {
+  0%, 100% {transform:scale(1); opacity:0.88;}
+  50% {transform:scale(1.06); opacity:1;}
+}
+#forge-svg {position:relative; z-index:2; width:100%; height:100%; display:block; image-rendering:pixelated;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,0.65));}
+
+/* Blacksmith & Forge SVG animations */
+#smith-grp {transform-origin:63px 56px; transition:transform .18s steps(3);}
+#smith-arm {transform-origin:62px 44px;}
+#hearth-fire {transform-origin:29px 60px; animation:fireDance .36s steps(2) infinite;}
+#water-rip {animation:waterWave 1.1s steps(2) infinite;}
+@keyframes fireDance {0%, 100% {transform:scaleY(1);} 50% {transform:scaleY(1.14) translateY(-1px);}}
+@keyframes waterWave {0%, 100% {transform:translateX(0);} 50% {transform:translateX(1px);}}
+@keyframes idleTap {
+  0% {transform:rotate(-26deg);}
+  38% {transform:rotate(14deg);}
+  65% {transform:rotate(6deg);}
+  100% {transform:rotate(-24deg);}
+}
+@keyframes hammerSwing {
+  0% {transform:rotate(-60deg);}
+  35% {transform:rotate(20deg);}
+  65% {transform:rotate(8deg);}
+  100% {transform:rotate(-22deg);}
+}
+@keyframes critSwing {
+  0% {transform:rotate(-86deg);}
+  25% {transform:rotate(26deg);}
+  58% {transform:rotate(26deg);}
+  100% {transform:rotate(-20deg);}
+}
+@keyframes smithStagger {
+  0% {transform:translate(0,0) rotate(0deg);}
+  20% {transform:translate(-11px,-3px) rotate(-12deg);}
+  45% {transform:translate(-14px, 2px) rotate(-15deg);}
+  72% {transform:translate(-6px, 0) rotate(-6deg);}
+  100% {transform:translate(0,0) rotate(0deg);}
+}
+@keyframes smithQuench {
+  0% {transform:translate(0,0);}
+  35% {transform:translate(24px, 2px);}
+  80% {transform:translate(24px, 3px);}
+  100% {transform:translate(22px, 2px);}
+}
+@keyframes smithPullOut {
+  0% {transform:translate(22px, 3px);}
+  50% {transform:translate(9px, -4px);}
+  100% {transform:translate(0, 0);}
+}
+#smithy.st-idle-tap #smith-arm {animation:idleTap .28s steps(4) 1;}
+#smithy.st-strike #smith-arm {animation:hammerSwing .38s steps(5) 1;}
+#smithy.st-crit #smith-arm {animation:critSwing .64s steps(6) 1;}
+#smithy.st-stagger #smith-grp {animation:smithStagger .65s steps(6) 1;}
+#smithy.st-quench #smith-grp {animation:smithQuench .62s steps(5) forwards;}
+#smithy.st-pull #smith-grp {animation:smithPullOut .62s steps(5) 1;}
+
+
+/* ---- TOGGLEABLE PIXEL BELLOWS (Click the fan itself — zero obstructing buttons!) ---- */
+#smithy {pointer-events:none;}
+#bellows-grp {transform-origin:15px 62px; cursor:pointer; pointer-events:all; transition:filter .18s;}
+#bellows-grp:hover {filter:drop-shadow(0 0 6px #FFD166) brightness(1.18);}
+#hearth-fire {pointer-events:all;}
+#smithy.fan-on #bellows-grp {filter:drop-shadow(0 0 8px #FF8200) brightness(1.15);}
+@keyframes bellowsPump {
+  0% {transform:scaleY(1) rotate(0deg);}
+  35% {transform:scaleY(0.68) translateY(6px) rotate(6deg);}
+  70% {transform:scaleY(1.06) rotate(-3deg);}
+  100% {transform:scaleY(1) rotate(0deg);}
+}
+#smithy.st-fan #bellows-grp {animation:bellowsPump .44s steps(5) 1;}
+#smithy.st-fan #fire-glow {transform:scale(1.24) !important; opacity:1 !important;}
+
+/* ---- HOME SCREEN (Blacksmith Hero Centerpiece + Equal Daily/Unlimited) ---- */
+#title {left:0; width:1920px; top:56px; font-size:92px; text-shadow:8px 8px 0 #152238; z-index:20;}
+#subtitle {left:0; width:1920px; top:166px; font-size:20px; color:#FF7B33; text-shadow:4px 4px 0 #152238; z-index:20;}
+#homerecord {left:0; width:1920px; top:206px; display:flex; justify-content:center; z-index:20;}
+.rec-pill {display:inline-flex; align-items:center; gap:10px; padding:8px 20px; font-size:12px; color:#FFD166;
+  background:rgba(24, 14, 18, 0.86);
+  box-shadow:0 -3px 0 0 #FFD166, 0 3px 0 0 #FFD166, -3px 0 0 0 #FFD166, 3px 0 0 0 #FFD166, 6px 6px 0 0 rgba(0,0,0,.4);}
+#namelabel {left:0; width:1920px; top:596px; font-size:13px; color:#E6EEF8; text-shadow:3px 3px 0 #101B2D; z-index:20;}
+#name {left:680px; top:624px; width:560px; height:66px; background:rgba(30, 16, 17, 0.94); border:none; color:#fff; font-family:inherit; font-size:22px; text-align:center; outline:none; z-index:20;
+  box-shadow:0 -4px 0 0 #604343, 0 4px 0 0 #604343, -4px 0 0 0 #604343, 4px 0 0 0 #604343;}
+#name:focus {box-shadow:0 -4px 0 0 #F54A4A, 0 4px 0 0 #F54A4A, -4px 0 0 0 #F54A4A, 4px 0 0 0 #F54A4A;}
+#begin, #unl {top:714px; width:600px; height:152px; flex-direction:column; gap:14px; padding:16px 24px; z-index:20;}
+#begin {left:330px;}
+#unl {left:990px;}
+#begin:hover:not(:disabled), #unl:hover:not(:disabled) {transform:translateY(-5px);}
+.mode-main {font-size:28px; letter-spacing:1px; text-shadow:4px 4px 0 #000;}
+.mode-sub {font-size:11px; color:#D8C8BC; line-height:1.65;}
+#begin .mode-main {color:#FF6B6B;}
+#unl .mode-main {color:#FFB733;}
+#lbbtn {left:540px; top:892px; width:390px; height:56px; font-size:14px; z-index:20;}
+#homelab {left:990px; top:892px; width:390px; height:56px; font-size:13px; color:#00E8FF; z-index:20;}
+#rules {left:0; width:1920px; top:974px; font-size:12px; color:#C4D2E4; text-shadow:3px 3px 0 #0c1421; z-index:20;}
+
+/* ---- TOP PIXEL SWORD ROUND INDICATORS ---- */
+#segs {left:0; width:1920px; top:22px; height:48px; display:flex; align-items:center; justify-content:center; gap:10px; z-index:20;}
+.px-sword {width:42px; height:42px; image-rendering:pixelated; display:block; flex-shrink:0; transition:transform .25s, filter .3s;}
+.px-sword.now {animation:swordPulse 1s steps(2) infinite; filter:drop-shadow(0 0 8px var(--acc));}
+.px-sword.shiny {filter:drop-shadow(0 0 10px #FFD700); animation:shinyGlint 1.4s steps(3) infinite;}
+.px-sword.steel {filter:drop-shadow(0 0 5px rgba(170,215,255,.5));}
+.px-sword.rusty {opacity:.88;}
+@keyframes swordPulse {50% {opacity:.5; transform:translateY(-3px);}}
+@keyframes shinyGlint {0%, 100% {filter:drop-shadow(0 0 7px #FFD700) brightness(1);} 50% {filter:drop-shadow(0 0 16px #FFF6B0) brightness(1.3);}}
+#roundlabel {left:0; width:1920px; top:76px; font-size:13px; color:#D2C4BC; text-shadow:2px 2px 0 rgba(0,0,0,.8); z-index:20;}
+
+/* ---- MERGED SCORE + STREAK BOARD ---- */
+#scorebox {right:44px; top:28px; width:225px; min-height:96px; padding:15px 22px; z-index:30;
+  display:flex; flex-direction:column; gap:10px; transition:width .35s, box-shadow .35s, background-color .35s;}
+.sc-head {display:flex; flex-direction:column; align-items:flex-end; gap:8px;}
+#scorelabel {font-size:13px; color:#C8C8C8;}
+#scoreval {font-size:32px; color:var(--acc); transition:color .8s;}
+#scorebox.has-streak {width:340px; top:24px; padding:13px 20px; background:rgba(28, 13, 14, 0.94);
+  box-shadow:0 -4px 0 0 var(--st-col), 0 4px 0 0 var(--st-col), -4px 0 0 0 var(--st-col), 4px 0 0 0 var(--st-col), 10px 10px 0 0 rgba(0,0,0,.45);}
+#scorebox.has-streak .sc-head {flex-direction:row; justify-content:space-between; align-items:baseline; width:100%;}
+#scorebox.has-streak #scoreval {font-size:28px;}
+#streaksec {display:flex; flex-direction:column; gap:8px; padding-top:9px; border-top:3px solid rgba(255,255,255,.12);}
+.st-row {display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.st-left {display:flex; align-items:center; gap:9px;}
+.st-flame {width:24px; height:28px; image-rendering:pixelated; flex-shrink:0;}
+.st-count {font-size:14px; color:#fff; text-shadow:2px 2px 0 #000;}
+.st-tier {font-size:10px; color:var(--st-col); margin-top:4px; text-shadow:2px 2px 0 #000;}
+.st-mult-col {display:flex; flex-direction:column; align-items:flex-end; gap:4px;}
+.st-mult {font-size:12px; padding:5px 8px; background:#140808; color:var(--st-col);
+  box-shadow:0 -2px 0 0 var(--st-col), 0 2px 0 0 var(--st-col), -2px 0 0 0 var(--st-col), 2px 0 0 0 var(--st-col);}
+.st-bmult {font-size:8px; color:#FFD700;}
+.st-bar {display:flex; gap:5px; width:100%; height:8px;}
+.st-pip {flex:1; background:#3a2323; box-shadow:inset 0 0 0 2px rgba(0,0,0,.4);}
+.st-pip.on {background:var(--st-col); box-shadow:0 0 8px var(--st-col);}
+
+@keyframes streakUp {
+  0% {transform:translateY(0) scale(1);}
+  30% {transform:translateY(-8px) scale(1.04);}
+  65% {transform:translateY(-2px) scale(1.02);}
+  100% {transform:translateY(0) scale(1);}
+}
+@keyframes streakHighGlow {
+  0%, 100% {filter:drop-shadow(0 0 6px var(--st-col));}
+  50% {filter:drop-shadow(0 0 18px var(--st-col)) brightness(1.12);}
+}
+@keyframes flameFlicker {
+  0%, 100% {transform:translateY(0) scale(1);}
+  50% {transform:translateY(-3px) scale(1.09);}
+}
+@keyframes streakBreakShake {
+  0%, 100% {transform:translateX(0);}
+  15% {transform:translateX(-11px);}
+  30% {transform:translateX(11px);}
+  45% {transform:translateX(-8px);}
+  60% {transform:translateX(8px);}
+  75% {transform:translateX(-4px);}
+}
+#scorebox.anim-up {animation:streakUp .55s steps(6) 1;}
+#scorebox.streak-high {animation:streakHighGlow 1.1s steps(4) infinite;}
+#scorebox.streak-high .st-flame {animation:flameFlicker .45s steps(2) infinite;}
+#scorebox.anim-broken {animation:streakBreakShake .5s steps(6) 1; background:#330d11;}
+
+/* Streak Event Callout Banner (sits cleanly between pts and smithy on Result screen) */
+#streakcue {left:553px; top:528px; width:814px; min-height:42px; padding:9px 18px;
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  font-size:11px; letter-spacing:.4px; z-index:25;
+  background:rgba(29, 13, 11, 0.95);
+  box-shadow:0 -3px 0 0 var(--st-col), 0 3px 0 0 var(--st-col), -3px 0 0 0 var(--st-col), 3px 0 0 0 var(--st-col), 8px 8px 0 0 rgba(0,0,0,.45);}
+#streakcue.cue-up {animation:streakUp .5s steps(5) 1; color:#fff;}
+#streakcue.cue-broken {animation:streakBreakShake .5s steps(6) 1; background:#3a0c12; color:#ff9ea8;
+  box-shadow:0 -3px 0 0 #FF3B3B, 0 3px 0 0 #FF3B3B, -3px 0 0 0 #FF3B3B, 3px 0 0 0 #FF3B3B, 8px 8px 0 0 rgba(0,0,0,.5);}
+.cue-badge {padding:4px 8px; background:rgba(0,0,0,.45); color:var(--st-col); font-size:10px;}
+#streakcue.cue-broken .cue-badge {color:#FF3B3B;}
+
+/* ---- UPPER-CENTER CLUE & HINTS CARD (Matches Mockup!) ---- */
+#card {left:618px; top:116px; width:684px; height:246px; background:rgba(26, 15, 17, 0.92); z-index:20;
+  box-shadow:0 -4px 0 0 var(--card-col), 0 4px 0 0 var(--card-col), -4px 0 0 0 var(--card-col), 4px 0 0 0 var(--card-col), 12px 12px 0 0 rgba(0,0,0,.45);
+  filter:drop-shadow(0 0 14px var(--card-glow));
+  display:flex; flex-direction:column; justify-content:flex-start; padding:18px 36px 14px 38px;
+  transition:box-shadow .6s ease, filter .6s ease, background-color .6s ease;}
+.card-head {display:flex; align-items:center; justify-content:space-between; width:100%;
+  padding-bottom:10px; margin-bottom:12px; border-bottom:3px solid rgba(255,255,255,.12);}
+#cardlabel {font-size:14px; color:var(--card-col); transition:color .6s; text-shadow:2px 2px 0 #000;}
+#cardtemp {font-size:10px; padding:4px 8px; background:#140808; color:var(--card-col);
+  box-shadow:0 -2px 0 0 var(--card-col), 0 2px 0 0 var(--card-col), -2px 0 0 0 var(--card-col), 2px 0 0 0 var(--card-col);
+  transition:color .6s, box-shadow .6s;}
+#cluetext {font-size:22px; line-height:32px; margin-bottom:10px; text-shadow:2px 2px 0 rgba(0,0,0,.6);}
+#cardhint {font-size:12px; line-height:19px; color:#C2B0A0; margin-bottom:8px;}
+#cardhints {font-size:11px; line-height:20px; color:var(--card-col); transition:color .6s; display:flex; flex-direction:column; gap:5px; margin-top:2px;}
+.hline {display:flex; align-items:baseline; gap:8px;}
+.htag {font-size:9px; padding:2px 6px; background:#120808; color:#ffd166; flex-shrink:0;
+  box-shadow:0 -2px 0 0 rgba(255,209,102,.4), 0 2px 0 0 rgba(255,209,102,.4);}
+.htag.auto {color:#7dd3fc; box-shadow:0 -2px 0 0 rgba(125,211,252,.4), 0 2px 0 0 rgba(125,211,252,.4);}
+#card.result-mode {justify-content:center; align-items:center; text-align:center; padding:20px 34px;}
+#card.result-mode .card-head {justify-content:center; border-bottom:none; padding-bottom:0; margin-bottom:10px;}
+#card.result-mode #cardtemp {display:none;}
+#card.result-mode #cluetext {margin-bottom:10px;}
+#card.result-mode #cardhint {margin-bottom:0;}
+#bulls {position:absolute; right:26px; top:18px; width:46px; height:46px; background:#fff;
+  box-shadow:inset 0 0 0 7px #e11d48, inset 0 0 0 13px #fff, inset 0 0 0 19px #e11d48;}
+
+/* ---- HEAT GAUGE + HINT + FEEDBACK (Directly below card, cleanly above smithy!) ---- */
+#trackcap {left:553px; top:376px; width:814px; font-size:12px; color:#D8C8BC; letter-spacing:.5px; text-shadow:2px 2px 0 #000; z-index:20;}
+#track {left:553px; top:400px; width:814px; height:46px; background:#1c0e0e; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  border-radius:10px; z-index:20;
+  box-shadow:0 -4px 0 0 #4f2c24, 0 4px 0 0 #4f2c24, -6px 0 0 0 #4f2c24, 6px 0 0 0 #4f2c24, inset 0 6px 0 0 rgba(0,0,0,.55), inset 0 -6px 0 0 rgba(0,0,0,.45), 8px 8px 0 0 rgba(0,0,0,.35);}
+#track::before {content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background-image:repeating-linear-gradient(90deg, transparent 0%, transparent calc(10% - 3px), rgba(16,6,6,.58) calc(10% - 3px), rgba(16,6,6,.58) 10%);}
+#track::after {content:""; position:absolute; left:10px; right:10px; top:7px; bottom:7px; z-index:3; pointer-events:none;
+  border-left:4px solid rgba(255,255,255,.14); border-right:4px solid rgba(255,255,255,.14);}
+#fill {position:relative; z-index:2; height:76%; width:0; opacity:0; border-radius:4px; background:var(--acc);
+  transition:width .65s steps(10), opacity .3s ease, background-color .8s, box-shadow .8s;}
+
+#hintbtn {left:553px; top:462px; width:132px; height:46px; font-size:17px; z-index:25;}
+#hintsub {left:528px; top:514px; width:182px; font-size:9px; color:#C8C8C8; line-height:15px; text-shadow:2px 2px 0 #000; z-index:25;}
+#tier {left:695px; top:460px; width:530px; font-size:22px; color:var(--acc); transition:color .8s; text-shadow:3px 3px 0 #000; z-index:20;}
+#pts {left:695px; top:494px; width:530px; font-size:16px; display:flex; align-items:center; justify-content:center; gap:10px; text-shadow:2px 2px 0 #000; z-index:20;}
+.delta-pill {font-size:10px; padding:4px 7px; background:#140808; letter-spacing:.4px;}
+.delta-pill.up {color:#FF9F1C; box-shadow:0 -2px 0 0 #FF9F1C, 0 2px 0 0 #FF9F1C;}
+.delta-pill.down {color:#00E8FF; box-shadow:0 -2px 0 0 #00879F, 0 2px 0 0 #00879F;}
+#tipbar {left:553px; top:534px; width:814px; font-size:10px; color:#E4D7CE; text-shadow:2px 2px 0 #000; letter-spacing:.3px; z-index:20;}
+#flash {left:553px; top:556px; width:814px; font-size:12px; color:#ffd166; line-height:18px; text-shadow:2px 2px 0 #000; z-index:25;}
+
+/* ---- SYMMETRICAL ATTEMPTS (LEFT) & LIVES (RIGHT) FLANKING THE SMITHY ---- */
+#attdock {left:348px; top:872px; width:284px; height:48px; display:flex; align-items:center; justify-content:flex-end; z-index:25;}
+.att-pill {display:flex; align-items:center; gap:10px; padding:8px 14px;
+  background:rgba(18, 10, 14, 0.88);
+  box-shadow:0 -3px 0 0 var(--acc-dark), 0 3px 0 0 var(--acc-dark), -3px 0 0 0 var(--acc-dark), 3px 0 0 0 var(--acc-dark), 6px 6px 0 0 rgba(0,0,0,.45);}
+.att-tag {font-size:9px; color:var(--acc); text-shadow:2px 2px 0 #000; white-space:nowrap;}
+.att-pips {display:flex; gap:6px;}
+.pip {width:18px; height:18px; background:#523738; box-shadow:inset 0 0 0 2px rgba(0,0,0,.35); transition:background-color .5s;}
+.pip.used {background:var(--acc); box-shadow:0 0 6px var(--acc);}
+
+#livesdock {left:1288px; top:872px; width:430px; height:48px; display:flex; align-items:center; justify-content:flex-start; z-index:25;}
+.lives-pill {display:flex; align-items:center; gap:6px; padding:7px 14px;
+  background:rgba(20, 8, 12, 0.88);
+  box-shadow:0 -3px 0 0 #5a2630, 0 3px 0 0 #5a2630, -3px 0 0 0 #5a2630, 3px 0 0 0 #5a2630, 6px 6px 0 0 rgba(0,0,0,.45);}
+.lives-tag {font-size:10px; color:#FF7A90; margin-right:3px; text-shadow:2px 2px 0 #000;}
+.px-heart {width:26px; height:24px; image-rendering:pixelated; display:block; flex-shrink:0;
+  filter:drop-shadow(0 0 6px rgba(255,46,85,.55)); transition:transform .25s, opacity .3s;}
+.px-heart.gold {filter:drop-shadow(0 0 8px rgba(255,215,0,.85));}
+.px-heart.md {width:21px; height:19px;}
+.px-heart.sm {width:18px; height:16px;}
+.px-heart.lost {filter:none; opacity:.45;}
+.px-heart.just-lost {animation:streakBreakShake .45s steps(5) 1; filter:drop-shadow(0 0 8px rgba(255,59,59,.85)); opacity:.75;}
+
+/* ---- BOTTOM INPUT DOCK ---- */
+#timerimg {left:443px; top:942px; width:85px; height:85px; image-rendering:pixelated; z-index:30;}
+#timernum {left:443px; top:942px; width:85px; height:85px; display:flex; align-items:center; justify-content:center; font-size:24px; z-index:31;}
+#guess {left:553px; top:936px; width:756px; height:88px; background:rgba(28, 14, 15, 0.94); border:none; color:#fff; font-family:inherit; font-size:22px; padding:0 28px; outline:none; z-index:30;
+  box-shadow:0 -4px 0 0 var(--acc-dark), 0 4px 0 0 var(--acc-dark), -4px 0 0 0 var(--acc-dark), 4px 0 0 0 var(--acc-dark); transition:box-shadow .8s;}
+#guess::placeholder {color:#808080;}
+#strike {left:1322px; top:938px; width:138px; height:84px; font-size:17px; z-index:30;}
+#timebar {left:553px; top:1034px; width:756px; height:8px; background:var(--acc); transition:background-color .8s; transform-origin:left center; z-index:30;}
+#timebar.low, #timernum.low {color:#ff6b6b;} #timebar.low {background:#ff3b3b;}
+#next {left:553px; top:938px; width:814px; height:84px; font-size:24px; z-index:30;}
+
+/* ---- RIGHT PREVIOUS WORDS PANEL (Never crowds center!) ---- */
+#words {left:1564px; top:226px; width:312px; height:390px; z-index:25;}
+#wtitle {position:absolute; left:36px; top:28px; font-size:13px; color:#C8C8C8;}
+#wlist {position:absolute; left:12px; top:72px; width:288px; height:302px; overflow-y:auto; padding-right:6px;}
+#wlist::-webkit-scrollbar {width:6px;} #wlist::-webkit-scrollbar-thumb {background:#604343;}
+.wrow {min-height:40px; background:#4B2828; border-left:6px solid var(--acc); display:flex; justify-content:space-between; align-items:center; padding:0 10px; font-size:13px; margin-bottom:6px; gap:8px;}
+.wrow.latest {outline:3px solid #fff3;}
+.wrow .w {overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.wmath {font-size:7px; line-height:12px; color:#C8C8C8; margin:-2px 0 8px 4px; word-break:break-all;}
+.empty {font-size:11px; color:#808080; text-align:center; padding-top:34px;}
+
+/* ---- BLURRED OVERLAYS ---- */
+.blur-overlay {position:fixed; inset:0; z-index:300; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px; background:rgba(8, 4, 10, 0.42);}
+.pu-wrap {width:min(1120px, 94vw); display:flex; flex-direction:column; align-items:center; gap:22px;}
+.pu-kicker {font-size:clamp(11px, 1.25vw, 15px); color:#FFD700; text-shadow:3px 3px 0 #000; letter-spacing:1px;}
+.pu-title {font-size:clamp(20px, 2.5vw, 34px); color:#fff; text-shadow:5px 5px 0 #1b0a08; text-align:center; line-height:1.4;}
+.pu-sub {font-size:clamp(10px, 1vw, 13px); color:#D8C8BC; text-shadow:2px 2px 0 #000; text-align:center;}
+.pu-grid {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:22px; width:100%;}
+.pu-card {background:#241212; border:none; color:#fff; font-family:inherit; padding:26px 20px 22px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:16px; text-align:center; min-height:300px;
+  box-shadow:0 -5px 0 0 var(--pu-c, #FFD166), 0 5px 0 0 var(--pu-c, #FFD166), -5px 0 0 0 var(--pu-c, #FFD166), 5px 0 0 0 var(--pu-c, #FFD166), 12px 12px 0 0 rgba(0,0,0,.55);
+  transition:transform .14s, filter .15s;}
+.pu-card:hover:not(:disabled) {transform:translateY(-8px) scale(1.03); filter:brightness(1.18);}
+.pu-card:active:not(:disabled) {transform:translateY(-2px);}
+.pu-card:disabled {opacity:.42; cursor:not-allowed;}
+.pu-icon {width:72px; height:72px; image-rendering:pixelated;}
+.pu-name {font-size:clamp(12px, 1.2vw, 15px); color:var(--pu-c, #FFD166); line-height:1.45; text-shadow:2px 2px 0 #000;}
+.pu-desc {font-size:clamp(9px, 0.88vw, 11px); color:#D8C8BC; line-height:1.8;}
+.pu-stat {font-size:clamp(9px, 0.9vw, 11px); padding:8px 10px; background:#140808; color:#fff; width:100%;
+  box-shadow:0 -2px 0 0 rgba(255,255,255,.15), 0 2px 0 0 rgba(255,255,255,.15);}
+.pu-key {font-size:9px; color:#8A7C78;}
+.guide-card {background:#1e1012; padding:22px 20px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center;
+  box-shadow:0 -4px 0 0 var(--pu-c, #00E8FF), 0 4px 0 0 var(--pu-c, #00E8FF), -4px 0 0 0 var(--pu-c, #00E8FF), 4px 0 0 0 var(--pu-c, #00E8FF), 10px 10px 0 0 rgba(0,0,0,.55);}
+.guide-list {width:100%; display:flex; flex-direction:column; gap:7px; text-align:left; font-size:clamp(8.5px, 0.82vw, 10px); line-height:1.65; color:#E4D7CE;
+  background:#14090b; padding:10px 12px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);}
+.guide-list b {color:var(--pu-c, #FFD166);}
+.intro-footer {display:flex; align-items:center; justify-content:space-between; gap:20px; width:100%; max-width:740px; flex-wrap:wrap; margin-top:4px;}
+.intro-chk {display:flex; align-items:center; gap:12px; font-size:12px; color:#D8C8BC; cursor:pointer; user-select:none;}
+.intro-chk input {width:24px; height:24px; accent-color:#FF8200; cursor:pointer;}
+.intro-go {height:62px; padding:0 34px; font-size:16px;}
+
+/* ---- FINAL RESULTS ---- */
+.fpanel {padding:24px 28px;}
+.flabel {font-size:13px; color:#C8C8C8; margin-bottom:12px;}
+.fbig {font-size:46px; color:var(--acc); margin:4px 0 12px 0;}
+.fline {font-size:12px; line-height:24px; color:#fff;}
+.fchart-head {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+.ftabs {display:flex; gap:8px;}
+.ftab {border:none; cursor:pointer; font-family:inherit; font-size:10px; padding:8px 12px; color:#C8C8C8; background:#331818;
+  box-shadow:0 -2px 0 0 #604343, 0 2px 0 0 #604343, -2px 0 0 0 #604343, 2px 0 0 0 #604343;}
+.ftab.on {background:#0f2a33; color:#00E8FF;
+  box-shadow:0 -2px 0 0 #00E8FF, 0 2px 0 0 #00E8FF, -2px 0 0 0 #00E8FF, 2px 0 0 0 #00E8FF;}
+.alg-pills {display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:12px;}
+.alg-pill {background:#150a0c; padding:10px 8px; text-align:center;
+  box-shadow:inset 0 0 0 2px rgba(0,232,255,.25);}
+.alg-pill .ak {font-size:8px; color:#9bb6c2; margin-bottom:6px;}
+.alg-pill .av {font-size:13px; color:#00E8FF;}
+.lbrow {display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; padding:9px 12px; margin-bottom:6px; background:#4B2828;}
+.lbrow.clickable {cursor:pointer; transition:filter .15s, transform .12s;}
+.lbrow.clickable:hover {filter:brightness(1.25); transform:translateX(4px); outline:2px solid #00E8FF;}
+.lbrow.me {outline:3px solid #ffd166;}
+.lbrow span:nth-child(2) {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.lbst {color:#FFD166; font-size:11px;}
+.insp-tag {font-size:8px; color:#00E8FF; padding:3px 5px; background:#102229;}
+
+/* ---- LOW-POWER & COLORBLIND ACCESSIBILITY MODES ---- */
+body.low-power #fire-glow, body.low-power #bg-canvas {display:none !important;}
+body.low-power #forge-svg, body.low-power #card, body.low-power #scorebox {filter:none !important;}
+body.low-power .px-sword, body.low-power #hearth-fire, body.low-power #water-rip {animation:none !important;}
+body.colorblind #cardhint, body.colorblind #tipbar, body.colorblind #roundlabel, body.colorblind #trackcap {color:#FFFFFF !important;}
+body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:#CBD5E1 !important;}
+
+/* ---- ANSWER CORRECTIONS PREVIEW BAR (above guess input) ---- */
+#corrbar {left:553px; top:872px; width:756px; min-height:52px; padding:10px 16px; z-index:45;
+  background:rgba(12, 22, 36, 0.96); display:flex; align-items:center; justify-content:space-between; gap:12px;
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 8px 8px 0 0 rgba(0,0,0,.55);}
+.corr-msg {font-size:11px; color:#E2F8FF; line-height:18px;}
+.corr-msg b {color:#00E8FF;}
+.corr-acts {display:flex; gap:8px; flex-shrink:0;}
+.corr-btn {border:none; cursor:pointer; font-family:inherit; font-size:9px; padding:8px 11px; color:#fff;}
+.corr-btn.yes {background:#0891b2; box-shadow:0 -2px 0 0 #00E8FF, 0 2px 0 0 #00E8FF, -2px 0 0 0 #00E8FF, 2px 0 0 0 #00E8FF;}
+.corr-btn.no {background:#2b1a20; color:#cbd5e1; box-shadow:0 -2px 0 0 #64748b, 0 2px 0 0 #64748b, -2px 0 0 0 #64748b, 2px 0 0 0 #64748b;}
+
+/* ---- KRILLION-INSPIRED RETRO CRT MODALS (Separate MENU & SETTINGS Tabs!) ---- */
+.modal {position:fixed; inset:0; background:rgba(4, 7, 14, 0.78); z-index:220; display:flex; align-items:center; justify-content:center; padding:18px;}
+.kpanel {position:relative; width:min(680px, 94vw); max-height:92vh; overflow-y:auto; padding:30px 34px 26px;
+  background-color:#0e1320;
+  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px);
+  border:3px solid #22324d;
+  box-shadow:0 0 0 3px #070b13, 0 22px 54px rgba(0,0,0,.78), inset 0 0 40px rgba(0, 200, 255, 0.04);}
+.kpanel::-webkit-scrollbar {width:10px;}
+.kpanel::-webkit-scrollbar-track {background:#0a0e18;}
+.kpanel::-webkit-scrollbar-thumb {background:#334666; border:2px solid #0a0e18;}
+.k-eyebrow {font-size:11px; color:#00E8FF; letter-spacing:2px; margin-bottom:10px;}
+.k-title {font-size:32px; color:#FFFFFF; letter-spacing:2px; margin-bottom:20px;
+  text-shadow:-3px 0 0 rgba(0, 232, 255, 0.75), 3px 0 0 rgba(255, 59, 107, 0.75);}
+.k-close {position:absolute; right:22px; top:22px; width:46px; height:46px; font-size:16px;
+  background:#141c2e; color:#CBD5E1; border:2px solid #2b3d5c; cursor:pointer; font-family:inherit;
+  display:flex; align-items:center; justify-content:center;}
+.k-close:hover {background:#1e2b45; color:#fff; border-color:#00E8FF;}
+.k-divider {display:flex; align-items:center; gap:12px; font-size:10px; color:#7c90b2; letter-spacing:1.4px; margin:18px 0 14px;}
+.k-divider::after {content:""; flex:1; border-bottom:2px dashed #24344f;}
+.k-hr {border:none; border-top:2px dashed #22324d; margin:18px 0 14px;}
+
+/* 2-Column Retro Menu Tile Grid */
+.k-grid {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;}
+.k-tile {background:#121a2b; border:2px solid #243554; color:#DCE7F7; font-family:inherit;
+  padding:20px 14px 18px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  text-align:center; min-height:112px; box-shadow:0 4px 0 #070b14; transition:transform .12s, border-color .15s, background-color .15s, filter .15s;}
+.k-tile:hover:not(:disabled) {background:#17233b; border-color:#00E8FF; transform:translateY(-2px); color:#fff;}
+.k-tile:disabled {opacity:.48; cursor:default;}
+.k-tile.primary {border-color:#FF4D6D; background:#1a1424; box-shadow:0 0 16px rgba(255,77,109,0.22), 0 4px 0 #070b14;}
+.k-tile.primary:hover:not(:disabled) {border-color:#FF758F; background:#241930;}
+.k-tile.primary .kt-lbl {color:#FF6B81;}
+.k-tile.amber-hi {border-color:#FF9F1C; background:#1c1718;}
+.k-tile.amber-hi .kt-lbl {color:#FFB733;}
+.kt-ico {width:28px; height:28px; display:flex; align-items:center; justify-content:center;}
+.kt-lbl {font-size:11px; letter-spacing:1px; line-height:1.5;}
+.kt-sub {font-size:8px; color:#7c90b2;}
+
+/* Wide Feature Banner Cards (Menu bottom & Settings profile) */
+.k-banner {width:100%; background:#121a2b; border:2px solid #243554; color:#fff; font-family:inherit;
+  padding:16px 18px; margin-top:12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:14px;
+  text-align:left; box-shadow:0 4px 0 #070b14; transition:border-color .15s, background-color .15s, transform .12s;}
+.k-banner:hover {background:#17233b; border-color:#00E8FF; transform:translateY(-2px);}
+.k-banner.cyan-b {border-color:#0e7490;}
+.k-banner.amber-b {border-color:#b45309;}
+.k-banner.red-b {border-color:#9f1239; background:#1c1118;}
+.kb-left {display:flex; align-items:center; gap:14px;}
+.kb-t {font-size:12px; color:#00E8FF; margin-bottom:6px; letter-spacing:.6px;}
+.k-banner.amber-b .kb-t {color:#FFB733;}
+.k-banner.red-b .kb-t {color:#FF6B81;}
+.kb-d {font-size:9px; color:#8ca0bf; line-height:1.6;}
+.kb-arr {font-size:16px; color:#00E8FF; flex-shrink:0;}
+
+/* Krillion-Style Settings Toggle Rows with Pixel Sliding ON/OFF Switch */
+.st-row-item {display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 0;
+  border-bottom:1px solid rgba(56, 82, 122, 0.32);}
+.st-row-item:last-of-type {border-bottom:none;}
+.st-info {flex:1;}
+.st-name {font-size:12px; color:#F1F5F9; margin-bottom:8px; letter-spacing:.6px; transition:color .2s;}
+.st-row-item.is-on .st-name {color:#00E8FF;}
+.st-desc {font-size:9px; color:#8096b8; line-height:1.75;}
+
+/* Crisp Pixel ON/OFF Switch Button */
+.px-toggle {position:relative; width:96px; height:40px; padding:4px; background:#070b13; border:2px solid #2b3f60;
+  cursor:pointer; font-family:inherit; flex-shrink:0; display:flex; align-items:center; transition:border-color .18s, box-shadow .18s;}
+.px-toggle .knob {width:44px; height:28px; background:#7c8ea8; color:#09101d; font-size:9px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.28);
+  transform:translateX(0); transition:transform .16s steps(4), background-color .16s;}
+.px-toggle.on {border-color:#00E8FF; box-shadow:0 0 14px rgba(0, 232, 255, 0.42);}
+.px-toggle.on .knob {transform:translateX(40px); background:#22E8FF; color:#04151e;}
+
+/* Pre-Game Setup Sliders inside Settings */
+.sl-wrap.locked {opacity:.45; pointer-events:none;}
+.sl-row {display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:11px; color:#dce7f7; margin:13px 0;}
+.sl-row input[type=range] {width:240px; accent-color:#00E8FF; cursor:pointer;}
+.k-cta {width:100%; height:52px; margin-top:8px; background:#141e33; border:2px solid #2b3f60; color:#DCE7F7;
+  font-family:inherit; font-size:12px; letter-spacing:1px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 4px 0 #070b14;}
+.k-cta:hover {background:#1a2844; border-color:#00E8FF; color:#fff;}
+.k-foot {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; font-size:9px; color:#6c80a2; flex-wrap:wrap;}
+.k-links {display:flex; gap:16px;}
+.k-link {background:none; border:none; color:#7c94b8; font-family:inherit; font-size:9px; cursor:pointer; letter-spacing:.8px; padding:2px 0;}
+.k-link:hover {color:#00E8FF; text-decoration:underline;}
+
+/* Sub-modals: Archive List, Themed Packs Grid, My Forge Stats, FAQ */
+.arch-grid {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
+.arch-card {background:#121a2b; border:2px solid #243554; padding:12px 14px; color:#fff; font-family:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; transition:border-color .15s, background-color .15s;}
+.arch-card:hover {background:#18243d; border-color:#00E8FF;}
+.arch-card.done {border-color:#10b981;}
+.ac-d {font-size:11px; color:#fff; margin-bottom:5px;}
+.ac-w {font-size:8px; color:#7c90b2;}
+.ac-s {font-size:9px; color:#34d399; text-align:right;}
+.pack-card {background:#121a2b; border:2px solid var(--pk-c, #00E8FF); padding:16px; color:#fff; font-family:inherit; cursor:pointer;
+  display:flex; flex-direction:column; justify-content:space-between; gap:10px; text-align:left; min-height:132px;
+  box-shadow:0 4px 0 #070b14; transition:transform .12s, background-color .15s;}
+.pack-card:hover {background:#18243d; transform:translateY(-3px);}
+.pk-n {font-size:11px; color:var(--pk-c, #00E8FF); line-height:1.5;}
+.pk-d {font-size:8.5px; color:#9bb0ce; line-height:1.65;}
+.pk-f {display:flex; justify-content:space-between; font-size:8px; color:#cbd5e1; padding-top:8px; border-top:1px solid rgba(255,255,255,.08);}
+.stat-grid {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:14px 0;}
+.stat-box {background:#121a2b; border:2px solid #243554; padding:14px 10px; text-align:center;}
+.sb-v {font-size:20px; color:#00E8FF; margin-bottom:8px;}
+.sb-k {font-size:8px; color:#8ca0bf; line-height:1.5;}
+.faq-item {background:#121a2b; border:2px solid #22324d; padding:14px 16px; margin-bottom:10px;}
+.faq-q {font-size:10.5px; color:#00E8FF; margin-bottom:8px; line-height:1.5;}
+.faq-a {font-size:9px; color:#CBD5E1; line-height:1.8;}
+.tabs {display:flex; gap:12px; margin-bottom:18px;}
+.tab {flex:1; height:44px; font-size:12px; background:#121a2b; border:2px solid #243554; color:#9bb0ce; font-family:inherit; cursor:pointer;}
+.tab.on {background:#102b3d; border-color:#00E8FF; color:#00E8FF;}
+
+/* ---- MULTI-WORD BADGE, DIFFICULTY PICKER & GLOBAL LEADERBOARD BADGES ---- */
+.card-badges {display:flex; align-items:center; gap:8px;}
+#cardwc {font-size:9px; padding:4px 7px; background:#122436; color:#7dd3fc;
+  box-shadow:0 -2px 0 0 #38bdf8, 0 2px 0 0 #38bdf8, -2px 0 0 0 #38bdf8, 2px 0 0 0 #38bdf8;}
+.diff-grid {display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; width:100%;}
+.diff-card {background:#121a2b; border:none; color:#fff; font-family:inherit; padding:22px 16px 18px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:14px; text-align:center; min-height:292px;
+  box-shadow:0 -4px 0 0 var(--dc, #00E8FF), 0 4px 0 0 var(--dc, #00E8FF), -4px 0 0 0 var(--dc, #00E8FF), 4px 0 0 0 var(--dc, #00E8FF), 10px 10px 0 0 rgba(0,0,0,.55);
+  transition:transform .14s, filter .15s;}
+.diff-card:hover {transform:translateY(-7px) scale(1.02); filter:brightness(1.18);}
+.dc-tag {font-size:10px; padding:4px 9px; background:#090d16; color:var(--dc, #00E8FF);
+  box-shadow:inset 0 0 0 2px var(--dc, #00E8FF);}
+.dc-name {font-size:14px; color:#fff; text-shadow:2px 2px 0 #000; line-height:1.4;}
+.dc-desc {font-size:8.5px; color:#9bb0ce; line-height:1.7;}
+.dc-stats {width:100%; background:#0a0f1c; padding:10px 10px; display:flex; flex-direction:column; gap:6px; font-size:9px; color:#dce7f7; text-align:left;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);}
+.dc-stats b {color:var(--dc, #00E8FF);}
+.lb-status-bar {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+.lb-pill {font-size:9px; padding:5px 10px; letter-spacing:.6px; background:#0d221c; color:#34d399; border:2px solid #10b981;}
+.lb-pill.local {background:#1e1828; color:#94a3b8; border-color:#475569;}
+.lb-ref {background:#121a2b; border:2px solid #2b3f60; color:#00E8FF; font-family:inherit; font-size:9px; padding:6px 10px; cursor:pointer;}
+.lb-ref:hover {border-color:#00E8FF; background:#192842;}
+.lbdiff {font-size:8px; padding:2px 5px; background:#101726; color:#93c5fd; border:1px solid #334666;}
+.lbdiff.hard {color:#FF6B81; border-color:#FF4D6D;}
+.lbdiff.easy {color:#34D399; border-color:#10B981;}
+.lbdiff.normal {color:#FFB733; border-color:#D97706;}
+</style>
+</head>
+<body class="loading">
+<div class="layer" id="bg-start"></div>
+<div class="layer" id="bg-cold"></div>
+<div class="layer" id="bg-hot" style="opacity:0"></div>
+<div class="layer" id="vig-cold"></div>
+<div class="layer" id="vig-hot" style="opacity:0"></div>
+<div class="layer" id="shade"></div>
+<div id="crit-flash"></div>
+
+<div id="boot">HEATING THE FORGE...</div>
+
+<div id="stage">
+  <div id="stage-inner">
+    <!-- Background atmospheric cave canvas (dripping water from stalactites + subtle mist) -->
+    <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+    <!-- Foreground FX canvas (anvil sparks, steam, streak aura, Masterwork Crit lightning) -->
+    <canvas id="fx-canvas" width="1920" height="1080"></canvas>
+
+    <div id="crit-banner"><span class="crit-text" id="crit-title">MASTERWORK STRIKE!</span><span class="crit-sub" id="crit-sub"></span></div>
+
+    <!-- Top-left utility bar: MENU (top) & SETTINGS (directly below MENU!) -->
+    <button class="abs btn dark" id="burger" title="Open Menu"><img src="assets/burger.png" alt="menu"></button>
+    <button class="abs btn dark" id="settingsbtn" title="Open Settings">
+      <svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+        <rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/>
+        <rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/>
+        <rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
+        <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
+        <rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#331010"/>
+      </svg>
+    </button>
+    <button class="abs btn dark" id="mutebtn" title="Toggle Sound Effects">SFX ON</button>
+    <button class="abs btn" id="mathbtn" title="Open Linear Algebra Formulas & Inspector">ALGEBRA</button>
+    <button class="abs btn" id="fastbtn" title="Skip Round Summary UI for fast-paced play">FAST OFF</button>
+
+    <!-- SEAMLESS INTEGRATED SMITHY ON PIXEL STONE PLATFORM (visible on BOTH Home & Gameplay!) -->
+    <div id="smithy" class="home-mode">
+      <div id="fire-glow"></div>
+      <svg id="forge-svg" viewBox="0 0 144 82" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- Interactive Pixel Wooden & Leather Bellows feeding air into the hearth -->
+        <g id="bellows-grp"><title>Click to toggle bellows (Fan the Flames)</title>
+          <rect x="2" y="54" width="11" height="3" fill="#6b3e26"/>
+          <rect x="3" y="57" width="10" height="5" fill="#9a3412"/>
+          <rect x="4" y="58" width="8" height="1" fill="#c2410c"/>
+          <rect x="4" y="60" width="8" height="1" fill="#7c2d12"/>
+          <rect x="2" y="62" width="11" height="3" fill="#52311f"/>
+          <rect x="13" y="59" width="5" height="2" fill="#9ca3af"/>
+          <rect x="0" y="55" width="3" height="2" fill="#8b5a2b"/>
+          <rect x="0" y="62" width="3" height="2" fill="#8b5a2b"/>
+        </g>
+        <!-- Back stone hearth chimney & arch built right into the cave -->
+        <rect x="17" y="6" width="24" height="30" fill="#261b21"/>
+        <rect x="19" y="6" width="20" height="30" fill="#32232a"/>
+        <rect x="21" y="10" width="6" height="3" fill="#22171c"/>
+        <rect x="30" y="18" width="7" height="3" fill="#22171c"/>
+        <rect x="13" y="34" width="32" height="5" fill="#4c3840"/>
+        <rect x="15" y="34" width="28" height="2" fill="#634b54"/>
+        <rect x="14" y="39" width="30" height="27" fill="#312228"/>
+        <rect x="17" y="42" width="24" height="24" fill="#12080a"/>
+        <!-- Glowing ember bed -->
+        <rect x="18" y="62" width="22" height="4" fill="#4a1912"/>
+        <rect x="20" y="63" width="5" height="2" fill="#ff5500"/>
+        <rect x="27" y="62" width="6" height="3" fill="#ff8800"/>
+        <rect x="34" y="63" width="4" height="2" fill="#ff3b00"/>
+        <!-- Dynamic Animated Hearth Fire -->
+        <g id="hearth-fire" style="cursor:pointer">
+          <path id="fire-outer" d="M21 63h16v-6h-2v-4h-3v-5h-6v5h-3v4h-2z" fill="#00a8cc"/>
+          <path id="fire-mid" d="M24 63h10v-5h-2v-4h-6v4h-2z" fill="#00e8ff"/>
+          <path id="fire-core" d="M27 63h4v-6h-4z" fill="#e0fcff"/>
+        </g>
+
+        <!-- Small wooden tool rack & hanging sword silhouette behind anvil -->
+        <rect x="48" y="46" width="2" height="20" fill="#3d2416"/>
+        <rect x="46" y="46" width="8" height="2" fill="#52311f"/>
+        <rect x="50" y="48" width="2" height="11" fill="#64748b"/>
+        <rect x="48" y="51" width="6" height="1" fill="#94a3b8"/>
+
+        <!-- Water Quench Trough (right side of stone platform) -->
+        <rect x="106" y="52" width="26" height="14" fill="#3d2416"/>
+        <rect x="108" y="54" width="22" height="10" fill="#52311f"/>
+        <rect x="105" y="55" width="28" height="2" fill="#6b7280"/>
+        <rect x="105" y="62" width="28" height="2" fill="#6b7280"/>
+        <rect x="108" y="52" width="22" height="4" fill="#0284c7"/>
+        <g id="water-rip">
+          <rect x="110" y="53" width="6" height="1" fill="#7dd3fc"/>
+          <rect x="119" y="54" width="7" height="1" fill="#bae6fd"/>
+        </g>
+
+        <!-- Animated Pixel Blacksmith -->
+        <g id="smith-grp">
+          <!-- Legs & Boots -->
+          <rect x="56" y="57" width="4" height="9" fill="#2c242b"/>
+          <rect x="63" y="57" width="4" height="9" fill="#2c242b"/>
+          <rect x="55" y="63" width="5" height="3" fill="#171216"/>
+          <rect x="63" y="63" width="5" height="3" fill="#171216"/>
+          <!-- Torso & Leather Apron -->
+          <rect x="54" y="40" width="15" height="17" fill="#5e3a28"/>
+          <rect x="56" y="41" width="11" height="16" fill="#3b2116"/>
+          <rect x="55" y="41" width="2" height="6" fill="#754932"/>
+          <rect x="66" y="41" width="2" height="6" fill="#754932"/>
+          <rect x="56" y="49" width="11" height="2" fill="#8b5a2b"/>
+          <rect x="60" y="49" width="3" height="2" fill="#ffd166"/>
+          <!-- Head, Cap, Beard & Eyes -->
+          <rect x="56" y="28" width="11" height="11" fill="#e6b08a"/>
+          <rect x="55" y="26" width="13" height="4" fill="#38303b"/>
+          <rect x="57" y="24" width="9" height="3" fill="#4f4554"/>
+          <rect x="55" y="35" width="12" height="5" fill="#2b1b17"/>
+          <rect x="57" y="39" width="8" height="2" fill="#2b1b17"/>
+          <rect id="smith-eye-l" x="59" y="32" width="2" height="2" fill="#140c0c"/>
+          <rect id="smith-eye-r" x="64" y="32" width="2" height="2" fill="#140c0c"/>
+          <!-- Forging Arm + Heavy Hammer -->
+          <g id="smith-arm" transform="rotate(-24 62 44)">
+            <rect x="67" y="40" width="10" height="4" fill="#d99f77"/>
+            <rect x="75" y="39" width="3" height="5" fill="#3b2116"/>
+            <rect x="76" y="27" width="2" height="15" fill="#8b5a2b"/>
+            <rect x="72" y="22" width="11" height="6" fill="#4b5563"/>
+            <rect x="73" y="23" width="9" height="4" fill="#9ca3af"/>
+            <rect x="73" y="23" width="3" height="1" fill="#e5e7eb"/>
+          </g>
+        </g>
+
+        <!-- Heavy Iron Anvil & Glowing Sword Blank -->
+        <rect x="78" y="62" width="18" height="4" fill="#374151"/>
+        <rect x="81" y="58" width="12" height="4" fill="#4b5563"/>
+        <path d="M72 52h28v3l-4 3H78l-2-3h-4z" fill="#6b7280"/>
+        <rect x="74" y="52" width="24" height="2" fill="#9ca3af"/>
+        <g id="anvil-blade">
+          <rect id="blade-metal" x="75" y="49" width="17" height="3" fill="#52525b"/>
+          <rect id="blade-glow" x="76" y="50" width="14" height="1" fill="#9ca3af"/>
+          <rect x="92" y="47" width="2" height="7" fill="#ffd166"/>
+          <rect x="94" y="49" width="4" height="3" fill="#6b3e26"/>
+        </g>
+        <!-- Blade Dunked in Quench Trough (when cooling down!) -->
+        <g id="quench-blade" class="hide">
+          <rect x="117" y="40" width="3" height="14" fill="#9ca3af"/>
+          <rect x="115" y="39" width="7" height="2" fill="#ffd166"/>
+          <rect x="117" y="35" width="3" height="4" fill="#6b3e26"/>
+        </g>
+
+        <!-- Seamless Pixel Carved Stone Platform / Cavern Ledge -->
+        <rect x="6" y="66" width="132" height="3" fill="#64555e"/>
+        <rect x="8" y="66" width="128" height="1" fill="#8b7a85"/>
+        <rect x="8" y="69" width="128" height="7" fill="#3a2f36"/>
+        <!-- Stone brick bevels & cracks -->
+        <rect x="14" y="69" width="18" height="4" fill="#4b3d46"/>
+        <rect x="36" y="69" width="24" height="5" fill="#463841"/>
+        <rect x="64" y="69" width="22" height="4" fill="#4e4049"/>
+        <rect x="90" y="69" width="20" height="5" fill="#453740"/>
+        <rect x="114" y="69" width="18" height="4" fill="#4c3e47"/>
+        <!-- Stepped rocky underside blending naturally into the cave -->
+        <rect x="14" y="76" width="116" height="3" fill="#271e24"/>
+        <rect x="24" y="79" width="96" height="2" fill="#1a1318"/>
+        <rect x="38" y="81" width="68" height="1" fill="#110c10"/>
+      </svg>
+    </div>
+
+    <!-- HOME -->
+    <div id="home">
+      <div class="abs center" id="title">FORGUESS</div>
+      <div class="abs center" id="subtitle">FAN THE FLAMES · FIND THE WORD</div>
+      <div class="abs center" id="homerecord"></div>
+      <div class="abs center" id="namelabel">ENTER YOUR NAME</div>
+      <input class="abs" id="name" maxlength="20" placeholder="YOUR NAME" autocomplete="off">
+      <button class="abs btn red" id="begin"></button>
+      <button class="abs btn amber" id="unl"></button>
+      <button class="abs btn dark" id="lbbtn">LEADERBOARD</button>
+      <button class="abs btn cyan" id="homelab">FORMULAS &amp; MATH LAB</button>
+      <div class="abs center" id="rules"></div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game" class="hide">
+      <!-- Top-left Last Word summary box -->
+      <div class="abs hide" id="lastbox" title="Click to inspect this round in Linear Algebra Lab"></div>
+
+      <!-- Top pixel sword indicators & round status -->
+      <div class="abs" id="segs"></div>
+      <div class="abs center" id="roundlabel"></div>
+
+      <!-- Merged Score + Streak Board -->
+      <div class="abs px" id="scorebox">
+        <div class="sc-head">
+          <div id="scorelabel">SCORE</div>
+          <div id="scoreval">0</div>
+        </div>
+        <div id="streaksec" class="hide"></div>
+      </div>
+
+      <!-- Upper-Center Category + Clue + Hints Card -->
+      <div class="abs" id="card">
+        <div class="card-head">
+          <div id="cardlabel"></div>
+          <div class="card-badges"><div id="cardwc" class="hide"></div><div id="cardtemp"></div></div>
+        </div>
+        <div id="cluetext"></div>
+        <div id="bulls" class="hide"></div>
+        <div id="cardhint"></div>
+        <div id="cardhints"></div>
+      </div>
+
+      <!-- Heat Gauge + Hint + Tier + Delta + Semantic Tip + Streak Cue -->
+      <div class="abs center" id="trackcap">&gt; closer word or trait is hotter &lt;</div>
+      <div class="abs" id="track"><div id="fill"></div></div>
+      <button class="abs btn acc" id="hintbtn">HINT</button>
+      <div class="abs center" id="hintsub"></div>
+      <div class="abs center" id="tier"></div>
+      <div class="abs center" id="pts"></div>
+      <div class="abs center" id="tipbar"></div>
+      <div class="abs center" id="flash"></div>
+      <div class="abs hide" id="streakcue"></div>
+
+      <!-- Attempts (Left of Smithy) & Lives (Right of Smithy) -->
+      <div class="abs" id="attdock"></div>
+      <div class="abs hide" id="livesdock"></div>
+
+      <!-- Interactive Answer Corrections Preview Bar -->
+      <div class="abs hide" id="corrbar"></div>
+
+      <!-- Bottom Input Dock -->
+      <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
+      <div class="abs" id="timernum">30</div>
+      <input class="abs" id="guess" placeholder="type a word, trait, or phrase..." autocomplete="off" spellcheck="false" maxlength="30">
+      <button class="abs btn acc" id="strike">STRIKE</button>
+      <div class="abs" id="timebar"></div>
+      <button class="abs btn forge-next hide" id="next">NEXT ROUND &gt;</button>
+
+      <!-- Right Previous Words Panel -->
+      <div class="abs px" id="words"><div id="wtitle">PREVIOUS WORDS</div><div id="wlist"></div></div>
+    </div>
+
+    <!-- FINAL RESULTS -->
+    <div id="final" class="hide">
+      <div class="abs center" style="left:0;width:1920px;top:42px;font-size:34px;text-shadow:5px 5px 0 #000" id="ftitle">RESULTS</div>
+      <div class="abs px fpanel" style="left:280px;top:116px;width:790px;height:256px" id="fscore"></div>
+      <div class="abs px fpanel" style="left:280px;top:394px;width:790px;height:418px" id="fchart"></div>
+      <div class="abs px fpanel" style="left:1100px;top:116px;width:540px;height:696px;overflow-y:auto" id="fside"></div>
+      <button class="abs btn cyan" id="finallab" style="left:280px;top:848px;width:490px;height:86px;font-size:15px">LINEAR ALGEBRA &amp; FORMULAS</button>
+      <button class="abs btn dark" id="finalhome" style="left:796px;top:848px;width:274px;height:86px;font-size:15px">MAIN MENU</button>
+      <button class="abs btn amber" id="again" style="left:1100px;top:848px;width:540px;height:86px;font-size:20px">RESTART UNLIMITED &gt;</button>
+    </div>
+  </div>
+</div>
+
+<!-- UNLIMITED MODE DIFFICULTY SELECTOR -->
+<div id="diff-overlay" class="blur-overlay hide">
+  <div class="pu-wrap" style="width:min(1220px, 96vw)">
+    <div class="pu-kicker">&#9874; SELECT FORGE DIFFICULTY &#9874;</div>
+    <div class="pu-title">UNLIMITED MODE</div>
+    <div class="pu-sub">CHOOSE YOUR CHALLENGE — TIMER, LIVES, HINTS, ATTEMPTS &amp; SCORE MULTIPLIER ALL ADAPT</div>
+    <div class="diff-grid" id="diff-grid"></div>
+    <button class="k-cta" id="diff-cancel" style="max-width:300px;margin-top:6px">&larr; BACK TO MAIN MENU</button>
+  </div>
+</div>
+
+<!-- UNLIMITED MODE INFO SCREEN -->
+<div id="intro-overlay" class="blur-overlay hide">
+  <div class="pu-wrap">
+    <div class="pu-kicker">★ ENDLESS FORGE BRIEFING ★</div>
+    <div class="pu-title">HOW UNLIMITED MODE WORKS</div>
+    <div class="pu-grid" id="intro-grid"></div>
+    <div class="intro-footer">
+      <label class="intro-chk"><input type="checkbox" id="intro-skip"> NEVER SHOW THIS AGAIN</label>
+      <button class="btn forge-next intro-go" id="intro-go">START FORGING &gt;</button>
+    </div>
+  </div>
+</div>
+
+<!-- 10-STREAK POWER-UP POPUP -->
+<div id="pu-overlay" class="blur-overlay hide">
+  <div class="pu-wrap">
+    <div class="pu-kicker" id="pu-kicker"></div>
+    <div class="pu-title">CHOOSE A FORGE POWER-UP</div>
+    <div class="pu-sub" id="pu-sub"></div>
+    <div class="pu-grid" id="pu-grid"></div>
+  </div>
+</div>
+
+<!-- ================= 1. MENU MODAL (Top-Left Burger Tab) ================= -->
+<div class="modal hide" id="menu"><div class="kpanel">
+  <button class="k-close" id="menuclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">MENU</div>
+
+  <!-- Shown only when actively in a game run -->
+  <div id="menu-run-wrap" class="hide">
+    <div class="k-divider">CURRENT RUN</div>
+    <button class="k-banner amber-b hide" id="menuendrestart">
+      <div class="kb-left"><div><div class="kb-t">END &amp; RESTART UNLIMITED</div><div class="kb-d">Save current progress and begin a fresh endless run</div></div></div>
+      <span class="kb-arr">&rarr;</span>
+    </button>
+    <button class="k-banner hide" id="menuendrun">
+      <div class="kb-left"><div><div class="kb-t">FINALIZE RUN &rarr; SEE RESULTS</div><div class="kb-d">Finish early and inspect your graphs &amp; linear algebra stats</div></div></div>
+      <span class="kb-arr">&rarr;</span>
+    </button>
+    <button class="k-banner red-b" id="menuquit">
+      <div class="kb-left"><div><div class="kb-t">QUIT TO MAIN MENU</div><div class="kb-d">Return to the title screen</div></div></div>
+      <span class="kb-arr">&rarr;</span>
+    </button>
+  </div>
+
+  <div class="k-divider">FORGE IN</div>
+  <div class="k-grid">
+    <button class="k-tile primary" id="mt-daily">
+      <div class="kt-ico">
+        <svg width="26" height="26" viewBox="0 0 12 12" fill="#FF4D6D" shape-rendering="crispEdges">
+          <rect x="5" y="1" width="2" height="7"/><rect x="3" y="6" width="6" height="2"/><rect x="4" y="8" width="4" height="2"/><rect x="5" y="10" width="2" height="1"/>
+        </svg>
+      </div>
+      <div class="kt-lbl" id="mt-daily-lbl">DAILY FORGE</div>
+      <div class="kt-sub" id="mt-daily-sub">7 ROUNDS TODAY</div>
+    </button>
+
+    <button class="k-tile amber-hi" id="mt-unl">
+      <div class="kt-ico">
+        <svg width="30" height="20" viewBox="0 0 16 10" fill="#FFB733" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="4" height="2"/><rect x="10" y="2" width="4" height="2"/>
+          <rect x="1" y="4" width="2" height="2"/><rect x="6" y="4" width="4" height="2"/><rect x="13" y="4" width="2" height="2"/>
+          <rect x="2" y="6" width="4" height="2"/><rect x="10" y="6" width="4" height="2"/>
+        </svg>
+      </div>
+      <div class="kt-lbl">UNLIMITED</div>
+      <div class="kt-sub">ENDLESS STREAKS</div>
+    </button>
+
+    <button class="k-tile" id="mt-archive">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 14 14" fill="#93C5FD" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="6" height="2"/><rect x="10" y="3" width="2" height="2"/><rect x="11" y="5" width="2" height="4"/>
+          <rect x="10" y="9" width="2" height="2"/><rect x="4" y="11" width="6" height="2"/><rect x="2" y="9" width="2" height="2"/>
+          <rect x="1" y="4" width="4" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="6" y="4" width="2" height="4"/><rect x="6" y="7" width="4" height="2"/>
+        </svg>
+      </div>
+      <div class="kt-lbl">ARCHIVE</div>
+      <div class="kt-sub" id="mt-arch-sub">PAST 14 DAYS</div>
+    </button>
+
+    <button class="k-tile" id="mt-packs">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 12 12" fill="#A78BFA" shape-rendering="crispEdges">
+          <rect x="1" y="1" width="4" height="4"/><rect x="7" y="1" width="4" height="4"/>
+          <rect x="1" y="7" width="4" height="4"/><rect x="7" y="7" width="4" height="4"/>
+        </svg>
+      </div>
+      <div class="kt-lbl">THEMED PACKS</div>
+      <div class="kt-sub">6 PACKS · 58 CATS</div>
+    </button>
+
+    <button class="k-tile" id="mt-profile">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 12 12" fill="#CBD5E1" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="4" height="4"/><rect x="2" y="6" width="8" height="2"/><rect x="1" y="8" width="10" height="3"/>
+        </svg>
+      </div>
+      <div class="kt-lbl">MY FORGE</div>
+      <div class="kt-sub">STATS &amp; PROFILE</div>
+    </button>
+
+    <button class="k-tile" id="mt-lb">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 14 14" fill="#FFD166" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="8" height="6"/><rect x="1" y="2" width="2" height="3"/><rect x="11" y="2" width="2" height="3"/>
+          <rect x="5" y="7" width="4" height="2"/><rect x="6" y="9" width="2" height="2"/><rect x="3" y="11" width="8" height="2"/>
+        </svg>
+      </div>
+      <div class="kt-lbl">LEADERBOARD</div>
+      <div class="kt-sub">TOP SCORES</div>
+    </button>
+
+    <button class="k-tile" id="mt-settings">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 16 16" fill="#94A3B8" shape-rendering="crispEdges">
+          <rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/>
+          <rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/>
+          <rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
+          <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
+          <rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#121a2b"/>
+        </svg>
+      </div>
+      <div class="kt-lbl">SETTINGS</div>
+      <div class="kt-sub">PREFS &amp; AUDIO</div>
+    </button>
+
+    <button class="k-tile" id="mt-faq">
+      <div class="kt-ico" style="font-size:22px;color:#93C5FD">?</div>
+      <div class="kt-lbl">FAQ</div>
+      <div class="kt-sub">HOW TO PLAY</div>
+    </button>
+  </div>
+
+  <button class="k-banner cyan-b" id="menulab" style="margin-top:16px">
+    <div class="kb-left">
+      <div style="font-size:20px;color:#00E8FF">&#8721;</div>
+      <div>
+        <div class="kb-t">LINEAR ALGEBRA LAB</div>
+        <div class="kb-d">Live formulas, Gram matrix, Gauss-Jordan RREF &amp; 2D PCA map</div>
+      </div>
+    </div>
+    <span class="kb-arr">&#8599;</span>
+  </button>
+
+  <hr class="k-hr">
+  <div class="k-foot">
+    <span>fan the flames · find the word.</span>
+    <span id="enginenote" style="color:#fbbf24"></span>
+  </div>
+</div></div>
+
+<!-- ================= 2. SETTINGS MODAL (Separate Gear Tab Below Menu!) ================= -->
+<div class="modal hide" id="settings"><div class="kpanel">
+  <button class="k-close" id="settingsclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">SETTINGS</div>
+
+  <div class="k-divider">DISPLAY &amp; ACCESSIBILITY</div>
+  <div class="st-row-item" id="row-lowpower">
+    <div class="st-info">
+      <div class="st-name">LOW-POWER MODE</div>
+      <div class="st-desc">Lighter graphics and fewer background animations.</div>
+    </div>
+    <button class="px-toggle" id="tog-lowpower" role="switch"><span class="knob">OFF</span></button>
+  </div>
+  <div class="st-row-item" id="row-colorblind">
+    <div class="st-info">
+      <div class="st-name">COLORBLIND MODE</div>
+      <div class="st-desc">Brighter text and more separated tier colors.</div>
+    </div>
+    <button class="px-toggle" id="tog-colorblind" role="switch"><span class="knob">OFF</span></button>
+  </div>
+
+  <div class="k-divider">GAMEPLAY &amp; INPUT</div>
+  <div class="st-row-item" id="row-corr">
+    <div class="st-info">
+      <div class="st-name">ANSWER CORRECTIONS</div>
+      <div class="st-desc">Preview corrected answers before scoring. Off accepts them immediately.</div>
+    </div>
+    <button class="px-toggle" id="tog-corr" role="switch"><span class="knob">ON</span></button>
+  </div>
+  <div class="st-row-item" id="row-clear">
+    <div class="st-info">
+      <div class="st-name">CLEAR REJECTED ENTRIES</div>
+      <div class="st-desc">Empty the answer box after a failed or invalid attempt.</div>
+    </div>
+    <button class="px-toggle" id="tog-clear" role="switch"><span class="knob">OFF</span></button>
+  </div>
+  <div class="st-row-item" id="row-fast">
+    <div class="st-info">
+      <div class="st-name">FAST PACE MODE</div>
+      <div class="st-desc">Skip the round summary screen and jump straight to the next forge.</div>
+    </div>
+    <button class="px-toggle" id="tog-fast" role="switch"><span class="knob">OFF</span></button>
+  </div>
+  <div class="st-row-item" id="row-math">
+    <div class="st-info">
+      <div class="st-name">SHOW VECTOR METRICS</div>
+      <div class="st-desc">Display cos(&theta;), angle, distance, and rank under previous words.</div>
+    </div>
+    <button class="px-toggle" id="tog-math" role="switch"><span class="knob">OFF</span></button>
+  </div>
+  <div class="st-row-item" id="row-intro">
+    <div class="st-info">
+      <div class="st-name">UNLIMITED BRIEFING</div>
+      <div class="st-desc">Show the rules screen before starting an Unlimited run.</div>
+    </div>
+    <button class="px-toggle" id="tog-intro" role="switch"><span class="knob">ON</span></button>
+  </div>
+
+  <div class="k-divider">AUDIO</div>
+  <div class="st-row-item" id="row-sfx">
+    <div class="st-info">
+      <div class="st-name">SOUND EFFECTS</div>
+      <div class="st-desc">Anvil strikes, critical hits, quench steam, bellows, and timer cues.</div>
+    </div>
+    <button class="px-toggle" id="tog-sfx" role="switch"><span class="knob">ON</span></button>
+  </div>
+  <div class="st-row-item" id="row-ham">
+    <div class="st-info">
+      <div class="st-name">AMBIENT HAMMERING</div>
+      <div class="st-desc">Steady 1-strike-per-second blacksmith hammering during live play.</div>
+    </div>
+    <button class="px-toggle" id="tog-ham" role="switch"><span class="knob">ON</span></button>
+  </div>
+
+  <div class="k-divider" id="setup-div">PRE-GAME SETUP</div>
+  <div class="sl-wrap" id="setup-sliders">
+    <div class="sl-row"><span>ROUND TIMER <b id="tval" style="color:#00E8FF"></b>s</span><input type="range" id="trange" min="10" max="120" step="5"></div>
+    <div class="sl-row"><span>UNLIMITED LIVES <b id="lval" style="color:#00E8FF"></b></span><input type="range" id="lrange" min="1" max="10" step="1"></div>
+    <div class="sl-row"><span>UNLIMITED HINTS <b id="hval" style="color:#00E8FF"></b></span><input type="range" id="hrange" min="0" max="20" step="1"></div>
+  </div>
+  <div class="st-desc" id="setup-lock-note" style="margin-top:4px"></div>
+
+  <div class="k-divider">PROFILE &amp; PROGRESS</div>
+  <button class="k-cta" id="st-profile">MY FORGE &rarr;</button>
+
+  <hr class="k-hr">
+  <div class="k-foot">
+    <div class="k-links">
+      <button class="k-link" id="st-to-menu">MENU</button>
+      <button class="k-link" id="st-to-faq">FAQ</button>
+      <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
+    </div>
+    <span>v13 · MATH 018</span>
+  </div>
+</div></div>
+
+<!-- ================= 3. ARCHIVE MODAL (Past 14 Daily Forges) ================= -->
+<div class="modal hide" id="archive"><div class="kpanel">
+  <button class="k-close" id="archclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">ARCHIVE</div>
+  <div class="st-desc" style="margin-bottom:16px">Replay any of the past 14 Daily Forges. Every date uses its own deterministic 7-round puzzle set.</div>
+  <div class="arch-grid" id="archgrid"></div>
+</div></div>
+
+<!-- ================= 4. THEMED PACKS MODAL (6 Curated Packs) ================= -->
+<div class="modal hide" id="packs"><div class="kpanel">
+  <button class="k-close" id="packsclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">THEMED PACKS</div>
+  <div class="st-desc" style="margin-bottom:16px">Play a focused 7-round forge drawn exclusively from one themed pack across our 58 categories (867 words &amp; phrases).</div>
+  <div class="k-grid" id="packsgrid"></div>
+</div></div>
+
+<!-- ================= 5. MY FORGE MODAL (Player Profile & Career Stats) ================= -->
+<div class="modal hide" id="profile"><div class="kpanel">
+  <button class="k-close" id="profclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">MY FORGE</div>
+  <div class="k-divider">BLACKSMITH PROFILE</div>
+  <div style="display:flex;gap:10px;margin-bottom:10px">
+    <input id="profname" maxlength="20" placeholder="YOUR NAME" style="flex:1;height:48px;background:#0a0f1c;border:2px solid #2b3f60;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
+    <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#00E8FF;color:#00E8FF">SAVE</button>
+  </div>
+  <div class="k-divider">CAREER STATS</div>
+  <div class="stat-grid" id="profstats"></div>
+  <div class="k-foot">
+    <span id="profprog"></span>
+    <button class="k-link" id="prof-to-menu">&larr; BACK TO MENU</button>
+  </div>
+</div></div>
+
+<!-- ================= 6. FAQ MODAL (How to Play & Linear Algebra Guide) ================= -->
+<div class="modal hide" id="faq"><div class="kpanel">
+  <button class="k-close" id="faqclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">FAQ</div>
+  <div class="faq-item">
+    <div class="faq-q">HOW DOES THE HEAT METER WORK?</div>
+    <div class="faq-a">Every word you type is converted into a 100-dimensional vector. We compute cosine similarity, CSLS hubness-adjusted rank, and semantic traits against the secret word — closer words and accurate adjectives crank the forge hotter (0 to 100)!</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">WHAT WORDS CAN I GUESS?</div>
+    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Hints never deduct points, and a free Auto-Hint unlocks at attempt 3 or 10s left.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">HOW DO STREAKS &amp; POWER-UPS WORK IN UNLIMITED?</div>
+    <div class="faq-a">Consecutive solves raise your streak multiplier from 1.1x (Spark) up to 1.75x (White Hot) and amplify your critical anvil strike. Every 10 streaks lets you choose 1 Power-Up: replenish a Heart (or forge a Golden Heart), +3 free Hints, or +0.25x Multiplier boost!</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">WHERE CAN I SEE ALL THE LINEAR ALGEBRA?</div>
+    <div class="faq-a">Press the ALGEBRA button in the top bar (or LINEAR ALGEBRA LAB in the Menu) at any time — your round timer automatically pauses while you inspect live dot products, Gram matrices, determinants, step-by-step Gauss-Jordan RREF, and 2D PCA maps.</div>
+  </div>
+  <div class="k-foot">
+    <button class="k-link" id="faq-to-lab">OPEN LINEAR ALGEBRA LAB &rarr;</button>
+    <button class="k-link" id="faq-to-menu">&larr; BACK TO MENU</button>
+  </div>
+</div></div>
+
+<!-- ================= 7. LEADERBOARD MODAL ================= -->
+<div class="modal hide" id="lb"><div class="kpanel">
+  <button class="k-close" id="lbclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">LEADERBOARD</div>
+  <div class="lb-status-bar">
+    <span class="lb-pill local" id="lbmodepill">LOCAL LEADERBOARD</span>
+    <button class="lb-ref" id="lbrefresh">&#8635; REFRESH</button>
+  </div>
+  <div class="st-desc" id="lbrecord" style="color:#FFD166;margin-bottom:14px"></div>
+  <div class="tabs"><button class="tab on" id="tabd">DAILY FORGE</button><button class="tab" id="taba">UNLIMITED</button></div>
+  <div id="lbbody"></div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let S = null, offset = 0, evN = 0, lbTab = 'daily', finalTab = 'points';
+let sent = {reveal: 0, timeout: 0, autoHint: 0, revealAt: 0, timeoutAt: 0, autoHintAt: 0};
+let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
+let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
+let lastPlayerRev = -1, sentProfileSync = false;
+const LS_PROFILE_KEY = 'forguess_player_v13';
+let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isColorblind = false;
+const ALL_MODALS = ['menu', 'settings', 'archive', 'packs', 'profile', 'faq', 'lb'];
+function anyModalOpen() { return ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
+function openModal(id) { closeAllModals(); show(id, true); }
+
+/* Convert SVG viewBox (144x82) coordinate into exact 1920x1080 virtual stage coordinate! */
+function smithyPoint(vx, vy) {
+  const el = $('smithy');
+  return [
+    el.offsetLeft + (vx / 144) * el.offsetWidth,
+    el.offsetTop + (vy / 82) * el.offsetHeight,
+  ];
+}
+
+/* ---------- Crisp 8-Bit Pixel-Art SVG Sprites ---------- */
+function pixelSwordSVG(kind, isNow, title) {
+  const cls = 'px-sword ' + kind + (isNow ? ' now' : '');
+  const tAttr = title ? ` title="${esc(title)}"` : '';
+  if (kind === 'rusty') {
+    return `<svg class="${cls}"${tAttr} viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="10" y="3" width="2" height="2" fill="#8b4513"/>
+      <rect x="9" y="5" width="2" height="2" fill="#6b3410"/>
+      <rect x="7" y="6" width="3" height="2" fill="#9c5221"/>
+      <rect x="6" y="8" width="2" height="2" fill="#6b3410"/>
+      <rect x="5" y="9" width="2" height="2" fill="#8b4513"/>
+      <rect x="3" y="9" width="2" height="1" fill="#5c4033"/>
+      <rect x="6" y="12" width="1" height="2" fill="#5c4033"/>
+      <rect x="4" y="10" width="3" height="2" fill="#6b4c3b"/>
+      <rect x="2" y="12" width="2" height="2" fill="#3d271c"/>
+    </svg>`;
+  }
+  if (kind === 'shiny') {
+    return `<svg class="${cls}"${tAttr} viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="13" y="1" width="2" height="2" fill="#FFFFFF"/>
+      <rect x="11" y="2" width="3" height="3" fill="#FFF7B0"/>
+      <rect x="9" y="4" width="3" height="3" fill="#FFFFFF"/>
+      <rect x="7" y="6" width="3" height="3" fill="#FFE066"/>
+      <rect x="5" y="8" width="3" height="3" fill="#FFF7B0"/>
+      <rect x="11" y="3" width="1" height="1" fill="#00E8FF"/>
+      <rect x="8" y="6" width="1" height="1" fill="#FFFFFF"/>
+      <rect x="3" y="8" width="2" height="2" fill="#FF9F1C"/>
+      <rect x="6" y="11" width="2" height="2" fill="#FF9F1C"/>
+      <rect x="4" y="9" width="3" height="3" fill="#FFD700"/>
+      <rect x="2" y="12" width="2" height="2" fill="#B45309"/>
+      <rect x="1" y="13" width="2" height="2" fill="#FFD700"/>
+      <rect x="3" y="2" width="1" height="3" fill="#FFFFFF"/>
+      <rect x="2" y="3" width="3" height="1" fill="#FFFFFF"/>
+      <rect x="13" y="9" width="1" height="1" fill="#00E8FF"/>
+    </svg>`;
+  }
+  if (kind === 'steel') {
+    return `<svg class="${cls}"${tAttr} viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="12" y="2" width="2" height="2" fill="#e2e8f0"/>
+      <rect x="10" y="3" width="3" height="3" fill="#cbd5e1"/>
+      <rect x="8" y="5" width="3" height="3" fill="#94a3b8"/>
+      <rect x="6" y="7" width="3" height="3" fill="#cbd5e1"/>
+      <rect x="5" y="9" width="2" height="2" fill="#94a3b8"/>
+      <rect x="10" y="4" width="1" height="1" fill="#ffffff"/>
+      <rect x="7" y="7" width="1" height="1" fill="#ffffff"/>
+      <rect x="3" y="8" width="2" height="2" fill="#d97706"/>
+      <rect x="6" y="11" width="2" height="2" fill="#d97706"/>
+      <rect x="4" y="9" width="3" height="3" fill="#f59e0b"/>
+      <rect x="2" y="12" width="2" height="2" fill="#78350f"/>
+      <rect x="1" y="13" width="2" height="2" fill="#94a3b8"/>
+    </svg>`;
+  }
+  const bCol = isNow ? '#00E8FF' : '#594246';
+  const hCol = isNow ? '#00879F' : '#3d2b2e';
+  return `<svg class="${cls}"${tAttr} viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <rect x="12" y="2" width="2" height="2" fill="${bCol}"/>
+    <rect x="10" y="4" width="2" height="2" fill="${bCol}"/>
+    <rect x="8" y="6" width="2" height="2" fill="${bCol}"/>
+    <rect x="6" y="8" width="2" height="2" fill="${bCol}"/>
+    <rect x="3" y="9" width="5" height="2" fill="${hCol}"/>
+    <rect x="5" y="11" width="2" height="2" fill="${hCol}"/>
+    <rect x="2" y="12" width="2" height="2" fill="${hCol}"/>
+  </svg>`;
+}
+
+function pixelHeartSVG(state, sizeCls) {
+  const isGold = state === 'gold';
+  const cls = 'px-heart' + (sizeCls ? ' ' + sizeCls : '') + (isGold ? ' gold' : (state === 'lost' ? ' lost' : (state === 'just-lost' ? ' just-lost' : '')));
+  const fill = isGold ? '#FFD700' : (state === 'alive' ? '#FF2E55' : '#2c171b');
+  const shade = isGold ? '#D48800' : (state === 'alive' ? '#C41236' : '#1f0f13');
+  const border = isGold ? '#3a2200' : (state === 'alive' ? '#120508' : '#6b3a44');
+  const shineCol = isGold ? '#FFF9C4' : '#FF9EB2';
+  const shine = (state === 'alive' || isGold) ? `<rect x="2" y="2" width="1" height="1" fill="#FFFFFF"/><rect x="2" y="3" width="1" height="1" fill="${shineCol}"/><rect x="3" y="2" width="1" height="1" fill="${shineCol}"/>` : '';
+  const crack = state === 'just-lost' ? '<path d="M5 2h1v2h-1v2h1v2h-1" stroke="#FF5A6E" stroke-width="1" fill="none"/>' : '';
+  return `<svg class="${cls}" viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z" fill="${border}"/>
+    <path d="M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1z" fill="${fill}"/>
+    <path d="M9 2h1v3H9v1H8v1H7v1H6v1H5V8h1V7h1V6h1V5h1z" fill="${shade}"/>
+    ${shine}${crack}
+  </svg>`;
+}
+
+function pixelFlameSVG(color, broken, extraCls) {
+  const cls = extraCls || 'st-flame';
+  if (broken) {
+    return `<svg class="${cls}" viewBox="0 0 10 11" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="3" y="1" width="1" height="1" fill="#6b5c5c"/><rect x="6" y="2" width="1" height="1" fill="#6b5c5c"/>
+      <rect x="4" y="3" width="2" height="1" fill="#524545"/>
+      <path d="M2 6h2v1H3v2h4V7H6V6h2v3H7v1H3V9H2z" fill="#524545"/>
+      <rect x="4" y="7" width="2" height="2" fill="#FF3B3B"/>
+    </svg>`;
+  }
+  const inner = (color === '#8A7C78') ? '#554a48' : '#FFF7C2';
+  return `<svg class="${cls}" viewBox="0 0 10 11" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <path d="M4 0h1v2h1v1h1v1h1v2h1v2H8v2H7v1H3v-1H2V8H1V6h1V4h1V2h1z" fill="#140707"/>
+    <path d="M4 1h1v2h1v1h1v2h1v2H7v2H3V8H2V6h1V4h1z" fill="${color}"/>
+    <path d="M4 5h2v2h1v2H3V7h1z" fill="${inner}"/>
+  </svg>`;
+}
+
+function pixelLanternSVG() {
+  return `<svg class="pu-icon" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <rect x="4" y="0" width="4" height="1" fill="#00E8FF"/>
+    <rect x="3" y="1" width="6" height="2" fill="#00879F"/>
+    <rect x="2" y="3" width="8" height="6" fill="#0b2833"/>
+    <rect x="3" y="3" width="6" height="6" fill="#00E8FF"/>
+    <rect x="4" y="4" width="4" height="4" fill="#E0FCFF"/>
+    <rect x="5" y="5" width="2" height="2" fill="#FFFFFF"/>
+    <rect x="2" y="9" width="8" height="2" fill="#00879F"/>
+    <rect x="3" y="11" width="6" height="1" fill="#004d5c"/>
+  </svg>`;
+}
+
+/* ---------- 60fps Atmospheric Cave Drip + Forge Particles + Masterwork Crit FX ---------- */
+const ForgeFX = (() => {
+  const bgCanvas = $('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const canvas = $('fx-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Dripping cave stalactite positions (aligned with cave background pillars on left & right)
+  const dripSpouts = [
+    {x: 266, y: 318}, {x: 470, y: 244}, {x: 1002, y: 310},
+    {x: 1412, y: 256}, {x: 1680, y: 282}, {x: 184, y: 218}
+  ];
+  const drips = [];
+  const splashes = [];
+  const particles = [];
+  const bolts = [];
+  const rings = [];
+  let ambientHeat = 0, ambientStreak = 0, ambientTier = 0, ambientColor = '#00E8FF', showSmithy = true;
+
+  function spawnParticle(x, y, vx, vy, size, color, life, gravity = 0.08, drag = 0.98) {
+    particles.push({x, y, vx, vy, size, color, life, maxLife: life, gravity, drag});
+  }
+
+  function spawnLightning(x0, y0, x1, y1, color, thick, life) {
+    const segs = 9;
+    const pts = [{x: x0, y: y0}];
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      const jitter = (1 - Math.abs(t - 0.5) * 1.4) * 56;
+      pts.push({
+        x: x0 + (x1 - x0) * t + (Math.random() - 0.5) * jitter,
+        y: y0 + (y1 - y0) * t + (Math.random() - 0.5) * jitter,
+      });
+    }
+    pts.push({x: x1, y: y1});
+    bolts.push({pts, color, thick, life, maxLife: life});
+  }
+
+  function burstSparks(heat, smallIdle = false) {
+    const [cx, cy] = smithyPoint(85, 50);
+    const count = smallIdle ? (heat >= 60 ? 7 : 4) : (heat >= 80 ? 34 : (heat >= 50 ? 22 : 12));
+    const cols = heat >= 80 ? ['#FF3B3B', '#FF8200', '#FFF3B0']
+      : (heat >= 45 ? ['#FF8200', '#FFD166', '#FFF3B0'] : ['#FFD166', '#7dd3fc', '#e2e8f0']);
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI * (0.12 + Math.random() * 0.78);
+      const spd = smallIdle ? (2.2 + Math.random() * 4.5) : (4 + Math.random() * (heat >= 68 ? 12 : 7));
+      spawnParticle(cx + (Math.random() - 0.5) * 18, cy, Math.cos(ang) * spd, Math.sin(ang) * spd,
+        smallIdle ? 4 : (Math.random() < 0.4 ? 6 : 4),
+        cols[i % cols.length], smallIdle ? (14 + Math.random() * 14) : (22 + Math.random() * 20), 0.34, 0.97);
+    }
+  }
+
+  function burstSteam(count = 24) {
+    const [wx, wy] = smithyPoint(119, 52);
+    for (let i = 0; i < count; i++) {
+      spawnParticle(
+        wx + (Math.random() - 0.5) * 54, wy + (Math.random() - 0.5) * 12,
+        (Math.random() - 0.5) * 2.2, -2.0 - Math.random() * 3.4,
+        10 + Math.floor(Math.random() * 10),
+        i % 3 === 0 ? '#bae6fd' : '#e2e8f0',
+        34 + Math.random() * 26, -0.02, 0.985
+      );
+    }
+    for (let i = 0; i < 12; i++) {
+      spawnParticle(wx + (Math.random() - 0.5) * 36, wy, (Math.random() - 0.5) * 6, -5 - Math.random() * 5,
+        5, '#38bdf8', 22 + Math.random() * 12, 0.4, 0.97);
+    }
+  }
+
+  function burstFanFlames(heat) {
+    const [fx, fy] = smithyPoint(29, 54);
+    const cols = heat >= 65 ? ['#FF3B3B', '#FF8200', '#FFD166', '#FFF7C2']
+      : (heat >= 35 ? ['#FF8200', '#FFD166', '#FFF3B0'] : ['#00E8FF', '#FFD166', '#FF9F1C', '#FFF7C2']);
+    for (let i = 0; i < 30; i++) {
+      const vx = 0.8 + Math.random() * 4.4;
+      const vy = -2.4 - Math.random() * 5.2;
+      spawnParticle(
+        fx + (Math.random() - 0.5) * 32, fy + (Math.random() - 0.5) * 14,
+        vx, vy, i % 3 === 0 ? 6 : 4,
+        cols[i % cols.length], 24 + Math.random() * 24, -0.02, 0.98
+      );
+    }
+  }
+
+  function burstStagger() {
+    const [cx, cy] = smithyPoint(63, 42);
+    for (let i = 0; i < 24; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 3 + Math.random() * 8;
+      spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd,
+        6, i % 2 === 0 ? '#FF3B3B' : '#524545', 26 + Math.random() * 18, 0.18, 0.96);
+    }
+  }
+
+  function triggerCritStrike(intensity, label) {
+    // Smithing-authentic critical hit (keeps the high-energy dark-crimson lightning & shockwave!)
+    const lv = clamp(intensity || 1, 1, 4);
+    const fl = $('crit-flash');
+    fl.style.background = lv >= 3
+      ? 'radial-gradient(circle, rgba(8,0,2,.9) 0%, rgba(200,15,35,.68) 55%, rgba(0,0,0,.92) 100%)'
+      : 'radial-gradient(circle, rgba(12,0,4,.72) 0%, rgba(225,35,45,.42) 65%, rgba(0,0,0,.78) 100%)';
+    fl.style.opacity = '1';
+    setTimeout(() => { fl.style.transition = 'opacity .32s steps(5)'; fl.style.opacity = '0'; }, 95);
+    setTimeout(() => { fl.style.transition = 'none'; }, 450);
+
+    const titles = [
+      'CRITICAL STRIKE!',
+      'TEMPER BREAKER!',
+      '⚡ ANVIL SHATTER! ⚡',
+      '★ SOULFORGE MASTERWORK! ★',
+    ];
+    const ban = $('crit-banner');
+    $('crit-title').textContent = titles[lv - 1];
+    $('crit-sub').textContent = label || 'PERFECTLY FORGED!';
+    ban.classList.remove('show');
+    void ban.offsetWidth;
+    ban.classList.add('show');
+
+    shakeStage(lv >= 2 ? 'heavy' : 'light');
+
+    const [ax, ay] = smithyPoint(85, 50);
+    const origins = lv >= 3 ? [[ax, ay], [960, 260]] : [[ax, ay]];
+    const boltCount = 5 + lv * 4;
+    origins.forEach(([ox, oy]) => {
+      rings.push({x: ox, y: oy, r: 16, maxR: 170 + lv * 65, color: '#080204', life: 22, maxLife: 22, thick: 12});
+      rings.push({x: ox, y: oy, r: 10, maxR: 190 + lv * 75, color: '#FF2A3C', life: 26, maxLife: 26, thick: 6});
+      for (let i = 0; i < boltCount; i++) {
+        const ang = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.4;
+        const len = 130 + Math.random() * (95 + lv * 55);
+        const ex = ox + Math.cos(ang) * len;
+        const ey = oy + Math.sin(ang) * len;
+        spawnLightning(ox, oy, ex, ey, '#050102', 9 + lv, 20 + Math.random() * 10);
+        spawnLightning(ox, oy, ex, ey, i % 3 === 0 ? '#FFD166' : '#FF1E38', 4, 22 + Math.random() * 10);
+      }
+      const spCount = 26 + lv * 14;
+      for (let i = 0; i < spCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 5 + Math.random() * (10 + lv * 3);
+        const col = i % 3 === 0 ? '#060203' : (i % 3 === 1 ? '#FF2A3C' : '#FFF3B0');
+        spawnParticle(ox, oy, Math.cos(ang) * spd, Math.sin(ang) * spd,
+          i % 4 === 0 ? 9 : 6, col, 28 + Math.random() * 24, 0.16, 0.96);
+      }
+    });
+  }
+
+  function loop() {
+    // 1. Background cave water drips from stalactites (skipped in Low-Power Mode)
+    bgCtx.clearRect(0, 0, 1920, 1080);
+    if (!isLowPower && Math.random() < 0.032) {
+      const sp = dripSpouts[Math.floor(Math.random() * dripSpouts.length)];
+      drips.push({x: sp.x + (Math.random() - 0.5) * 14, y: sp.y, vy: 1.4, floor: 912 + Math.random() * 14});
+    }
+    const dripCol = themeS > 0.5 ? 'rgba(255, 196, 140, 0.55)' : 'rgba(125, 220, 255, 0.72)';
+    for (let i = drips.length - 1; i >= 0; i--) {
+      const d = drips[i];
+      d.vy = Math.min(13, d.vy + 0.28);
+      d.y += d.vy;
+      bgCtx.fillStyle = dripCol;
+      bgCtx.fillRect(Math.round(d.x), Math.round(d.y), 4, 12);
+      if (d.y >= d.floor) {
+        for (let k = -1; k <= 1; k += 2) {
+          splashes.push({x: d.x, y: d.floor, vx: k * (1.5 + Math.random() * 1.8), vy: -2.6 - Math.random() * 1.5, life: 16});
+        }
+        drips.splice(i, 1);
+      }
+    }
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const sp = splashes[i];
+      sp.life--;
+      if (sp.life <= 0) { splashes.splice(i, 1); continue; }
+      sp.vy += 0.22;
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      bgCtx.fillStyle = dripCol;
+      bgCtx.globalAlpha = sp.life / 16;
+      bgCtx.fillRect(Math.round(sp.x), Math.round(sp.y), 4, 4);
+    }
+    bgCtx.globalAlpha = 1;
+
+    // 2. Foreground forge embers, streak particles, shockwaves, lightning
+    ctx.clearRect(0, 0, 1920, 1080);
+    if (showSmithy) {
+      const [fx, fy] = smithyPoint(29, 50);
+      if (!isLowPower && Math.random() < (0.16 + ambientHeat / 145)) {
+        const col = ambientHeat >= 50 ? (Math.random() < 0.5 ? '#FF8200' : '#FFD166') : '#00E8FF';
+        spawnParticle(fx + (Math.random() - 0.5) * 44, fy, (Math.random() - 0.5) * 1.0, -1.6 - Math.random() * 2.4,
+          4, col, 36 + Math.random() * 24, -0.012, 0.99);
+      }
+      if (!isLowPower && ambientStreak > 0) {
+        const rate = Math.min(0.85, 0.14 + ambientTier * 0.14);
+        if (Math.random() < rate) {
+          const sx = 120 + Math.random() * 1680;
+          const sy = 960 + Math.random() * 100;
+          spawnParticle(sx, sy, (Math.random() - 0.5) * 1.4, -1.8 - ambientTier * 0.65 - Math.random() * 1.6,
+            ambientTier >= 3 ? 6 : 4, ambientColor, 65 + Math.random() * 45, -0.01, 0.995);
+        }
+      }
+    }
+
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.life--;
+      if (rg.life <= 0) { rings.splice(i, 1); continue; }
+      const p = 1 - rg.life / rg.maxLife;
+      const curR = rg.r + (rg.maxR - rg.r) * p;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = rg.thick;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      b.life--;
+      if (b.life <= 0) { bolts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = clamp(b.life / b.maxLife, 0, 1);
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = b.thick;
+      ctx.beginPath();
+      b.pts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life--;
+      if (pt.life <= 0) { particles.splice(i, 1); continue; }
+      pt.vx *= pt.drag;
+      pt.vy = pt.vy * pt.drag + pt.gravity;
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  return {
+    setAmbient: (isVisible, heat, streak, tierIdx, color) => {
+      showSmithy = isVisible;
+      ambientHeat = heat || 0;
+      ambientStreak = streak || 0;
+      ambientTier = tierIdx || 0;
+      ambientColor = color || '#00E8FF';
+    },
+    burstSparks,
+    burstSteam,
+    burstFanFlames,
+    burstStagger,
+    triggerCritStrike,
+  };
+})();
+
+function shakeStage(kind) {
+  const el = $('stage-inner');
+  el.classList.remove('shake-light', 'shake-heavy');
+  void el.offsetWidth;
+  el.classList.add(kind === 'heavy' ? 'shake-heavy' : 'shake-light');
+}
+
+function setBlacksmithPose(cls, quenchBlade, resetAfterMs) {
+  const sm = $('smithy');
+  sm.classList.remove('st-idle-tap', 'st-strike', 'st-crit', 'st-stagger', 'st-quench', 'st-pull');
+  void sm.offsetWidth;
+  if (cls) sm.classList.add(cls);
+  show('anvil-blade', !quenchBlade);
+  show('quench-blade', !!quenchBlade);
+  const eyeCol = cls === 'st-crit' ? '#FF2A3C' : '#140c0c';
+  $('smith-eye-l').setAttribute('fill', eyeCol);
+  $('smith-eye-r').setAttribute('fill', eyeCol);
+  clearTimeout(forgeStateTimer);
+  if (resetAfterMs) {
+    smithBusyUntil = Date.now() + resetAfterMs;
+    forgeStateTimer = setTimeout(() => {
+      sm.classList.remove('st-idle-tap', 'st-strike', 'st-crit', 'st-stagger', 'st-pull');
+      $('smith-eye-l').setAttribute('fill', '#140c0c');
+      $('smith-eye-r').setAttribute('fill', '#140c0c');
+    }, resetAfterMs);
+  } else if (quenchBlade) {
+    smithBusyUntil = Date.now() + 999999; // stays quenched until next round!
+  }
+}
+
+let fanTimer = null, fanAutoOn = false, fanLoopTimer = null;
+function fanFlames(playAudio = true) {
+  const sm = $('smithy');
+  sm.classList.remove('st-fan');
+  void sm.offsetWidth;
+  sm.classList.add('st-fan');
+  const curScale = 0.86 + 0.92 * (clamp(currentHeat, 0, 100) / 100);
+  $('hearth-fire').style.transform = `scaleY(${(curScale * 1.38).toFixed(2)})`;
+  ForgeFX.burstFanFlames(currentHeat);
+  if (playAudio) {
+    SoundFX.unlock();
+    SoundFX.playFanFlames(currentHeat);
+  }
+  clearTimeout(fanTimer);
+  fanTimer = setTimeout(() => {
+    sm.classList.remove('st-fan');
+    $('hearth-fire').style.transform = `scaleY(${curScale.toFixed(2)})`;
+  }, 460);
+}
+function toggleFanAuto() {
+  fanAutoOn = !fanAutoOn;
+  $('smithy').classList.toggle('fan-on', fanAutoOn);
+  clearInterval(fanLoopTimer);
+  if (fanAutoOn) {
+    fanFlames(true);
+    fanLoopTimer = setInterval(() => {
+      if (!fanAutoOn || document.hidden || !S || !['home', 'reveal', 'play', 'result'].includes(S.phase)) return;
+      fanFlames(false);
+    }, 1150);
+  }
+}
+
+function handleForgeFX(fx) {
+  if (!fx) return;
+  if (fx.kind === 'strike') {
+    setBlacksmithPose('st-strike', false, 450);
+    ForgeFX.burstSparks(fx.heat, false);
+    if (fx.heat >= 45) fanFlames(false);
+    if (fx.heat >= 68) shakeStage('light');
+  } else if (fx.kind === 'crit_strike' || fx.kind === 'black_flash') {
+    setBlacksmithPose('st-crit', false, 1150);
+    ForgeFX.triggerCritStrike(fx.intensity || 1, fx.label);
+  } else if (fx.kind === 'quench') {
+    setBlacksmithPose('st-quench', true, 0);
+    ForgeFX.burstSteam(26);
+  } else if (fx.kind === 'stagger_quench') {
+    setBlacksmithPose('st-stagger', false, 640);
+    ForgeFX.burstStagger();
+    shakeStage('heavy');
+    forgeStateTimer = setTimeout(() => {
+      setBlacksmithPose('st-quench', true, 0);
+      ForgeFX.burstSteam(26);
+    }, 620);
+  } else if (fx.kind === 'pull_out') {
+    smithBusyUntil = 0;
+    setBlacksmithPose('st-pull', false, 700);
+    ForgeFX.burstSteam(10);
+  } else if (fx.kind === 'invalid') {
+    const inp = $('guess');
+    inp.classList.remove('bad-shake');
+    void inp.offsetWidth;
+    inp.classList.add('bad-shake');
+  }
+}
+
+/* ---------- Retro 8-Bit Web Audio Synth (with Continuous Metallic Hammering!) ---------- */
+const SoundFX = (() => {
+  let ctx = null;
+  let muted = false;
+  let hammerOn = true;
+  try {
+    muted = localStorage.getItem('forguess_muted') === '1';
+    hammerOn = localStorage.getItem('forguess_hammer') !== '0';
+  } catch (e) {}
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function tone(freq, dur, type = 'square', vol = 0.11, delay = 0, endFreq = null) {
+    if (muted) return;
+    const c = ensureCtx();
+    if (!c || c.state !== 'running') return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function noiseBurst(dur, vol = 0.10, delay = 0, hpFreq = 900) {
+    if (muted) return;
+    const c = ensureCtx();
+    if (!c || c.state !== 'running') return;
+    const bufSize = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, bufSize, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const flt = c.createBiquadFilter();
+    flt.type = 'highpass';
+    flt.frequency.value = hpFreq;
+    const g = c.createGain();
+    const now = c.currentTime + delay;
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(c.destination);
+    src.start(now);
+  }
+
+  function setPxToggle(btnId, rowId, isOn) {
+    const b = $(btnId), r = $(rowId);
+    if (!b) return;
+    b.classList.toggle('on', !!isOn);
+    b.querySelector('.knob').textContent = isOn ? 'ON' : 'OFF';
+    if (r) r.classList.toggle('is-on', !!isOn);
+  }
+  function syncUI() {
+    $('mutebtn').textContent = muted ? 'SFX OFF' : 'SFX ON';
+    $('mutebtn').style.color = muted ? '#808080' : '#fff';
+    setPxToggle('tog-sfx', 'row-sfx', !muted);
+    setPxToggle('tog-ham', 'row-ham', hammerOn);
+  }
+
+  return {
+    unlock: () => { ensureCtx(); },
+    syncUI,
+    setMuted: (val) => {
+      muted = !!val;
+      try { localStorage.setItem('forguess_muted', muted ? '1' : '0'); } catch (e) {}
+      syncUI();
+      if (!muted) { ensureCtx(); setTimeout(() => tone(523.25, 0.08, 'square', 0.09), 30); }
+    },
+    setHammer: (val) => {
+      hammerOn = !!val;
+      try { localStorage.setItem('forguess_hammer', hammerOn ? '1' : '0'); } catch (e) {}
+      syncUI();
+    },
+    toggle: () => { SoundFX.setMuted(!muted); },
+    isMuted: () => muted,
+    isHammerOn: () => hammerOn,
+    playFanFlames: (heat) => {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c || c.state !== 'running') return;
+      // Gentle leather-bellows air whoosh + crackling ember flare
+      const dur = 0.28;
+      const bufSize = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const flt = c.createBiquadFilter();
+      flt.type = 'bandpass';
+      const now = c.currentTime;
+      flt.frequency.setValueAtTime(340, now);
+      flt.frequency.exponentialRampToValueAtTime(860 + (heat || 0) * 4, now + 0.14);
+      flt.frequency.exponentialRampToValueAtTime(280, now + dur);
+      flt.Q.value = 1.4;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.065, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt); flt.connect(g); g.connect(c.destination);
+      src.start(now);
+    },
+    playHammerTap: (heat, isBigStrike = false) => {
+      if (muted || (!isBigStrike && !hammerOn)) return;
+      const c = ensureCtx();
+      if (!c || c.state !== 'running') return;
+      // Authentic, gentle hammer-hitting-anvil acoustics:
+      // Hotter words make the anvil ring cleaner, warmer, and more resonant (never harsh/loud)!
+      const h = clamp(heat || 0, 0, 100);
+      const t = h / 100;
+      const now = c.currentTime;
+      const master = isBigStrike ? 0.062 : 0.036;
+
+      // 1) Crisp steel-on-steel impact click (bandpass transient)
+      const clickDur = 0.022;
+      const buf = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * clickDur)), c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.28));
+      const nSrc = c.createBufferSource();
+      nSrc.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2600 + t * 1500;
+      bp.Q.value = 2.4;
+      const nGain = c.createGain();
+      nGain.gain.setValueAtTime(master * 0.9, now);
+      nGain.gain.exponentialRampToValueAtTime(0.0008, now + clickDur);
+      nSrc.connect(bp); bp.connect(nGain); nGain.connect(c.destination);
+      nSrc.start(now);
+
+      // 2) Heavy iron thud body (subtle low-mid weight)
+      tone(175 + t * 35, 0.055, 'triangle', master * 0.55, 0, 110);
+
+      // 3) Characteristic anvil metallic overtones (brighter & longer ring as forge heats up!)
+      const f0 = 640 + t * 560 + (Math.random() - 0.5) * 18;
+      const decay = 0.11 + t * 0.22; // cold: dry 110ms clink -> scorching: singing 330ms bell ring!
+      const partials = t >= 0.65
+        ? [[1.0, 0.72, decay], [2.02, 0.42, decay * 0.85], [2.76, 0.26, decay * 0.7], [3.98, 0.14, decay * 0.52]]
+        : (t >= 0.35
+          ? [[1.0, 0.62, decay], [2.04, 0.34, decay * 0.75], [2.82, 0.18, decay * 0.55]]
+          : [[1.0, 0.50, decay], [2.12, 0.22, decay * 0.60]]);
+      partials.forEach(([ratio, amp, durP]) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0 * ratio, now);
+        g.gain.setValueAtTime(master * amp, now);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + durP);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + durP + 0.02);
+      });
+    },
+    playEvent: (sfx) => {
+      if (!sfx || muted) return;
+      ensureCtx();
+      const { kind, heat, intensity } = sfx;
+      const lv = intensity || 1;
+      if (kind === 'start') {
+        [261.63, 329.63, 392.00, 523.25].forEach((f, i) => tone(f, 0.11, 'square', 0.11, i * 0.075));
+      } else if (kind === 'ready') {
+        tone(587.33, 0.08, 'triangle', 0.12, 0);
+        tone(880.00, 0.14, 'square', 0.09, 0.06);
+      } else if (kind === 'invalid') {
+        tone(145, 0.09, 'sawtooth', 0.12, 0, 110);
+        tone(125, 0.12, 'sawtooth', 0.12, 0.11, 95);
+      } else if (kind === 'hint') {
+        [659.25, 880, 1174.66].forEach((f, i) => tone(f, 0.09, 'triangle', 0.11, i * 0.06));
+      } else if (kind === 'crit_strike' || kind === 'black_flash' || kind === 'solved') {
+        // Heavy anvil critical slam + resonant steel ring + triumph fanfare
+        tone(150 + lv * 15, 0.24, 'sawtooth', 0.17, 0, 42);
+        tone(1240, 0.28, 'triangle', 0.10, 0.02, 1180);
+        noiseBurst(0.15 + lv * 0.04, 0.11 + lv * 0.02, 0.01, 1500);
+        const notes = lv >= 3 ? [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98] : [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, i) => tone(f, 0.16, 'square', 0.11, 0.09 + i * 0.055));
+      } else if (kind === 'powerup_ready') {
+        tone(160, 0.22, 'sawtooth', 0.15, 0, 42);
+        noiseBurst(0.18, 0.11, 0.01, 1200);
+        [587.33, 739.99, 880.00, 1174.66, 1479.98, 1760.00].forEach((f, i) => tone(f, 0.16, 'square', 0.12, 0.07 + i * 0.055));
+      } else if (kind === 'powerup_pick') {
+        [523.25, 659.25, 783.99, 1046.50, 1567.98].forEach((f, i) => tone(f, 0.13, 'triangle', 0.13, i * 0.055));
+      } else if (kind === 'streak_broken') {
+        tone(311.13, 0.11, 'sawtooth', 0.14, 0, 185);
+        tone(220.00, 0.13, 'sawtooth', 0.14, 0.10, 110);
+        tone(130.81, 0.24, 'square', 0.14, 0.21, 65);
+        noiseBurst(0.32, 0.10, 0.30, 1800);
+      } else if (kind === 'quench' || kind === 'round_over') {
+        noiseBurst(0.38, 0.12, 0.02, 1600);
+        [349.23, 293.66, 220.00].forEach((f, i) => tone(f, 0.14, 'triangle', 0.10, i * 0.11));
+      } else if (kind === 'guess') {
+        // Authentic hammer-on-anvil strike whose resonance scales with word heat
+        SoundFX.playHammerTap(heat, true);
+        if (heat >= 70) {
+          // Subtle warm glow harmonic chime for piping-hot / scorching guesses
+          const chime = 587.33 + (heat - 70) * 10;
+          tone(chime, 0.14, 'triangle', 0.055, 0.045, chime * 1.06);
+        }
+      }
+    },
+    tickCountdown: () => { if (!muted) tone(330, 0.05, 'triangle', 0.07, 0); },
+    tickTimer: (secLeft) => {
+      if (muted) return;
+      const urgent = secLeft <= 3;
+      tone(urgent ? 784 : 523.25, 0.05, 'square', urgent ? 0.09 : 0.05, 0);
+    }
+  };
+})();
+SoundFX.syncUI();
+
+// Unlock Web Audio cleanly on first pointer or key interaction so continuous hammering audio works immediately
+['pointerdown', 'keydown'].forEach(evt => window.addEventListener(evt, () => SoundFX.unlock(), {passive: true}));
+
+/* ---------- Steady 1-Strike-Per-Second Blacksmith Hammering (IN-GAME ONLY!) ---------- */
+(function scheduleHammerBeat() {
+  // Never hammers on the Main Menu — only starts hammering actively during gameplay!
+  const canHammer = S && S.phase === 'play'
+    && !document.hidden
+    && !anyModalOpen()
+    && Date.now() > smithBusyUntil;
+
+  if (canHammer) {
+    const sm = $('smithy');
+    sm.classList.remove('st-idle-tap');
+    void sm.offsetWidth;
+    sm.classList.add('st-idle-tap');
+    // Strike lands ~105ms into animation
+    setTimeout(() => {
+      if (Date.now() > smithBusyUntil && S && S.phase === 'play') {
+        ForgeFX.burstSparks(currentHeat, true);
+        SoundFX.playHammerTap(currentHeat, false);
+      }
+    }, 105);
+  }
+  // Fixed steady 1 strike per second (1000ms) — hotter words improve resonance & tone instead of speeding up!
+  setTimeout(scheduleHammerBeat, 1000);
+})();
+
+/* ---------- Streamlit component protocol ---------- */
+function post(type, data) { window.parent.postMessage(Object.assign({isStreamlitMessage: true, type}, data || {}), '*'); }
+function send(action, extra) { post('streamlit:setComponentValue', {value: Object.assign({action, t: Date.now(), n: ++evN}, extra || {}), dataType: 'json'}); }
+let readyTimer = null;
+function announceReady() {
+  post('streamlit:componentReady', {apiVersion: 1});
+  post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 700, 700)});
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (d && d.type === 'streamlit:render' && d.args && d.args.state) {
+    if (readyTimer) { clearInterval(readyTimer); readyTimer = null; }
+    document.body.classList.remove('loading');
+    show('boot', false);
+    S = d.args.state;
+    offset = S.now_ms - Date.now();
+    // Sync per-visitor profile with browser localStorage (critical for public cloud hosting!)
+    if (!sentProfileSync) {
+      sentProfileSync = true;
+      try {
+        const rawP = localStorage.getItem(LS_PROFILE_KEY);
+        if (rawP) {
+          const parsedP = JSON.parse(rawP);
+          if (parsedP && typeof parsedP === 'object') send('sync_profile', {profile: parsedP});
+        }
+      } catch (err) {}
+    }
+    if (S.player_blob && S.player_rev !== undefined && S.player_rev !== lastPlayerRev) {
+      lastPlayerRev = S.player_rev;
+      try { localStorage.setItem(LS_PROFILE_KEY, JSON.stringify(S.player_blob)); } catch (err) {}
+    }
+    render();
+    if (S.sfx && S.sfx.id && S.sfx.id !== lastSfxId) {
+      lastSfxId = S.sfx.id;
+      SoundFX.playEvent(S.sfx);
+    }
+    if (S.fx && S.fx.id && S.fx.id !== lastFxId) {
+      lastFxId = S.fx.id;
+      handleForgeFX(S.fx);
+    }
+  }
+});
+announceReady();
+readyTimer = setInterval(() => { if (!S) announceReady(); else { clearInterval(readyTimer); readyTimer = null; } }, 250);
+window.addEventListener('load', () => { if (!S) announceReady(); fit(); });
+
+/* ---------- colors ---------- */
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const STOPS_STD = [[0, [0, 232, 255]], [45, [255, 210, 63]], [68, [255, 130, 0]], [100, [245, 74, 74]]];
+const STOPS_CB  = [[0, [56, 189, 248]], [45, [250, 204, 21]], [68, [251, 146, 60]], [100, [244, 63, 94]]];
+function heatRGB(h) {
+  const ST = isColorblind ? STOPS_CB : STOPS_STD;
+  h = clamp(h, 0, 100);
+  for (let i = 1; i < ST.length; i++) if (h <= ST[i][0]) {
+    const [h0, c0] = ST[i - 1], [h1, c1] = ST[i];
+    return mix(c0, c1, (h - h0) / (h1 - h0));
+  }
+  return ST[ST.length - 1][1];
+}
+function heatColor(h) { return rgb(heatRGB(h)); }
+function applyTheme(heat) {
+  const t = clamp((heat - 25) / 45, 0, 1), s = t * t * (3 - 2 * t);
+  let acc = mix([0, 232, 255], [255, 130, 0], s);
+  if (heat >= 85) acc = mix(acc, [245, 74, 74], clamp((heat - 85) / 15, 0, 1));
+  const dark = mix([0, 135, 159], [159, 81, 0], s);
+  document.documentElement.style.setProperty('--acc', rgb(acc));
+  document.documentElement.style.setProperty('--acc-dark', rgb(dark));
+  $('bg-hot').style.opacity = s; $('vig-hot').style.opacity = s; $('vig-cold').style.opacity = 1 - s;
+  themeS = s; $('timerimg').src = 'assets/' + (s > .5 ? 'timer_hot.png' : 'timer_cold.png');
+  return s;
+}
+
+/* ---------- layout scaling ---------- */
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', () => { fit(); post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 700, 700)}); });
+fit();
+
+/* ---------- render ---------- */
+function show(el, on) { $(el).classList.toggle('hide', !on); }
+function render() {
+  const p = S.phase, inGame = ['reveal', 'play', 'result', 'powerup'].includes(p);
+  const onStart = (p === 'home' || p === 'intro' || p === 'difficulty');
+  show('home', onStart);
+  show('game', inGame);
+  show('final', p === 'final');
+  show('smithy', onStart || inGame);
+  $('smithy').classList.toggle('home-mode', onStart);
+  $('smithy').classList.toggle('game-mode', inGame);
+
+  document.body.classList.toggle('blur-bg', p === 'powerup' || p === 'intro' || p === 'difficulty');
+  show('diff-overlay', p === 'difficulty');
+  show('intro-overlay', p === 'intro');
+  show('pu-overlay', p === 'powerup');
+
+  $('bg-start').style.opacity = onStart ? 1 : 0; $('bg-cold').style.opacity = onStart ? 0 : 1;
+  if (onStart) $('bg-hot').style.opacity = 0;
+  $('shade').style.opacity = onStart ? .42 : 1;
+  $('vig-cold').style.display = onStart ? 'none' : ''; $('vig-hot').style.display = onStart ? 'none' : '';
+
+  isLowPower = !!S.low_power;
+  isColorblind = !!S.colorblind;
+  document.body.classList.toggle('low-power', isLowPower);
+  document.body.classList.toggle('colorblind', isColorblind);
+  const fp = !!S.fast_pace;
+  $('fastbtn').classList.toggle('on', fp);
+  $('fastbtn').textContent = fp ? 'FAST ON' : 'FAST OFF';
+
+  if (p === 'home') {
+    currentHeat = 55;
+    smithBusyUntil = 0;
+    updateForgeScene(true, 58, false, false);
+    ForgeFX.setAmbient(true, 58, 0, 0, '#FF9F1C');
+    renderHome();
+  } else if (p === 'difficulty') {
+    currentHeat = 55;
+    updateForgeScene(true, 58, false, false);
+    ForgeFX.setAmbient(true, 58, 0, 0, '#FF9F1C');
+    renderHome();
+    renderDifficulty();
+  } else if (p === 'intro') {
+    currentHeat = 55;
+    updateForgeScene(true, 58, false, false);
+    ForgeFX.setAmbient(true, 58, 0, 0, '#FF9F1C');
+    renderHome();
+    renderIntro();
+  } else if (inGame) {
+    renderGame();
+    if (p === 'powerup') renderPowerup();
+  } else {
+    ForgeFX.setAmbient(false, 0, 0, 0, '#00E8FF');
+    renderFinal();
+  }
+  renderMenu();
+  if (lastPhase !== p) {
+    lastPhase = p;
+    lastRevealSec = -1;
+    lastPlayTickSec = -1;
+    if (p === 'play') setTimeout(() => $('guess').focus(), 50);
+  }
+  tick();
+}
+
+function renderHome() {
+  document.documentElement.style.setProperty('--acc', '#F54A4A');
+  if (document.activeElement !== $('name')) $('name').value = S.name || '';
+  const l = S.cfg.lives !== undefined ? S.cfg.lives : 5;
+  const h = S.cfg.hints !== undefined ? S.cfg.hints : 4;
+  $('rules').textContent = `5 attempts · free auto-hint at 3rd try or 10s · crank the forge to strike the word`;
+  const rec = S.longest_streak || 0;
+  const recTier = S.longest_streak_tier || 'COLD IRON';
+  $('homerecord').innerHTML = rec > 0
+    ? `<div class="rec-pill">&#9733; LONGEST STREAK RECORD: x${rec} (${esc(recTier)}) &#9733;</div>`
+    : `<div class="rec-pill" style="color:#C8C8C8;box-shadow:0 -3px 0 0 #604343,0 3px 0 0 #604343,-3px 0 0 0 #604343,3px 0 0 0 #604343">LONGEST STREAK RECORD: x0</div>`;
+
+  const b = $('begin');
+  if (S.daily_done) {
+    b.innerHTML = `<div class="mode-main">DAILY COMPLETE</div><div class="mode-sub">SCORE ${Math.round(S.daily_score)} · COME BACK TOMORROW</div>`;
+    b.disabled = true;
+  } else {
+    b.innerHTML = `<div class="mode-main">&gt; DAILY FORGE &lt;</div><div class="mode-sub">${S.rounds} ROUNDS · ${S.daily_cfg.time}s EACH · DAILY BOARD</div>`;
+    b.disabled = false;
+  }
+  const u = $('unl');
+  u.innerHTML = `<div class="mode-main">&gt; UNLIMITED &lt;</div><div class="mode-sub">CHOOSE DIFFICULTY · ENDLESS STREAKS &amp; POWER-UPS</div>`;
+}
+
+function renderDifficulty() {
+  const diffs = S.difficulties || [];
+  $('diff-grid').innerHTML = diffs.map((d, idx) => {
+    const multStr = d.diff_mult.toFixed(2).replace(/0$/, '') + 'x';
+    return `
+      <button class="diff-card" data-diff="${esc(d.id)}" style="--dc:${d.color}">
+        <span class="dc-tag">${esc(d.short)} · ${multStr} PTS</span>
+        <div class="dc-name">${esc(d.name)}</div>
+        <div class="dc-desc">${esc(d.desc)}</div>
+        <div class="dc-stats">
+          <div>TIMER: <b>${d.time}s</b></div>
+          <div>LIVES: <b>${d.lives} HEARTS</b></div>
+          <div>HINTS: <b>${d.hints} FREE</b></div>
+          <div>ATTEMPTS: <b>${d.attempts} / WORD</b></div>
+        </div>
+        <div class="pu-key">[ PRESS ${idx + 1} ]</div>
+      </button>
+    `;
+  }).join('');
+  $('diff-grid').querySelectorAll('.diff-card').forEach(btn => {
+    btn.onclick = () => { SoundFX.unlock(); send('pick_diff', {difficulty: btn.dataset.diff}); };
+  });
+}
+
+function renderIntro() {
+  const lMax = S.lives_max || 5;
+  const hTot = S.game_hints_total !== undefined ? S.game_hints_total : 4;
+  const aMax = S.attempts_total || 5;
+  const tTot = S.time_total || 30;
+  const dName = S.difficulty_name || 'BLACKSMITH';
+  const dMult = (S.diff_mult || 1.0).toFixed(2).replace(/0$/, '') + 'x';
+  const heartSvg = pixelHeartSVG('alive', '').replace('class="px-heart', 'class="pu-icon');
+  document.querySelector('#intro-overlay .pu-kicker').textContent = `★ ${dName} DIFFICULTY · ${tTot}s · ${aMax} TRIES · ${dMult} SCORE ★`;
+  $('intro-grid').innerHTML = `
+    <div class="guide-card" style="--pu-c:#FF8200">
+      ${pixelFlameSVG('#FF8200', false, 'pu-icon')}
+      <div class="pu-name">STREAKS &amp; MASTERWORK CRITS</div>
+      <div class="pu-desc">Solve words back-to-back to crank up your multiplier and unleash stronger anvil critical strikes!</div>
+      <div class="guide-list">
+        <div><b>x1-2 SPARK:</b> 1.1x · 1 bar</div>
+        <div><b>x3-4 KINDLED:</b> 1.2x · 2 bars</div>
+        <div><b>x5-7 BLAZING:</b> 1.35x · 3 bars</div>
+        <div><b>x8-9 INFERNO:</b> 1.5x · 4 bars</div>
+        <div><b>x10+ WHITE HOT:</b> 1.75x · 5 bars</div>
+      </div>
+    </div>
+    <div class="guide-card" style="--pu-c:#00E8FF">
+      ${pixelLanternSVG()}
+      <div class="pu-name">BONUSES &amp; HINTS</div>
+      <div class="pu-desc">You get ${hTot} free hints for the whole run (no score loss!) plus a free Auto-Hint at attempt 3 or 10s left.</div>
+      <div class="guide-list">
+        <div><b>1ST TRY:</b> ONE-SHOT FORGE (+20)</div>
+        <div><b>2ND TRY:</b> RAZOR SHARP (+12)</div>
+        <div><b>3RD-4TH:</b> SOLID STRIKE (+5)</div>
+        <div><b>5TH TRY:</b> CLOSE CALL (keeps streak)</div>
+        <div><b>EVERY 10 STREAK:</b> Pick 1 Power-Up!</div>
+      </div>
+    </div>
+    <div class="guide-card" style="--pu-c:#FF2E55">
+      ${heartSvg}
+      <div class="pu-name">LIVES &amp; GOLD HEARTS</div>
+      <div class="pu-desc">Play endlessly until all hearts run out! You start with ${lMax} hearts, ${tTot}s per round, and ${aMax} attempts per word.</div>
+      <div class="guide-list">
+        <div><b>MISS A WORD:</b> Lose 1 heart &amp; quench</div>
+        <div><b>10-STREAK HEART:</b> Restores +1 heart</div>
+        <div><b>AT FULL HEARTS:</b> Forges a Golden Heart (max 3) that absorbs a miss!</div>
+        <div><b>FAST PACE:</b> Toggle top-left to skip summary</div>
+      </div>
+    </div>
+  `;
+}
+
+function updateForgeScene(hasInput, heat, res, solved) {
+  const h = hasInput ? clamp(heat, 0, 100) : 0;
+  const fScale = hasInput ? (0.86 + 0.92 * (h / 100)) : 0.48;
+  $('hearth-fire').style.transform = `scaleY(${fScale.toFixed(2)})`;
+
+  let cOut = '#007799', cMid = '#00c8e8', cCore = '#a5f3fc', bMetal = '#52525b', bGlow = '#71717a';
+  let glowCss = 'radial-gradient(circle at 42% 58%, rgba(0,220,255,0.28) 0%, rgba(0,130,210,0.10) 42%, rgba(0,0,0,0) 72%)';
+
+  if (h >= 85) {
+    cOut = '#dc2626'; cMid = '#ff6a00'; cCore = '#fffbeb';
+    bMetal = '#ff4500'; bGlow = '#fff9c4';
+    glowCss = 'radial-gradient(circle at 42% 58%, rgba(255,95,20,0.62) 0%, rgba(255,40,10,0.28) 42%, rgba(0,0,0,0) 76%)';
+  } else if (h >= 65) {
+    cOut = '#ea580c'; cMid = '#ff9f1c'; cCore = '#fef08a';
+    bMetal = '#ea580c'; bGlow = '#fde047';
+    glowCss = 'radial-gradient(circle at 42% 58%, rgba(255,145,25,0.52) 0%, rgba(235,85,10,0.22) 42%, rgba(0,0,0,0) 74%)';
+  } else if (h >= 40) {
+    cOut = '#d97706'; cMid = '#fbbf24'; cCore = '#fef9c3';
+    bMetal = '#9a3412'; bGlow = '#fb923c';
+    glowCss = 'radial-gradient(circle at 42% 58%, rgba(255,175,45,0.44) 0%, rgba(210,105,15,0.16) 42%, rgba(0,0,0,0) 72%)';
+  } else if (hasInput) {
+    cOut = '#0284c7'; cMid = '#00e8ff'; cCore = '#e0f2fe';
+    bMetal = '#475569'; bGlow = '#7dd3fc';
+    glowCss = 'radial-gradient(circle at 42% 58%, rgba(0,225,255,0.34) 0%, rgba(0,145,220,0.12) 42%, rgba(0,0,0,0) 72%)';
+  }
+
+  $('fire-outer').setAttribute('fill', cOut);
+  $('fire-mid').setAttribute('fill', cMid);
+  $('fire-core').setAttribute('fill', cCore);
+  $('blade-metal').setAttribute('fill', bMetal);
+  $('blade-glow').setAttribute('fill', bGlow);
+  $('fire-glow').style.background = glowCss;
+
+  if (res && !solved) {
+    show('anvil-blade', false);
+    show('quench-blade', true);
+  } else {
+    show('anvil-blade', true);
+    show('quench-blade', false);
+    if (!res) $('smithy').classList.remove('st-quench');
+  }
+}
+
+function renderMergedScoreStreak(res) {
+  const box = $('scorebox');
+  const sec = $('streaksec');
+  const cueEl = $('streakcue');
+  const st = S.streak_tier || {idx: 0, name: 'COLD IRON', mult: 1.0, bonus_mult: 0.0, color: '#8A7C78', is_high: false};
+  const cue = S.streak_cue;
+  const isBrokenNow = res && cue && cue.kind === 'broken';
+  const showStreak = !S.is_daily && ((S.streak || 0) > 0 || isBrokenNow);
+
+  box.classList.remove('has-streak', 'anim-up', 'anim-broken', 'streak-high');
+  if (!showStreak) {
+    show('streaksec', false);
+    show('streakcue', false);
+    return;
+  }
+
+  const stColor = isBrokenNow ? '#FF3B3B' : st.color;
+  document.documentElement.style.setProperty('--st-col', stColor);
+  box.classList.add('has-streak');
+  show('streaksec', true);
+
+  const multStr = st.mult.toFixed(2).replace(/0$/, '') + 'x';
+  const bMultTag = (!isBrokenNow && st.bonus_mult > 0) ? `<div class="st-bmult">+${st.bonus_mult.toFixed(2).replace(/0$/, '')}x BOOST</div>` : '';
+  let barHtml = '';
+  for (let i = 1; i <= 5; i++) barHtml += `<div class="st-pip${i <= st.idx ? ' on' : ''}"></div>`;
+  const flame = pixelFlameSVG(stColor, isBrokenNow);
+
+  sec.innerHTML = `
+    <div class="st-row">
+      <div class="st-left">
+        ${flame}
+        <div>
+          <div class="st-count">STREAK x${S.streak || 0}</div>
+          <div class="st-tier">${isBrokenNow ? 'BROKEN!' : esc(st.name)}</div>
+        </div>
+      </div>
+      <div class="st-mult-col">
+        <div class="st-mult">${multStr}</div>
+        ${bMultTag}
+      </div>
+    </div>
+    <div class="st-bar">${barHtml}</div>
+  `;
+
+  const freshCue = cue && cue.id !== lastStreakCueId;
+  if (isBrokenNow) {
+    if (freshCue) { void box.offsetWidth; box.classList.add('anim-broken'); }
+  } else if (st.is_high) {
+    box.classList.add('streak-high');
+  }
+  if (freshCue && cue && (cue.kind === 'up' || cue.kind === 'tier_up')) {
+    void box.offsetWidth;
+    box.classList.add('anim-up');
+  }
+
+  if (S.phase === 'result' && S.round_streak_cue) {
+    const rc = S.round_streak_cue;
+    show('streakcue', true);
+    cueEl.classList.remove('cue-up', 'cue-broken');
+    if (rc.kind === 'broken') {
+      cueEl.classList.add('cue-broken');
+      cueEl.innerHTML = `<span class="cue-badge">&#10005; STREAK BROKEN</span><span>LOST x${rc.broken_from} · MULTIPLIER RESET TO 1.0x</span>`;
+    } else {
+      cueEl.classList.add('cue-up');
+      const arrow = rc.grade === 'close' ? '&#9670;' : '&#9650;';
+      const strikeTxt = rc.strike_bonus > 0 ? `+${Math.round(rc.strike_bonus)} STRIKE` : '';
+      const multBonusTxt = rc.bonus > 0 ? `+${Math.round(rc.bonus)} STREAK` : '';
+      const ptsPart = [strikeTxt, multBonusTxt].filter(Boolean).join(' &middot; ') || 'STREAK ALIVE';
+      const recTxt = rc.new_record ? ' &middot; &#9733; NEW RECORD!' : '';
+      const multTxt = rc.mult.toFixed(2).replace(/0$/, '') + 'x';
+      cueEl.innerHTML = `<span class="cue-badge">${arrow} ${esc(rc.eval_label)}</span><span>${esc(rc.tier_name)} ${multTxt} &middot; ${ptsPart}${recTxt}</span>`;
+    }
+    if (freshCue) lastStreakCueId = cue.id;
+  } else {
+    show('streakcue', false);
+    if (freshCue && cue) lastStreakCueId = cue.id;
+  }
+}
+
+function renderLivesDock(res) {
+  const lMax = S.lives_max || 5;
+  const lLeft = S.lives_left || 0;
+  const gLives = S.golden_lives || 0;
+  const totalShown = lMax + gLives;
+  const sizeCls = totalShown > 10 ? 'sm' : (totalShown > 6 ? 'md' : '');
+  let hearts = '';
+  for (let i = 0; i < lMax; i++) {
+    let st = 'alive';
+    if (i >= lLeft) {
+      st = (res && S.life_lost && i === lLeft) ? 'just-lost' : 'lost';
+    }
+    hearts += pixelHeartSVG(st, sizeCls);
+  }
+  for (let j = 0; j < gLives; j++) {
+    hearts += pixelHeartSVG('gold', sizeCls);
+  }
+  $('livesdock').innerHTML = `<div class="lives-pill"><span class="lives-tag">LIVES</span>${hearts}</div>`;
+}
+
+function renderPowerup() {
+  const pu = S.powerup;
+  if (!pu) return;
+  const roundTotalPts = Math.round((S.round_points || 0) + (S.speed_bonus || 0) + (S.strike_bonus || 0) + (S.streak_bonus || 0));
+  $('pu-kicker').textContent = `★ ${pu.streak}-STREAK MILESTONE REACHED! ★`;
+  $('pu-sub').textContent = `FORGED: ${cap(S.target).toUpperCase()} (+${roundTotalPts} PTS) · PICK 1 POWER-UP TO START ROUND ${S.idx + 2}`;
+
+  const heartName = pu.heart_is_gold ? 'GOLDEN HEART' : 'REPLENISH HEART';
+  const heartDesc = pu.heart_is_gold
+    ? 'Full hearts! Forges an extra Golden Heart that absorbs a miss (max 3).'
+    : 'Restores +1 missing heart to keep your endless run alive.';
+  const heartStat = !pu.heart_can
+    ? `MAXED (${S.lives_left}/${S.lives_max} + ${S.golden_lives}/${S.max_golden_lives} GOLD)`
+    : (pu.heart_is_gold ? `GOLD HEARTS: ${S.golden_lives} → ${S.golden_lives + 1} / ${S.max_golden_lives}` : `LIVES: ${S.lives_left}/${S.lives_max} → ${S.lives_left + 1}/${S.lives_max}`);
+  const heartIcon = pixelHeartSVG(pu.heart_is_gold ? 'gold' : 'alive', '').replace('class="px-heart', 'class="pu-icon');
+
+  const hNow = S.game_hints_left || 0;
+  const hNext = hNow + (pu.bonus_hints || 3);
+
+  const curMult = (S.streak_tier && S.streak_tier.mult) ? S.streak_tier.mult : 1.0;
+  const nextMult = curMult + (pu.bonus_mult_add || 0.25);
+
+  $('pu-grid').innerHTML = `
+    <button class="pu-card" id="pu-heart" style="--pu-c:${pu.heart_is_gold ? '#FFD700' : '#FF2E55'}" ${pu.heart_can ? '' : 'disabled'}>
+      ${heartIcon}
+      <div class="pu-name">${heartName}</div>
+      <div class="pu-desc">${heartDesc}</div>
+      <div class="pu-stat">${heartStat}</div>
+      <div class="pu-key">[ PRESS 1 ]</div>
+    </button>
+    <button class="pu-card" id="pu-hints" style="--pu-c:#00E8FF">
+      ${pixelLanternSVG()}
+      <div class="pu-name">+${pu.bonus_hints} BONUS HINTS</div>
+      <div class="pu-desc">Adds +${pu.bonus_hints} free hints directly onto your remaining hint pool.</div>
+      <div class="pu-stat">HINTS LEFT: ${hNow} → ${hNext}</div>
+      <div class="pu-key">[ PRESS 2 ]</div>
+    </button>
+    <button class="pu-card" id="pu-mult" style="--pu-c:#FF8200">
+      ${pixelFlameSVG('#FF8200', false, 'pu-icon')}
+      <div class="pu-name">+${pu.bonus_mult_add.toFixed(2).replace(/0$/, '')}x STREAK BOOST</div>
+      <div class="pu-desc">Stacks on top of your current streak multiplier. Lost if streak breaks!</div>
+      <div class="pu-stat">MULTIPLIER: ${curMult.toFixed(2).replace(/0$/, '')}x → ${nextMult.toFixed(2).replace(/0$/, '')}x</div>
+      <div class="pu-key">[ PRESS 3 ]</div>
+    </button>
+  `;
+
+  const bh = $('pu-heart');
+  if (bh && pu.heart_can) bh.onclick = () => { SoundFX.unlock(); send('powerup', {choice: 'heart'}); };
+  $('pu-hints').onclick = () => { SoundFX.unlock(); send('powerup', {choice: 'hints'}); };
+  $('pu-mult').onclick = () => { SoundFX.unlock(); send('powerup', {choice: 'mult'}); };
+}
+
+function renderGame() {
+  const g = S.guesses, last = g.length ? g[g.length - 1] : null, p = S.phase, res = (p === 'result' || p === 'powerup');
+  const hasInput = !!last || res;
+  const shownHeat = res ? (S.solved ? 100 : S.best_heat) : (last ? last.heat : 0);
+  currentHeat = hasInput ? shownHeat : 0;
+  applyTheme(shownHeat);
+
+  const stInfo = S.streak_tier || {idx: 0, color: '#00E8FF'};
+  ForgeFX.setAmbient(true, currentHeat, S.is_daily ? 0 : (S.streak || 0), stInfo.idx || 0, stInfo.color || '#00E8FF');
+
+  if (hasInput) {
+    const cRGB = heatRGB(shownHeat);
+    const cCol = rgb(cRGB);
+    document.documentElement.style.setProperty('--card-col', cCol);
+    document.documentElement.style.setProperty('--card-glow', shownHeat >= 50 ? rgba(cRGB, 0.45) : rgba(cRGB, 0.22));
+    $('card').style.backgroundColor = shownHeat >= 68 ? 'rgba(35,17,13,0.94)' : (shownHeat >= 45 ? 'rgba(34,23,14,0.94)' : 'rgba(22,22,32,0.94)');
+  } else {
+    document.documentElement.style.setProperty('--card-col', '#726A70');
+    document.documentElement.style.setProperty('--card-glow', 'transparent');
+    $('card').style.backgroundColor = 'rgba(26,15,17,0.92)';
+  }
+
+  updateForgeScene(hasInput, shownHeat, res, S.solved);
+
+  // Top-left Last Word summary box
+  const lr = S.last_round;
+  if (lr && (S.fast_pace || !res)) {
+    show('lastbox', true);
+    $('lastbox').classList.toggle('won', !!lr.solved);
+    $('lastbox').classList.toggle('lost', !lr.solved);
+    $('lastbox').innerHTML = `
+      <div>
+        <div class="lb-k">LAST WORD · R${lr.round_idx + 1}</div>
+        <div class="lb-w">${esc(lr.word.toUpperCase())}</div>
+      </div>
+      <div class="lb-r">
+        <div class="lb-pts">+${Math.round(lr.points)} PTS</div>
+        <div class="lb-tag">${esc(lr.eval)}</div>
+      </div>
+    `;
+    $('lastbox').onclick = () => { SoundFX.unlock(); send('lab', {round_idx: lr.round_idx}); };
+  } else {
+    show('lastbox', false);
+  }
+
+  // Top Pixel Sword Indicators
+  show('segs', true);
+  show('livesdock', !S.is_daily);
+  let swordsHtml = '';
+  if (S.is_daily) {
+    for (let i = 0; i < (S.total_rounds || S.rounds); i++) {
+      if (i < S.results.length) {
+        const r = S.results[i];
+        swordsHtml += pixelSwordSVG(r.sword_tier || (r.solved ? 'steel' : 'rusty'), false, `R${i+1}: ${r.target} (${Math.round(r.points)} pts)`);
+      } else if (i === S.idx && !res) {
+        swordsHtml += pixelSwordSVG('empty', true, `Round ${i+1} (Active)`);
+      } else {
+        swordsHtml += pixelSwordSVG('empty', false, `Round ${i+1}`);
+      }
+    }
+    $('roundlabel').textContent = `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds} · ${S.mode_label || 'DAILY FORGE'}`;
+  } else {
+    renderLivesDock(res);
+    const recent = (S.results || []).slice(-7);
+    const startNum = (S.results || []).length - recent.length;
+    recent.forEach((r, idx) => {
+      swordsHtml += pixelSwordSVG(r.sword_tier || (r.solved ? 'steel' : 'rusty'), false, `R${startNum + idx + 1}: ${r.target}`);
+    });
+    if (!res) swordsHtml += pixelSwordSVG('empty', true, `Round ${S.idx + 1} (Active)`);
+    const solvedCnt = (S.results || []).filter(r => r.solved).length;
+    const dTag = S.difficulty_short ? ` [${S.difficulty_short}${(S.diff_mult && S.diff_mult !== 1) ? ' ' + S.diff_mult.toFixed(2).replace(/0$/, '') + 'x' : ''}]` : '';
+    $('roundlabel').textContent = `ROUND ${S.idx + 1} · UNLIMITED${dTag} · ${solvedCnt} FORGED · BEST x${S.best_streak || 0}`;
+  }
+  $('segs').innerHTML = swordsHtml;
+
+  $('scoreval').textContent = Math.round(S.score_total);
+  renderMergedScoreStreak(res);
+
+  // Center card
+  $('card').classList.toggle('result-mode', res);
+  $('bulls').classList.toggle('hide', !(res && S.solved));
+  const wc = S.word_count || 1;
+  show('cardwc', !res && wc > 1);
+  if (wc > 1) $('cardwc').textContent = `${wc} WORDS`;
+  show('cardhints', !res);
+  if (res) {
+    const outOfLives = !S.is_daily && (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
+    $('cardlabel').textContent = S.solved ? (S.streak_eval || 'FORGED!') : (outOfLives ? 'OUT OF LIVES' : 'ROUND OVER');
+    $('cluetext').style.fontSize = '34px';
+    $('cluetext').style.lineHeight = '42px';
+    $('cluetext').innerHTML = `${esc(cap(S.target))}<div style="font-size:12px;line-height:20px;color:#A89688;margin-top:12px">${esc(S.category)}</div>`;
+    const speedTxt = S.speed_bonus >= 1 ? ` +${Math.round(S.speed_bonus)} spd` : '';
+    const strikeTxt = S.strike_bonus >= 1 ? ` +${Math.round(S.strike_bonus)} strike` : '';
+    const stBonusTxt = S.streak_bonus >= 1 ? ` +${Math.round(S.streak_bonus)} streak` : '';
+    const lifeNote = S.golden_lost
+      ? ` · -1 GOLD HEART (${S.golden_lives} gold left)`
+      : (S.life_lost ? ` · -1 LIFE (${S.lives_left} left)` : '');
+    $('cardhint').textContent = `+${Math.round(S.round_points)}${strikeTxt}${stBonusTxt}${speedTxt} pts · ${Math.round(S.elapsed)}s${lifeNote}`;
+    $('cardhint').style.color = S.golden_lost ? '#FFD700' : (S.life_lost ? '#ff8a8a' : '#D8C8BC');
+    $('cardhint').style.fontSize = '11px';
+  } else {
+    $('cardlabel').textContent = S.is_daily ? `ROUND ${S.idx + 1} OF ${S.rounds}` : `ROUND ${S.idx + 1}`;
+    if (last) {
+      show('cardtemp', true);
+      $('cardtemp').textContent = `${last.heat}° ${(S.tiers[last.tier].name).toUpperCase()}`;
+    } else {
+      show('cardtemp', false);
+    }
+    const cat = S.category || '';
+    $('cluetext').style.fontSize = cat.length > 34 ? '18px' : '22px';
+    $('cluetext').style.lineHeight = '30px';
+    $('cluetext').textContent = cat;
+    $('cardhint').textContent = S.clue ? `Clue: ${S.clue}` : '';
+    $('cardhint').style.color = '#C2B0A0';
+    $('cardhint').style.fontSize = '12px';
+
+    const hints = S.hints || [];
+    $('cardhints').innerHTML = hints.map(h => {
+      const badge = h.auto ? '<span class="htag auto">AUTO</span>' : '<span class="htag">HINT</span>';
+      return `<div class="hline">${badge}<span>${esc(h.text)}</span></div>`;
+    }).join('');
+  }
+
+  show('trackcap', !res);
+
+  if (hasInput) {
+    const barRGB = heatRGB(shownHeat);
+    const barCol = rgb(barRGB);
+    const frac = 0.14 + 0.86 * (clamp(shownHeat, 0, 100) / 100);
+    $('fill').style.width = (frac * 100) + '%';
+    $('fill').style.opacity = '1';
+    $('fill').style.background = barCol;
+    $('fill').style.boxShadow = `0 0 22px ${barCol}, -12px 0 0 0 ${rgba(barRGB, 0.36)}, 12px 0 0 0 ${rgba(barRGB, 0.36)}`;
+  } else {
+    $('fill').style.width = '0%';
+    $('fill').style.opacity = '0';
+    $('fill').style.boxShadow = 'none';
+  }
+
+  if (p === 'reveal') {
+    $('tier').textContent = 'GET READY';
+    $('pts').innerHTML = '';
+    $('tipbar').textContent = 'Pulling fresh iron from the quench trough...';
+    $('tier').style.color = '#D8C8BC';
+  } else if (res) {
+    const barCol = heatColor(shownHeat);
+    const tIdx = S.best_tier !== undefined ? S.best_tier : (last ? last.tier : 0);
+    $('tier').textContent = (S.tiers[tIdx].name).toUpperCase();
+    const roundTotalPts = (S.round_points || 0) + (S.speed_bonus || 0) + (S.strike_bonus || 0) + (S.streak_bonus || 0);
+    $('pts').innerHTML = `<span>${Math.round(roundTotalPts)} pts</span>`;
+    $('tipbar').textContent = S.round_streak_cue ? '' : (S.solved ? 'MASTERFULLY FORGED!' : 'Blade cooled in water — ready for the next forge!');
+    $('tier').style.color = barCol;
+  } else if (last) {
+    const barCol = heatColor(shownHeat);
+    $('tier').textContent = (S.tiers[last.tier].name).toUpperCase();
+    let deltaHtml = '';
+    if (last.delta !== null && last.delta !== undefined) {
+      if (last.delta > 0) deltaHtml = `<span class="delta-pill up">&#9650; +${last.delta} HOTTER</span>`;
+      else if (last.delta < 0) deltaHtml = `<span class="delta-pill down">&#9660; ${last.delta} COLDER</span>`;
+      else deltaHtml = `<span class="delta-pill">SAME HEAT</span>`;
+    }
+    $('pts').innerHTML = `<span>${last.heat} pts</span>${deltaHtml}`;
+    $('tipbar').textContent = last.tip ? `“${last.word}” — ${last.tip}` : '';
+    $('tier').style.color = barCol;
+  } else {
+    $('tier').textContent = 'TYPE A WORD';
+    $('pts').innerHTML = '';
+    $('tipbar').textContent = 'Try a noun or descriptive adjective to heat the forge!';
+    $('tier').style.color = '#B6ACA8';
+  }
+
+  ['hintbtn', 'hintsub', 'flash'].forEach(id => show(id, !res));
+  const extraLeft = S.extra_hints_left || 0;
+  $('hintbtn').disabled = p !== 'play' || !S.can_use_hint;
+  if (S.is_daily) {
+    $('hintsub').textContent = extraLeft > 0 ? 'free hint ready' : 'hint used';
+  } else {
+    const gLeft = S.game_hints_left || 0;
+    if (gLeft <= 0) $('hintsub').textContent = '0 hints left';
+    else if (!S.can_use_hint) $('hintsub').textContent = `max used (${gLeft} left)`;
+    else $('hintsub').textContent = `${gLeft} free left`;
+  }
+
+  if (S.flash && S.flash.id !== lastFlashId) {
+    lastFlashId = S.flash.id;
+    $('flash').textContent = S.flash.text;
+    $('flash').style.color = S.flash.kind === 'warn' ? '#ff8a8a' : (S.flash.kind === 'auto' ? '#7dd3fc' : '#ffd166');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => $('flash').textContent = '', 3800);
+  }
+
+  // Symmetrical compact Attempts Pill on the left of the smithy
+  const left = S.attempts_total - S.attempts_used;
+  let pips = '';
+  for (let i = 0; i < S.attempts_total; i++) pips += `<div class="pip${i < S.attempts_used ? ' used' : ''}"></div>`;
+  $('attdock').innerHTML = `<div class="att-pill"><span class="att-tag">TRIES ${left}/${S.attempts_total}</span><div class="att-pips">${pips}</div></div>`;
+
+  // Answer Corrections Preview Bar
+  const pc = S.pending_correction;
+  if (p === 'play' && pc && pc.suggested) {
+    show('corrbar', true);
+    $('corrbar').innerHTML = `
+      <div class="corr-msg">DID YOU MEAN <b>${esc(pc.suggested.toUpperCase())}</b>? <span style="color:#7c90b2">(typed &ldquo;${esc(pc.raw)}&rdquo;)</span></div>
+      <div class="corr-acts">
+        <button class="corr-btn yes" id="corr-yes">USE IT [ENTER]</button>
+        <button class="corr-btn no" id="corr-no">CANCEL</button>
+      </div>
+    `;
+    $('corr-yes').onclick = () => { SoundFX.unlock(); send('accept_correction'); $('guess').value = ''; $('guess').focus(); };
+    $('corr-no').onclick = () => { send('dismiss_correction'); $('guess').focus(); };
+  } else {
+    show('corrbar', false);
+  }
+
+  // Clear Rejected Entries = OFF -> keep rejected text in input & select it for quick editing!
+  if (p === 'play' && S.last_rejected && S.last_rejected.id && S.last_rejected.id !== lastRejId) {
+    lastRejId = S.last_rejected.id;
+    if (!S.clear_rejected && S.last_rejected.word) {
+      const inp = $('guess');
+      inp.value = S.last_rejected.word;
+      setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    }
+  }
+
+  ['attdock', 'timerimg', 'timernum', 'guess', 'strike', 'timebar'].forEach(id => show(id, !res));
+  show('next', p === 'result');
+  $('guess').disabled = p !== 'play';
+  $('strike').disabled = p !== 'play';
+  const gameOver = S.is_daily ? (S.idx >= (S.total_rounds || S.rounds) - 1) : (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
+  $('next').textContent = gameOver ? 'SEE RESULTS >' : 'NEXT ROUND >';
+
+  let rows = '';
+  [...g].map((x, i) => [x, i]).sort((a, b) => b[0].heat - a[0].heat).forEach(([x, i]) => {
+    rows += `<div class="wrow${i === g.length - 1 ? ' latest' : ''}" style="border-left-color:${heatColor(x.heat)}" title="${esc(x.tip || '')}"><span class="w">${esc(x.word)}</span><span style="color:${heatColor(x.heat)}">${x.heat}</span></div>`;
+    if (S.show_math && x.dot !== undefined) rows += `<div class="wmath">cos=${x.cos.toFixed(3)} θ=${x.angle.toFixed(1)}° d=${x.dist.toFixed(2)} r=${x.rank_t}</div>`;
+  });
+  $('wlist').innerHTML = rows || '<div class="empty">NO WORDS YET</div>';
+}
+
+/* ---------- Final Results Graphs & Click-to-Inspect Rounds ---------- */
+function pointsChartSVG(res) {
+  const slice = res.length > 12 ? res.slice(res.length - 12) : res;
+  const startIdx = res.length - slice.length;
+  const W = 730, H = 235, n = slice.length;
+  const bw = Math.min(58, Math.floor((W - 24) / Math.max(n, 1)) - 8);
+  const gap = n > 1 ? (W - n * bw) / (n - 1) : 0;
+  const maxVal = Math.max(110, ...slice.map(r => (r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0)));
+  let out = `<svg width="${W}" height="${H + 64}" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,22)">`;
+  slice.forEach((r, i) => {
+    const totalPts = (r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0);
+    const x = n === 1 ? (W - bw) / 2 : i * (bw + gap);
+    const h = Math.max(4, H * totalPts / maxVal), y = H - h;
+    const fsz = n > 9 ? 9 : 11;
+    out += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${heatColor(r.solved ? 100 : r.best_heat)}"/>`
+      + `<text x="${x + bw / 2}" y="${y - 8}" fill="#fff" font-size="${fsz}" text-anchor="middle">${Math.round(totalPts)}</text>`
+      + `<text x="${x + bw / 2}" y="${H + 22}" fill="#C8C8C8" font-size="${fsz}" text-anchor="middle">R${startIdx + i + 1}</text>`
+      + `<text x="${x + bw / 2}" y="${H + 40}" fill="#808080" font-size="8" text-anchor="middle">${Math.round(r.elapsed)}s</text>`;
+  });
+  return out + '</g></svg>';
+}
+
+function heatTimeSVG(res) {
+  const slice = res.length > 12 ? res.slice(res.length - 12) : res;
+  const startIdx = res.length - slice.length;
+  const W = 730, H = 225, padX = 44, n = slice.length;
+  const maxT = Math.max(30, ...slice.map(r => r.elapsed || 0));
+  const stepX = n > 1 ? (W - 2 * padX) / (n - 1) : 0;
+  let out = `<svg width="${W}" height="${H + 74}" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,24)">`;
+  [0, 50, 100].forEach(v => {
+    const gy = H - (v / 100) * H;
+    out += `<line x1="${padX - 10}" y1="${gy}" x2="${W - padX + 10}" y2="${gy}" stroke="#3a2323" stroke-dasharray="4,4"/>`
+      + `<text x="${padX - 14}" y="${gy + 4}" fill="#808080" font-size="8" text-anchor="end">${v}</text>`;
+  });
+  slice.forEach((r, i) => {
+    const cx = n === 1 ? W / 2 : padX + i * stepX;
+    const th = Math.max(4, H * ((r.elapsed || 0) / maxT));
+    out += `<rect x="${cx - 12}" y="${H - th}" width="24" height="${th}" fill="rgba(0,232,255,0.22)" stroke="#00879F" stroke-width="1.5"/>`;
+  });
+  const pts = slice.map((r, i) => {
+    const cx = n === 1 ? W / 2 : padX + i * stepX;
+    const hv = r.solved ? 100 : (r.best_heat || 0);
+    return [cx, H - (hv / 100) * H, hv, r.elapsed || 0];
+  });
+  if (pts.length > 1) {
+    out += `<polyline fill="none" stroke="#FF8200" stroke-width="4" points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}"/>`;
+  }
+  pts.forEach((p, i) => {
+    out += `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${heatColor(p[2])}" stroke="#000" stroke-width="2"/>`
+      + `<text x="${p[0]}" y="${p[1] - 11}" fill="#fff" font-size="9" text-anchor="middle">${p[2]}°</text>`
+      + `<text x="${p[0]}" y="${H + 22}" fill="#C8C8C8" font-size="9" text-anchor="middle">R${startIdx + i + 1}</text>`
+      + `<text x="${p[0]}" y="${H + 39}" fill="#00E8FF" font-size="8" text-anchor="middle">${Math.round(p[3])}s</text>`;
+  });
+  out += `<text x="${padX}" y="-8" fill="#FF8200" font-size="9">● LINE: PEAK HEAT (°)</text>`
+    + `<text x="${padX + 260}" y="-8" fill="#00E8FF" font-size="9">■ BARS: ROUND TIME (s)</text>`;
+  return out + '</g></svg>';
+}
+
+function algebraChartSVG(res) {
+  const slice = res.length > 12 ? res.slice(res.length - 12) : res;
+  const startIdx = res.length - slice.length;
+  const W = 730, H = 165, n = slice.length;
+  const bw = Math.min(54, Math.floor((W - 24) / Math.max(n, 1)) - 8);
+  const gap = n > 1 ? (W - n * bw) / (n - 1) : 0;
+  let out = `<svg width="${W}" height="${H + 56}" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,22)">`;
+  slice.forEach((r, i) => {
+    const cos = clamp(r.best_cos !== undefined ? r.best_cos : (r.solved ? 1.0 : 0.0), 0, 1);
+    const x = n === 1 ? (W - bw) / 2 : i * (bw + gap);
+    const h = Math.max(4, H * cos), y = H - h;
+    const fsz = n > 9 ? 8 : 10;
+    const col = cos >= 0.99 ? '#FF4D4D' : (cos >= 0.5 ? '#FF8200' : '#00E8FF');
+    out += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${col}"/>`
+      + `<text x="${x + bw / 2}" y="${y - 7}" fill="#fff" font-size="${fsz}" text-anchor="middle">${cos.toFixed(2)}</text>`
+      + `<text x="${x + bw / 2}" y="${H + 20}" fill="#C8C8C8" font-size="${fsz}" text-anchor="middle">R${startIdx + i + 1}</text>`;
+  });
+  out += `<text x="0" y="-8" fill="#9bb6c2" font-size="9">PEAK COSINE SIMILARITY cos(θ) = (u · v_t) / (||u|| ||v_t||) PER ROUND</text>`;
+  return out + '</g></svg>';
+}
+
+function renderFinalChart() {
+  const res = S.results || [];
+  const f = S.final || {};
+  const head = `<div class="fchart-head">
+    <div class="flabel" style="margin:0">${finalTab === 'points' ? 'POINTS PER ROUND' : (finalTab === 'heattime' ? 'HEAT & SPEED TREND' : 'LINEAR ALGEBRA SUMMARY')}</div>
+    <div class="ftabs">
+      <button class="ftab${finalTab === 'points' ? ' on' : ''}" id="ft-pts">POINTS</button>
+      <button class="ftab${finalTab === 'heattime' ? ' on' : ''}" id="ft-ht">HEAT &amp; TIME</button>
+      <button class="ftab${finalTab === 'algebra' ? ' on' : ''}" id="ft-alg">ALGEBRA</button>
+    </div>
+  </div>`;
+  let body = '';
+  if (finalTab === 'points') body = pointsChartSVG(res);
+  else if (finalTab === 'heattime') body = heatTimeSVG(res);
+  else {
+    body = `<div class="alg-pills">
+      <div class="alg-pill"><div class="ak">AVG PEAK cosθ</div><div class="av">${(f.avg_cos || 0).toFixed(3)}</div></div>
+      <div class="alg-pill"><div class="ak">AVG ANGLE θ</div><div class="av">${(f.avg_angle || 0).toFixed(1)}°</div></div>
+      <div class="alg-pill"><div class="ak">AVG DIST ||u-v||</div><div class="av">${(f.avg_dist || 0).toFixed(3)}</div></div>
+      <div class="alg-pill"><div class="ak">DOT PRODUCTS</div><div class="av">${f.total_guesses || 0}</div></div>
+    </div>` + algebraChartSVG(res);
+  }
+  $('fchart').innerHTML = head + body;
+  $('ft-pts').onclick = () => { finalTab = 'points'; renderFinalChart(); };
+  $('ft-ht').onclick = () => { finalTab = 'heattime'; renderFinalChart(); };
+  $('ft-alg').onclick = () => { finalTab = 'algebra'; renderFinalChart(); };
+}
+
+function lbRows(list, hl, showStreak) {
+  if (!list.length) return '<div class="empty" style="padding:20px 0">NO SCORES YET</div>';
+  const diffShort = {easy: 'EASY', normal: 'NORM', hard: 'HARD', custom: 'CUST'};
+  return list.map((d, i) => {
+    const df = (d.difficulty || 'normal').toLowerCase();
+    const dBadge = showStreak ? `<span class="lbdiff ${df}">${diffShort[df] || 'NORM'}</span>` : '';
+    const stCol = showStreak ? `<span class="lbst">x${d.best_streak || 0}</span>` : '';
+    return `<div class="lbrow${hl && d.id === hl ? ' me' : ''}"><span>${i + 1}</span><span>${esc(d.name)}</span>${dBadge}${stCol}<span>${Math.round(d.score)}</span><span>${fmtT(d.time)}</span></div>`;
+  }).join('');
+}
+const fmtT = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function renderFinal() {
+  const f = S.final, res = S.results;
+  const avg = f.rounds_played ? f.final / f.rounds_played : 0;
+  applyTheme(avg >= 80 ? 80 : (avg >= 50 ? 50 : 10));
+  $('ftitle').textContent = S.game_mode === 'unlimited' ? 'UNLIMITED RUN OVER' : `${S.mode_label || 'DAILY FORGE'} RESULTS`;
+  const denom = S.is_daily ? ` / ${f.max_accuracy + f.max_bonus}` : ' PTS';
+  const recBadge = f.new_record ? ' <span style="color:#FFD700">&#9733; NEW RECORD!</span>' : '';
+  const totalStreakExtras = Math.round((f.streak_bonus || 0) + (f.strike_bonus || 0));
+  const streakLine = S.is_daily
+    ? ''
+    : `BONUSES +${totalStreakExtras} · BEST x${f.best_streak || 0} · RECORD x${f.all_time_streak || 0}${recBadge}<br>`;
+  const modeLine = S.is_real_daily
+    ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · RANK #${f.rank} TODAY`
+    : (S.is_daily ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · ${S.mode_label || 'RUN COMPLETE'}`
+      : `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · RANK #${f.rank} ALL-TIME`);
+  $('fscore').innerHTML = `<div class="flabel">FINAL SCORE · ${esc(S.name)}</div><div class="fbig">${Math.round(f.final)}${denom}</div>`
+    + `<div class="fline">ACCURACY ${Math.round(f.accuracy)} · SPEED +${Math.round(f.bonus)}<br>${streakLine}${modeLine} · TIME ${fmtT(f.time)}</div>`;
+
+  renderFinalChart();
+
+  const board = S.is_daily ? S.boards.daily : S.boards.free;
+  $('fside').innerHTML = `<div class="flabel">ROUND BREAKDOWN (${res.length}) · CLICK TO INSPECT MATH</div>` + res.map((r, i) =>
+    `<div class="lbrow clickable" data-ridx="${i}" style="border-left:6px solid ${heatColor(r.solved ? 100 : r.best_heat)}">
+      <span>R${i + 1}</span><span>${esc(r.target)}</span>
+      <span class="insp-tag">MATH</span>
+      <span>${Math.round((r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0))}</span>
+    </div>`).join('')
+    + `<div class="flabel" style="margin-top:22px">LEADERBOARD</div>` + lbRows(board.slice(0, 5), f.entry_id, !S.is_daily);
+
+  $('fside').querySelectorAll('.lbrow.clickable').forEach(el => {
+    el.onclick = () => { SoundFX.unlock(); send('lab', {round_idx: +el.dataset.ridx}); };
+  });
+
+  $('again').textContent = S.is_daily ? 'PLAY UNLIMITED >' : 'RESTART UNLIMITED >';
+}
+
+function setToggleUI(btnId, rowId, isOn) {
+  const b = $(btnId), r = $(rowId);
+  if (!b) return;
+  b.classList.toggle('on', !!isOn);
+  b.querySelector('.knob').textContent = isOn ? 'ON' : 'OFF';
+  if (r) r.classList.toggle('is-on', !!isOn);
+}
+
+/* ---------- Render Separated MENU, SETTINGS & Sub-Modals ---------- */
+function renderMenu() {
+  const isHome = S.phase === 'home';
+  const inRun = ['intro', 'reveal', 'play', 'result', 'powerup'].includes(S.phase);
+  const inUnl = (S.game_mode === 'unlimited') && inRun;
+  const hasCompletedRounds = S.results && S.results.length > 0;
+
+  // 1. MENU modal dynamic items
+  show('menu-run-wrap', inRun);
+  show('menuendrestart', inUnl);
+  show('menuendrun', inUnl && hasCompletedRounds);
+  $('mt-daily').disabled = !!S.daily_done;
+  $('mt-daily-lbl').textContent = S.daily_done ? 'DAILY DONE' : 'DAILY FORGE';
+  $('mt-daily-sub').textContent = S.daily_done ? `SCORE ${Math.round(S.daily_score)}` : '7 ROUNDS TODAY';
+  const st = S.stats || {};
+  $('mt-arch-sub').textContent = `${st.archive_completed || 0} / 14 DONE`;
+  $('enginenote').textContent = S.engine_note || '';
+
+  // 2. SETTINGS modal toggles & sliders
+  setToggleUI('tog-lowpower', 'row-lowpower', !!S.low_power);
+  setToggleUI('tog-colorblind', 'row-colorblind', !!S.colorblind);
+  setToggleUI('tog-corr', 'row-corr', S.preview_corrections !== false);
+  setToggleUI('tog-clear', 'row-clear', !!S.clear_rejected);
+  setToggleUI('tog-fast', 'row-fast', !!S.fast_pace);
+  setToggleUI('tog-math', 'row-math', !!S.show_math);
+  setToggleUI('tog-intro', 'row-intro', !S.skip_unl_intro);
+  SoundFX.syncUI();
+
+  const t = S.cfg.time || 30;
+  const l = S.cfg.lives !== undefined ? S.cfg.lives : 5;
+  const h = S.cfg.hints !== undefined ? S.cfg.hints : 4;
+  $('trange').value = t; $('tval').textContent = t;
+  $('lrange').value = l; $('lval').textContent = l;
+  $('hrange').value = h; $('hval').textContent = h;
+  $('setup-sliders').classList.toggle('locked', !isHome);
+  $('setup-lock-note').textContent = isHome
+    ? 'Applies to your next Unlimited Forge run (5 attempts per round).'
+    : 'Locked during an active run — return to Main Menu to change timer, lives, or hints.';
+
+  // 3. ARCHIVE modal grid
+  const arch = S.archive || [];
+  $('archgrid').innerHTML = arch.map(a => `
+    <button class="arch-card${a.best > 0 ? ' done' : ''}" data-adate="${esc(a.date)}">
+      <div><div class="ac-d">${esc(a.label)}</div><div class="ac-w">${esc(a.dow)} · ${esc(a.date)}</div></div>
+      <div class="ac-s">${a.best > 0 ? `&#10003; ${Math.round(a.best)} PTS<br><span style="color:#93c5fd">REPLAY</span>` : '<span style="color:#00E8FF">PLAY &gt;</span>'}</div>
+    </button>
+  `).join('');
+  $('archgrid').querySelectorAll('.arch-card').forEach(btn => {
+    btn.onclick = () => {
+      closeAllModals(); SoundFX.unlock();
+      send('start', {mode: 'archive', archive_date: btn.dataset.adate, name: getPlayerName()});
+    };
+  });
+
+  // 4. THEMED PACKS modal grid
+  const packs = S.packs || [];
+  $('packsgrid').innerHTML = packs.map(pk => `
+    <button class="pack-card" data-pid="${esc(pk.id)}" style="--pk-c:${pk.color}">
+      <div>
+        <div class="pk-n">${esc(pk.name)}</div>
+        <div class="pk-d" style="margin-top:8px">${esc(pk.desc)}</div>
+      </div>
+      <div class="pk-f">
+        <span>${pk.cat_count} CATS · ${pk.word_count} WORDS</span>
+        <span style="color:${pk.best > 0 ? '#34d399' : '#00E8FF'}">${pk.best > 0 ? `BEST ${Math.round(pk.best)}` : 'PLAY &gt;'}</span>
+      </div>
+    </button>
+  `).join('');
+  $('packsgrid').querySelectorAll('.pack-card').forEach(btn => {
+    btn.onclick = () => {
+      closeAllModals(); SoundFX.unlock();
+      send('start', {mode: 'pack', pack_id: btn.dataset.pid, name: getPlayerName()});
+    };
+  });
+
+  // 5. MY FORGE profile & stats modal
+  if (document.activeElement !== $('profname')) $('profname').value = S.name || '';
+  $('profstats').innerHTML = `
+    <div class="stat-box"><div class="sb-v">${st.games_played || 0}</div><div class="sb-k">GAMES PLAYED</div></div>
+    <div class="stat-box"><div class="sb-v">${st.words_forged || 0}</div><div class="sb-k">WORDS FORGED</div></div>
+    <div class="stat-box"><div class="sb-v">${st.one_shots || 0}</div><div class="sb-k">ONE-SHOT CRITS</div></div>
+    <div class="stat-box"><div class="sb-v" style="color:#FFD166">x${S.longest_streak || 0}</div><div class="sb-k">LONGEST STREAK</div></div>
+    <div class="stat-box"><div class="sb-v" style="color:#FF6B81">${Math.round(st.best_daily || 0)}</div><div class="sb-k">BEST DAILY</div></div>
+    <div class="stat-box"><div class="sb-v" style="color:#FFB733">${Math.round(st.best_unlimited || 0)}</div><div class="sb-k">BEST UNLIMITED</div></div>
+  `;
+  $('profprog').textContent = `ARCHIVE ${st.archive_completed || 0}/14 · PACKS ${st.packs_completed || 0}/${st.total_packs || 6} · ${st.total_targets || 867} TARGET WORDS`;
+
+  renderLb();
+}
+function renderLb() {
+  const isGlobal = S.lb_backend === 'global';
+  const pill = $('lbmodepill');
+  if (pill) {
+    pill.textContent = isGlobal ? '● GLOBAL LIVE LEADERBOARD' : '● LOCAL LEADERBOARD';
+    pill.classList.toggle('local', !isGlobal);
+  }
+  const rec = S.longest_streak || 0;
+  const recHolder = S.longest_streak_holder ? ` BY ${S.longest_streak_holder.toUpperCase()}` : '';
+  $('lbrecord').textContent = rec > 0
+    ? `★ LONGEST STREAK ON RECORD: x${rec} (${S.longest_streak_tier || 'COLD IRON'})${recHolder}`
+    : 'LONGEST STREAK ON RECORD: x0';
+  $('tabd').classList.toggle('on', lbTab === 'daily'); $('taba').classList.toggle('on', lbTab === 'free');
+  $('lbbody').innerHTML = lbRows(lbTab === 'daily' ? S.boards.daily : S.boards.free, (S.final && S.final.entry_id) || '', lbTab === 'free');
+}
+
+/* ---------- timer ---------- */
+function tick() {
+  if (!S) return;
+  const now = Date.now() + offset;
+  if (S.phase === 'reveal') {
+    const left = (S.play_at_ms - now) / 1000;
+    const shown = Math.max(0, Math.ceil(left));
+    $('timernum').textContent = S.time_total; $('timebar').style.transform = 'scaleX(1)';
+    $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
+    $('pts').innerHTML = `<span style="font-size:32px">${shown}</span>`;
+    if (shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
+    if (left <= 0 && (sent.reveal !== S.play_at_ms || Date.now() - sent.revealAt > 2000)) { sent.reveal = S.play_at_ms; sent.revealAt = Date.now(); send('reveal_done'); }
+  } else if (S.phase === 'play') {
+    const left = (S.deadline_ms - now) / 1000, shown = Math.max(0, Math.ceil(left)), low = left <= 5;
+    $('timernum').textContent = shown;
+    $('timebar').style.transform = `scaleX(${clamp(left / S.time_total, 0, 1)})`;
+    $('timebar').classList.toggle('low', low); $('timernum').classList.toggle('low', low);
+    $('timerimg').src = 'assets/' + (low ? 'timer_red.png' : (themeS > .5 ? 'timer_hot.png' : 'timer_cold.png'));
+    if (low && shown > 0 && shown !== lastPlayTickSec) { lastPlayTickSec = shown; SoundFX.tickTimer(shown); }
+    const autoSec = S.auto_hint_sec || 10;
+    if (!S.auto_hint_used && left <= autoSec && left > 0 && (sent.autoHint !== S.deadline_ms || Date.now() - sent.autoHintAt > 2000)) {
+      sent.autoHint = S.deadline_ms; sent.autoHintAt = Date.now();
+      send('auto_hint');
+    }
+    if (left <= 0 && (sent.timeout !== S.deadline_ms || Date.now() - sent.timeoutAt > 2000)) { sent.timeout = S.deadline_ms; sent.timeoutAt = Date.now(); send('timeout'); }
+  }
+}
+setInterval(tick, 200);
+
+/* ---------- interactions ---------- */
+function getPlayerName() {
+  const n = ($('name') && $('name').value.trim()) || (S && S.name) || 'PLAYER';
+  return n.slice(0, 20);
+}
+function submitGuess() {
+  if (!S || S.phase !== 'play') return;
+  const w = $('guess').value.trim();
+  if (!w) {
+    // Pressing Enter while an Answer Correction preview is open accepts it!
+    if (S.pending_correction && S.pending_correction.suggested) {
+      SoundFX.unlock();
+      send('accept_correction');
+      $('guess').focus();
+    }
+    return;
+  }
+  SoundFX.unlock();
+  send('guess', {word: w});
+  $('guess').value = '';
+  $('guess').focus();
+}
+$('guess').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitGuess();
+  else if (e.key === 'Escape' && S && S.pending_correction) send('dismiss_correction');
+});
+window.addEventListener('keydown', e => {
+  if (!S) return;
+  if (e.key === 'Escape' && anyModalOpen()) { closeAllModals(); return; }
+  if (anyModalOpen()) return;
+  if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); send('next');
+  } else if (S.phase === 'difficulty') {
+    const map = {'1': 'easy', '2': 'normal', '3': 'hard', '4': 'custom'};
+    if (map[e.key]) { SoundFX.unlock(); send('pick_diff', {difficulty: map[e.key]}); }
+    else if (e.key === 'Escape') { send('pick_diff', {difficulty: 'cancel'}); }
+  } else if (S.phase === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked});
+  } else if (S.phase === 'powerup' && S.powerup) {
+    if (e.key === '1' && S.powerup.heart_can) { SoundFX.unlock(); send('powerup', {choice: 'heart'}); }
+    else if (e.key === '2') { SoundFX.unlock(); send('powerup', {choice: 'hints'}); }
+    else if (e.key === '3') { SoundFX.unlock(); send('powerup', {choice: 'mult'}); }
+  }
+});
+$('diff-cancel').onclick = () => send('pick_diff', {difficulty: 'cancel'});
+$('lbrefresh').onclick = () => { SoundFX.unlock(); send('refresh_lb'); };
+$('intro-go').onclick = () => { SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked}); };
+$('bellows-grp').onclick = () => toggleFanAuto();
+$('hearth-fire').onclick = () => fanFlames(true);
+$('strike').onclick = submitGuess;
+$('hintbtn').onclick = () => { SoundFX.unlock(); send('hint'); };
+$('next').onclick = () => { SoundFX.unlock(); send('next'); };
+$('again').onclick = () => { SoundFX.unlock(); send('restart_unlimited'); };
+$('finalhome').onclick = () => { SoundFX.unlock(); send('home'); };
+$('finallab').onclick = () => { SoundFX.unlock(); send('lab'); };
+$('homelab').onclick = () => { SoundFX.unlock(); send('lab'); };
+$('mathbtn').onclick = () => { SoundFX.unlock(); send('lab'); };
+$('fastbtn').onclick = () => { SoundFX.unlock(); send('fast_pace', {value: !(S && S.fast_pace)}); };
+$('begin').onclick = () => {
+  SoundFX.unlock();
+  const n = $('name').value.trim();
+  if (!n) { $('name').focus(); $('namelabel').textContent = 'PLEASE ENTER YOUR NAME FIRST'; $('namelabel').style.color = '#ff8a8a'; return; }
+  send('start', {mode: 'daily', name: n});
+};
+$('unl').onclick = () => {
+  SoundFX.unlock();
+  const n = $('name').value.trim();
+  if (!n) { $('name').focus(); $('namelabel').textContent = 'PLEASE ENTER YOUR NAME FIRST'; $('namelabel').style.color = '#ff8a8a'; return; }
+  send('choose_unl', {name: n});
+};
+$('name').addEventListener('change', () => send('name', {name: $('name').value.trim()}));
+$('burger').onclick = () => { SoundFX.unlock(); openModal('menu'); };
+$('settingsbtn').onclick = () => { SoundFX.unlock(); openModal('settings'); };
+$('mutebtn').onclick = () => SoundFX.toggle();
+$('lbbtn').onclick = () => { renderLb(); openModal('lb'); };
+
+// Close buttons
+$('menuclose').onclick = () => show('menu', false);
+$('settingsclose').onclick = () => show('settings', false);
+$('archclose').onclick = () => show('archive', false);
+$('packsclose').onclick = () => show('packs', false);
+$('profclose').onclick = () => show('profile', false);
+$('faqclose').onclick = () => show('faq', false);
+$('lbclose').onclick = () => show('lb', false);
+
+// MENU tile actions
+$('mt-daily').onclick = () => {
+  if (S && S.daily_done) return;
+  closeAllModals(); SoundFX.unlock();
+  send('start', {mode: 'daily', name: getPlayerName()});
+};
+$('mt-unl').onclick = () => {
+  closeAllModals(); SoundFX.unlock();
+  send('choose_unl', {name: getPlayerName()});
+};
+$('mt-archive').onclick = () => openModal('archive');
+$('mt-packs').onclick = () => openModal('packs');
+$('mt-profile').onclick = () => openModal('profile');
+$('mt-lb').onclick = () => { renderLb(); openModal('lb'); };
+$('mt-settings').onclick = () => openModal('settings');
+$('mt-faq').onclick = () => openModal('faq');
+$('menulab').onclick = () => { closeAllModals(); send('lab'); };
+$('menuendrestart').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_restart'); };
+$('menuendrun').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_run'); };
+$('menuquit').onclick = () => { closeAllModals(); send('quit'); };
+
+// SETTINGS sliding pixel toggle switches
+$('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && S.low_power)});
+$('tog-colorblind').onclick = () => send('pref', {key: 'colorblind', value: !(S && S.colorblind)});
+$('tog-corr').onclick = () => send('pref', {key: 'preview_corrections', value: !(S && S.preview_corrections !== false)});
+$('tog-clear').onclick = () => send('pref', {key: 'clear_rejected', value: !(S && S.clear_rejected)});
+$('tog-fast').onclick = () => send('pref', {key: 'fast_pace', value: !(S && S.fast_pace)});
+$('tog-math').onclick = () => send('pref', {key: 'show_math', value: !(S && S.show_math)});
+$('tog-intro').onclick = () => send('pref', {key: 'skip_unl_intro', value: !(S && S.skip_unl_intro)});
+$('tog-sfx').onclick = () => SoundFX.toggle();
+$('tog-ham').onclick = () => SoundFX.setHammer(!SoundFX.isHammerOn());
+
+// SETTINGS navigation & footer links
+$('st-profile').onclick = () => openModal('profile');
+$('st-to-menu').onclick = () => openModal('menu');
+$('st-to-faq').onclick = () => openModal('faq');
+$('st-to-lab').onclick = () => { closeAllModals(); send('lab'); };
+
+// MY FORGE & FAQ navigation
+$('profsave').onclick = () => {
+  const v = $('profname').value.trim();
+  if (v) { send('name', {name: v}); $('name').value = v; }
+  $('profsave').textContent = 'SAVED!';
+  setTimeout(() => { $('profsave').textContent = 'SAVE'; }, 1000);
+};
+$('prof-to-menu').onclick = () => openModal('menu');
+$('faq-to-menu').onclick = () => openModal('menu');
+$('faq-to-lab').onclick = () => { closeAllModals(); send('lab'); };
+
+// Leaderboard tabs
+$('tabd').onclick = () => { lbTab = 'daily'; renderLb(); };
+$('taba').onclick = () => { lbTab = 'free'; renderLb(); };
+
+// Pre-Game Sliders
+$('trange').oninput = e => $('tval').textContent = e.target.value;
+$('lrange').oninput = e => $('lval').textContent = e.target.value;
+$('hrange').oninput = e => $('hval').textContent = e.target.value;
+$('trange').onchange = $('lrange').onchange = $('hrange').onchange = () => send('cfg', {time: +$('trange').value, lives: +$('lrange').value, hints: +$('hrange').value});
+
+// Click backdrop outside panel to close any modal
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.add('hide'); }));
+</script>
+</body>
+</html>

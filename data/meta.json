@@ -1,0 +1,21 @@
+{
+  "signature": "788d24ef6dc16bdfa0ae625ab26daa48",
+  "model": "glove-wiki-gigaword-100",
+  "remove_components": 2,
+  "vocab_size": 43020,
+  "dim": 100,
+  "post_svd_top5": [
+    36.1456,
+    35.5755,
+    33.4569,
+    31.6774,
+    29.4708
+  ],
+  "post_var_top5": [
+    3.04,
+    2.94,
+    2.6,
+    2.33,
+    2.02
+  ]
+}
