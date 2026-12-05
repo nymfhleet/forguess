@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Forguess — Fan the Flames</title>
 <link rel="icon" type="image/png" href="assets/anvil_icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9,7 +10,7 @@
 <style>
 /* Virtual 1920 x 1080 pixel stage scaled cleanly to any viewport */
 * {box-sizing:border-box; margin:0; padding:0;}
-html, body {width:100%; height:100%; overflow:hidden; background:#000;}
+html, body {width:100%; height:100%; overflow:hidden; background:#000; touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
 body {font-family:'Press Start 2P','Courier New',monospace; color:#fff; -webkit-font-smoothing:none;}
 :root {--acc:#00E8FF; --acc-dark:#00879F; --st-col:#8A7C78; --card-col:#726A70; --card-glow:transparent;}
 .layer {position:fixed; top:-10px; left:-10px; right:-10px; bottom:-10px; background-size:cover; background-position:center bottom; image-rendering:pixelated; transition:opacity 1.2s ease, filter .35s ease; will-change:transform;}
@@ -773,6 +774,352 @@ body.low-power .layer {animation:none !important;}
 .pk-btn.qp:hover {border-color:#00E8FF; background:#163847; color:#fff;}
 .pk-btn.unl {border-color:#D97706; background:#31180b; color:#FFD166;}
 .pk-btn.unl:hover {border-color:#FFB733; background:#47220d; color:#fff;}
+
+/* ---- DESKTOP FINAL RESULTS POSITIONS (Moved from inline styles for clean mobile override) ---- */
+.desk-contents {display:contents;}
+#ftitle {left:0; width:1920px; top:42px; font-size:34px; text-shadow:5px 5px 0 #000;}
+#fscore {left:280px; top:116px; width:790px; height:256px;}
+#fchart {left:280px; top:394px; width:790px; height:418px;}
+#fside {left:1100px; top:116px; width:540px; height:696px; overflow-y:auto;}
+#finallab {left:280px; top:848px; width:490px; height:86px; font-size:15px;}
+#finalhome {left:796px; top:848px; width:274px; height:86px; font-size:15px;}
+#again {left:1100px; top:848px; width:540px; height:86px; font-size:20px;}
+
+/* ============================================================================
+   MOBILE PORTRAIT & NARROW SCREEN MODE (body.mobile-mode)
+   Preserves 100% of desktop 1920x1080 stage while giving phones a native UI!
+   ============================================================================ */
+body.mobile-mode #stage {
+  position:fixed; left:0; top:0; right:0; bottom:0;
+  width:100vw; width:100dvw; height:100vh; height:100dvh;
+  transform:none !important; transform-origin:top left;
+}
+body.mobile-mode #stage-inner {
+  position:relative; width:100%; height:100%;
+  overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  display:flex; flex-direction:column; align-items:center;
+  padding:max(8px, env(safe-area-inset-top)) 12px max(22px, env(safe-area-inset-bottom));
+  gap:8px;
+}
+body.mobile-mode #bg-canvas {
+  position:fixed; inset:0; width:100vw; width:100dvw; height:100vh; height:100dvh;
+  object-fit:cover; z-index:4;
+}
+body.mobile-mode #fx-canvas {
+  position:fixed; inset:0; width:100vw; width:100dvw; height:100vh; height:100dvh;
+  z-index:90;
+}
+body.mobile-mode #crit-banner {
+  position:fixed; left:0; width:100%; top:34%; padding:0 12px;
+}
+body.mobile-mode .crit-text {font-size:14px; padding:8px 12px; letter-spacing:1px;}
+body.mobile-mode .crit-sub {font-size:9px;}
+
+/* Reset .abs coordinates to natural flow inside mobile stage */
+body.mobile-mode .abs {
+  position:relative; left:auto; top:auto; right:auto; bottom:auto;
+}
+
+/* ---- MOBILE TOP UTILITY BAR ---- */
+body.mobile-mode #m-topbar {
+  display:grid; grid-template-columns:42px 42px 1fr 1fr 1fr; gap:6px;
+  width:100%; max-width:520px; flex-shrink:0; z-index:50; order:1;
+}
+body.mobile-mode #burger,
+body.mobile-mode #settingsbtn,
+body.mobile-mode #mutebtn,
+body.mobile-mode #mathbtn,
+body.mobile-mode #fastbtn {
+  width:100%; height:38px; font-size:8px; padding:0 4px;
+}
+body.mobile-mode #burger img {width:24px; height:20px;}
+body.mobile-mode #settingsbtn svg {width:20px; height:20px;}
+
+/* ---- MOBILE SHARED PIXEL SMITHY ---- */
+body.mobile-mode #smithy {
+  position:relative; left:auto; top:auto;
+  transition:none; flex-shrink:0; z-index:15;
+}
+body.mobile-mode #smithy.home-mode {
+  width:min(310px, 84vw); height:auto; aspect-ratio:144 / 82;
+  order:5; margin:2px 0;
+}
+body.mobile-mode #smithy.game-mode {
+  width:min(286px, 78vw); height:auto; aspect-ratio:144 / 82;
+  order:15; margin:-2px 0;
+}
+
+/* ---- MOBILE HOME SCREEN (Unified flex ordering with #smithy via display:contents!) ---- */
+body.mobile-mode #home:not(.hide) {display:contents;}
+body.mobile-mode #title {
+  order:2; width:100%; font-size:clamp(30px, 10.5vw, 48px);
+  text-shadow:4px 4px 0 #152238; margin-top:4px;
+}
+body.mobile-mode #subtitle {
+  order:3; width:100%; font-size:clamp(8.5px, 2.7vw, 12px);
+  line-height:1.5; text-shadow:2px 2px 0 #152238;
+}
+body.mobile-mode #homerecord {order:4; width:100%; margin:2px 0;}
+body.mobile-mode .rec-pill {font-size:8.5px; padding:6px 12px; gap:6px;}
+body.mobile-mode #namelabel {order:6; width:100%; font-size:9.5px; margin-top:2px;}
+body.mobile-mode #name {
+  order:7; width:100%; max-width:460px; height:48px; font-size:16px; padding:0 12px;
+}
+body.mobile-mode #m-home-modes {
+  order:8; display:flex; flex-direction:column; gap:10px;
+  width:100%; max-width:460px; margin-top:4px;
+}
+body.mobile-mode #begin,
+body.mobile-mode #unl,
+body.mobile-mode #catbtn {
+  width:100%; height:auto; min-height:74px; padding:12px 14px; gap:6px;
+}
+body.mobile-mode .mode-main {font-size:clamp(14px, 4.4vw, 18px); text-shadow:3px 3px 0 #000;}
+body.mobile-mode .mode-sub {font-size:8.5px; line-height:1.55;}
+body.mobile-mode #m-home-sub {
+  order:9; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  width:100%; max-width:460px; margin-top:2px;
+}
+body.mobile-mode #lbbtn,
+body.mobile-mode #homelab {
+  width:100%; height:46px; font-size:9px; padding:0 6px; line-height:1.4;
+}
+body.mobile-mode #rules {
+  order:10; width:100%; max-width:460px; font-size:8.5px; line-height:1.7;
+  padding:4px 6px 10px;
+}
+
+/* ---- MOBILE GAMEPLAY SCREEN ---- */
+body.mobile-mode #game:not(.hide) {display:contents;}
+
+/* Round Swords + Label + Compact Score/Streak Bar */
+body.mobile-mode #segs {
+  order:2; width:100%; max-width:520px; height:auto; gap:6px; padding:2px 0;
+}
+body.mobile-mode .px-sword {width:24px; height:24px;}
+body.mobile-mode #roundlabel {
+  order:3; width:100%; max-width:520px; height:auto; padding:0 4px;
+  font-size:9px; line-height:1.5;
+}
+body.mobile-mode #scorebox {
+  order:4; width:100%; max-width:520px; min-height:0;
+  padding:8px 12px; gap:6px;
+}
+body.mobile-mode #scorebox .sc-head {
+  flex-direction:row; justify-content:space-between; align-items:center; width:100%;
+}
+body.mobile-mode #scorelabel {font-size:9.5px;}
+body.mobile-mode #scoreval {font-size:18px;}
+body.mobile-mode #scorebox.has-streak {width:100%; max-width:520px; padding:8px 12px;}
+body.mobile-mode #scorebox.has-streak #scoreval {font-size:18px;}
+body.mobile-mode #streaksec {padding-top:6px; gap:5px;}
+body.mobile-mode .st-flame {width:18px; height:21px;}
+body.mobile-mode .st-count {font-size:10px;}
+body.mobile-mode .st-tier {font-size:8px; margin-top:2px;}
+body.mobile-mode .st-mult {font-size:9.5px; padding:4px 6px;}
+body.mobile-mode .st-bar {height:6px;}
+
+body.mobile-mode #lastbox {
+  order:5; width:100%; max-width:520px; min-height:0; padding:7px 12px;
+}
+body.mobile-mode .lb-k {font-size:7.5px; margin-bottom:3px;}
+body.mobile-mode .lb-w {font-size:11px;}
+body.mobile-mode .lb-pts {font-size:11px; margin-bottom:2px;}
+body.mobile-mode .lb-tag {font-size:7.5px;}
+
+/* Clue & Hints Card */
+body.mobile-mode #card {
+  order:6; width:100%; max-width:520px; height:auto; min-height:106px;
+  padding:11px 14px 10px;
+}
+body.mobile-mode .card-head {padding-bottom:7px; margin-bottom:8px; border-bottom-width:2px;}
+body.mobile-mode #cardlabel {font-size:10px;}
+body.mobile-mode #cardtemp, body.mobile-mode #cardwc {font-size:8px; padding:3px 6px;}
+body.mobile-mode #cluetext {font-size:15px !important; line-height:22px !important; margin-bottom:6px;}
+body.mobile-mode #cardhint {font-size:9.5px !important; line-height:16px; margin-bottom:5px;}
+body.mobile-mode #cardhints {font-size:9px; line-height:16px; gap:4px;}
+body.mobile-mode .htag {font-size:7.5px; padding:2px 5px;}
+body.mobile-mode #bulls {width:30px; height:30px; right:12px; top:10px;
+  box-shadow:inset 0 0 0 4px #e11d48, inset 0 0 0 8px #fff, inset 0 0 0 12px #e11d48;}
+
+/* Heat Gauge + Feedback */
+body.mobile-mode #trackcap {order:7; width:100%; max-width:520px; font-size:8.5px;}
+body.mobile-mode #track {order:8; width:100%; max-width:520px; height:26px; border-radius:7px;}
+body.mobile-mode #tier {order:9; width:100%; max-width:520px; font-size:15px;}
+body.mobile-mode #pts {order:10; width:100%; max-width:520px; font-size:12px; gap:7px; flex-wrap:wrap;}
+body.mobile-mode .delta-pill {font-size:8px; padding:3px 6px;}
+body.mobile-mode #tipbar {order:11; width:100%; max-width:520px; font-size:8.5px; line-height:1.55;}
+body.mobile-mode #flash {order:12; width:100%; max-width:520px; font-size:9px; line-height:1.5;}
+body.mobile-mode #streakcue {
+  order:13; width:100%; max-width:520px; min-height:0; padding:7px 10px;
+  font-size:8.5px; flex-wrap:wrap; text-align:center; gap:6px;
+}
+body.mobile-mode .cue-badge {font-size:8px; padding:3px 6px;}
+
+/* Attempts + Lives + Hint Control Row (Above Input Dock!) */
+body.mobile-mode #m-docks {
+  order:16; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:8px; width:100%; max-width:520px; z-index:25;
+}
+body.mobile-mode #attdock,
+body.mobile-mode #livesdock {
+  width:auto; height:auto; justify-content:center;
+}
+body.mobile-mode .att-pill, body.mobile-mode .lives-pill {padding:5px 10px; gap:6px;}
+body.mobile-mode .att-tag, body.mobile-mode .lives-tag {font-size:8px;}
+body.mobile-mode .pip {width:12px; height:12px;}
+body.mobile-mode .px-heart {width:18px; height:16px;}
+body.mobile-mode .px-heart.md, body.mobile-mode .px-heart.sm {width:15px; height:14px;}
+
+body.mobile-mode #m-hintwrap {
+  order:17; display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; max-width:520px; z-index:25;
+}
+body.mobile-mode #hintbtn {width:96px; height:36px; font-size:11px; flex-shrink:0;}
+body.mobile-mode #hintsub {width:auto; font-size:8.5px; text-align:left;}
+
+/* Answer Corrections Preview Bar */
+body.mobile-mode #corrbar {
+  order:18; width:100%; max-width:520px; flex-direction:column; align-items:stretch;
+  gap:8px; padding:9px 12px;
+}
+body.mobile-mode .corr-msg {font-size:9px; line-height:1.6; text-align:center;}
+body.mobile-mode .corr-acts {justify-content:center;}
+body.mobile-mode .corr-btn {flex:1; font-size:8.5px; padding:8px 8px;}
+
+/* Thumb-Friendly Bottom Input Dock (16px font prevents iOS Safari auto-zoom!) */
+body.mobile-mode #m-inputrow {
+  order:19; display:flex; align-items:center; gap:7px;
+  width:100%; max-width:520px; z-index:30;
+}
+body.mobile-mode #m-timerbox {
+  position:relative; width:48px; height:48px; flex-shrink:0; display:block;
+}
+body.mobile-mode #timerimg {
+  position:absolute; inset:0; width:100%; height:100%;
+}
+body.mobile-mode #timernum {
+  position:absolute; inset:0; width:100%; height:100%; font-size:14px;
+}
+body.mobile-mode #guess {
+  flex:1; min-width:0; width:auto; height:48px;
+  font-size:16px; padding:0 12px;
+}
+body.mobile-mode #strike {
+  width:84px; height:48px; font-size:10px; flex-shrink:0;
+}
+body.mobile-mode #timebar {
+  order:20; width:100%; max-width:520px; height:6px; margin-top:-2px;
+}
+body.mobile-mode #next {
+  order:21; width:100%; max-width:520px; height:56px; font-size:14px; margin-top:4px;
+}
+
+/* Previous Words Compact Card below Input */
+body.mobile-mode #words {
+  order:22; width:100%; max-width:520px; height:auto;
+  padding:10px 10px 8px; margin-top:2px;
+}
+body.mobile-mode #wtitle {
+  position:relative; left:auto; top:auto; font-size:9.5px; margin-bottom:8px; text-align:center;
+}
+body.mobile-mode #wlist {
+  position:relative; left:auto; top:auto; width:100%; height:auto;
+  max-height:150px; padding-right:2px;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;
+}
+body.mobile-mode .wrow {min-height:32px; font-size:9.5px; padding:0 8px; margin-bottom:0; border-left-width:4px;}
+body.mobile-mode .wmath {grid-column:1 / -1; margin:0 0 2px 2px; font-size:7px;}
+body.mobile-mode .empty {grid-column:1 / -1; padding:10px 0; font-size:9px;}
+
+/* ---- MOBILE FINAL RESULTS SCREEN ---- */
+body.mobile-mode #final:not(.hide) {display:contents;}
+body.mobile-mode #ftitle {
+  order:2; width:100%; font-size:17px; line-height:1.5; margin-top:4px;
+}
+body.mobile-mode #fscore {
+  order:3; width:100%; max-width:520px; height:auto; padding:14px 14px;
+}
+body.mobile-mode .flabel {font-size:10px; margin-bottom:8px;}
+body.mobile-mode .fbig {font-size:28px; margin:2px 0 8px;}
+body.mobile-mode .fline {font-size:9px; line-height:19px;}
+body.mobile-mode #fchart {
+  order:4; width:100%; max-width:520px; height:auto; padding:14px 12px;
+}
+body.mobile-mode .fchart-head {flex-direction:column; align-items:stretch; gap:8px;}
+body.mobile-mode .ftabs {display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;}
+body.mobile-mode .ftab {font-size:8px; padding:7px 4px; text-align:center;}
+body.mobile-mode .alg-pills {grid-template-columns:repeat(2, 1fr); gap:6px;}
+body.mobile-mode .alg-pill .av {font-size:11px;}
+body.mobile-mode #fside {
+  order:5; width:100%; max-width:520px; height:auto; max-height:360px; padding:14px 12px;
+}
+body.mobile-mode .lbrow {font-size:9.5px; padding:8px 8px; gap:6px;}
+body.mobile-mode #m-final-acts {
+  order:6; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  width:100%; max-width:520px; margin-top:2px; padding-bottom:10px;
+}
+body.mobile-mode #again {grid-column:1 / -1; width:100%; height:54px; font-size:12px;}
+body.mobile-mode #finallab, body.mobile-mode #finalhome {
+  width:100%; height:48px; font-size:9px; padding:0 6px; line-height:1.45;
+}
+
+/* ============================================================================
+   RESPONSIVE MODALS & BLURRED OVERLAYS (Works on Mobile Portrait & Landscape!)
+   ============================================================================ */
+@media (max-width: 860px) {
+  .blur-overlay {
+    justify-content:flex-start; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:18px 12px 26px;
+  }
+  .pu-wrap {gap:14px;}
+  .diff-grid {grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;}
+  .diff-card {min-height:210px; padding:14px 10px 12px; gap:9px;}
+  .dc-name {font-size:11px;}
+  .dc-desc {font-size:7.5px;}
+  .dc-stats {font-size:8px; padding:7px 8px; gap:4px;}
+  .pu-grid {grid-template-columns:1fr; gap:12px;}
+  .pu-card {min-height:0; padding:16px 14px; gap:10px;}
+  .pu-icon {width:46px; height:46px;}
+  .guide-card {padding:14px 12px; gap:9px;}
+  .intro-footer {justify-content:center; gap:12px;}
+  .intro-go {width:100%; height:52px; font-size:13px;}
+}
+@media (max-width: 600px) {
+  .modal {padding:10px;}
+  .kpanel {width:96vw; max-height:92dvh; padding:20px 15px 18px;}
+  .kpanel::after {right:62px;}
+  .k-title {font-size:21px; margin-bottom:14px;}
+  .k-close {right:12px; top:12px; width:38px; height:38px; font-size:13px;}
+  .k-grid {gap:10px;}
+  .k-tile {min-height:88px; padding:14px 8px 12px; gap:8px;}
+  .kt-lbl {font-size:9.5px;}
+  .kt-sub {font-size:7px;}
+  #packsgrid {grid-template-columns:1fr;}
+  .arch-grid {grid-template-columns:1fr;}
+  .stat-grid {grid-template-columns:repeat(2, minmax(0, 1fr));}
+  .sb-v {font-size:16px;}
+  .st-row-item {padding:10px 10px; gap:10px;}
+  .st-name {font-size:9.5px;}
+  .st-desc {font-size:8px; line-height:1.65;}
+  .px-toggle {width:82px; height:36px; padding:3px;}
+  .px-toggle .knob {width:36px; height:24px; font-size:8px;}
+  .px-toggle.on .knob {transform:translateX(34px);}
+  .sl-row {flex-direction:column; align-items:stretch; gap:8px; font-size:9.5px;}
+  .sl-row input[type=range] {width:100%;}
+  .k-banner {padding:12px 12px;}
+  .kb-t {font-size:10px;}
+  .kb-d {font-size:8px;}
+  .diff-grid {grid-template-columns:1fr;}
+  .k-foot {font-size:8px;}
+  .tab {font-size:9.5px; height:38px;}
+}
+@media (max-height: 520px) {
+  .blur-overlay {justify-content:flex-start; overflow-y:auto; padding:12px;}
+  .diff-card, .pu-card {min-height:0; padding:12px 10px; gap:8px;}
+  .pu-icon {width:40px; height:40px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -797,19 +1144,21 @@ body.low-power .layer {animation:none !important;}
     <div id="crit-banner"><span class="crit-text" id="crit-title">MASTERWORK STRIKE!</span><span class="crit-sub" id="crit-sub"></span></div>
 
     <!-- Top-left utility bar: MENU (top) & SETTINGS (directly below MENU!) -->
-    <button class="abs btn dark" id="burger" title="Open Menu"><img src="assets/burger.png" alt="menu"></button>
-    <button class="abs btn dark" id="settingsbtn" title="Open Settings">
-      <svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
-        <rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/>
-        <rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/>
-        <rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
-        <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
-        <rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#331010"/>
-      </svg>
-    </button>
-    <button class="abs btn dark" id="mutebtn" title="Toggle Sound Effects">SFX ON</button>
-    <button class="abs btn" id="mathbtn" title="Open Linear Algebra Formulas & Inspector">ALGEBRA</button>
-    <button class="abs btn" id="fastbtn" title="Skip Round Summary UI for fast-paced play">FAST OFF</button>
+    <div id="m-topbar" class="desk-contents">
+      <button class="abs btn dark" id="burger" title="Open Menu"><img src="assets/burger.png" alt="menu"></button>
+      <button class="abs btn dark" id="settingsbtn" title="Open Settings">
+        <svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+          <rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/>
+          <rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/>
+          <rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
+          <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
+          <rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#331010"/>
+        </svg>
+      </button>
+      <button class="abs btn dark" id="mutebtn" title="Toggle Sound Effects">SFX ON</button>
+      <button class="abs btn" id="mathbtn" title="Open Linear Algebra Formulas & Inspector">ALGEBRA</button>
+      <button class="abs btn" id="fastbtn" title="Skip Round Summary UI for fast-paced play">FAST OFF</button>
+    </div>
 
     <!-- SEAMLESS INTEGRATED SMITHY ON PIXEL STONE PLATFORM (visible on BOTH Home & Gameplay!) -->
     <div id="smithy" class="home-mode">
@@ -938,12 +1287,16 @@ body.low-power .layer {animation:none !important;}
       <div class="abs center" id="subtitle">FAN THE FLAMES · FIND THE WORD</div>
       <div class="abs center" id="homerecord"></div>
       <div class="abs center" id="namelabel">ENTER YOUR NAME</div>
-      <input class="abs" id="name" maxlength="20" placeholder="YOUR NAME" autocomplete="off">
-      <button class="abs btn red" id="begin"></button>
-      <button class="abs btn amber" id="unl"></button>
-      <button class="abs btn royal" id="catbtn"></button>
-      <button class="abs btn dark" id="lbbtn">LEADERBOARD</button>
-      <button class="abs btn cyan" id="homelab">FORMULAS &amp; MATH LAB</button>
+      <input class="abs" id="name" maxlength="20" placeholder="YOUR NAME" autocomplete="off" enterkeyhint="done">
+      <div id="m-home-modes" class="desk-contents">
+        <button class="abs btn red" id="begin"></button>
+        <button class="abs btn amber" id="unl"></button>
+        <button class="abs btn royal" id="catbtn"></button>
+      </div>
+      <div id="m-home-sub" class="desk-contents">
+        <button class="abs btn dark" id="lbbtn">LEADERBOARD</button>
+        <button class="abs btn cyan" id="homelab">FORMULAS &amp; MATH LAB</button>
+      </div>
       <div class="abs center" id="rules"></div>
     </div>
 
@@ -980,8 +1333,10 @@ body.low-power .layer {animation:none !important;}
       <!-- Heat Gauge + Hint + Tier + Delta + Semantic Tip + Streak Cue -->
       <div class="abs center" id="trackcap">&gt; closer word or trait is hotter &lt;</div>
       <div class="abs" id="track"><div id="fill"></div></div>
-      <button class="abs btn acc" id="hintbtn">HINT</button>
-      <div class="abs center" id="hintsub"></div>
+      <div id="m-hintwrap" class="desk-contents">
+        <button class="abs btn acc" id="hintbtn">HINT</button>
+        <div class="abs center" id="hintsub"></div>
+      </div>
       <div class="abs center" id="tier"></div>
       <div class="abs center" id="pts"></div>
       <div class="abs center" id="tipbar"></div>
@@ -989,17 +1344,23 @@ body.low-power .layer {animation:none !important;}
       <div class="abs hide" id="streakcue"></div>
 
       <!-- Attempts (Left of Smithy) & Lives (Right of Smithy) -->
-      <div class="abs" id="attdock"></div>
-      <div class="abs hide" id="livesdock"></div>
+      <div id="m-docks" class="desk-contents">
+        <div class="abs" id="attdock"></div>
+        <div class="abs hide" id="livesdock"></div>
+      </div>
 
       <!-- Interactive Answer Corrections Preview Bar -->
       <div class="abs hide" id="corrbar"></div>
 
       <!-- Bottom Input Dock -->
-      <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
-      <div class="abs" id="timernum">30</div>
-      <input class="abs" id="guess" placeholder="type a word, trait, or phrase..." autocomplete="off" spellcheck="false" maxlength="30">
-      <button class="abs btn acc" id="strike">STRIKE</button>
+      <div id="m-inputrow" class="desk-contents">
+        <div id="m-timerbox" class="desk-contents">
+          <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
+          <div class="abs" id="timernum">30</div>
+        </div>
+        <input class="abs" id="guess" placeholder="type a word, trait, or phrase..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="30">
+        <button class="abs btn acc" id="strike">STRIKE</button>
+      </div>
       <div class="abs" id="timebar"></div>
       <button class="abs btn forge-next hide" id="next">NEXT ROUND &gt;</button>
 
@@ -1009,13 +1370,15 @@ body.low-power .layer {animation:none !important;}
 
     <!-- FINAL RESULTS -->
     <div id="final" class="hide">
-      <div class="abs center" style="left:0;width:1920px;top:42px;font-size:34px;text-shadow:5px 5px 0 #000" id="ftitle">RESULTS</div>
-      <div class="abs px fpanel" style="left:280px;top:116px;width:790px;height:256px" id="fscore"></div>
-      <div class="abs px fpanel" style="left:280px;top:394px;width:790px;height:418px" id="fchart"></div>
-      <div class="abs px fpanel" style="left:1100px;top:116px;width:540px;height:696px;overflow-y:auto" id="fside"></div>
-      <button class="abs btn cyan" id="finallab" style="left:280px;top:848px;width:490px;height:86px;font-size:15px">LINEAR ALGEBRA &amp; FORMULAS</button>
-      <button class="abs btn dark" id="finalhome" style="left:796px;top:848px;width:274px;height:86px;font-size:15px">MAIN MENU</button>
-      <button class="abs btn amber" id="again" style="left:1100px;top:848px;width:540px;height:86px;font-size:20px">RESTART UNLIMITED &gt;</button>
+      <div class="abs center" id="ftitle">RESULTS</div>
+      <div class="abs px fpanel" id="fscore"></div>
+      <div class="abs px fpanel" id="fchart"></div>
+      <div class="abs px fpanel" id="fside"></div>
+      <div id="m-final-acts" class="desk-contents">
+        <button class="abs btn cyan" id="finallab">LINEAR ALGEBRA &amp; FORMULAS</button>
+        <button class="abs btn dark" id="finalhome">MAIN MENU</button>
+        <button class="abs btn amber" id="again">RESTART UNLIMITED &gt;</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1277,7 +1640,7 @@ body.low-power .layer {animation:none !important;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v14.1 · MATH 018</span>
+    <span>v14.2 · MATH 018</span>
   </div>
 </div></div>
 
@@ -1369,7 +1732,7 @@ let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
 let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
 let lastPlayerRev = -1, sentProfileSync = false;
 const LS_PROFILE_KEY = 'forguess_player_v13';
-let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isColorblind = false;
+let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isColorblind = false, isMobile = false;
 const ALL_MODALS = ['menu', 'settings', 'archive', 'packs', 'profile', 'faq', 'lb'];
 function anyModalOpen() { return ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
@@ -1378,6 +1741,10 @@ function openModal(id) { closeAllModals(); show(id, true); }
 /* Convert SVG viewBox (144x82) coordinate into exact 1920x1080 virtual stage coordinate! */
 function smithyPoint(vx, vy) {
   const el = $('smithy');
+  if (isMobile) {
+    const r = el.getBoundingClientRect();
+    return [r.left + (vx / 144) * r.width, r.top + (vy / 82) * r.height];
+  }
   return [
     el.offsetLeft + (vx / 144) * el.offsetWidth,
     el.offsetTop + (vy / 82) * el.offsetHeight,
@@ -1658,14 +2025,15 @@ const ForgeFX = (() => {
     shakeStage(lv >= 2 ? 'heavy' : 'light');
 
     const [ax, ay] = smithyPoint(85, 50);
-    const origins = lv >= 3 ? [[ax, ay], [960, 620]] : [[ax, ay]];
+    const origins = lv >= 3 ? [[ax, ay], [canvas.width * 0.5, canvas.height * 0.55]] : [[ax, ay]];
     const boltCount = 5 + lv * 4;
     origins.forEach(([ox, oy]) => {
-      rings.push({x: ox, y: oy, r: 16, maxR: 170 + lv * 65, color: '#080204', life: 22, maxLife: 22, thick: 12});
-      rings.push({x: ox, y: oy, r: 10, maxR: 190 + lv * 75, color: '#FF2A3C', life: 26, maxLife: 26, thick: 6});
+      const mSc = isMobile ? 0.45 : 1;
+      rings.push({x: ox, y: oy, r: 12 * mSc, maxR: (170 + lv * 65) * mSc, color: '#080204', life: 22, maxLife: 22, thick: Math.max(4, 12 * mSc)});
+      rings.push({x: ox, y: oy, r: 8 * mSc, maxR: (190 + lv * 75) * mSc, color: '#FF2A3C', life: 26, maxLife: 26, thick: Math.max(3, 6 * mSc)});
       for (let i = 0; i < boltCount; i++) {
         const ang = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.4;
-        const len = 130 + Math.random() * (95 + lv * 55);
+        const len = (130 + Math.random() * (95 + lv * 55)) * mSc;
         const ex = ox + Math.cos(ang) * len;
         const ey = oy + Math.sin(ang) * len;
         spawnLightning(ox, oy, ex, ey, '#050102', 9 + lv, 20 + Math.random() * 10);
@@ -1970,7 +2338,7 @@ const ForgeFX = (() => {
     bgCtx.globalAlpha = 1;
 
     // 2. Foreground forge embers, streak particles, shockwaves, lightning
-    ctx.clearRect(0, 0, 1920, 1080);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (showSmithy) {
       const [fx, fy] = smithyPoint(29, 50);
       if (!isLowPower && Math.random() < (0.16 + ambientHeat / 145)) {
@@ -1981,8 +2349,8 @@ const ForgeFX = (() => {
       if (!isLowPower && ambientStreak > 0) {
         const rate = Math.min(0.85, 0.14 + ambientTier * 0.14);
         if (Math.random() < rate) {
-          const sx = 120 + Math.random() * 1680;
-          const sy = 960 + Math.random() * 100;
+          const sx = isMobile ? (16 + Math.random() * Math.max(100, canvas.width - 32)) : (120 + Math.random() * 1680);
+          const sy = isMobile ? (canvas.height - 20) : (960 + Math.random() * 100);
           spawnParticle(sx, sy, (Math.random() - 0.5) * 1.4, -1.8 - ambientTier * 0.65 - Math.random() * 1.6,
             ambientTier >= 3 ? 6 : 4, ambientColor, 65 + Math.random() * 45, -0.01, 0.995);
         }
@@ -2533,7 +2901,7 @@ function send(action, extra) { post('streamlit:setComponentValue', {value: Objec
 let readyTimer = null;
 function announceReady() {
   post('streamlit:componentReady', {apiVersion: 1});
-  post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 700, 700)});
+  post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 600, 480)});
 }
 window.addEventListener('message', e => {
   const d = e.data;
@@ -2604,9 +2972,31 @@ function applyTheme(heat) {
   return s;
 }
 
-/* ---------- layout scaling ---------- */
-function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
-addEventListener('resize', () => { fit(); post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 700, 700)}); });
+/* ---------- layout scaling (Desktop 1920x1080 Stage <-> Native Mobile Portrait Mode) ---------- */
+function fit() {
+  const w = window.innerWidth || 1280;
+  const h = window.innerHeight || 720;
+  // Portrait phones stay in mobile-mode even when the virtual keyboard shrinks height!
+  isMobile = (w <= 680) || (w <= 860 && h >= w);
+  document.body.classList.toggle('mobile-mode', isMobile);
+  const fxC = $('fx-canvas');
+  if (isMobile) {
+    $('stage').style.transform = 'none';
+    if (fxC && (fxC.width !== Math.round(w) || fxC.height !== Math.round(h))) {
+      fxC.width = Math.max(240, Math.round(w));
+      fxC.height = Math.max(320, Math.round(h));
+    }
+  } else {
+    const s = Math.min(w / 1920, h / 1080);
+    $('stage').style.transform = `translate(-50%,-50%) scale(${s})`;
+    if (fxC && (fxC.width !== 1920 || fxC.height !== 1080)) {
+      fxC.width = 1920;
+      fxC.height = 1080;
+    }
+  }
+}
+addEventListener('resize', () => { fit(); post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 600, 480)}); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
 fit();
 
 /* ---------- render ---------- */
@@ -2679,7 +3069,7 @@ function render() {
     lastPhase = p;
     lastRevealSec = -1;
     lastPlayTickSec = -1;
-    if (p === 'play') setTimeout(() => $('guess').focus(), 50);
+    if (p === 'play' && !isMobile) setTimeout(() => $('guess').focus(), 50);
   }
   tick();
 }
@@ -3165,7 +3555,7 @@ function renderGame() {
     $('tier').style.color = '#B6ACA8';
   }
 
-  ['hintbtn', 'hintsub', 'flash'].forEach(id => show(id, !res));
+  ['hintbtn', 'hintsub', 'flash', 'm-hintwrap'].forEach(id => show(id, !res));
   const extraLeft = S.extra_hints_left || 0;
   $('hintbtn').disabled = p !== 'play' || !S.can_use_hint;
   if (S.is_daily) {
@@ -3218,7 +3608,7 @@ function renderGame() {
     }
   }
 
-  ['attdock', 'timerimg', 'timernum', 'guess', 'strike', 'timebar'].forEach(id => show(id, !res));
+  ['attdock', 'timerimg', 'timernum', 'guess', 'strike', 'timebar', 'm-inputrow'].forEach(id => show(id, !res));
   show('next', p === 'result');
   $('guess').disabled = p !== 'play';
   $('strike').disabled = p !== 'play';
@@ -3241,7 +3631,7 @@ function pointsChartSVG(res) {
   const bw = Math.min(58, Math.floor((W - 24) / Math.max(n, 1)) - 8);
   const gap = n > 1 ? (W - n * bw) / (n - 1) : 0;
   const maxVal = Math.max(110, ...slice.map(r => (r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0)));
-  let out = `<svg width="${W}" height="${H + 64}" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,22)">`;
+  let out = `<svg viewBox="0 0 ${W} ${H + 64}" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,22)">`;
   slice.forEach((r, i) => {
     const totalPts = (r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0);
     const x = n === 1 ? (W - bw) / 2 : i * (bw + gap);
@@ -3261,7 +3651,7 @@ function heatTimeSVG(res) {
   const W = 730, H = 225, padX = 44, n = slice.length;
   const maxT = Math.max(30, ...slice.map(r => r.elapsed || 0));
   const stepX = n > 1 ? (W - 2 * padX) / (n - 1) : 0;
-  let out = `<svg width="${W}" height="${H + 74}" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,24)">`;
+  let out = `<svg viewBox="0 0 ${W} ${H + 74}" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,24)">`;
   [0, 50, 100].forEach(v => {
     const gy = H - (v / 100) * H;
     out += `<line x1="${padX - 10}" y1="${gy}" x2="${W - padX + 10}" y2="${gy}" stroke="#3a2323" stroke-dasharray="4,4"/>`
@@ -3297,7 +3687,7 @@ function algebraChartSVG(res) {
   const W = 730, H = 165, n = slice.length;
   const bw = Math.min(54, Math.floor((W - 24) / Math.max(n, 1)) - 8);
   const gap = n > 1 ? (W - n * bw) / (n - 1) : 0;
-  let out = `<svg width="${W}" height="${H + 56}" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,22)">`;
+  let out = `<svg viewBox="0 0 ${W} ${H + 56}" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" font-family="'Press Start 2P',monospace"><g transform="translate(0,22)">`;
   slice.forEach((r, i) => {
     const cos = clamp(r.best_cos !== undefined ? r.best_cos : (r.solved ? 1.0 : 0.0), 0, 1);
     const x = n === 1 ? (W - bw) / 2 : i * (bw + gap);
@@ -3568,6 +3958,7 @@ function submitGuess() {
   $('guess').value = '';
   $('guess').focus();
 }
+$('guess').addEventListener('focus', () => { if (isMobile) setTimeout(() => $('guess').scrollIntoView({block:'center', behavior:'smooth'}), 260); });
 $('guess').addEventListener('keydown', e => {
   if (e.key === 'Enter') submitGuess();
   else if (e.key === 'Escape' && S && S.pending_correction) send('dismiss_correction');

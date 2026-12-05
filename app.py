@@ -1191,10 +1191,14 @@ FULLSCREEN_CSS = """
 <style>
 header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stSidebar"],
 [data-testid="collapsedControl"], footer, #MainMenu {display:none !important;}
-.stApp {background:#000;}
+html, body, .stApp {background:#000; overflow:hidden; height:100%; touch-action:manipulation;}
 .block-container {padding:0 !important; max-width:100% !important;}
-iframe[title*="forge_ui"], iframe[src*="forge_ui"] {position:fixed !important; top:0; left:0; width:100vw !important; height:100vh !important;
-  border:0 !important; z-index:99999;}
+iframe[title*="forge_ui"], iframe[src*="forge_ui"] {
+  position:fixed !important; top:0; left:0;
+  width:100vw !important; width:100dvw !important;
+  height:100vh !important; height:100dvh !important;
+  border:0 !important; z-index:99999;
+}
 </style>
 """
 

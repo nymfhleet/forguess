@@ -88,6 +88,16 @@ button[kind="secondary"] {
   font-family: 'Press Start 2P', monospace !important;
   font-size: 0.66rem !important;
 }
+
+@media (max-width: 720px) {
+  .block-container { padding: 0.9rem 0.85rem 2.2rem !important; }
+  h1 { font-size: 1.05rem !important; line-height: 1.45 !important; }
+  h2, h3 { font-size: 0.82rem !important; line-height: 1.5 !important; }
+  div[data-testid="stMetric"] { padding: 9px 10px !important; }
+  div[data-testid="stMetricValue"] { font-size: 1.15rem !important; }
+  .stTabs [data-baseweb="tab"] { font-size: 0.56rem !important; padding: 7px 8px !important; }
+  .katex-display { overflow-x: auto !important; overflow-y: hidden !important; padding-bottom: 4px; }
+}
 </style>
 """
 
