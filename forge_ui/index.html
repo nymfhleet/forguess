@@ -799,7 +799,7 @@ body.mobile-mode #stage-inner {
   overflow-y:auto; overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
   display:flex; flex-direction:column; align-items:center;
-  padding:max(8px, env(safe-area-inset-top)) 12px max(22px, env(safe-area-inset-bottom));
+  padding:max(10px, env(safe-area-inset-top)) 12px max(60px, env(safe-area-inset-bottom));
   gap:8px;
 }
 body.mobile-mode #bg-canvas {
@@ -816,9 +816,18 @@ body.mobile-mode #crit-banner {
 body.mobile-mode .crit-text {font-size:14px; padding:8px 12px; letter-spacing:1px;}
 body.mobile-mode .crit-sub {font-size:9px;}
 
-/* Reset .abs coordinates to natural flow inside mobile stage */
+/* Reset ALL desktop ID-level absolute coordinates to natural flex flow inside mobile stage */
 body.mobile-mode .abs {
-  position:relative; left:auto; top:auto; right:auto; bottom:auto;
+  position:relative !important;
+  left:auto !important;
+  top:auto !important;
+  right:auto !important;
+  bottom:auto !important;
+  inset:auto !important;
+  flex-shrink:0;
+}
+body.mobile-mode #stage-inner > * {
+  flex-shrink:0;
 }
 
 /* ---- MOBILE TOP UTILITY BAR ---- */
@@ -831,22 +840,25 @@ body.mobile-mode #settingsbtn,
 body.mobile-mode #mutebtn,
 body.mobile-mode #mathbtn,
 body.mobile-mode #fastbtn {
-  width:100%; height:38px; font-size:8px; padding:0 4px;
+  width:100% !important; height:38px !important; font-size:8px; padding:0 4px;
 }
 body.mobile-mode #burger img {width:24px; height:20px;}
 body.mobile-mode #settingsbtn svg {width:20px; height:20px;}
 
 /* ---- MOBILE SHARED PIXEL SMITHY ---- */
-body.mobile-mode #smithy {
-  position:relative; left:auto; top:auto;
+body.mobile-mode #smithy,
+body.mobile-mode #smithy.home-mode,
+body.mobile-mode #smithy.game-mode {
+  position:relative !important; left:auto !important; top:auto !important;
+  right:auto !important; bottom:auto !important;
   transition:none; flex-shrink:0; z-index:15;
 }
 body.mobile-mode #smithy.home-mode {
-  width:min(310px, 84vw); height:auto; aspect-ratio:144 / 82;
+  width:min(310px, 84vw) !important; height:auto !important; aspect-ratio:144 / 82;
   order:5; margin:2px 0;
 }
 body.mobile-mode #smithy.game-mode {
-  width:min(286px, 78vw); height:auto; aspect-ratio:144 / 82;
+  width:min(286px, 78vw) !important; height:auto !important; aspect-ratio:144 / 82;
   order:15; margin:-2px 0;
 }
 
@@ -866,7 +878,7 @@ body.mobile-mode #namelabel {order:6; width:100%; font-size:9.5px; margin-top:2p
 body.mobile-mode #name {
   order:7; width:100%; max-width:460px; height:48px; font-size:16px; padding:0 12px;
 }
-body.mobile-mode #m-home-modes {
+body.mobile-mode #m-home-modes {flex-shrink:0;
   order:8; display:flex; flex-direction:column; gap:10px;
   width:100%; max-width:460px; margin-top:4px;
 }
@@ -877,7 +889,7 @@ body.mobile-mode #catbtn {
 }
 body.mobile-mode .mode-main {font-size:clamp(14px, 4.4vw, 18px); text-shadow:3px 3px 0 #000;}
 body.mobile-mode .mode-sub {font-size:8.5px; line-height:1.55;}
-body.mobile-mode #m-home-sub {
+body.mobile-mode #m-home-sub {flex-shrink:0;
   order:9; display:grid; grid-template-columns:1fr 1fr; gap:8px;
   width:100%; max-width:460px; margin-top:2px;
 }
@@ -958,7 +970,7 @@ body.mobile-mode #streakcue {
 body.mobile-mode .cue-badge {font-size:8px; padding:3px 6px;}
 
 /* Attempts + Lives + Hint Control Row (Above Input Dock!) */
-body.mobile-mode #m-docks {
+body.mobile-mode #m-docks {flex-shrink:0;
   order:16; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
   gap:8px; width:100%; max-width:520px; z-index:25;
 }
@@ -972,7 +984,7 @@ body.mobile-mode .pip {width:12px; height:12px;}
 body.mobile-mode .px-heart {width:18px; height:16px;}
 body.mobile-mode .px-heart.md, body.mobile-mode .px-heart.sm {width:15px; height:14px;}
 
-body.mobile-mode #m-hintwrap {
+body.mobile-mode #m-hintwrap {flex-shrink:0;
   order:17; display:flex; align-items:center; justify-content:center; gap:10px;
   width:100%; max-width:520px; z-index:25;
 }
@@ -989,7 +1001,7 @@ body.mobile-mode .corr-acts {justify-content:center;}
 body.mobile-mode .corr-btn {flex:1; font-size:8.5px; padding:8px 8px;}
 
 /* Thumb-Friendly Bottom Input Dock (16px font prevents iOS Safari auto-zoom!) */
-body.mobile-mode #m-inputrow {
+body.mobile-mode #m-inputrow {flex-shrink:0;
   order:19; display:flex; align-items:center; gap:7px;
   width:100%; max-width:520px; z-index:30;
 }
@@ -997,10 +1009,12 @@ body.mobile-mode #m-timerbox {
   position:relative; width:48px; height:48px; flex-shrink:0; display:block;
 }
 body.mobile-mode #timerimg {
-  position:absolute; inset:0; width:100%; height:100%;
+  position:absolute !important; left:0 !important; top:0 !important; inset:0 !important;
+  width:100% !important; height:100% !important;
 }
 body.mobile-mode #timernum {
-  position:absolute; inset:0; width:100%; height:100%; font-size:14px;
+  position:absolute !important; left:0 !important; top:0 !important; inset:0 !important;
+  width:100% !important; height:100% !important; font-size:14px;
 }
 body.mobile-mode #guess {
   flex:1; min-width:0; width:auto; height:48px;
@@ -1056,7 +1070,7 @@ body.mobile-mode #fside {
   order:5; width:100%; max-width:520px; height:auto; max-height:360px; padding:14px 12px;
 }
 body.mobile-mode .lbrow {font-size:9.5px; padding:8px 8px; gap:6px;}
-body.mobile-mode #m-final-acts {
+body.mobile-mode #m-final-acts {flex-shrink:0;
   order:6; display:grid; grid-template-columns:1fr 1fr; gap:8px;
   width:100%; max-width:520px; margin-top:2px; padding-bottom:10px;
 }
@@ -1640,7 +1654,7 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v14.2 · MATH 018</span>
+    <span>v14.3 · MATH 018</span>
   </div>
 </div></div>
 
