@@ -1531,6 +1531,292 @@ body.mobile-mode #next {height:46px; font-size:12px;}
   .blur-overlay {padding:16px 12px 68px !important; justify-content:flex-start; overflow-y:auto;}
   .diff-card {min-height:192px; padding:14px 10px 12px; gap:8px;}
 }
+
+/* ============================================================================
+   v15.2 CHUNK 3: COMPLETE SIMPLE MODE (ZERO BLUR / ZERO HEAVY FX)
+   & INTERACTIVE PIXEL BLACKSMITH SPEECH BUBBLE
+   ============================================================================ */
+
+/* ---- SIMPLE MODE (body.low-power) FULL OPTIMIZATIONS ---- */
+body.low-power.blur-bg #stage,
+body.low-power.blur-bg .layer,
+body.low-power.blur-bg #hud-layer {
+  filter:brightness(0.40) !important;
+}
+body.low-power #bg-canvas,
+body.low-power #fx-canvas,
+body.low-power #fire-glow,
+body.low-power #crit-flash {
+  display:none !important;
+}
+body.low-power .layer,
+body.low-power #stage,
+body.low-power #hud-layer,
+body.low-power #card,
+body.low-power #scorebox,
+body.low-power #fill,
+body.low-power #timebar {
+  transition:none !important;
+}
+body.low-power #stage-inner.shake-light,
+body.low-power #stage-inner.shake-heavy,
+body.low-power #smithy.recoil,
+body.low-power #scorebox.streak-high,
+body.low-power #scorebox.streak-high .st-flame,
+body.low-power .dstreak-chip .ds-flame,
+body.low-power .px-sword,
+body.low-power #hearth-fire,
+body.low-power #water-rip {
+  animation:none !important;
+}
+body.low-power #forge-svg,
+body.low-power #card,
+body.low-power #scorebox,
+body.low-power .dstreak-chip .ds-flame,
+body.low-power .px-heart {
+  filter:none !important;
+}
+body.low-power .dstreak-chip,
+body.low-power .px-toggle.on,
+body.low-power .crit-text,
+body.low-power #fill {
+  box-shadow:0 -3px 0 0 currentColor, 0 3px 0 0 currentColor, -3px 0 0 0 currentColor, 3px 0 0 0 currentColor !important;
+}
+body.low-power #smith-bubble.show {
+  animation:none !important;
+  opacity:1;
+  transform:translateX(-50%) scale(1);
+}
+
+/* ---- CLICKABLE BLACKSMITH & PIXEL SPEECH BUBBLE ---- */
+#smith-grp {cursor:pointer; pointer-events:all; transition:transform .18s steps(3), filter .15s;}
+#smith-grp:hover {filter:brightness(1.14) drop-shadow(0 0 4px rgba(255, 209, 102, 0.55));}
+body.low-power #smith-grp:hover {filter:none;}
+
+#smith-bubble {
+  position:absolute;
+  left:44%;
+  top:-14px;
+  transform:translate(-50%, -100%);
+  max-width:340px;
+  min-width:140px;
+  padding:9px 13px;
+  background-color:#1c0e10;
+  background-image:linear-gradient(rgba(28, 13, 15, 0.55), rgba(14, 6, 8, 0.72)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  color:#FFF4E6;
+  font-size:10px;
+  line-height:1.6;
+  text-align:center;
+  letter-spacing:.3px;
+  z-index:45;
+  pointer-events:none;
+  border:3px solid var(--sb-col, #FFB733);
+  box-shadow:0 0 0 3px #0d0506, 6px 6px 0 0 rgba(0,0,0,.55);
+  text-shadow:2px 2px 0 #090304;
+}
+#smith-bubble::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-10px;
+  transform:translateX(-50%);
+  width:0; height:0;
+  border-left:8px solid transparent;
+  border-right:8px solid transparent;
+  border-top:10px solid var(--sb-col, #FFB733);
+}
+#smith-bubble::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-6px;
+  transform:translateX(-50%);
+  width:0; height:0;
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:7px solid #170a0c;
+  z-index:2;
+}
+#smith-bubble.mood-normal {--sb-col:#FFB733; color:#FFF4E6;}
+#smith-bubble.mood-hot    {--sb-col:#FF7B00; color:#FFE6B3;}
+#smith-bubble.mood-crit   {--sb-col:#FF3B3B; color:#FFF7C2;}
+#smith-bubble.mood-cold   {--sb-col:#00E8FF; color:#D8F9FF;}
+#smith-bubble.mood-hint   {--sb-col:#38BDF8; color:#E0F2FE;}
+#smith-bubble.mood-warn   {--sb-col:#FF4D6D; color:#FFD4DC;}
+#smith-bubble.mood-streak {--sb-col:#FFD700; color:#FFFBEB;}
+#smith-bubble.mood-poke   {--sb-col:#C084FC; color:#F5E8FF;}
+
+@keyframes bubblePop {
+  0%   {opacity:0; transform:translate(-50%, -86%) scale(0.82);}
+  45%  {opacity:1; transform:translate(-50%, -103%) scale(1.04);}
+  100% {opacity:1; transform:translate(-50%, -100%) scale(1);}
+}
+#smith-bubble.show {animation:bubblePop .22s steps(4) forwards;}
+
+/* In Gameplay, float the bubble neatly beside/above the smith's right shoulder so it never covers #tipbar or #streakcue */
+#smithy.game-mode #smith-bubble {
+  left:44%;
+  top:10px;
+  max-width:300px;
+  font-size:9.5px;
+  padding:8px 11px;
+}
+body.compact-mode #smith-bubble {
+  max-width:250px;
+  font-size:8.5px;
+  padding:7px 10px;
+}
+body.mobile-mode #smith-bubble {
+  left:46%;
+  top:4px;
+  max-width:min(240px, 82vw);
+  min-width:110px;
+  font-size:7.5px;
+  line-height:1.5;
+  padding:6px 9px;
+  border-width:2px;
+}
+
+/* ============================================================================
+   v15.3 CHUNK 4: UNSELECTABLE GAME UI, SEPARATE BLUR TOGGLE,
+   INTERACTIVE SPOTLIGHT TUTORIAL & DEMO SANDBOX
+   ============================================================================ */
+
+/* ---- PREVENT ACCIDENTAL TEXT HIGHLIGHTING (e.g. when rapidly fanning flames!) ---- */
+body, #stage, #hud-layer, .modal, .blur-overlay, svg, button {
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+}
+input, textarea, .allow-select {
+  -webkit-user-select:text;
+  -moz-user-select:text;
+  -ms-user-select:text;
+  user-select:text;
+}
+#smithy, #forge-svg, #bellows-grp, #hearth-fire, #smith-grp {
+  -webkit-touch-callout:none;
+  -webkit-user-drag:none;
+}
+
+/* ---- SEPARATE BACKGROUND BLUR TOGGLE (Fast, Lag-Free Dimming when OFF!) ---- */
+body.no-blur.blur-bg #stage,
+body.no-blur.blur-bg .layer,
+body.no-blur.blur-bg #hud-layer {
+  filter:brightness(0.40) !important;
+}
+/* Avoid expensive per-frame filter transition when blur toggles */
+#stage, .layer, #hud-layer {
+  transition:opacity 1.2s ease;
+}
+
+/* ---- DEMO TUTORIAL SANDBOX TOP BAR ---- */
+#demo-bar {
+  position:fixed;
+  left:50%;
+  top:10px;
+  transform:translateX(-50%);
+  z-index:355;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:7px 14px;
+  background-color:#26120c;
+  background-image:linear-gradient(rgba(52, 22, 12, 0.55), rgba(24, 10, 7, 0.72)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  border:3px solid #FF9F1C;
+  box-shadow:0 0 0 3px #090304, 0 8px 24px rgba(0,0,0,.7);
+}
+.demo-badge {font-size:9px; color:#FFD166; letter-spacing:.6px; white-space:nowrap;}
+.demo-exit {
+  border:2px solid #FF4D6D; background:#3b1016; color:#FFD4DC;
+  font-family:inherit; font-size:8.5px; padding:6px 10px; cursor:pointer;
+  box-shadow:2px 2px 0 #090304; white-space:nowrap;
+}
+.demo-exit:hover {background:#591520; color:#fff; border-color:#FF7A90;}
+
+/* ---- INTERACTIVE SPOTLIGHT OVERLAY & CALLOUT CARD ---- */
+#tut-overlay {
+  position:fixed; inset:0; z-index:360; pointer-events:none;
+}
+#tut-overlay.blocking {pointer-events:auto;}
+.tut-dim {
+  position:fixed;
+  background:rgba(6, 3, 7, 0.72);
+  pointer-events:auto;
+  transition:top .18s ease, left .18s ease, width .18s ease, height .18s ease;
+}
+#tut-overlay.pass-hole .tut-dim {pointer-events:auto;}
+#tut-ring {
+  position:fixed;
+  pointer-events:none;
+  border:4px solid #FFD166;
+  box-shadow:0 0 0 3px #090304, 0 0 22px rgba(255, 183, 51, 0.78), inset 0 0 12px rgba(255, 209, 102, 0.28);
+  z-index:362;
+  transition:top .18s ease, left .18s ease, width .18s ease, height .18s ease;
+  animation:tutPulse 1.1s steps(3) infinite;
+}
+body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; transition:none !important; box-shadow:0 0 0 3px #090304 !important;}
+@keyframes tutPulse {
+  0%, 100% {border-color:#FFD166;}
+  50% {border-color:#00E8FF;}
+}
+
+#tut-card {
+  position:fixed;
+  z-index:365;
+  width:min(410px, calc(100vw - 24px));
+  padding:18px 20px 16px;
+  background-color:#1c0e10;
+  background-image:linear-gradient(rgba(32, 15, 17, 0.45), rgba(14, 6, 8, 0.65)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:4px solid #FF9F1C;
+  box-shadow:0 0 0 4px #0b0405, 0 18px 42px rgba(0,0,0,.86);
+  display:flex; flex-direction:column; gap:10px;
+  pointer-events:auto;
+}
+.tut-top {display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.tut-kicker {font-size:8.5px; color:#00E8FF; letter-spacing:1.2px;}
+.tut-step {font-size:8.5px; color:#FFD166; padding:3px 7px; background:#120708; border:2px solid #59312a;}
+.tut-title {font-size:13.5px; color:#FFF4E6; line-height:1.45; text-shadow:3px 3px 0 #090304;}
+.tut-body {font-size:9px; color:#E4D4CA; line-height:1.8;}
+.tut-task {
+  padding:8px 10px; font-size:8.5px; line-height:1.65;
+  background:rgba(12, 34, 44, 0.88); border:2px solid #00E8FF; color:#BAE6FD;
+}
+.tut-task.done {background:rgba(12, 42, 30, 0.9); border-color:#34D399; color:#A7F3D0;}
+.tut-chk {
+  display:flex; align-items:center; gap:9px; font-size:8.5px; color:#C4A89C;
+  cursor:pointer; margin-top:2px;
+}
+.tut-chk input {width:17px; height:17px; accent-color:#FF8200; cursor:pointer;}
+.tut-acts {display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;}
+.tut-nav {display:flex; align-items:center; gap:7px;}
+.tut-btn {
+  border:2px solid #6b382e; background:#2b1414; color:#EFE0D5;
+  font-family:inherit; font-size:9px; padding:9px 11px; cursor:pointer;
+  box-shadow:3px 3px 0 #090304;
+}
+.tut-btn:hover:not(:disabled) {border-color:#FFB733; color:#FFD166; background:#3d1b18;}
+.tut-btn:disabled {opacity:.4; cursor:default;}
+.tut-btn.go {border-color:#FF8200; background:#451b0e; color:#FFD166;}
+.tut-btn.go:hover {background:#5c2511; color:#fff;}
+.tut-btn.ghost {border-color:#4d2a26; background:#1c0d0f; color:#A88D84; font-size:8px; padding:8px 9px;}
+.tut-btn.ghost:hover {border-color:#FF4D6D; color:#FCA5A5;}
+
+@media (max-width: 640px) {
+  #demo-bar {top:auto; bottom:8px; padding:6px 10px; gap:8px; max-width:96vw;}
+  .demo-badge {font-size:7px;}
+  .demo-exit {font-size:7.5px; padding:5px 7px;}
+  #tut-card {width:calc(100vw - 18px); padding:13px 14px 12px; gap:8px;}
+  .tut-title {font-size:11px;}
+  .tut-body {font-size:8px; line-height:1.7;}
+  .tut-btn {font-size:8px; padding:7px 9px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -1558,6 +1844,7 @@ body.mobile-mode #next {height:46px; font-size:12px;}
 
     <!-- SEAMLESS INTEGRATED SMITHY ON PIXEL STONE PLATFORM (visible on BOTH Home & Gameplay!) -->
     <div id="smithy" class="home-mode">
+      <div id="smith-bubble" class="hide" aria-live="polite"><span id="smith-bubble-txt"></span></div>
       <div id="fire-glow"></div>
       <svg id="forge-svg" viewBox="0 0 144 82" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
         <!-- Interactive Pixel Wooden & Leather Bellows feeding air into the hearth -->
@@ -1609,8 +1896,8 @@ body.mobile-mode #next {height:46px; font-size:12px;}
           <rect x="119" y="54" width="7" height="1" fill="#bae6fd"/>
         </g>
 
-        <!-- Animated Pixel Blacksmith -->
-        <g id="smith-grp">
+        <!-- Animated Pixel Blacksmith (Click to talk/poke!) -->
+        <g id="smith-grp"><title>Click the Blacksmith!</title>
           <!-- Legs & Boots -->
           <rect x="56" y="57" width="4" height="9" fill="#2c242b"/>
           <rect x="63" y="57" width="4" height="9" fill="#2c242b"/>
@@ -1866,8 +2153,8 @@ body.mobile-mode #next {height:46px; font-size:12px;}
 
     <!-- LOGIN FORM -->
     <div id="aform-login" class="auth-form hide">
-      <label class="auth-lbl" for="al-email">EMAIL</label>
-      <input class="auth-inp" id="al-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <label class="auth-lbl" for="al-nick">NICKNAME</label>
+      <input class="auth-inp" id="al-nick" maxlength="40" placeholder="YOUR NICKNAME" autocomplete="username">
       <label class="auth-lbl" for="al-pass">PASSWORD</label>
       <input class="auth-inp" id="al-pass" type="password" placeholder="••••••••" autocomplete="current-password" enterkeyhint="go">
       <button class="k-cta auth-go" id="al-submit">LOG IN &gt;</button>
@@ -1877,20 +2164,21 @@ body.mobile-mode #next {height:46px; font-size:12px;}
       </div>
     </div>
 
-    <!-- SIGN UP FORM -->
+    <!-- SIGN UP FORM (No email required — just Nickname, Password & Confirm Password!) -->
     <div id="aform-signup" class="auth-form hide">
       <label class="auth-lbl" for="as-nick">NICKNAME</label>
-      <input class="auth-inp" id="as-nick" maxlength="20" placeholder="BLACKSMITH NAME" autocomplete="off">
-      <label class="auth-lbl" for="as-email">EMAIL</label>
-      <input class="auth-inp" id="as-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <input class="auth-inp" id="as-nick" maxlength="20" placeholder="BLACKSMITH NAME" autocomplete="username">
       <label class="auth-lbl" for="as-pass">PASSWORD (6+ CHARS)</label>
-      <input class="auth-inp" id="as-pass" type="password" placeholder="••••••••" autocomplete="new-password" enterkeyhint="go">
+      <input class="auth-inp" id="as-pass" type="password" placeholder="••••••••" autocomplete="new-password">
+      <label class="auth-lbl" for="as-pass2">CONFIRM PASSWORD</label>
+      <input class="auth-inp" id="as-pass2" type="password" placeholder="RE-TYPE PASSWORD" autocomplete="new-password" enterkeyhint="go">
       <button class="k-cta auth-go" id="as-submit">CREATE ACCOUNT &gt;</button>
     </div>
 
     <!-- FORGOT PASSWORD FORM -->
     <div id="aform-forgot" class="auth-form hide">
-      <label class="auth-lbl" for="af-email">ACCOUNT EMAIL</label>
+      <div class="st-desc" style="margin-bottom:4px">Nickname-only accounts don't require an email—if you created a legacy email account, enter it below for a reset link.</div>
+      <label class="auth-lbl" for="af-email">RECOVERY EMAIL</label>
       <input class="auth-inp" id="af-email" type="email" placeholder="you@example.com" autocomplete="email" enterkeyhint="send">
       <button class="k-cta auth-go" id="af-submit">SEND RESET LINK &gt;</button>
       <div style="margin-top:6px">
@@ -2046,7 +2334,18 @@ body.mobile-mode #next {height:46px; font-size:12px;}
     </button>
   </div>
 
-  <button class="k-banner cyan-b" id="menulab" style="margin-top:16px">
+  <button class="k-banner amber-b" id="menutut" style="margin-top:16px">
+    <div class="kb-left">
+      <div style="font-size:19px;color:#FFD166">&#9874;</div>
+      <div>
+        <div class="kb-t">INTERACTIVE TUTORIAL (DEMO)</div>
+        <div class="kb-d">Hands-on sandbox tour of every feature — exit anytime, no stats affected</div>
+      </div>
+    </div>
+    <span class="kb-arr">&rarr;</span>
+  </button>
+
+  <button class="k-banner cyan-b" id="menulab" style="margin-top:10px">
     <div class="kb-left">
       <div style="font-size:20px;color:#00E8FF">&#8721;</div>
       <div>
@@ -2101,10 +2400,17 @@ body.mobile-mode #next {height:46px; font-size:12px;}
   </div>
   <div class="st-row-item" id="row-intro">
     <div class="st-info">
-      <div class="st-name">UNLIMITED BRIEFING</div>
-      <div class="st-desc">Show the rules screen before starting an Unlimited run.</div>
+      <div class="st-name">UNLIMITED TUTORIAL</div>
+      <div class="st-desc">Pause timer on Round 1 of Unlimited for an interactive feature tour.</div>
     </div>
     <button class="px-toggle" id="tog-intro" role="switch"><span class="knob">ON</span></button>
+  </div>
+  <div class="st-row-item" id="row-chatter">
+    <div class="st-info">
+      <div class="st-name">BLACKSMITH CHATTER</div>
+      <div class="st-desc">Show the blacksmith's speech reactions during forging, streaks, and clicks.</div>
+    </div>
+    <button class="px-toggle" id="tog-chatter" role="switch"><span class="knob">ON</span></button>
   </div>
 
   <div class="k-divider">AUDIO</div>
@@ -2133,9 +2439,16 @@ body.mobile-mode #next {height:46px; font-size:12px;}
   <div class="st-row-item" id="row-lowpower">
     <div class="st-info">
       <div class="st-name">SIMPLE MODE</div>
-      <div class="st-desc">Lighter graphics and fewer background animations.</div>
+      <div class="st-desc">Disables background blur, particles, screen shakes, glows, and heavy animations.</div>
     </div>
     <button class="px-toggle" id="tog-lowpower" role="switch"><span class="knob">OFF</span></button>
+  </div>
+  <div class="st-row-item" id="row-blur">
+    <div class="st-info">
+      <div class="st-name">BACKGROUND BLUR</div>
+      <div class="st-desc">Blur behind login &amp; overlay pop-ups. Turn OFF for smoother performance.</div>
+    </div>
+    <button class="px-toggle" id="tog-blur" role="switch"><span class="knob">ON</span></button>
   </div>
   <div class="st-row-item" id="row-colorblind">
     <div class="st-info">
@@ -2152,7 +2465,7 @@ body.mobile-mode #next {height:46px; font-size:12px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.1 · CHUNK 2</span>
+    <span>v15.3 · CHUNK 4</span>
   </div>
 </div></div>
 
@@ -2242,7 +2555,8 @@ body.mobile-mode #next {height:46px; font-size:12px;}
     <div class="faq-a">Open LINEAR ALGEBRA LAB from the Menu (or click any round in the Forge Log / Results) at any time — your round timer automatically pauses while you inspect live dot products, Gram matrices, determinants, step-by-step Gauss-Jordan RREF, and 2D PCA maps.</div>
   </div>
   <div class="k-foot">
-    <button class="k-link" id="faq-to-lab">OPEN LINEAR ALGEBRA LAB &rarr;</button>
+    <button class="k-link" id="faq-to-tut">LAUNCH TUTORIAL &rarr;</button>
+    <button class="k-link" id="faq-to-lab">ALGEBRA LAB &rarr;</button>
     <button class="k-link" id="faq-to-menu">&larr; BACK TO MENU</button>
   </div>
 </div></div>
@@ -2260,6 +2574,41 @@ body.mobile-mode #next {height:46px; font-size:12px;}
   <div id="lbbody"></div>
 </div></div>
 
+
+<!-- DEMO TUTORIAL SANDBOX BANNER (Always lets player exit Demo Mode anytime!) -->
+<div id="demo-bar" class="hide">
+  <span class="demo-badge">&#9874; TUTORIAL DEMO · PRACTICE MODE</span>
+  <button class="demo-exit" id="demo-exit">EXIT TUTORIAL &times;</button>
+</div>
+
+<!-- INTERACTIVE SPOTLIGHT TUTORIAL & FEATURE TIP OVERLAY -->
+<div id="tut-overlay" class="hide">
+  <div class="tut-dim" id="tut-d-top"></div>
+  <div class="tut-dim" id="tut-d-bot"></div>
+  <div class="tut-dim" id="tut-d-left"></div>
+  <div class="tut-dim" id="tut-d-right"></div>
+  <div id="tut-ring"></div>
+  <div id="tut-card">
+    <div class="tut-top">
+      <span class="tut-kicker" id="tut-kicker">TUTORIAL</span>
+      <span class="tut-step" id="tut-step">1 / 7</span>
+    </div>
+    <div class="tut-title" id="tut-title">WELCOME</div>
+    <div class="tut-body" id="tut-body"></div>
+    <div class="tut-task hide" id="tut-task"></div>
+    <label class="tut-chk hide" id="tut-chk-wrap">
+      <input type="checkbox" id="tut-never"> <span id="tut-never-lbl">NEVER SHOW AGAIN</span>
+    </label>
+    <div class="tut-acts">
+      <button class="tut-btn ghost" id="tut-skip">SKIP</button>
+      <div class="tut-nav">
+        <button class="tut-btn" id="tut-back">&larr; BACK</button>
+        <button class="tut-btn go" id="tut-next">NEXT &gt;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2273,11 +2622,11 @@ let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, sentProfileSync = fa
 let authModalOpen = false, authTab = 'guest';
 const LS_GUEST_KEY = 'forguess_guest_v15';
 const LS_AUTH_KEY = 'forguess_auth_v15';
-let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isColorblind = false, isMobile = false, isCompact = false;
+let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isBlurEnabled = true, isColorblind = false, isMobile = false, isCompact = false;
 let wordsPinned = true, wordsOpen = true, wordsUserTouched = false;
 const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'profile', 'faq', 'lb'];
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function anyModalOpen() { return isAuthOpen() || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -2568,16 +2917,7 @@ const ForgeFX = (() => {
   }
 
   function triggerCritStrike(intensity, label) {
-    // Smithing-authentic critical hit (keeps the high-energy dark-crimson lightning & shockwave!)
     const lv = clamp(intensity || 1, 1, 4);
-    const fl = $('crit-flash');
-    fl.style.background = lv >= 3
-      ? 'radial-gradient(circle, rgba(8,0,2,.9) 0%, rgba(200,15,35,.68) 55%, rgba(0,0,0,.92) 100%)'
-      : 'radial-gradient(circle, rgba(12,0,4,.72) 0%, rgba(225,35,45,.42) 65%, rgba(0,0,0,.78) 100%)';
-    fl.style.opacity = '1';
-    setTimeout(() => { fl.style.transition = 'opacity .32s steps(5)'; fl.style.opacity = '0'; }, 95);
-    setTimeout(() => { fl.style.transition = 'none'; }, 450);
-
     const titles = [
       'CRITICAL STRIKE!',
       'TEMPER BREAKER!',
@@ -2590,6 +2930,14 @@ const ForgeFX = (() => {
     ban.classList.remove('show');
     void ban.offsetWidth;
     ban.classList.add('show');
+    if (isLowPower) return;
+    const fl = $('crit-flash');
+    fl.style.background = lv >= 3
+      ? 'radial-gradient(circle, rgba(8,0,2,.9) 0%, rgba(200,15,35,.68) 55%, rgba(0,0,0,.92) 100%)'
+      : 'radial-gradient(circle, rgba(12,0,4,.72) 0%, rgba(225,35,45,.42) 65%, rgba(0,0,0,.78) 100%)';
+    fl.style.opacity = '1';
+    setTimeout(() => { fl.style.transition = 'opacity .32s steps(5)'; fl.style.opacity = '0'; }, 95);
+    setTimeout(() => { fl.style.transition = 'none'; }, 450);
 
     shakeStage(lv >= 2 ? 'heavy' : 'light');
 
@@ -2619,7 +2967,19 @@ const ForgeFX = (() => {
     });
   }
 
+  let clearedLowPower = false;
   function loop() {
+    if (isLowPower) {
+      if (!clearedLowPower) {
+        bgCtx.clearRect(0, 0, 1920, 1080);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.length = 0; bolts.length = 0; rings.length = 0;
+        clearedLowPower = true;
+      }
+      setTimeout(() => requestAnimationFrame(loop), 250);
+      return;
+    }
+    clearedLowPower = false;
     // 1. Dynamic Scene-Specific Background Animations (Home Lair, Upgraded Cavern, and 6 Category Realms!)
     bgTick++;
     bgCtx.clearRect(0, 0, 1920, 1080);
@@ -2999,6 +3359,7 @@ const ForgeFX = (() => {
 })();
 
 function shakeStage(kind) {
+  if (isLowPower) return;
   const el = $('stage-inner');
   el.classList.remove('shake-light', 'shake-heavy');
   void el.offsetWidth;
@@ -3391,9 +3752,421 @@ SoundFX.syncUI();
 // Unlock Web Audio cleanly on first pointer or key interaction so continuous hammering audio works immediately
 ['pointerdown', 'keydown'].forEach(evt => window.addEventListener(evt, () => SoundFX.unlock(), {passive: true}));
 
+
+/* ---------- INTERACTIVE BLACKSMITH DIALOGUE SYSTEM (Chunk 3) ---------- */
+const SmithTalk = (() => {
+  let chatterOn = true;
+  try { chatterOn = localStorage.getItem('forguess_chatter') !== '0'; } catch (e) {}
+  let hideTimer = null, currentPrio = 0, lockedUntil = 0, lastInteractionTs = Date.now();
+  let lastLineByKey = {}, pokeCount = 0, lastPokeTs = 0;
+  let lastGuessCount = 0, lastHintCount = 0, lastRoundKey = '', warned8 = false, warned3 = false;
+  let welcomedHome = false, lastCorrSpoken = 0, lastRejSpoken = 0, lastPhaseSpoken = '';
+
+  const LINES = {
+    home_welcome: [
+      "Welcome to the forge, {NAME}!",
+      "Grab a hammer, {NAME} — iron's waiting!",
+      "Good to see ya, {NAME}! Ready to strike?",
+    ],
+    home_streak: [
+      "{DSTREAK}-day flame! Don't let it go cold, {NAME}!",
+      "Look at that {DSTREAK}-day Daily Streak! Keep forging!",
+    ],
+    round_start: [
+      "Fresh iron on the anvil! Strike it!",
+      "New blank — heat it up with a guess!",
+      "Let's see what word hides in this steel!",
+      "Bellows are hot. Show me your first guess!",
+    ],
+    guess_cold: [
+      "Brr! That steel's frozen solid!",
+      "Ice cold! Try a totally different angle.",
+      "Not even a spark — swing somewhere else!",
+      "Wrong ore altogether, apprentice!",
+    ],
+    guess_chilly: [
+      "Barely warm. Keep probing the clue!",
+      "A faint glow... try describing its traits!",
+      "Still chilly — think color, shape, or vibe!",
+    ],
+    guess_warm: [
+      "Now we're warming up! Keep pumping!",
+      "Good metal! You're on the right trail.",
+      "Starting to glow — narrow it down!",
+    ],
+    guess_hot: [
+      "WHOA! Feel that heat! You're close!",
+      "Piping hot! One or two sharp swings left!",
+      "Glowing bright orange — almost forged!",
+    ],
+    guess_scorch: [
+      "SCORCHING! You're right on top of it!",
+      "White-hot sparks! Strike the exact word!",
+      "That anvil's practically melting — finish it!",
+    ],
+    guess_almost: [
+      "SO CLOSE I CAN TASTE THE STEEL!",
+      "One tiny step away — you've got this!",
+      "A hair's breadth from perfection!",
+    ],
+    guess_jump_up: [
+      "MASSIVE jump in heat! Stay on that path!",
+      "NOW you're talking! Way hotter!",
+    ],
+    guess_drop_down: [
+      "Whoa, cooled off! Head back toward your hotter word!",
+      "Colder than before — pivot back!",
+    ],
+    invalid: [
+      "Never heard of that alloy — try another word!",
+      "No attempt spent! Try a real word or phrase.",
+      "My dictionary's drawing a blank on that one!",
+    ],
+    correction: [
+      "Bit of soot on your spelling? Check that fix!",
+      "Hit Enter if that's the word you meant!",
+    ],
+    solved_oneshot: [
+      "FIRST TRY?! Pure masterwork, {NAME}!",
+      "ONE BLOW, ONE BLADE! Legendary!",
+      "Didn't even break a sweat — ONE-SHOT!",
+    ],
+    solved: [
+      "CLANG! Finely forged!",
+      "Now THAT is a sharp blade!",
+      "Tempered to perfection!",
+      "Ring the anvil — nailed it!",
+    ],
+    streak_up: [
+      "x{STREAK} streak! The hearth loves this!",
+      "Back-to-back steel! x{STREAK} and climbing!",
+    ],
+    streak_high: [
+      "x{STREAK} {TIER}! The whole cavern's shaking!",
+      "UNSTOPPABLE! Even my anvil's trembling at x{STREAK}!",
+      "x{STREAK}?! You're forging pure lightning!",
+    ],
+    streak_broken: [
+      "Oof... there goes the streak. Rekindle it!",
+      "Hiss... streak quenched. Shake it off, smith!",
+    ],
+    timer_low: [
+      "Clock's ticking — strike fast!",
+      "Iron's cooling! Pick your best guess!",
+      "Not much time left — swing!",
+    ],
+    timer_crit: [
+      "THREE SECONDS! SWING NOW!",
+      "NOW OR NEVER! STRIKE!",
+    ],
+    timeout: [
+      "Too slow — had to quench it in water!",
+      "Time slipped through the tongs!",
+    ],
+    hint_manual: [
+      "Here's a little trade secret...",
+      "Use this hint wisely — no points lost!",
+      "Let me shed some lantern light on this!",
+    ],
+    hint_auto: [
+      "Free auto-hint — on the house!",
+      "Here's a nudge before the iron cools!",
+    ],
+    heart_lost: [
+      "Ouch — that cost a heart! Stay sharp!",
+      "One heart down. Shake off the rust!",
+    ],
+    heart_last: [
+      "LAST HEART! Make every strike count!",
+      "Down to 1 heart — lock in, {NAME}!",
+    ],
+    heart_gold_lost: [
+      "Golden Heart absorbed the blow! Whew!",
+      "Thank goodness for that Golden Heart!",
+    ],
+    powerup: [
+      "10-STREAK! Claim your forge blessing!",
+      "Master milestone! Pick a power-up!",
+    ],
+    powerup_pick: [
+      "Fine choice! Back to the anvil!",
+      "Power forged! Let's keep rolling!",
+    ],
+    bellows_on: [
+      "Ah, steady breeze! Music to my ears.",
+      "Fanning the flames — feel that roar!",
+    ],
+    bellows_off: [
+      "Giving the bellows a breather.",
+      "Easy on the wind — flames look steady.",
+    ],
+    fire_click: [
+      "Careful — that hearth bites!",
+      "Stoking the embers, eh?",
+      "Whoosh! Nice flare!",
+    ],
+    smith_click: [
+      "Hey! Watch the hammer!",
+      "Ready when you are, smith!",
+      "Need a spark? Try guessing an adjective!",
+      "These tongs have forged a thousand words!",
+    ],
+    smith_poke: [
+      "Easy there! I'm working hot iron!",
+      "Quit poking the blacksmith!",
+      "Poke me again and I'll forge your shoes!",
+      "Alright, alright — extra sparks for ya!",
+    ],
+    idle_play: [
+      "Stuck? Try an adjective or press HINT!",
+      "Think about its color, size, or feel...",
+      "Iron's waiting — toss any word to test the heat!",
+    ],
+    idle_home: [
+      "The anvil won't strike itself!",
+      "Fancy a Daily Forge today?",
+      "Try clicking my bellows for extra sparks!",
+      "Psst... Unlimited has 10-streak power-ups!",
+    ],
+  };
+
+  function syncToggleUI() {
+    const b = $('tog-chatter'), r = $('row-chatter');
+    if (!b) return;
+    b.classList.toggle('on', chatterOn);
+    b.querySelector('.knob').textContent = chatterOn ? 'ON' : 'OFF';
+    if (r) r.classList.toggle('is-on', chatterOn);
+    if (!chatterOn) show('smith-bubble', false);
+  }
+
+  function pick(key) {
+    const arr = LINES[key] || LINES.smith_click;
+    if (arr.length <= 1) return arr[0];
+    let idx = Math.floor(Math.random() * arr.length);
+    if (arr[idx] === lastLineByKey[key]) idx = (idx + 1) % arr.length;
+    lastLineByKey[key] = arr[idx];
+    return arr[idx];
+  }
+
+  function fmt(tpl, vars) {
+    const name = (S && S.name) ? S.name : 'smith';
+    const dStreak = (S && S.daily_streak && S.daily_streak.count) || 0;
+    const streak = (S && S.streak) || 0;
+    const tier = (S && S.streak_tier && S.streak_tier.name) || 'BLAZING';
+    const map = Object.assign({NAME: name, DSTREAK: dStreak, STREAK: streak, TIER: tier}, vars || {});
+    return String(tpl).replace(/\{(\w+)\}/g, (_, k) => (map[k] !== undefined ? map[k] : ''));
+  }
+
+  function say(key, mood = 'normal', prio = 2, durMs = 3400, vars = null) {
+    if (!chatterOn) return;
+    if (!S || !['home', 'reveal', 'play', 'result'].includes(S.phase)) return;
+    if (anyModalOpen()) return;
+    const now = Date.now();
+    if (now < lockedUntil && prio < currentPrio) return;
+    const text = fmt(pick(key), vars);
+    const el = $('smith-bubble');
+    const txt = $('smith-bubble-txt');
+    if (!el || !txt) return;
+    txt.textContent = text;
+    el.className = 'mood-' + mood;
+    show('smith-bubble', true);
+    void el.offsetWidth;
+    el.classList.add('show');
+    currentPrio = prio;
+    lockedUntil = now + Math.min(durMs, 2200);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      show('smith-bubble', false);
+      currentPrio = 0;
+    }, durMs);
+  }
+
+  function markActive() { lastInteractionTs = Date.now(); }
+
+  function onSmithClick() {
+    markActive();
+    SoundFX.unlock();
+    const now = Date.now();
+    pokeCount = (now - lastPokeTs < 3500) ? (pokeCount + 1) : 1;
+    lastPokeTs = now;
+    // Playful anvil tap + sparks when clicked!
+    const sm = $('smithy');
+    sm.classList.remove('st-idle-tap');
+    void sm.offsetWidth;
+    sm.classList.add('st-idle-tap');
+    if (!isLowPower) ForgeFX.burstSparks(Math.max(45, currentHeat), true, Math.min(pokeCount, 4));
+    SoundFX.playHammerTap(Math.max(45, currentHeat), false, Math.min(pokeCount, 3));
+    if (pokeCount >= 3) {
+      say('smith_poke', 'poke', 4, 3000);
+    } else {
+      say('smith_click', 'normal', 3, 2900);
+    }
+  }
+
+  function onStateUpdate() {
+    if (!S) return;
+    const p = S.phase;
+    const rKey = `${p === 'home' ? 'home' : (S.idx + '-' + (S.category || ''))}`;
+
+    if (p === 'home') {
+      lastGuessCount = 0; lastHintCount = 0; lastRoundKey = ''; warned8 = false; warned3 = false;
+      if (S.auth_ready && !welcomedHome && !anyModalOpen()) {
+        welcomedHome = true;
+        const ds = S.daily_streak && S.daily_streak.count ? S.daily_streak.count : 0;
+        setTimeout(() => {
+          if (S && S.phase === 'home' && !anyModalOpen()) {
+            say(ds >= 2 ? 'home_streak' : 'home_welcome', ds >= 2 ? 'streak' : 'normal', 2, 3800);
+          }
+        }, 420);
+      }
+      lastPhaseSpoken = p;
+      return;
+    }
+
+    if (p === 'reveal' && lastRoundKey !== rKey) {
+      lastRoundKey = rKey;
+      lastGuessCount = 0;
+      lastHintCount = 0;
+      warned8 = false;
+      warned3 = false;
+      markActive();
+      if (!S.is_daily && (S.lives_left === 1 && (S.golden_lives || 0) === 0)) {
+        say('heart_last', 'warn', 4, 3200);
+      } else {
+        say('round_start', 'normal', 2, 2600);
+      }
+      lastPhaseSpoken = p;
+      return;
+    }
+
+    if (p === 'play') {
+      if (lastPhaseSpoken !== 'play') markActive();
+      const gs = S.guesses || [];
+      const hs = S.hints || [];
+
+      // Check newly added hint
+      if (hs.length > lastHintCount) {
+        const latestH = hs[hs.length - 1];
+        lastHintCount = hs.length;
+        markActive();
+        say(latestH && latestH.auto ? 'hint_auto' : 'hint_manual', 'hint', 3, 3000);
+      }
+      // Check newly submitted guess
+      if (gs.length > lastGuessCount) {
+        const lg = gs[gs.length - 1];
+        lastGuessCount = gs.length;
+        markActive();
+        const h = lg.heat || 0;
+        if (h >= 95) say('guess_almost', 'crit', 4, 3200);
+        else if (h >= 83) say('guess_scorch', 'hot', 3, 3200);
+        else if (lg.delta !== null && lg.delta !== undefined && lg.delta >= 22 && h >= 55) say('guess_jump_up', 'hot', 3, 3000);
+        else if (lg.delta !== null && lg.delta !== undefined && lg.delta <= -22) say('guess_drop_down', 'cold', 3, 3000);
+        else if (h >= 68) say('guess_hot', 'hot', 3, 3000);
+        else if (h >= 50) say('guess_warm', 'normal', 2, 2800);
+        else if (h >= 30) say('guess_chilly', 'cold', 2, 2800);
+        else say('guess_cold', 'cold', 2, 2800);
+      }
+      // Check autocorrect suggestion
+      if (S.pending_correction && S.pending_correction.id && S.pending_correction.id !== lastCorrSpoken) {
+        lastCorrSpoken = S.pending_correction.id;
+        markActive();
+        say('correction', 'hint', 3, 2900);
+      }
+      // Check rejected/invalid word
+      if (S.last_rejected && S.last_rejected.id && S.last_rejected.id !== lastRejSpoken) {
+        lastRejSpoken = S.last_rejected.id;
+        markActive();
+        say('invalid', 'warn', 3, 2800);
+      }
+      lastPhaseSpoken = p;
+      return;
+    }
+
+    if (p === 'result' && lastPhaseSpoken !== 'result') {
+      markActive();
+      if (S.solved) {
+        if (!S.is_daily && (S.streak || 0) >= 5) {
+          say('streak_high', 'streak', 5, 3600);
+        } else if (S.attempts_used <= 1) {
+          say('solved_oneshot', 'crit', 5, 3500);
+        } else if (!S.is_daily && (S.streak || 0) >= 2) {
+          say('streak_up', 'streak', 4, 3300);
+        } else {
+          say('solved', 'hot', 4, 3200);
+        }
+      } else {
+        if (S.round_streak_cue && S.round_streak_cue.kind === 'broken') {
+          say('streak_broken', 'warn', 5, 3600);
+        } else if (S.golden_lost) {
+          say('heart_gold_lost', 'streak', 5, 3500);
+        } else if (S.life_lost && S.lives_left === 1 && (S.golden_lives || 0) === 0) {
+          say('heart_last', 'warn', 5, 3600);
+        } else if (S.life_lost) {
+          say('heart_lost', 'warn', 4, 3400);
+        } else if (S.reason === 'timeout') {
+          say('timeout', 'cold', 4, 3200);
+        } else {
+          say('timeout', 'cold', 4, 3200);
+        }
+      }
+      lastPhaseSpoken = p;
+      return;
+    }
+
+    if (p === 'powerup' && lastPhaseSpoken !== 'powerup') {
+      markActive();
+      say('powerup', 'streak', 5, 3500);
+      lastPhaseSpoken = p;
+      return;
+    }
+    lastPhaseSpoken = p;
+  }
+
+  function onTimerTick(secLeft) {
+    if (!chatterOn || !S || S.phase !== 'play') return;
+    if (secLeft <= 3 && secLeft > 0 && !warned3) {
+      warned3 = true;
+      say('timer_crit', 'warn', 5, 2400);
+    } else if (secLeft <= 8 && secLeft > 3 && !warned8 && (S.time_total || 30) >= 15) {
+      warned8 = true;
+      say('timer_low', 'warn', 3, 2500);
+    }
+  }
+
+  // Idle commentary checker (runs every 3s; gentle & never spams)
+  setInterval(() => {
+    if (!chatterOn || !S || document.hidden || anyModalOpen()) return;
+    const idleSec = (Date.now() - lastInteractionTs) / 1000;
+    if (S.phase === 'play' && idleSec >= 11.5) {
+      lastInteractionTs = Date.now();
+      say('idle_play', 'hint', 1, 3200);
+    } else if (S.phase === 'home' && S.auth_ready && idleSec >= 15.0) {
+      lastInteractionTs = Date.now();
+      say('idle_home', 'normal', 1, 3400);
+    }
+  }, 3000);
+
+  return {
+    say,
+    markActive,
+    onSmithClick,
+    onStateUpdate,
+    onTimerTick,
+    syncToggleUI,
+    toggle: () => {
+      chatterOn = !chatterOn;
+      try { localStorage.setItem('forguess_chatter', chatterOn ? '1' : '0'); } catch (e) {}
+      syncToggleUI();
+      if (chatterOn) say('smith_click', 'normal', 4, 2600);
+    },
+    isOn: () => chatterOn,
+  };
+})();
+SmithTalk.syncToggleUI();
+
 /* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
 (() => {
-  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn';
+  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit';
   const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'corr-no', 'menuquit', 'finalhome', 'wclosebtn']);
   const PRIMARY_IDS = new Set(['begin', 'unl', 'catbtn', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
@@ -3478,8 +4251,13 @@ window.addEventListener('message', e => {
     if (readyTimer) { clearInterval(readyTimer); readyTimer = null; }
     document.body.classList.remove('loading');
     show('boot', false);
-    S = d.args.state;
-    offset = S.now_ms - Date.now();
+    const incomingS = d.args.state;
+    offset = incomingS.now_ms - Date.now();
+    if (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive()) {
+      TutEngine.setSavedRealState(incomingS);
+      return;
+    }
+    S = incomingS;
     // Sync strictly THIS browser's isolated Guest or Account session (zero cross-device leakage!)
     if (!sentProfileSync) {
       sentProfileSync = true;
@@ -3663,8 +4441,10 @@ function render() {
   $('vig-cold').style.display = onStart ? 'none' : ''; $('vig-hot').style.display = onStart ? 'none' : '';
 
   isLowPower = !!S.low_power;
+  isBlurEnabled = (S.blur_bg !== false) && !isLowPower;
   isColorblind = !!S.colorblind;
   document.body.classList.toggle('low-power', isLowPower);
+  document.body.classList.toggle('no-blur', !isBlurEnabled);
   document.body.classList.toggle('colorblind', isColorblind);
 
 
@@ -3694,6 +4474,8 @@ function render() {
     renderFinal();
   }
   renderMenu();
+  SmithTalk.onStateUpdate();
+  if (typeof TutEngine !== 'undefined') TutEngine.onRender();
   if (lastPhase !== p) {
     if (p === 'home' || p === 'play') isColdHammerMode = false;
     lastPhase = p;
@@ -3773,7 +4555,7 @@ function renderAuthModal(mustAuth) {
     signedBox.innerHTML = `
       <div class="auth-signed-l">
         <div class="auth-signed-n">${esc((S.name || 'SMITH').toUpperCase())} · ${isAcct ? 'CLOUD ACCOUNT' : 'GUEST'}</div>
-        <div class="auth-signed-e">${isAcct ? esc(S.auth_email || '') : 'Progress saved locally in this browser'}</div>
+        <div class="auth-signed-e">${isAcct ? esc(S.auth_email || 'Synced across devices by nickname') : 'Progress saved locally in this browser'}</div>
       </div>
       <div class="auth-signed-acts">
         <button class="auth-mini-btn" id="as-open-stats">MY FORGE STATS</button>
@@ -4070,9 +4852,9 @@ function renderPowerup() {
   `;
 
   const bh = $('pu-heart');
-  if (bh && pu.heart_can) bh.onclick = () => { SoundFX.unlock(); send('powerup', {choice: 'heart'}); };
-  $('pu-hints').onclick = () => { SoundFX.unlock(); send('powerup', {choice: 'hints'}); };
-  $('pu-mult').onclick = () => { SoundFX.unlock(); send('powerup', {choice: 'mult'}); };
+  if (bh && pu.heart_can) bh.onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'heart'}); };
+  $('pu-hints').onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'hints'}); };
+  $('pu-mult').onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'mult'}); };
 }
 
 function renderGame() {
@@ -4501,6 +5283,7 @@ function renderMenu() {
 
   // 2. SETTINGS modal toggles & sliders
   setToggleUI('tog-lowpower', 'row-lowpower', !!S.low_power);
+  setToggleUI('tog-blur', 'row-blur', S.blur_bg !== false && !S.low_power);
   setToggleUI('tog-colorblind', 'row-colorblind', !!S.colorblind);
   setToggleUI('tog-corr', 'row-corr', S.preview_corrections !== false);
   setToggleUI('tog-clear', 'row-clear', !!S.clear_rejected);
@@ -4508,6 +5291,7 @@ function renderMenu() {
   setToggleUI('tog-math', 'row-math', !!S.show_math);
   setToggleUI('tog-intro', 'row-intro', !S.skip_unl_intro);
   SoundFX.syncUI();
+  SmithTalk.syncToggleUI();
 
   const t = S.cfg.time || 30;
   const l = S.cfg.lives !== undefined ? S.cfg.lives : 5;
@@ -4580,7 +5364,7 @@ function renderMenu() {
       ${dailyStreakFlameSVG(dsP)}
       <div class="auth-signed-l">
         <div class="auth-signed-n">${isAcctP ? 'CLOUD ACCOUNT' : 'GUEST SESSION'} · DAILY STREAK ${dsP.count || 0}</div>
-        <div class="auth-signed-e">${isAcctP ? esc(S.auth_email || '') : 'Sign up to sync across devices'} · ${dsP.tier}${dsP.perfect_7 ? ' (7/7!)' : ''}</div>
+        <div class="auth-signed-e">${isAcctP ? esc(S.auth_email || 'Cloud Synced') : 'Sign up to sync across devices'} · ${dsP.tier}${dsP.perfect_7 ? ' (7/7!)' : ''}</div>
       </div>
     </div>
     <div class="auth-signed-acts">
@@ -4626,12 +5410,22 @@ function tick() {
     if (shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
     if (left <= 0 && (sent.reveal !== S.play_at_ms || Date.now() - sent.revealAt > 2000)) { sent.reveal = S.play_at_ms; sent.revealAt = Date.now(); send('reveal_done'); }
   } else if (S.phase === 'play') {
+    const isDemo = (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive());
+    const isTutPaused = isDemo || !!S.timer_paused || (typeof TutEngine !== 'undefined' && TutEngine.isOpen());
+    if (isTutPaused) {
+      const frozen = isDemo ? (S.time_total || 30) : Math.max(0, Math.ceil(S.paused_left_sec !== undefined ? S.paused_left_sec : Math.max(0, (S.deadline_ms - now) / 1000)));
+      $('timernum').textContent = isDemo ? '∞' : frozen;
+      $('timebar').style.transform = `scaleX(${isDemo ? 1 : clamp(frozen / (S.time_total || 30), 0, 1)})`;
+      $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
+      return;
+    }
     const left = (S.deadline_ms - now) / 1000, shown = Math.max(0, Math.ceil(left)), low = left <= 5;
     $('timernum').textContent = shown;
     $('timebar').style.transform = `scaleX(${clamp(left / S.time_total, 0, 1)})`;
     $('timebar').classList.toggle('low', low); $('timernum').classList.toggle('low', low);
     $('timerimg').src = 'assets/' + (low ? 'timer_red.png' : (themeS > .5 ? 'timer_hot.png' : 'timer_cold.png'));
     if (low && shown > 0 && shown !== lastPlayTickSec) { lastPlayTickSec = shown; SoundFX.tickTimer(shown); }
+    if (shown > 0) SmithTalk.onTimerTick(shown);
     const autoSec = S.auto_hint_sec || 10;
     if (!S.auto_hint_used && left <= autoSec && left > 0 && (sent.autoHint !== S.deadline_ms || Date.now() - sent.autoHintAt > 2000)) {
       sent.autoHint = S.deadline_ms; sent.autoHintAt = Date.now();
@@ -4642,6 +5436,679 @@ function tick() {
 }
 setInterval(tick, 200);
 
+
+/* ============================================================================
+   INTERACTIVE SPOTLIGHT TUTORIAL ENGINE & DEMO SANDBOX (Chunk 4 - v15.3)
+   ============================================================================ */
+const TutEngine = (() => {
+  let active = false;
+  let mode = '';          // 'ui' | 'unlimited' | 'feature' | 'demo'
+  let steps = [];
+  let idx = 0;
+  let activeFeatureKey = '';
+  let didTriggerUiTour = false;
+  let didTriggerUnlTour = false;
+  let localSeenFeatures = {};
+  let demoActive = false;
+  let savedRealS = null;
+  let demoState = null;
+  let demoTaskDone = false;
+  let reposTimer = null;
+
+  const DEMO_SCORES = {
+    pineapple: [100, 'Perfectly forged!'],
+    spiky: [88, 'Directly describes the target'],
+    tropical: [86, 'Strongly tied to the target'],
+    crown: [85, 'Strongly tied to the target'],
+    yellow: [84, 'Directly describes the target'],
+    prickly: [82, 'Describes a key trait of the target'],
+    juice: [78, 'Connected to the target'],
+    mango: [75, 'Same category, warm match'],
+    coconut: [74, 'Connected to the target'],
+    sweet: [72, 'Describes a key trait of the target'],
+    fruit: [66, 'Warm match to the category'],
+    banana: [64, 'Same category, different fruit'],
+    orange: [58, 'Same category, different fruit'],
+    apple: [54, 'Same category, different fruit'],
+    island: [60, 'Connected to the target'],
+    summer: [55, 'A warm connection'],
+    cold: [14, 'Opposite or mismatched trait'],
+    ice: [12, 'No real connection'],
+    snow: [10, 'Opposite or mismatched trait'],
+    rock: [8, 'No real connection'],
+  };
+
+  function makeDemoState() {
+    const base = savedRealS || S || {};
+    return {
+      phase: 'play',
+      now_ms: Date.now(),
+      rounds: 7,
+      idx: 1,
+      total_rounds: 0,
+      is_daily: false,
+      is_real_daily: false,
+      game_mode: 'unlimited',
+      pack_id: '',
+      mode_label: 'TUTORIAL DEMO · UNLIMITED',
+      difficulty: 'normal',
+      difficulty_name: 'TUTORIAL',
+      difficulty_short: 'DEMO',
+      difficulty_color: '#00E8FF',
+      diff_mult: 1.0,
+      name: base.name || 'APPRENTICE',
+      cfg: base.cfg || {time: 30, attempts: 5, lives: 5, hints: 4},
+      daily_cfg: base.daily_cfg || {time: 30, attempts: 5, lives: 0, hints: 0},
+      difficulties: base.difficulties || [],
+      daily_done: !!base.daily_done,
+      daily_score: base.daily_score || 0,
+      skip_unl_intro: !!base.skip_unl_intro,
+      fast_pace: false,
+      low_power: !!base.low_power,
+      blur_bg: base.blur_bg !== false,
+      colorblind: !!base.colorblind,
+      preview_corrections: base.preview_corrections !== false,
+      clear_rejected: !!base.clear_rejected,
+      auth_ready: true,
+      auth_mode: base.auth_mode || 'guest',
+      auth_email: base.auth_email || '',
+      profile_synced: true,
+      daily_streak: base.daily_streak || {count: 0, level: 0, tier: 'UNLIT', color: '#64748b', core: '#334155'},
+      stats: base.stats || {},
+      packs: base.packs || [],
+      archive: base.archive || [],
+      boards: base.boards || {daily: [], free: []},
+      tiers: base.tiers || [
+        {emoji:'🧊', name:'Ice Cold', tagline:''},
+        {emoji:'❄️', name:'Chilly', tagline:''},
+        {emoji:'🌤️', name:'Warm', tagline:''},
+        {emoji:'🔥', name:'Piping Hot', tagline:''},
+        {emoji:'🌋', name:'Scorching', tagline:''},
+        {emoji:'⚒️', name:'Almost Forged', tagline:''},
+        {emoji:'🏆', name:'Forged!', tagline:''},
+      ],
+      show_math: false,
+      engine_status: 'glove',
+      engine_note: '',
+      category: 'A fruit',
+      clue: 'Tropical yellow fruit with a spiky crown',
+      word_count: 1,
+      guesses: [],
+      attempts_total: 5,
+      attempts_used: 0,
+      hints: [],
+      auto_hint_used: false,
+      auto_hint_sec: 10,
+      auto_hint_att: 3,
+      extra_hints_left: 2,
+      can_use_hint: true,
+      paid_hints: 0,
+      hint_cost: 0,
+      flash: null,
+      time_total: 30,
+      play_at_ms: 0,
+      deadline_ms: Date.now() + 999999,
+      best_heat: 0,
+      best_tier: 0,
+      score_total: 235,
+      lives_max: 5,
+      lives_left: 5,
+      golden_lives: 1,
+      max_golden_lives: 3,
+      game_hints_total: 4,
+      game_hints_left: 4,
+      streak: 2,
+      bonus_mult: 0.0,
+      best_streak: 2,
+      streak_tier: {idx: 1, name: 'SPARK', mult: 1.1, bonus_mult: 0.0, color: '#00E8FF', is_high: false},
+      streak_cue: null,
+      results: [
+        {category: 'An animal on land', clue: '', target: 'giraffe', points: 100, speed_bonus: 8, strike_bonus: 20, streak_bonus: 0, best_heat: 100, sword_tier: 'shiny', solved: true, elapsed: 6, attempts: 1},
+      ],
+      last_round: {round_idx: 0, word: 'giraffe', solved: true, points: 128, best_heat: 100, sword_tier: 'shiny', eval: 'ONE-SHOT FORGE!', broke_streak: false},
+      timer_paused: true,
+      paused_left_sec: 30,
+      active_tour: '',
+      seen_ui_tour: true,
+      seen_features: {},
+      skip_feature_tips: true,
+    };
+  }
+
+  function tierForHeat(h) {
+    if (h >= 100) return 6;
+    if (h >= 95) return 5;
+    if (h >= 83) return 4;
+    if (h >= 68) return 3;
+    if (h >= 50) return 2;
+    if (h >= 30) return 1;
+    return 0;
+  }
+
+  const UI_TOUR_STEPS = [
+    {
+      sel: '#begin',
+      kicker: 'UI TOUR · MODES',
+      title: 'DAILY FORGE',
+      body: 'Play the same 7 curated rounds as everyone else today! Solving Daily Forge builds your Daily Streak flame.',
+    },
+    {
+      sel: '#unl',
+      kicker: 'UI TOUR · MODES',
+      title: 'UNLIMITED MODE',
+      body: 'Go endless with Difficulty presets (Easy, Normal, Hard, Custom), Streak multipliers, Lives, and 10-streak Power-Ups.',
+    },
+    {
+      sel: '#catbtn',
+      kicker: 'UI TOUR · MODES',
+      title: 'THEMED CATEGORIES',
+      body: 'Pick any of 6 realms (World, Science, Nature, History, Language, Craft) in Quickplay (7 rounds) or Unlimited!',
+    },
+    {
+      sel: '#setupbtn',
+      kicker: 'UI TOUR · CUSTOMIZE',
+      title: 'GAME-SETUP',
+      body: 'Tune your own Round Timer, Starting Lives, and Free Hints for Custom Forge runs anytime before playing.',
+    },
+    {
+      sel: '#hud-tl',
+      kicker: 'UI TOUR · CONTROLS',
+      title: 'MENU, LEADERBOARD & SETTINGS',
+      body: 'Open the full Menu (including Demo Tutorial & Archive), check the Global Leaderboard, toggle SFX, or open Settings.',
+    },
+    {
+      sel: '#home-profile-bar',
+      kicker: 'UI TOUR · PROFILE',
+      title: 'DAILY FLAME & ACCOUNT',
+      body: 'Your Daily Flame grows stronger with consecutive days—and forging 7/7 supercharges it! Click your name to switch Guest or Cloud Account.',
+    },
+    {
+      sel: '#smithy',
+      kicker: 'UI TOUR · THE FORGE',
+      title: 'MEET YOUR BLACKSMITH',
+      body: 'Click the Bellows on the left to fan the flames, or click the Blacksmith himself to chat! Ready to forge?',
+    },
+  ];
+
+  const UNL_TOUR_STEPS = [
+    {
+      sel: '#card',
+      kicker: 'UNLIMITED TOUR · TIMER PAUSED',
+      title: 'CLUE & HINTS CARD',
+      body: 'Read the Category and Clue here. Free Hints and Auto-Hints also appear inside this card as you forge.',
+    },
+    {
+      sel: '#track',
+      kicker: 'UNLIMITED TOUR · TIMER PAUSED',
+      title: 'THE HEAT GAUGE (0 → 100)',
+      body: 'Every word or adjective you guess heats the forge based on semantic closeness. Higher heat means you are closing in on the target!',
+    },
+    {
+      sel: '#scorebox',
+      kicker: 'UNLIMITED TOUR · TIMER PAUSED',
+      title: 'SCOREBOARD & STREAK MULTIPLIER',
+      body: 'Back-to-back solves raise your streak multiplier from 1.1x (Spark) up to 1.75x (White Hot) and unlock a Power-Up every 10 streaks!',
+    },
+    {
+      sel: '#livesdock',
+      kicker: 'UNLIMITED TOUR · TIMER PAUSED',
+      title: 'LIVES & GOLDEN HEARTS',
+      body: 'Missing a word costs 1 Heart and cools the blade. Reach 10 streaks to restore Hearts—or forge Golden Hearts that shield you from a miss!',
+    },
+    {
+      sel: '#m-hintwrap',
+      kicker: 'UNLIMITED TOUR · TIMER PAUSED',
+      title: 'FREE HINTS & AUTO-HINT',
+      body: 'Press HINT to spend from your run\'s free hint pool (zero score penalty!). You also get a free Auto-Hint automatically if time or tries run low.',
+    },
+    {
+      sel: '#wordstog',
+      kicker: 'UNLIMITED TOUR · TIMER PAUSED',
+      title: 'FORGE LOG (PIN OR PEEK)',
+      body: 'Toggle this button to check Previous Words sorted by heat and your Last Round\'s word. Pin it open on wide screens or peek & close anytime!',
+    },
+    {
+      sel: '#m-inputrow',
+      kicker: 'UNLIMITED TOUR · READY!',
+      title: 'TIMER & STRIKE INPUT',
+      body: 'Type any noun, descriptive adjective, or multi-word phrase and press Enter or STRIKE. Your timer resumes as soon as you close this tour!',
+    },
+  ];
+
+  const DEMO_STEPS = [
+    {
+      sel: '#card',
+      kicker: 'DEMO TUTORIAL · STEP 1',
+      title: 'THE CLUE & TARGET',
+      body: 'Welcome to the safe Demo Forge! Look at the Clue Card: Category is "A fruit" and Clue is "Tropical yellow fruit with a spiky crown".',
+    },
+    {
+      sel: '#m-inputrow',
+      kicker: 'DEMO TUTORIAL · TRY IT!',
+      title: 'STRIKE A WORD OR TRAIT',
+      body: 'Try typing a trait like "yellow" or "tropical"—or solve it directly with "pineapple"—then hit Enter or STRIKE!',
+      interactive: true,
+      needAction: 'guess',
+      taskText: 'TRY IT: Type a guess (e.g. "yellow" or "pineapple") and hit STRIKE — or click NEXT to continue.',
+    },
+    {
+      sel: '#track',
+      kicker: 'DEMO TUTORIAL · HEAT',
+      title: 'READING THE HEAT GAUGE',
+      body: 'Your guess moves the Heat Bar from Ice Cold (0) to Scorching (83+) to Forged (100). Adjectives like "spiky" or "sweet" work too!',
+    },
+    {
+      sel: '#m-hintwrap',
+      kicker: 'DEMO TUTORIAL · TRY IT!',
+      title: 'USING FREE HINTS',
+      body: 'Stuck on a tough word? Click HINT to reveal a smart clue with zero score penalty. Free Auto-Hints also unlock automatically!',
+      interactive: true,
+      needAction: 'hint',
+      taskText: 'TRY IT: Click the HINT button to add a free hint to the Clue Card!',
+    },
+    {
+      sel: '#scorebox',
+      kicker: 'DEMO TUTORIAL · STREAKS',
+      title: 'SCOREBOARD & STREAK TIERS',
+      body: 'Your Score and Streak live together right here. Solve back-to-back words to build up to 1.75x WHITE HOT and earn 10-Streak Power-Ups!',
+    },
+    {
+      sel: '#livesdock',
+      kicker: 'DEMO TUTORIAL · SURVIVAL',
+      title: 'HEARTS & GOLDEN HEARTS',
+      body: 'Notice the glowing Golden Heart on the right! Earning a Heart Power-Up at full lives forges a Golden Heart that absorbs a miss.',
+    },
+    {
+      sel: '#wordstog',
+      kicker: 'DEMO TUTORIAL · TRY IT!',
+      title: 'PINNABLE FORGE LOG',
+      body: 'Your Previous Words and Last Round ("GIRAFFE") live inside the Forge Log. Toggle WORDS or click PIN to keep it docked or tucked away.',
+      interactive: true,
+      needAction: 'words',
+      taskText: 'TRY IT: Click WORDS (or PIN) to toggle the Forge Log drawer!',
+    },
+    {
+      sel: '#smithy',
+      kicker: 'DEMO TUTORIAL · TRY IT!',
+      title: 'INTERACTIVE BLACKSMITH & BELLOWS',
+      body: 'Click the leather Bellows on the left to toggle auto-fanning, or poke the Blacksmith for chatter and sparks!',
+      interactive: true,
+      needAction: 'smithy',
+      taskText: 'TRY IT: Click the Bellows or the Blacksmith!',
+    },
+    {
+      sel: '#hud-tl',
+      kicker: 'DEMO TUTORIAL · COMPLETE!',
+      title: 'YOU\'RE READY TO FORGE!',
+      body: 'You can replay this Demo Tutorial anytime from the Menu. Hit FINISH & EXIT below to return to the real game!',
+    },
+  ];
+
+  const FEATURE_TIPS = {
+    first_guess: {
+      sel: '#track',
+      kicker: 'NEW FEATURE · HEAT METER',
+      title: 'FOLLOW THE HEAT!',
+      body: 'Your guess moved the Heat Gauge! Watch the +HOTTER / -COLDER badge and try words closer in meaning or traits to climb toward 100.',
+    },
+    first_hint: {
+      sel: '#card',
+      kicker: 'NEW FEATURE · FREE HINTS',
+      title: 'SMART HINT UNLOCKED',
+      body: 'Hints appear right inside your Clue Card and NEVER deduct points! Auto-Hints unlock free when time or attempts get low.',
+    },
+    first_multiword: {
+      sel: '#cardwc',
+      kicker: 'NEW FEATURE · MULTI-WORD TARGET',
+      title: 'MULTI-WORD PHRASE!',
+      body: 'This badge tells you the secret answer has multiple words (like "ice cream" or "eiffel tower"). Guessing even one word in the phrase gives high heat!',
+    },
+    first_correction: {
+      sel: '#corrbar',
+      kicker: 'INPUT NEEDED · TYPO PREVIEW',
+      title: 'ANSWER CORRECTION PREVIEW',
+      body: 'Looks like a small typo! Press USE IT [Enter] to score the suggested word, or CANCEL to edit your guess. (Toggleable in Settings.)',
+    },
+    first_powerup: {
+      sel: '#pu-grid',
+      kicker: 'INPUT NEEDED · 10-STREAK MILESTONE!',
+      title: 'CHOOSE A FORGE POWER-UP',
+      body: 'Every 10 consecutive solves grants a Forge Blessing! Pick 1: restore a Heart (or forge a Golden Heart), +3 free Hints, or +0.25x Multiplier boost.',
+    },
+  };
+
+  function getTargetRect(sel) {
+    if (!sel) return null;
+    const el = document.querySelector(sel);
+    if (!el || el.classList.contains('hide')) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    return r;
+  }
+
+  function positionSpotlight() {
+    if (!active) return;
+    const st = steps[idx];
+    if (!st) return;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const pad = 8;
+    const r = getTargetRect(st.sel);
+    const dTop = $('tut-d-top'), dBot = $('tut-d-bot'), dLeft = $('tut-d-left'), dRight = $('tut-d-right');
+    const ring = $('tut-ring'), card = $('tut-card');
+
+    if (r) {
+      const x1 = clamp(Math.floor(r.left - pad), 0, vw);
+      const y1 = clamp(Math.floor(r.top - pad), 0, vh);
+      const x2 = clamp(Math.ceil(r.right + pad), 0, vw);
+      const y2 = clamp(Math.ceil(r.bottom + pad), 0, vh);
+      const rw = Math.max(0, x2 - x1), rh = Math.max(0, y2 - y1);
+
+      dTop.style.cssText   = `left:0;top:0;width:${vw}px;height:${y1}px;`;
+      dBot.style.cssText   = `left:0;top:${y2}px;width:${vw}px;height:${Math.max(0, vh - y2)}px;`;
+      dLeft.style.cssText  = `left:0;top:${y1}px;width:${x1}px;height:${rh}px;`;
+      dRight.style.cssText = `left:${x2}px;top:${y1}px;width:${Math.max(0, vw - x2)}px;height:${rh}px;`;
+      show('tut-ring', true);
+      ring.style.cssText   = `left:${x1}px;top:${y1}px;width:${rw}px;height:${rh}px;`;
+
+      // Smart floating card placement (prefer below -> above -> right -> left -> bottom center)
+      const cw = card.offsetWidth || Math.min(410, vw - 24);
+      const ch = card.offsetHeight || 220;
+      const m = 12;
+      let cx = clamp(x1 + rw / 2 - cw / 2, m, Math.max(m, vw - cw - m));
+      let cy;
+      if (y2 + ch + 18 <= vh - (demoActive && isMobile ? 54 : 10)) {
+        cy = y2 + 14;
+      } else if (y1 - ch - 18 >= (demoActive && !isMobile ? 56 : 10)) {
+        cy = y1 - ch - 14;
+      } else if (x2 + cw + 18 <= vw - m) {
+        cx = x2 + 14;
+        cy = clamp(y1 + rh / 2 - ch / 2, m, Math.max(m, vh - ch - m));
+      } else if (x1 - cw - 18 >= m) {
+        cx = x1 - cw - 14;
+        cy = clamp(y1 + rh / 2 - ch / 2, m, Math.max(m, vh - ch - m));
+      } else {
+        cy = clamp(vh - ch - (demoActive && isMobile ? 58 : 16), m, Math.max(m, vh - ch - m));
+      }
+      card.style.left = Math.round(cx) + 'px';
+      card.style.top  = Math.round(cy) + 'px';
+    } else {
+      // Fallback centered card if target isn't currently visible
+      dTop.style.cssText = `left:0;top:0;width:${vw}px;height:${vh}px;`;
+      dBot.style.cssText = dLeft.style.cssText = dRight.style.cssText = 'width:0;height:0;';
+      show('tut-ring', false);
+      const cw = card.offsetWidth || Math.min(410, vw - 24);
+      const ch = card.offsetHeight || 220;
+      card.style.left = Math.round(Math.max(12, (vw - cw) / 2)) + 'px';
+      card.style.top  = Math.round(Math.max(12, (vh - ch) / 2)) + 'px';
+    }
+  }
+
+  function renderStep() {
+    if (!active) return;
+    const st = steps[idx];
+    if (!st) { finish(false); return; }
+
+    // Scroll highlighted element into view on compact/mobile layouts
+    const el = st.sel ? document.querySelector(st.sel) : null;
+    if (el && (isMobile || isCompact)) {
+      try { el.scrollIntoView({block: 'center', behavior: 'instant'}); } catch (e) {}
+    }
+
+    const isLast = idx >= steps.length - 1;
+    const isSingle = steps.length <= 1;
+    $('tut-kicker').textContent = st.kicker || 'TUTORIAL';
+    $('tut-step').textContent = isSingle ? 'TIP' : `${idx + 1} / ${steps.length}`;
+    $('tut-title').textContent = st.title || '';
+    $('tut-body').textContent = st.body || '';
+
+    // Interactive Demo task pill
+    const taskEl = $('tut-task');
+    if (st.taskText) {
+      show('tut-task', true);
+      taskEl.textContent = demoTaskDone ? '✓ NICE! Click NEXT to keep going!' : st.taskText;
+      taskEl.classList.toggle('done', !!demoTaskDone);
+    } else {
+      show('tut-task', false);
+    }
+
+    // "Never show again" checkbox for Unlimited Tour & Feature Tips
+    const showChk = (mode === 'unlimited' || mode === 'feature');
+    show('tut-chk-wrap', showChk);
+    if (showChk) {
+      $('tut-never-lbl').textContent = mode === 'feature' ? "DON'T SHOW FEATURE TIPS" : 'NEVER SHOW AGAIN';
+    }
+
+    show('tut-back', !isSingle);
+    $('tut-back').disabled = idx <= 0;
+    show('tut-skip', !isSingle);
+    $('tut-skip').textContent = mode === 'demo' ? 'EXIT' : 'SKIP';
+    $('tut-next').textContent = isLast
+      ? (mode === 'demo' ? 'FINISH & EXIT' : (mode === 'unlimited' ? 'START FORGING >' : 'GOT IT!'))
+      : 'NEXT >';
+
+    // Let clicks pass through the spotlight cutout on interactive demo steps!
+    $('tut-overlay').classList.toggle('blocking', !st.interactive);
+    $('tut-overlay').classList.toggle('pass-hole', !!st.interactive);
+    show('tut-overlay', true);
+    requestAnimationFrame(() => positionSpotlight());
+  }
+
+  function startTour(tourMode, tourSteps, featureKey = '') {
+    if (active) return;
+    mode = tourMode;
+    steps = tourSteps;
+    idx = 0;
+    activeFeatureKey = featureKey;
+    demoTaskDone = false;
+    $('tut-never').checked = false;
+    active = true;
+
+    // Pause live round timer on backend when interrupting real gameplay!
+    if (!demoActive && S && (S.phase === 'play' || S.phase === 'reveal')) {
+      send('tut_pause');
+    }
+    renderStep();
+    clearInterval(reposTimer);
+    reposTimer = setInterval(positionSpotlight, 240);
+  }
+
+  function finish(wasSkipped) {
+    if (!active) return;
+    const finishedMode = mode;
+    const fKey = activeFeatureKey;
+    const neverAgain = !!$('tut-never').checked;
+    active = false;
+    mode = '';
+    steps = [];
+    clearInterval(reposTimer);
+    show('tut-overlay', false);
+
+    if (finishedMode === 'demo') {
+      exitDemo(false);
+      return;
+    }
+    if (finishedMode === 'ui') {
+      didTriggerUiTour = true;
+      send('tut_done', {kind: 'ui', never_again: true});
+    } else if (finishedMode === 'unlimited') {
+      didTriggerUnlTour = true;
+      send('tut_done', {kind: 'unlimited', never_again: neverAgain});
+      if (!isMobile) setTimeout(() => { if ($('guess')) $('guess').focus(); }, 60);
+    } else if (finishedMode === 'feature') {
+      if (fKey) localSeenFeatures[fKey] = true;
+      send('tut_done', {kind: 'feature', feature: fKey, never_again: neverAgain});
+      if (!isMobile && S && S.phase === 'play') setTimeout(() => { if ($('guess')) $('guess').focus(); }, 60);
+    }
+  }
+
+  function startDemo() {
+    if (demoActive) return;
+    closeAllModals();
+    savedRealS = S;
+    demoActive = true;
+    demoState = makeDemoState();
+    S = demoState;
+    show('demo-bar', true);
+    render();
+    setTimeout(() => startTour('demo', DEMO_STEPS), 80);
+  }
+
+  function exitDemo(silent = false) {
+    if (!demoActive) return;
+    demoActive = false;
+    active = false;
+    mode = '';
+    clearInterval(reposTimer);
+    show('tut-overlay', false);
+    show('demo-bar', false);
+    if (savedRealS) {
+      S = savedRealS;
+      savedRealS = null;
+      if (!silent) render();
+    }
+  }
+
+  function demoSubmitGuess(raw) {
+    if (!demoActive || !demoState) return;
+    const w = raw.trim().toLowerCase();
+    if (!w) return;
+    let heat = 36, tip = 'Warm up by describing traits (try "yellow", "spiky", or "pineapple")!';
+    if (DEMO_SCORES[w]) {
+      [heat, tip] = DEMO_SCORES[w];
+    } else if (w.includes('pine') || w.includes('apple')) {
+      heat = 82; tip = 'Part of the word!';
+    }
+    const prev = demoState.guesses.length ? demoState.guesses[demoState.guesses.length - 1].heat : null;
+    const delta = prev !== null ? (heat - prev) : null;
+    demoState.guesses.push({word: w, heat, delta, tier: tierForHeat(heat), tip});
+    demoState.attempts_used = Math.min(demoState.attempts_total, demoState.attempts_used + 1);
+    demoState.best_heat = Math.max(demoState.best_heat, heat);
+    demoState.best_tier = tierForHeat(demoState.best_heat);
+    if (heat >= 100) {
+      handleForgeFX({kind: 'crit_strike', heat: 100, intensity: 2, label: 'DEMO FORGED!'});
+      SoundFX.playEvent({kind: 'crit_strike', heat: 100, intensity: 2});
+      SmithTalk.say('solved', 'crit', 5, 3200);
+    } else {
+      handleForgeFX({kind: 'strike', heat, intensity: heat >= 68 ? 2 : 1});
+      SoundFX.playEvent({kind: 'guess', heat});
+    }
+    S = demoState;
+    render();
+    notifyDemoAction('guess');
+  }
+
+  function demoUseHint() {
+    if (!demoActive || !demoState) return;
+    const demoHints = [
+      'Linked to: tropical',
+      'Starts with “P” · 9 letters',
+      'Ends with “E”',
+    ];
+    const used = new Set(demoState.hints.map(h => h.text));
+    const nextH = demoHints.find(h => !used.has(h));
+    if (nextH) {
+      demoState.hints.push({text: nextH, auto: false});
+      demoState.game_hints_left = Math.max(0, demoState.game_hints_left - 1);
+      SoundFX.playEvent({kind: 'hint'});
+      S = demoState;
+      render();
+    }
+    notifyDemoAction('hint');
+  }
+
+  function notifyDemoAction(act) {
+    if (!demoActive || !active) return;
+    const st = steps[idx];
+    if (st && st.needAction === act && !demoTaskDone) {
+      demoTaskDone = true;
+      renderStep();
+    }
+  }
+
+  function triggerFeatureTip(key) {
+    if (demoActive || active || !S || S.skip_feature_tips) return false;
+    const seenSrv = (S.seen_features && S.seen_features[key]);
+    if (seenSrv || localSeenFeatures[key]) return false;
+    const tip = FEATURE_TIPS[key];
+    if (!tip) return false;
+    if (!getTargetRect(tip.sel)) return false;
+    localSeenFeatures[key] = true;
+    startTour('feature', [tip], key);
+    return true;
+  }
+
+  function onRender() {
+    if (!S || demoActive || active) return;
+    if (isAuthOpen() || ALL_MODALS.some(id => !$(id).classList.contains('hide'))) return;
+
+    // 1. One-time Home UI Tour (runs once after first login/guest entry, never again by default!)
+    if (S.phase === 'home' && S.profile_synced && S.auth_ready && !S.seen_ui_tour && !didTriggerUiTour) {
+      didTriggerUiTour = true;
+      setTimeout(() => {
+        if (S && S.phase === 'home' && S.auth_ready && !anyModalOpen() && !active && !demoActive) {
+          startTour('ui', UI_TOUR_STEPS);
+        }
+      }, 360);
+      return;
+    }
+
+    // 2. Interactive In-Game Unlimited Tour (backend paused timer & signaled active_tour === 'unlimited')
+    if (S.phase === 'play' && S.active_tour === 'unlimited' && !didTriggerUnlTour) {
+      didTriggerUnlTour = true;
+      setTimeout(() => {
+        if (S && S.phase === 'play' && !active && !demoActive) {
+          startTour('unlimited', UNL_TOUR_STEPS);
+        }
+      }, 160);
+      return;
+    }
+    if (S.phase === 'home') didTriggerUnlTour = false;
+
+    // 3. First-Time Feature Quick Pop-Ups (priority order!)
+    if (S.phase === 'powerup') {
+      setTimeout(() => triggerFeatureTip('first_powerup'), 220);
+      return;
+    }
+    if (S.phase === 'play') {
+      if (S.pending_correction && S.pending_correction.suggested) {
+        setTimeout(() => triggerFeatureTip('first_correction'), 120);
+      } else if ((S.word_count || 1) > 1) {
+        setTimeout(() => triggerFeatureTip('first_multiword'), 180);
+      } else if ((S.hints || []).length > 0) {
+        setTimeout(() => triggerFeatureTip('first_hint'), 180);
+      } else if ((S.guesses || []).length === 1) {
+        setTimeout(() => triggerFeatureTip('first_guess'), 260);
+      }
+    }
+  }
+
+  // Bind tutorial buttons
+  $('tut-next').onclick = () => {
+    SoundFX.unlock();
+    if (idx >= steps.length - 1) finish(false);
+    else { idx++; demoTaskDone = false; renderStep(); }
+  };
+  $('tut-back').onclick = () => {
+    if (idx > 0) { idx--; demoTaskDone = false; renderStep(); }
+  };
+  $('tut-skip').onclick = () => finish(true);
+  $('demo-exit').onclick = () => exitDemo(false);
+  window.addEventListener('resize', () => { if (active) positionSpotlight(); });
+
+  return {
+    onRender,
+    startDemo,
+    exitDemo,
+    demoSubmitGuess,
+    demoUseHint,
+    notifyDemoAction,
+    isOpen: () => active,
+    isDemoActive: () => demoActive,
+    setSavedRealState: (st) => { savedRealS = st; },
+  };
+})();
+
 /* ---------- interactions ---------- */
 function getPlayerName() {
   const n = (S && S.name) || 'PLAYER';
@@ -4649,6 +6116,14 @@ function getPlayerName() {
 }
 function submitGuess() {
   if (!S || S.phase !== 'play') return;
+  if (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive()) {
+    const w = $('guess').value.trim();
+    if (!w) return;
+    SoundFX.unlock();
+    $('guess').value = '';
+    TutEngine.demoSubmitGuess(w);
+    return;
+  }
   const w = $('guess').value.trim();
   if (!w) {
     // Pressing Enter while an Answer Correction preview is open accepts it!
@@ -4665,6 +6140,7 @@ function submitGuess() {
   $('guess').focus();
 }
 $('guess').addEventListener('focus', () => { if (isMobile) setTimeout(() => $('guess').scrollIntoView({block:'center', behavior:'smooth'}), 260); });
+$('guess').addEventListener('input', () => SmithTalk.markActive());
 $('guess').addEventListener('keydown', e => {
   if (e.key === 'Enter') submitGuess();
   else if (e.key === 'Escape' && S && S.pending_correction) send('dismiss_correction');
@@ -4683,18 +6159,22 @@ window.addEventListener('keydown', e => {
   } else if (S.phase === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked});
   } else if (S.phase === 'powerup' && S.powerup) {
-    if (e.key === '1' && S.powerup.heart_can) { SoundFX.unlock(); send('powerup', {choice: 'heart'}); }
-    else if (e.key === '2') { SoundFX.unlock(); send('powerup', {choice: 'hints'}); }
-    else if (e.key === '3') { SoundFX.unlock(); send('powerup', {choice: 'mult'}); }
+    if (e.key === '1' && S.powerup.heart_can) { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'heart'}); }
+    else if (e.key === '2') { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'hints'}); }
+    else if (e.key === '3') { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'mult'}); }
   }
 });
 $('diff-cancel').onclick = () => send('pick_diff', {difficulty: 'cancel'});
 $('lbrefresh').onclick = () => { SoundFX.unlock(); send('refresh_lb'); };
 $('intro-go').onclick = () => { SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked}); };
-$('bellows-grp').onclick = () => toggleFanAuto();
-$('hearth-fire').onclick = () => fanFlames(true);
+['smith-grp', 'bellows-grp', 'hearth-fire'].forEach(id => {
+  $(id).addEventListener('mousedown', e => e.preventDefault());
+});
+$('smith-grp').onclick = () => { SmithTalk.onSmithClick(); if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy'); };
+$('bellows-grp').onclick = () => { toggleFanAuto(); SmithTalk.markActive(); SmithTalk.say(fanAutoOn ? 'bellows_on' : 'bellows_off', fanAutoOn ? 'hot' : 'normal', 3, 2800); if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy'); };
+$('hearth-fire').onclick = () => { fanFlames(true); SmithTalk.markActive(); SmithTalk.say('fire_click', 'hot', 3, 2600); if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy'); };
 $('strike').onclick = submitGuess;
-$('hintbtn').onclick = () => { SoundFX.unlock(); send('hint'); };
+$('hintbtn').onclick = () => { SoundFX.unlock(); if (TutEngine.isDemoActive()) { TutEngine.demoUseHint(); return; } send('hint'); };
 $('next').onclick = () => { SoundFX.unlock(); send('next'); };
 $('again').onclick = () => { SoundFX.unlock(); send('restart_unlimited'); };
 $('finalhome').onclick = () => { SoundFX.unlock(); send('home'); };
@@ -4714,6 +6194,7 @@ $('gs-reset').onclick = () => {
 $('bl-archive').onclick = () => { SoundFX.unlock(); openModal('archive'); };
 $('br-faq').onclick = () => { SoundFX.unlock(); openModal('faq'); };
 $('wordstog').onclick = () => {
+  if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('words');
   wordsUserTouched = true;
   if (wordsPinned) {
     wordsPinned = false;
@@ -4724,6 +6205,7 @@ $('wordstog').onclick = () => {
   syncWordsDrawerUI();
 };
 $('wpinbtn').onclick = () => {
+  if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('words');
   wordsUserTouched = true;
   wordsPinned = !wordsPinned;
   if (wordsPinned) wordsOpen = true;
@@ -4768,13 +6250,28 @@ function submitGuestAuth() {
   try { const rg = localStorage.getItem(LS_GUEST_KEY); if (rg) gp = JSON.parse(rg); } catch (e) {}
   send('auth_guest', {nickname: nick, guest_profile: gp});
 }
+function showAuthError(msg) {
+  const am = $('auth-msg');
+  am.textContent = msg;
+  am.className = 'auth-msg error';
+  show('auth-msg', true);
+}
 function submitLoginAuth() {
+  const nick = $('al-nick').value.trim();
+  const pw = $('al-pass').value;
+  if (!nick || !pw) { showAuthError('Enter both your nickname and password.'); return; }
   SoundFX.unlock();
-  send('auth_login', {email: $('al-email').value.trim(), password: $('al-pass').value});
+  send('auth_login', {nickname: nick, password: pw});
 }
 function submitSignupAuth() {
+  const nick = $('as-nick').value.trim();
+  const pw = $('as-pass').value;
+  const pw2 = $('as-pass2').value;
+  if (nick.length < 2) { showAuthError('Nickname must be at least 2 characters.'); $('as-nick').focus(); return; }
+  if (pw.length < 6) { showAuthError('Password must be at least 6 characters.'); $('as-pass').focus(); return; }
+  if (pw !== pw2) { showAuthError('Passwords do not match. Please re-type and confirm.'); $('as-pass2').focus(); return; }
   SoundFX.unlock();
-  send('auth_signup', {nickname: $('as-nick').value.trim(), email: $('as-email').value.trim(), password: $('as-pass').value});
+  send('auth_signup', {nickname: nick, password: pw, confirm_password: pw2});
 }
 function submitForgotAuth() {
   SoundFX.unlock();
@@ -4786,7 +6283,8 @@ $('as-submit').onclick = submitSignupAuth;
 $('af-submit').onclick = submitForgotAuth;
 $('ag-nick').addEventListener('keydown', e => { if (e.key === 'Enter') submitGuestAuth(); });
 $('al-pass').addEventListener('keydown', e => { if (e.key === 'Enter') submitLoginAuth(); });
-$('as-pass').addEventListener('keydown', e => { if (e.key === 'Enter') submitSignupAuth(); });
+$('as-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('as-pass2').focus(); });
+$('as-pass2').addEventListener('keydown', e => { if (e.key === 'Enter') submitSignupAuth(); });
 $('af-email').addEventListener('keydown', e => { if (e.key === 'Enter') submitForgotAuth(); });
 $('burger').onclick = () => { SoundFX.unlock(); openModal('menu'); };
 $('settingsbtn').onclick = () => { SoundFX.unlock(); openModal('settings'); };
@@ -4818,19 +6316,22 @@ $('mt-profile').onclick = () => openModal('profile');
 $('mt-lb').onclick = () => { renderLb(); openModal('lb'); };
 $('mt-settings').onclick = () => openModal('settings');
 $('mt-faq').onclick = () => openModal('faq');
-$('menulab').onclick = () => { closeAllModals(); send('lab'); };
+$('menutut').onclick = () => { closeAllModals(); SoundFX.unlock(); TutEngine.startDemo(); };
+$('menulab').onclick = () => { closeAllModals(); if (TutEngine.isDemoActive()) TutEngine.exitDemo(true); send('lab'); };
 $('menuendrestart').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_restart'); };
 $('menuendrun').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_run'); };
 $('menuquit').onclick = () => { closeAllModals(); send('quit'); };
 
 // SETTINGS sliding pixel toggle switches
 $('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && S.low_power)});
+$('tog-blur').onclick = () => send('pref', {key: 'blur_bg', value: !(S && S.blur_bg !== false)});
 $('tog-colorblind').onclick = () => send('pref', {key: 'colorblind', value: !(S && S.colorblind)});
 $('tog-corr').onclick = () => send('pref', {key: 'preview_corrections', value: !(S && S.preview_corrections !== false)});
 $('tog-clear').onclick = () => send('pref', {key: 'clear_rejected', value: !(S && S.clear_rejected)});
 $('tog-fast').onclick = () => send('pref', {key: 'fast_pace', value: !(S && S.fast_pace)});
 $('tog-math').onclick = () => send('pref', {key: 'show_math', value: !(S && S.show_math)});
 $('tog-intro').onclick = () => send('pref', {key: 'skip_unl_intro', value: !(S && S.skip_unl_intro)});
+$('tog-chatter').onclick = () => SmithTalk.toggle();
 $('tog-sfx').onclick = () => SoundFX.toggle();
 $('tog-ham').onclick = () => SoundFX.setHammer(!SoundFX.isHammerOn());
 
@@ -4849,6 +6350,7 @@ $('profsave').onclick = () => {
 };
 $('prof-to-menu').onclick = () => openModal('menu');
 $('faq-to-menu').onclick = () => openModal('menu');
+$('faq-to-tut').onclick = () => { closeAllModals(); SoundFX.unlock(); TutEngine.startDemo(); };
 $('faq-to-lab').onclick = () => { closeAllModals(); send('lab'); };
 
 // Leaderboard tabs

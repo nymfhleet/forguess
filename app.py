@@ -1219,6 +1219,7 @@ for key, default in {
     "profile_synced": False, "player_rev": 0,
     "auth": {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""},
     "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False,
+    "tut_paused_ts": 0.0, "active_tour": "",
 }.items():
     ss.setdefault(key, default)
 
@@ -1287,6 +1288,10 @@ def is_colorblind() -> bool:
     return bool(ss.player.get("colorblind", False))
 
 
+def is_blur_bg() -> bool:
+    return bool(ss.player.get("blur_bg", True))
+
+
 def daily_done() -> bool:
     d = ss.player.get("daily")
     return isinstance(d, dict) and d.get("date") == today()
@@ -1296,6 +1301,8 @@ def reset_to_home() -> None:
     for k in ("game", "round", "ctx", "flash", "settings", "pending_correction", "last_rejected"):
         ss[k] = None
     ss.reveal_ts = 0.0
+    ss.tut_paused_ts = 0.0
+    ss.active_tour = ""
     ss.phase = "home"
 
 
@@ -1351,6 +1358,8 @@ def begin_round(keep_fx: bool = False) -> None:
     ss.last_rejected = None
     ss.reveal_dur = REVEAL_SECONDS_FAST if is_fast_pace() else REVEAL_SECONDS
     ss.reveal_ts = time.time()
+    ss.tut_paused_ts = 0.0
+    ss.active_tour = ""
     ss.flash = None
     ss.phase = "reveal"
     if not keep_fx and g.get("streak", 0) <= 0:
@@ -1468,17 +1477,33 @@ def start_game(
         "last_streak_cue": None,
         "last_round": None,
         "pending_powerup": False,
+        "pending_unl_tour": bool(is_unlimited and not force_skip_intro and not bool(ss.player.get("skip_unl_intro", False))),
         "final": None,
     }
-    if is_unlimited and not force_skip_intro and not bool(ss.player.get("skip_unl_intro", False)):
-        ss.phase = "intro"
-    else:
-        trigger_sfx("start")
-        begin_round()
+    trigger_sfx("start")
+    begin_round()
+
+
+def pause_round_timer() -> None:
+    if ss.phase in ("play", "reveal") and not ss.tut_paused_ts:
+        ss.tut_paused_ts = time.time()
+
+
+def resume_round_timer() -> None:
+    if ss.tut_paused_ts:
+        paused_dur = max(0.0, time.time() - ss.tut_paused_ts)
+        if ss.phase == "play" and ss.round and ss.round.get("start_ts"):
+            ss.round["start_ts"] += paused_dur
+        elif ss.phase == "reveal" and ss.reveal_ts:
+            ss.reveal_ts += paused_dur
+        ss.tut_paused_ts = 0.0
 
 
 def time_left() -> float:
-    return ss.settings["time"] - (time.time() - ss.round["start_ts"])
+    if not ss.round or not ss.round.get("start_ts"):
+        return float(ss.settings["time"]) if ss.settings else 30.0
+    now_t = ss.tut_paused_ts if ss.tut_paused_ts else time.time()
+    return ss.settings["time"] - (now_t - ss.round["start_ts"])
 
 
 def grant_auto_hint(play_sfx: bool = True) -> bool:
@@ -1496,6 +1521,8 @@ def grant_auto_hint(play_sfx: bool = True) -> bool:
 
 
 def finish_round(reason: str) -> None:
+    resume_round_timer()
+    ss.active_tour = ""
     r, s, g = ss.round, ss.settings, ss.game
     ss.pending_correction = None
     ss.last_rejected = None
@@ -1986,8 +2013,8 @@ ALLOWED_PROFILE_KEYS = {
     "daily_forged_last", "daily_perfect_total",
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
-    "fast_pace", "low_power", "colorblind", "preview_corrections",
-    "clear_rejected", "skip_unl_intro",
+    "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
+    "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
 }
 
 
@@ -2065,7 +2092,8 @@ def handle_event(ev: dict) -> None:
         save_player()
         set_auth_feedback("ok", f"Welcome to the Forge, {nick}!", "guest")
     elif a == "auth_login":
-        res = auth_store.login(str(ev.get("email", "")), str(ev.get("password", "")))
+        ident = str(ev.get("nickname") or ev.get("email") or "").strip()
+        res = auth_store.login(ident, str(ev.get("password", "")))
         if not res.get("ok"):
             set_auth_feedback("error", res.get("error", "Login failed."), "login")
             return
@@ -2085,12 +2113,11 @@ def handle_event(ev: dict) -> None:
         set_auth_feedback("ok", f"Welcome back, {ss.player.get('name', 'SMITH')}!", "login")
     elif a == "auth_signup":
         nick = str(ev.get("nickname", "")).strip()[:20]
-        res = auth_store.signup(str(ev.get("email", "")), str(ev.get("password", "")), nick)
+        pw = str(ev.get("password", ""))
+        cpw = str(ev.get("confirm_password", ""))
+        res = auth_store.signup(nick, pw, cpw)
         if not res.get("ok"):
             set_auth_feedback("error", res.get("error", "Sign up failed."), "signup")
-            return
-        if res.get("needs_confirm"):
-            set_auth_feedback("info", res.get("message", "Check your email to confirm your account, then log in."), "login")
             return
         # Carry over current guest progress into their brand-new account if they played as Guest!
         carry = dict(ss.player) if ss.auth.get("mode") == "guest" else {}
@@ -2157,7 +2184,7 @@ def handle_event(ev: dict) -> None:
     elif a == "pref":
         k = str(ev.get("key", ""))
         v = bool(ev.get("value"))
-        if k in ("fast_pace", "low_power", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro"):
+        if k in ("fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips"):
             ss.player[k] = v
             save_player()
             if k == "preview_corrections" and not v:
@@ -2182,7 +2209,7 @@ def handle_event(ev: dict) -> None:
         ss.pending_correction = None
     elif a == "hint":
         use_hint()
-    elif a == "auto_hint" and ss.phase == "play":
+    elif a == "auto_hint" and ss.phase == "play" and not ss.tut_paused_ts:
         r = ss.round
         sec_trig, att_trig = auto_hint_thresholds()
         if not r["auto_hint_used"] and (time_left() <= sec_trig + 0.6 or r["attempts_used"] >= att_trig):
@@ -2190,13 +2217,45 @@ def handle_event(ev: dict) -> None:
     elif a == "powerup" and ss.phase == "powerup":
         choose_powerup(str(ev.get("choice", "")))
     elif a == "reveal_done" and ss.phase == "reveal":
-        ss.round["start_ts"] = ss.reveal_ts + ss.reveal_dur
+        ss.round["start_ts"] = time.time()
         ss.phase = "play"
         sec_trig, _ = auto_hint_thresholds()
         if ss.settings["time"] <= sec_trig:
             grant_auto_hint(play_sfx=False)
+        if ss.game and ss.game.get("pending_unl_tour"):
+            ss.game["pending_unl_tour"] = False
+            ss.active_tour = "unlimited"
+            pause_round_timer()
         trigger_sfx("ready")
-    elif a == "timeout" and ss.phase == "play" and time_left() <= 1.0:
+    elif a == "tut_pause":
+        pause_round_timer()
+    elif a == "tut_resume":
+        ss.active_tour = ""
+        resume_round_timer()
+    elif a == "tut_done":
+        kind = str(ev.get("kind", ""))
+        never_again = bool(ev.get("never_again", False))
+        if kind == "ui":
+            ss.player["seen_ui_tour"] = True
+            save_player()
+        elif kind == "unlimited":
+            if never_again:
+                ss.player["skip_unl_intro"] = True
+                save_player()
+        elif kind == "feature":
+            fkey = str(ev.get("feature", ""))
+            if fkey:
+                sf = ss.player.get("seen_features")
+                if not isinstance(sf, dict):
+                    sf = {}
+                sf[fkey] = True
+                ss.player["seen_features"] = sf
+            if never_again:
+                ss.player["skip_feature_tips"] = True
+            save_player()
+        ss.active_tour = ""
+        resume_round_timer()
+    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and time_left() <= 1.0:
         finish_round("timeout")
     elif a == "next":
         next_round()
@@ -2351,7 +2410,14 @@ def build_state() -> dict:
         "skip_unl_intro": bool(ss.player.get("skip_unl_intro", False)),
         "fast_pace": is_fast_pace(),
         "low_power": is_low_power(),
+        "blur_bg": is_blur_bg(),
         "colorblind": is_colorblind(),
+        "seen_ui_tour": bool(ss.player.get("seen_ui_tour", False)),
+        "seen_features": ss.player.get("seen_features", {}) if isinstance(ss.player.get("seen_features"), dict) else {},
+        "skip_feature_tips": bool(ss.player.get("skip_feature_tips", False)),
+        "timer_paused": bool(ss.tut_paused_ts > 0),
+        "paused_left_sec": round(max(0.0, time_left()), 2) if (ss.phase == "play" and ss.round and ss.round.get("start_ts")) else 0.0,
+        "active_tour": ss.active_tour,
         "preview_corrections": is_preview_corrections(),
         "clear_rejected": is_clear_rejected(),
         "longest_streak": rec["streak"],

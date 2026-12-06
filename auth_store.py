@@ -3,15 +3,20 @@
 #
 # Zero extra dependencies! Uses Python's standard urllib.request with the
 # exact same [supabase] url & anon key from Streamlit Secrets / env vars.
-# Handles Sign Up, Login, Refresh Token, Forgot Password, and per-user
-# profile persistence in public.profiles (strictly isolated by auth.uid()).
+# Supports Nickname-only Sign Up & Login (no email required) by mapping
+# nicknames cleanly to deterministic internal identifiers, while remaining
+# backwards-compatible with any email accounts.
 # ---------------------------------------------------------------------------
+import hashlib
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
 
 import leaderboard_store
+
+SYNTHETIC_DOMAIN = "forguess.app"
 
 
 def is_auth_enabled() -> bool:
@@ -20,6 +25,35 @@ def is_auth_enabled() -> bool:
 
 def _creds():
     return leaderboard_store._supabase_creds()
+
+
+def is_synthetic_email(email: str) -> bool:
+    return bool(email) and email.strip().lower().endswith("@" + SYNTHETIC_DOMAIN)
+
+
+def nickname_to_email(identifier: str) -> tuple:
+    """
+    Convert a user's Nickname (or legacy email) to a valid Supabase auth email.
+    Returns (email_or_none, error_or_none).
+    """
+    raw = (identifier or "").strip()
+    if not raw:
+        return None, "Please enter a nickname."
+    # Backwards-compatible: allow legacy email login if user typed an '@'
+    if "@" in raw:
+        low = raw.lower()
+        if "." not in low.split("@")[-1]:
+            return None, "Please enter a valid nickname or email."
+        return low, None
+    if len(raw) < 2:
+        return None, "Nickname must be at least 2 characters."
+    if len(raw) > 20:
+        return None, "Nickname must be 20 characters or fewer."
+    slug = re.sub(r"[^a-z0-9]", "", raw.lower())
+    if len(slug) < 2:
+        # Fallback short hash for unicode/symbol-heavy nicknames so they still work!
+        slug = "u" + hashlib.sha256(raw.lower().encode("utf-8")).hexdigest()[:10]
+    return f"{slug}@{SYNTHETIC_DOMAIN}", None
 
 
 def _http_json(method: str, endpoint: str, headers: dict, payload=None, timeout: int = 8) -> tuple:
@@ -56,19 +90,19 @@ def _auth_headers(key: str, access_token: str = "") -> dict:
     }
 
 
-def signup(email: str, password: str, nickname: str) -> dict:
-    """Register a new account via Supabase Auth."""
+def signup(nickname: str, password: str, confirm_password: str = "") -> dict:
+    """Register a new account using only Nickname + Password + Confirm Password."""
     url, key = _creds()
     if not url or not key:
         return {"ok": False, "error": "Cloud accounts require Supabase Secrets. Use Guest Mode for offline play."}
-    email = (email or "").strip().lower()
     nickname = (nickname or "").strip()[:20]
-    if not nickname:
-        return {"ok": False, "error": "Please enter a nickname."}
-    if "@" not in email or "." not in email.split("@")[-1]:
-        return {"ok": False, "error": "Please enter a valid email address."}
+    email, err = nickname_to_email(nickname)
+    if err:
+        return {"ok": False, "error": err}
     if len(password or "") < 6:
         return {"ok": False, "error": "Password must be at least 6 characters."}
+    if (confirm_password is not None) and (password != confirm_password):
+        return {"ok": False, "error": "Passwords do not match. Please re-type and confirm."}
 
     ok, data, _ = _http_json(
         "POST",
@@ -77,38 +111,47 @@ def signup(email: str, password: str, nickname: str) -> dict:
         {"email": email, "password": password, "data": {"nickname": nickname}},
     )
     if not ok:
-        return {"ok": False, "error": data.get("error", "Sign up failed.")}
+        emsg = str(data.get("error", "Sign up failed."))
+        low = emsg.lower()
+        if "already" in low or "exists" in low or "registered" in low:
+            emsg = f"Nickname '{nickname}' is already taken. Try logging in or pick another!"
+        elif "rate limit" in low:
+            emsg = "Too many sign-ups right now. Please wait a minute or enter as Guest."
+        return {"ok": False, "error": emsg}
 
     user = data.get("user") or (data if data.get("id") else {})
     uid = str(user.get("id", "") or "")
     token = str(data.get("access_token", "") or "")
     refresh = str(data.get("refresh_token", "") or "")
     if not token:
-        # Supabase email confirmation is enabled on this project
         return {
-            "ok": True,
-            "needs_confirm": True,
-            "message": "Account created! Check your email to confirm your address, then log in.",
+            "ok": False,
+            "error": (
+                "Supabase Email Confirmation is ON in your project. "
+                "Turn OFF 'Confirm email' in Supabase -> Authentication -> Providers -> Email for instant nickname sign-up!"
+            ),
         }
     return {
         "ok": True,
         "needs_confirm": False,
         "user_id": uid,
-        "email": str(user.get("email", email) or email),
+        "email": "" if is_synthetic_email(email) else email,
         "nickname": nickname,
         "access_token": token,
         "refresh_token": refresh,
     }
 
 
-def login(email: str, password: str) -> dict:
-    """Authenticate an existing account with email + password."""
+def login(identifier: str, password: str) -> dict:
+    """Authenticate an existing account with Nickname (or legacy email) + Password."""
     url, key = _creds()
     if not url or not key:
         return {"ok": False, "error": "Cloud accounts require Supabase Secrets. Use Guest Mode for offline play."}
-    email = (email or "").strip().lower()
-    if not email or not password:
-        return {"ok": False, "error": "Enter both email and password."}
+    if not (identifier or "").strip() or not password:
+        return {"ok": False, "error": "Enter both your nickname and password."}
+    email, err = nickname_to_email(identifier)
+    if err:
+        return {"ok": False, "error": err}
 
     ok, data, _ = _http_json(
         "POST",
@@ -117,23 +160,26 @@ def login(email: str, password: str) -> dict:
         {"email": email, "password": password},
     )
     if not ok:
-        err = data.get("error", "Invalid login credentials.")
-        if "invalid" in err.lower():
-            err = "Incorrect email or password."
-        elif "confirm" in err.lower():
-            err = "Please confirm your email address first before logging in."
-        return {"ok": False, "error": err}
+        err_msg = str(data.get("error", "Invalid login credentials."))
+        low = err_msg.lower()
+        if "invalid" in low:
+            err_msg = "Incorrect nickname or password."
+        elif "confirm" in low:
+            err_msg = "Account needs confirmation in Supabase (disable 'Confirm email' in Auth settings)."
+        return {"ok": False, "error": err_msg}
 
     user = data.get("user") or {}
     meta = user.get("user_metadata") or {}
     uid = str(user.get("id", "") or "")
     token = str(data.get("access_token", "") or "")
     refresh = str(data.get("refresh_token", "") or "")
-    nick = str(meta.get("nickname", "") or email.split("@")[0])[:20]
+    raw_email = str(user.get("email", email) or email)
+    fallback_nick = identifier.strip().split("@")[0]
+    nick = str(meta.get("nickname", "") or fallback_nick)[:20]
     return {
         "ok": True,
         "user_id": uid,
-        "email": str(user.get("email", email) or email),
+        "email": "" if is_synthetic_email(raw_email) else raw_email,
         "nickname": nick,
         "access_token": token,
         "refresh_token": refresh,
@@ -155,12 +201,12 @@ def refresh_session(refresh_token: str) -> dict:
         return {"ok": False}
     user = data.get("user") or {}
     meta = user.get("user_metadata") or {}
-    email = str(user.get("email", "") or "")
-    nick = str(meta.get("nickname", "") or (email.split("@")[0] if email else "SMITH"))[:20]
+    raw_email = str(user.get("email", "") or "")
+    nick = str(meta.get("nickname", "") or (raw_email.split("@")[0] if raw_email else "SMITH"))[:20]
     return {
         "ok": True,
         "user_id": str(user.get("id", "") or ""),
-        "email": email,
+        "email": "" if is_synthetic_email(raw_email) else raw_email,
         "nickname": nick,
         "access_token": str(data.get("access_token", "") or ""),
         "refresh_token": str(data.get("refresh_token", refresh_token) or refresh_token),
@@ -168,13 +214,13 @@ def refresh_session(refresh_token: str) -> dict:
 
 
 def forgot_password(email: str) -> dict:
-    """Send a Supabase password-recovery email."""
+    """Send a Supabase password-recovery email (for accounts linked to an email address)."""
     url, key = _creds()
     if not url or not key:
         return {"ok": False, "error": "Cloud accounts require Supabase Secrets."}
     email = (email or "").strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
-        return {"ok": False, "error": "Please enter a valid email address."}
+        return {"ok": False, "error": "Enter a valid email address. (Nickname-only accounts don't store an email—create a new nickname if forgotten.)"}
     ok, data, _ = _http_json(
         "POST",
         f"{url}/auth/v1/recover",
