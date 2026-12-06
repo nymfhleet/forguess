@@ -6565,6 +6565,353 @@ body.mobile-mode #stage-inner.has-pinned-words #m-bottom-dock {
   max-height:260px !important;
   overflow-y:auto !important;
 }
+
+/* ============================================================================
+   v15.35: ZOOMED-OUT MULTIPLAYER ARENA + UNOBSTRUCTED ENEMY ANSWER BUBBLES +
+           ZERO-CLIP MOBILE BOTTOM DOCK + SOLO PINNED LOG HEADER POLISH
+   ============================================================================ */
+
+/* ---- 1. ZOOMED-OUT MULTIPLAYER ARENA (DESKTOP + MOBILE) ---- */
+#trials-arena .mt-arena-stage {
+  overflow:visible !important;
+  padding:22px 0 12px !important;
+  min-height:270px !important;
+}
+#trials-arena #mt-arena-ring {
+  width:min(860px, 95vw) !important;
+  height:min(410px, 100%) !important;
+  overflow:visible !important;
+}
+/* Zoomed-out Master Blacksmith & Basalt Dais (Desktop) */
+#trials-arena .mt-ring-center {
+  width:130px !important; height:120px !important;
+}
+#trials-arena .mt-ring-center .mt-master-rock-svg {
+  width:126px !important; height:72px !important; bottom:6px !important;
+}
+#trials-arena .mt-ring-center .mt-master-sprite {
+  width:78px !important; height:78px !important; margin-bottom:22px !important;
+}
+/* Zoomed-out Apprentice Stations (Desktop) */
+#trials-arena .mt-seat {width:116px !important;}
+#trials-arena .mt-seat-visual {width:84px !important; height:68px !important;}
+#trials-arena .mt-pedestal-svg {width:80px !important; height:52px !important;}
+#trials-arena .mt-app-svg {width:52px !important; height:52px !important; margin-bottom:16px !important;}
+#trials-arena .mt-seat-label {font-size:6.8px !important; padding:2px 6px !important; max-width:114px !important;}
+#trials-arena .mt-seat-temper {width:98px !important; padding:2px 4px !important;}
+
+/* High-Visibility Unobstructed Enemy Typing & Answer Bubbles */
+#trials-arena .mt-typing-bubble {
+  bottom:70px !important;
+  z-index:30 !important;
+  padding:5px 10px !important;
+  font-size:8.2px !important;
+  max-width:210px !important;
+  box-shadow:0 4px 16px rgba(0, 0, 0, 0.85), 0 0 14px rgba(255, 183, 51, 0.35) !important;
+}
+#trials-arena .mt-typing-bubble::after {
+  content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+  width:0; height:0;
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:6px solid #FFB733;
+}
+#trials-arena .mt-typing-bubble.passed::after {border-top-color:#22C55E;}
+#trials-arena .mt-typing-bubble.exact::after  {border-top-color:#FFD700;}
+#trials-arena .mt-typing-bubble.cold::after   {border-top-color:#38BDF8;}
+#trials-arena .mt-typing-bubble.punish::after {border-top-color:#EF4444;}
+
+/* ---- 2. MOBILE ZOOMED-OUT ARENA + ZERO-CLIP BOTTOM DOCK (<= 720px) ---- */
+@media (max-width: 720px) {
+  #trials-arena #mt-prompt-card {
+    padding:7px 10px 7px !important;
+    gap:4px !important;
+  }
+  #trials-arena .mt-pc-cat {font-size:12.5px !important; line-height:1.25 !important;}
+  #trials-arena .mt-pc-clue {font-size:7.6px !important; line-height:1.4 !important;}
+  #trials-arena #mt-univ-meter {
+    margin-top:4px !important;
+    height:24px !important;
+  }
+
+  /* Generous top & bottom breathing room so top enemy bubbles & bottom seat never collide! */
+  #trials-arena .mt-arena-stage {
+    padding:26px 0 14px !important;
+    min-height:244px !important;
+    overflow:visible !important;
+  }
+  #trials-arena #mt-arena-ring {
+    width:96vw !important;
+    height:clamp(226px, 41dvh, 304px) !important;
+    overflow:visible !important;
+  }
+  #trials-arena .mt-ring-center {
+    width:88px !important; height:82px !important;
+  }
+  #trials-arena .mt-ring-center .mt-master-rock-svg {
+    width:86px !important; height:48px !important; bottom:4px !important;
+  }
+  #trials-arena .mt-ring-center .mt-master-sprite {
+    width:54px !important; height:54px !important; margin-bottom:14px !important;
+  }
+  #trials-arena .mt-seat {width:84px !important;}
+  #trials-arena .mt-seat-visual {width:60px !important; height:48px !important;}
+  #trials-arena .mt-pedestal-svg {width:58px !important; height:38px !important;}
+  #trials-arena .mt-app-svg {width:38px !important; height:38px !important; margin-bottom:11px !important;}
+  #trials-arena .mt-seat-label {
+    font-size:5.8px !important; padding:2px 5px !important;
+    max-width:84px !important; margin-top:1px !important;
+  }
+  #trials-arena .mt-seat-sub {font-size:5.8px !important; margin-top:1px !important;}
+  #trials-arena .mt-seat-gold {font-size:9px !important;}
+  #trials-arena .mt-seat-temper {width:74px !important; padding:2px 3px !important; margin-top:2px !important;}
+  #trials-arena .mt-st-bar {height:3.5px !important;}
+  #trials-arena .mt-st-txt {font-size:4.6px !important;}
+
+  /* Crisp Mobile Answer Bubble Perched Right Above Enemy Head (Never Clipped!) */
+  #trials-arena .mt-typing-bubble {
+    bottom:50px !important;
+    padding:4px 8px !important;
+    font-size:7.2px !important;
+    min-width:60px !important;
+    max-width:172px !important;
+    z-index:32 !important;
+  }
+
+  /* Fix Left/Right Edge Clipping on Mobile Multiplayer Dock (HINT - INPUT - STRIKE) */
+  #trials-arena #mt-arena-dock {
+    width:100% !important;
+    max-width:100vw !important;
+    padding:0 10px !important;
+    box-sizing:border-box !important;
+    margin:0 auto max(48px, calc(env(safe-area-inset-bottom) + 38px)) !important;
+    gap:4px !important;
+  }
+  #trials-arena .mt-input-shell {
+    width:100% !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+    gap:6px !important;
+    padding:0 2px !important;
+  }
+  #trials-arena .mt-inp-col {
+    flex:1 1 0 !important;
+    min-width:0 !important;
+    width:0 !important;
+  }
+  #trials-arena #mt-guess-inp {
+    width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    height:40px !important;
+    font-size:13px !important;
+    padding:0 9px !important;
+  }
+  #trials-arena .mt-dock-btn {
+    box-sizing:border-box !important;
+    width:52px !important; min-width:52px !important; max-width:52px !important;
+    height:38px !important;
+    padding:0 3px !important;
+    font-size:6.8px !important;
+    overflow:hidden !important;
+    white-space:nowrap !important;
+  }
+  #trials-arena .mt-dock-btn.bellows {
+    width:44px !important; min-width:44px !important; max-width:44px !important;
+    height:38px !important;
+    padding:2px 2px !important;
+    font-size:6.3px !important;
+  }
+  #trials-view.is-play.has-pinned-log .mt-arena-stage {
+    min-height:244px !important;
+  }
+}
+
+/* ---- 3. SOLO PINNED MOBILE FORGE LOG HEADER ALIGNMENT + 641-720px PARITY ---- */
+#stage-inner > #words.mobile-docked-bottom {
+  position:static !important;
+  left:auto !important; top:auto !important; right:auto !important; bottom:auto !important;
+  order:99 !important;
+  width:100% !important; max-width:460px !important;
+  height:auto !important; max-height:none !important; min-height:0 !important;
+  margin:8px auto max(56px, calc(env(safe-area-inset-bottom) + 46px)) !important;
+  padding:9px 10px 10px !important;
+  flex-shrink:0 !important;
+  z-index:20 !important;
+  box-shadow:0 -3px 0 0 #683c35, 0 3px 0 0 #683c35, -3px 0 0 0 #683c35, 3px 0 0 0 #683c35, 0 10px 24px rgba(0,0,0,.65) !important;
+}
+#stage-inner > #words.mobile-docked-bottom .whead {cursor:default !important;}
+#stage-inner > #words.mobile-docked-bottom #wtitle {
+  position:static !important; margin-bottom:0 !important;
+  text-align:left !important; flex:1 !important;
+  font-size:8.5px !important; color:#FFD166 !important;
+}
+#stage-inner > #words.mobile-docked-bottom .wgrip,
+#stage-inner > #words.mobile-docked-bottom .w-resize-handle {display:none !important;}
+#stage-inner > #words.mobile-docked-bottom #wlist {max-height:260px !important; overflow-y:auto !important;}
+
+/* ============================================================================
+   v15.36: CLEAN SPECTATOR HIDE (NO DEAD TYPING BOX!)
+   ============================================================================ */
+#trials-arena #mt-turn-controls.hide,
+#trials-arena .mt-input-shell.hide,
+#trials-arena #mt-turn-hint.hide {
+  display:none !important;
+}
+
+/* ============================================================================
+   v15.37: COMPACT MOBILE WORD CATEGORY WINDOW & TOP BAR (GIVES ARENA SPACE!)
+   ============================================================================ */
+@media (max-width: 720px) {
+  /* 1. Compact Single-Row Top Bar in MoltenTrials Play (No 2-row wrapping!) */
+  #trials-view.is-play .mt-topbar {
+    padding:6px 10px 2px !important;
+    gap:6px !important;
+    align-items:center !important;
+  }
+  #trials-view.is-play .mt-tb-left {gap:6px !important;}
+  #trials-view.is-play .mt-tb-center {padding-top:0 !important;}
+  #trials-view.is-play .mt-brand {font-size:8px !important; letter-spacing:1.4px !important;}
+  #trials-view.is-play .mt-tb-right {
+    gap:5px !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+  }
+  #trials-view.is-play #mt-leave-btn {
+    width:auto !important; height:26px !important;
+    padding:0 7px !important; gap:4px !important;
+    font-size:6.8px !important;
+  }
+  #trials-view.is-play #mt-leave-btn svg {width:13px !important; height:13px !important;}
+  #trials-view.is-play #mt-wlog-tog {
+    height:26px !important; padding:0 7px !important;
+    font-size:6.4px !important; white-space:nowrap !important;
+  }
+  #trials-view.is-play #mt-ready-chip {
+    padding:4px 6px !important; height:26px !important;
+    display:inline-flex !important; align-items:center !important;
+    font-size:6.8px !important; letter-spacing:.5px !important;
+    white-space:nowrap !important;
+  }
+
+  /* 2. Ultra-Compact Word Category Window (#mt-prompt-stage / #mt-prompt-card) */
+  #mt-prompt-stage {
+    width:96vw !important;
+    margin:1px auto 0 !important;
+  }
+  #trials-arena #mt-prompt-card {
+    padding:5px 8px 5px !important;
+    gap:3px !important;
+    border-width:1.5px !important;
+    box-shadow:0 6px 18px rgba(0, 0, 0, 0.55) !important;
+  }
+  #mt-prompt-ghost {
+    padding:5px 8px 5px !important;
+    gap:3px !important;
+  }
+  #trials-arena .mt-pc-top {
+    font-size:5.6px !important;
+    letter-spacing:.5px !important;
+    gap:4px !important;
+    justify-content:space-between !important;
+    align-items:center !important;
+    flex-wrap:nowrap !important;
+  }
+  #trials-arena #mt-pc-round {
+    display:inline-flex; align-items:center; gap:4px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    min-width:0;
+  }
+  /* Keep top bar 1 single row: hide redundant LAST WORD pill inside card on mobile (shown in toast & WORDS log!) */
+  #trials-arena .mt-prev-word-pill {display:none !important;}
+  #trials-arena .mt-new-cat-pill {
+    margin-left:3px !important;
+    padding:1px 4px !important;
+    font-size:5px !important;
+    letter-spacing:.4px !important;
+    border-width:1px !important;
+  }
+  #trials-arena .mt-pc-pills {
+    gap:4px !important;
+    flex-wrap:nowrap !important;
+    flex-shrink:0 !important;
+  }
+  #trials-arena .mt-pass-pill,
+  #trials-arena .mt-wave-pill {
+    padding:2px 5px !important;
+    font-size:5.6px !important;
+    border-width:1px !important;
+    white-space:nowrap !important;
+  }
+  #trials-arena .mt-pc-cat {
+    font-size:9.5px !important;
+    line-height:1.28 !important;
+    letter-spacing:.25px !important;
+  }
+  #trials-arena .mt-pc-clue {
+    font-size:6.4px !important;
+    line-height:1.35 !important;
+  }
+  #trials-arena .mt-pc-hints {
+    margin-top:2px !important;
+    gap:2px !important;
+  }
+  #trials-arena .mt-pc-hline,
+  #trials-arena .mt-pc-hline.free-hint {
+    font-size:6.2px !important;
+    line-height:1.32 !important;
+    padding:1px 2px !important;
+    gap:5px !important;
+  }
+  #trials-arena .mt-pc-htag,
+  #trials-arena .mt-pc-hline.free-hint .mt-pc-htag {
+    font-size:5.2px !important;
+    padding:1px 4px !important;
+  }
+
+  /* 3. Slim Universal Heat Meter & Compact Non-Blocking Reveal Banner */
+  #trials-arena #mt-univ-meter {
+    width:96vw !important;
+    height:20px !important;
+    margin:4px auto 0 !important;
+    border-width:1.5px !important;
+  }
+  #mt-univ-hud {
+    padding:0 8px !important;
+    font-size:6.2px !important;
+  }
+  #mt-univ-heat {font-size:7px !important;}
+  #mt-univ-pass-pin {top:-2px !important; bottom:-2px !important; width:2px !important;}
+
+  #mt-reveal-banner {
+    width:auto !important;
+    max-width:92vw !important;
+    padding:4px 10px !important;
+    font-size:6.5px !important;
+    line-height:1.3 !important;
+    letter-spacing:.5px !important;
+    border-width:1.5px !important;
+  }
+
+  /* 4. Expanded Arena Breathing Room Now That Top Category Card Is Half Its Old Height! */
+  #trials-arena .mt-arena-stage {
+    padding:22px 0 8px !important;
+    min-height:260px !important;
+  }
+  #trials-arena #mt-arena-ring {
+    height:clamp(250px, 48dvh, 360px) !important;
+  }
+}
+
+/* Also slightly tighten Solo Mode Category Card (#card) on Mobile for consistent compact feel */
+body.mobile-mode #card {
+  min-height:60px !important;
+  padding:6px 9px 5px !important;
+}
+body.mobile-mode #cardlabel {font-size:7px !important;}
+body.mobile-mode #cluetext {font-size:11.5px !important; line-height:1.3 !important; margin-bottom:2px !important;}
+body.mobile-mode #cardhint {font-size:7px !important; line-height:1.3 !important; margin-bottom:2px !important;}
+body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !important; gap:3px !important;}
 </style>
 </head>
 <body class="loading">
@@ -7912,7 +8259,7 @@ body.mobile-mode #stage-inner.has-pinned-words #m-bottom-dock {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.34</span>
+    <span>v15.37</span>
   </div>
 </div></div>
 
@@ -10033,7 +10380,7 @@ function syncWordsDrawerUI() {
   if (!wEl || !tBtn) return;
   const inGamePhase = !!(S && ['reveal', 'play', 'result', 'powerup'].includes(S.phase));
   const visible = inGamePhase && !!(wordsPinned || wordsOpen);
-  const dockMobileBottom = !!(isMobile && inGamePhase && wordsPinned);
+  const dockMobileBottom = !!((isMobile || (window.innerWidth || 1280) <= 720) && inGamePhase && wordsPinned);
 
   if (dockMobileBottom && stageIn) {
     if (wEl.parentElement !== stageIn) stageIn.appendChild(wEl);
@@ -12530,7 +12877,7 @@ $('wpinbtn').onclick = () => {
   wordsPinned = !wordsPinned;
   if (wordsPinned) wordsOpen = true;
   syncWordsDrawerUI();
-  if (wordsPinned && isMobile) {
+  if (wordsPinned && (isMobile || (window.innerWidth || 1280) <= 720)) {
     if (typeof TutEngine !== 'undefined' && TutEngine.triggerMobilePinTip) {
       TutEngine.triggerMobilePinTip('#words');
     }
@@ -13867,7 +14214,8 @@ function mtAlignBackdropToMaster() {
   const maxShift = Math.round(vh * 0.14);
   const dy = clamp(Math.round(targetY - vh * 0.5), -maxShift, maxShift);
   const dx = clamp(Math.round((rect.left + rect.width * 0.5) - vw * 0.5), -Math.round(vw * 0.08), Math.round(vw * 0.08));
-  svg.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  const arenaScale = (S && S.phase === 'trials_play' && mtIsNarrowMobile()) ? 0.84 : (S && S.phase === 'trials_play' ? 0.92 : 1);
+  svg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${arenaScale})`;
 }
 
 function mtClampWordLogPos(x, y) {
@@ -14644,12 +14992,14 @@ function mtResetMatchTracking(newMatchId) {
 }
 
 function mtSeatCoords(seatIdx, maxSeats) {
-  const rx = maxSeats >= 7 ? 40 : 36;
-  const ry = maxSeats >= 7 ? 38 : 35;
+  const narrow = (typeof mtIsNarrowMobile === 'function') && mtIsNarrowMobile();
+  const rx = narrow ? (maxSeats >= 6 ? 37 : 34) : (maxSeats >= 7 ? 39 : 35);
+  const ry = narrow ? (maxSeats >= 6 ? 34 : 31) : (maxSeats >= 7 ? 36 : 33);
+  const cy = narrow ? 51 : 50;
   const angle = (Math.PI / 2) + (seatIdx * 2 * Math.PI / maxSeats);
   return {
     left: 50 + rx * Math.cos(angle),
-    top: 50 + ry * Math.sin(angle),
+    top: cy + ry * Math.sin(angle),
   };
 }
 
@@ -15094,15 +15444,18 @@ function mtRenderArena() {
   const wStrikes = Number(gs.word_strikes || 0);
   const sLimit = Number(gs.strikes_to_rotate || (alivePlayers.length <= 2 ? 2 : 3));
   const wTurns = Number(gs.word_passes || 0) + wStrikes;
-  const maxTurns = Number(gs.max_word_turns || (alivePlayers.length >= 4 ? 6 : 7));
+  const rawMaxT = gs.max_word_turns;
+  const maxTurns = (alivePlayers.length <= 3)
+    ? 0
+    : (rawMaxT !== undefined && rawMaxT !== null ? Number(rawMaxT) : (alivePlayers.length === 4 ? 8 : 7));
   const prevRev = (gs.prev_round_reveal && typeof gs.prev_round_reveal === 'object' && gs.prev_round_reveal.word) ? gs.prev_round_reveal : null;
   const showNewCat = Date.now() < mtNewCatBadgeUntil;
   const prevPillHtml = (showNewCat && prevRev)
     ? `<span class="mt-prev-word-pill">LAST WORD: &ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</span>`
     : '';
-  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">&#9733; NEW CATEGORY</span>' : ''}${prevPillHtml}`;
+  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">${mtIsNarrowMobile() ? '&#9733; NEW' : '&#9733; NEW CATEGORY'}</span>' : ''}${prevPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
-  $('mt-pc-wave').textContent = `TURN ${wTurns}/${maxTurns} · HIT ${wStrikes}/${sLimit}`;
+  $('mt-pc-wave').textContent = maxTurns > 0 ? `TURN ${wTurns}/${maxTurns} · HIT ${wStrikes}/${sLimit}` : `STRIKES ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
   $('mt-pc-clue').textContent = gs.clue ? `${gs.clue}` : '';
   const hints = Array.isArray(gs.hints) ? gs.hints : [];
@@ -15207,7 +15560,9 @@ function mtRenderArena() {
     const lt = mtLiveTyping[pl.player_id];
     const hasLive = isOnTrial && !!(lt && lt.text && (now - lt.ts) < 6000);
     const lg = (pl.last_guess && typeof pl.last_guess === 'object') ? pl.last_guess : null;
-    const hasRecentGuess = !!(lg && lg.word && lg.ts && (now - Number(lg.ts)) < 5000);
+    const nowSrv = now + offset;
+    const gAge = (lg && lg.ts) ? (nowSrv - Number(lg.ts)) : 999999;
+    const hasRecentGuess = !!(lg && lg.word && lg.ts && gAge >= -5000 && gAge < 7500);
     const hInfo = mtHammerState[pl.player_id];
     const manualSwing = !!(hInfo && now < hInfo.until);
 
@@ -15221,7 +15576,7 @@ function mtRenderArena() {
     } else if (hasRecentGuess && !lg.punished) {
       const bCls = lg.exact ? 'exact' : (lg.passed ? 'passed' : 'cold');
       const gTs = Number(lg.ts || 0);
-      if ((now - gTs) < 1200 && mtPlayedGuessAnimTs[pl.player_id] !== gTs) {
+      if (gAge < 1600 && mtPlayedGuessAnimTs[pl.player_id] !== gTs) {
         mtPlayedGuessAnimTs[pl.player_id] = gTs;
         spritePose = 'hammer';
         playGuessPop = true;
@@ -15238,7 +15593,7 @@ function mtRenderArena() {
     const canTapSwing = isMe && !isQuenched && !isFinished;
 
     ringHtml += `
-      <div class="mt-seat${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${canTapSwing ? 'title="Tap to swing your hammer!"' : ''}>
+      <div class="mt-seat${pos.top < 38 ? ' top-seat' : ''}${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${canTapSwing ? 'title="Tap to swing your hammer!"' : ''}>
         <div class="mt-seat-visual">
           ${bubbleHtml}
           ${isOnTrial ? '<div class="mt-ped-aura"></div>' : ''}
@@ -15281,7 +15636,7 @@ function mtRenderArena() {
   const showInputDock = !isFinished && amAlive;
   show('mt-turn-controls', showInputDock);
   show('mt-watch-banner', !isFinished && !amAlive);
-  show('mt-turn-hint', !isFinished);
+  show('mt-turn-hint', !isFinished && amAlive);
 
   if (showInputDock) {
     $('mt-inp-col').classList.toggle('mine', isMyTurn);
@@ -15350,9 +15705,12 @@ function mtRenderArena() {
         ? `<span style="color:#D8B4FE">&#9829; ${winHGoal} EXTRA ${winHLbl} VICTORY &#9829;</span>`
         : '&#9733; GRAND FORGE CHAMPION &#9733;';
     }
+    const noHumansLeft = gs.win_reason === 'no_humans_left';
     $('mt-pod-sub').textContent = isHeartWin
       ? `FORGED ${winHGoal} PURPLE ${winHLbl} · ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`
-      : `SURVIVED ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`;
+      : (noHumansLeft
+          ? `TRIAL ENDED · LEADING SURVIVOR · ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`
+          : `SURVIVED ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`);
     const ranked = [...players].sort((a, b) => {
       const aWin = champ && a.player_id === champ.player_id ? 1 : 0;
       const bWin = champ && b.player_id === champ.player_id ? 1 : 0;
