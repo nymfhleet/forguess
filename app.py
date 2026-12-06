@@ -2874,12 +2874,21 @@ def _trials_push_feed(gs: dict, kind: str, text: str, ts_ms: int) -> None:
     gs["feed"] = feed[-14:]
 
 
-def _trials_start_match(code: str, actor_id: str) -> tuple:
-    snap, err = trials_store.get_room_state(code)
+def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = None) -> tuple:
+    if (
+        cached_snap
+        and isinstance(cached_snap, dict)
+        and isinstance(cached_snap.get("room"), dict)
+        and cached_snap["room"].get("code") == code
+        and len(cached_snap.get("players") or []) >= 2
+    ):
+        snap, err = cached_snap, ""
+    else:
+        snap, err = trials_store.get_room_state(code)
     if err or not snap:
         return None, err or "Room not found."
     room = snap["room"]
-    players = snap["players"]
+    players = list(snap.get("players") or [])
     if room.get("status") == "playing":
         return snap, ""
     is_host = room.get("host_id") == actor_id
@@ -2890,11 +2899,27 @@ def _trials_start_match(code: str, actor_id: str) -> tuple:
 
     settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
     start_hearts = int(settings.get("start_hearts", 3))
-    ok_rst, rst_err, fresh_players = trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=True)
-    if not ok_rst:
-        return None, rst_err
 
-    base_players = fresh_players if fresh_players else players
+    # Skip the extra player-reset HTTP PATCH when all seated players are already clean!
+    already_clean = all(
+        bool(pl.get("alive", True))
+        and int(pl.get("lives_left", start_hearts) or 0) == start_hearts
+        and int(pl.get("lives_max", start_hearts) or 0) == start_hearts
+        and int(pl.get("golden_lives", 0) or 0) == 0
+        and float(pl.get("temper", 0.0) or 0.0) == 0.0
+        and int(pl.get("passes", 0) or 0) == 0
+        and int(pl.get("exacts", 0) or 0) == 0
+        and int(pl.get("explosions", 0) or 0) == 0
+        and not (pl.get("last_guess") or {})
+        for pl in players
+    )
+    if already_clean:
+        base_players = players
+    else:
+        ok_rst, rst_err, fresh_players = trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=True)
+        if not ok_rst:
+            return None, rst_err
+        base_players = fresh_players if fresh_players else players
     for pl in base_players:
         pl["alive"] = True
         pl["lives_left"] = start_hearts
@@ -2964,6 +2989,7 @@ def _trials_start_match(code: str, actor_id: str) -> tuple:
             "ts": now_ms,
         },
         "feed": [],
+        "prev_round_reveal": None,
         "winner_id": "",
         "winner_name": "",
     }
@@ -3140,6 +3166,14 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         # Category/word switches ONLY when the word is answered (Exact Forge)!
         if is_exact:
             prev_target = target
+            gs["prev_round_reveal"] = {
+                "word": target,
+                "category": str(gs.get("category", "") or ""),
+                "clue": str(gs.get("clue", "") or ""),
+                "reason": "exact",
+                "by": actor["name"],
+                "round_idx": int(gs.get("round_idx", 1)),
+            }
             seen = list(gs.get("seen_targets") or [])
             rcats = list(gs.get("recent_cats") or [])
             new_ridx = int(gs.get("round_idx", 1)) + 1
@@ -3386,6 +3420,14 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         champ = alive_after[0] if alive_after else victim
         new_status = "finished"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["prev_round_reveal"] = {
+            "word": target,
+            "category": str(gs.get("category", "") or ""),
+            "clue": str(gs.get("clue", "") or ""),
+            "reason": "win",
+            "by": victim["name"],
+            "round_idx": int(gs.get("round_idx", 1)),
+        }
         gs["winner_id"] = champ["player_id"]
         gs["winner_name"] = champ["name"]
         ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}, word was “{target.upper()}”) · {champ['name']} WINS!"
@@ -3423,6 +3465,14 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         quench_tag = " · QUENCHED!" if not still_alive else ""
 
         if should_rotate:
+            gs["prev_round_reveal"] = {
+                "word": target,
+                "category": str(gs.get("category", "") or ""),
+                "clue": str(gs.get("clue", "") or ""),
+                "reason": "strikes",
+                "by": victim["name"],
+                "round_idx": int(gs.get("round_idx", 1)),
+            }
             seen = list(gs.get("seen_targets") or [])
             rcats = list(gs.get("recent_cats") or [])
             new_ridx = int(gs.get("round_idx", 1)) + 1
@@ -4107,10 +4157,7 @@ def handle_event(ev: dict) -> None:
                 return
             _apply_trials_snapshot(None)
         ss.phase = "trials_hub"
-        rooms, err = trials_store.list_public_rooms()
-        ss.trials_public_rooms = rooms
-        if err:
-            set_trials_feedback("error", err)
+        ss.trials_feedback = None
     elif a == "close_trials":
         pid = get_trials_player_id()
         if ss.trials_code:
@@ -4169,8 +4216,6 @@ def handle_event(ev: dict) -> None:
             trials_store.leave_room(ss.trials_code, pid)
         _apply_trials_snapshot(None)
         ss.phase = "trials_hub"
-        rooms, _ = trials_store.list_public_rooms()
-        ss.trials_public_rooms = rooms
         ss.trials_feedback = None
         trigger_sfx("ready")
     elif a == "trials_sync":
@@ -4241,7 +4286,8 @@ def handle_event(ev: dict) -> None:
                 trigger_sfx("ready")
     elif a == "trials_start":
         if ss.trials_code:
-            snap, err = _trials_start_match(ss.trials_code, get_trials_player_id())
+            cached = {"room": ss.trials_room, "players": ss.trials_players} if ss.trials_room else None
+            snap, err = _trials_start_match(ss.trials_code, get_trials_player_id(), cached_snap=cached)
             if err:
                 set_trials_feedback("error", err)
                 trigger_sfx("invalid")
@@ -4407,6 +4453,47 @@ def difficulties_summary() -> list:
 
 def build_state() -> dict:
     p = ss.phase
+    # ULTRA-FAST SLIM PAYLOAD FOR MOLTENTRIALS (skips 4x load_scores, packs, archive & large player_blob!)
+    if p in ("trials_hub", "trials_lobby", "trials_play"):
+        slim_state = {
+            "phase": p,
+            "now_ms": int(time.time() * 1000),
+            "name": ss.player.get("name", ""),
+            "low_power": is_low_power(),
+            "blur_bg": is_blur_bg(),
+            "colorblind": is_colorblind(),
+            "admin_unlocked": is_admin_unlocked(),
+            "admin_mode": is_admin_active(),
+            "auth_ready": bool(ss.auth.get("ready")),
+            "auth_mode": str(ss.auth.get("mode", "")),
+            "auth_rev": ss.auth_rev,
+            "profile_synced": bool(ss.profile_synced),
+            "player_rev": ss.player_rev,
+            "tiers": [{"emoji": t[2], "name": t[3], "tagline": t[4]} for t in TIERS],
+            "sfx": ss.sfx_event,
+            "fx": ss.fx_event,
+            "trials_rt": trials_store.get_realtime_config(),
+            "trials": {
+                "cloud_ready": trials_store.is_cloud_ready(),
+                "player_id": get_trials_player_id(),
+                "sprite": ss.trials_sprite,
+                "sprites": trials_store.unlocked_sprites_for_player(ss.player, is_admin=is_admin_active()),
+                "presets": trials_store.TRIAL_PRESETS,
+                "packs": [
+                    {"id": "all", "name": "ALL REALMS", "desc": "Every Forge category combined", "color": "#FF9452"},
+                ] + [
+                    {"id": pk["id"], "name": pk["name"], "desc": pk.get("desc", ""), "color": pk.get("color", "#FFB733")}
+                    for pk in THEMED_PACKS
+                ],
+                "code": ss.trials_code,
+                "room": _sanitize_trials_room_for_client(ss.trials_room),
+                "players": ss.trials_players,
+                "public_rooms": ss.trials_public_rooms,
+                "feedback": ss.trials_feedback,
+            },
+        }
+        return json.loads(json.dumps(slim_state, default=lambda x: x.item() if hasattr(x, "item") else float(x)))
+
     note = ""
     if engine["status"] == "fallback":
         note = "FALLBACK MODE: word vectors not found. Run python setup_data.py."

@@ -21,7 +21,27 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+try:
+    import requests as _requests
+except Exception:
+    _requests = None
+
 import leaderboard_store
+
+_HTTP_SESSION = None
+
+
+def _get_session():
+    global _HTTP_SESSION
+    if _requests is None:
+        return None
+    if _HTTP_SESSION is None:
+        sess = _requests.Session()
+        adapter = _requests.adapters.HTTPAdapter(pool_connections=8, pool_maxsize=16)
+        sess.mount("https://", adapter)
+        sess.mount("http://", adapter)
+        _HTTP_SESSION = sess
+    return _HTTP_SESSION
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 STALE_ROOM_HOURS = 2
@@ -143,8 +163,37 @@ def _headers(key: str, prefer: str = "") -> dict:
 
 
 def _http(method: str, endpoint: str, key: str, payload=None, prefer: str = "", timeout: float = 6.5) -> tuple:
+    hdrs = _headers(key, prefer=prefer)
+    sess = _get_session()
+    if sess is not None:
+        try:
+            resp = sess.request(
+                method=method,
+                url=endpoint,
+                headers=hdrs,
+                data=(json.dumps(payload).encode("utf-8") if payload is not None else None),
+                timeout=timeout,
+            )
+            raw = (resp.text or "").strip()
+            if 200 <= resp.status_code < 300:
+                return True, (json.loads(raw) if raw else []), resp.status_code
+            try:
+                body = json.loads(raw) if raw else {}
+            except Exception:
+                body = {}
+            msg = (
+                (body.get("message") if isinstance(body, dict) else None)
+                or (body.get("hint") if isinstance(body, dict) else None)
+                or (body.get("details") if isinstance(body, dict) else None)
+                or (body.get("error") if isinstance(body, dict) else None)
+                or f"HTTP {resp.status_code}"
+            )
+            return False, {"error": str(msg), "status": resp.status_code}, resp.status_code
+        except Exception as e:
+            return False, {"error": str(e), "status": 0}, 0
+
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(endpoint, data=data, headers=_headers(key, prefer=prefer), method=method)
+    req = urllib.request.Request(endpoint, data=data, headers=hdrs, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8").strip()

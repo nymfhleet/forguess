@@ -4807,6 +4807,129 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   #trials-arena .mt-dock-btn {height:52px !important; min-width:84px !important; font-size:11px !important; padding:0 10px !important;}
   #trials-arena .mt-dock-btn.bellows {min-width:68px !important; font-size:8.5px !important;}
 }
+
+/* ============================================================================
+   v15.22: EXIT BUTTON HIDE FIX + DEAD-CENTER ARENA BACKDROP + FULL-VIEWPORT
+           CENTERED PODIUM + DRAGGABLE/PINNABLE WORD LOG + PREV WORD REVEAL
+   ============================================================================ */
+
+/* 1. Fix Exit Button appearing in Hub (never override .hide!) */
+#mt-leave-btn {display:inline-flex;}
+#mt-leave-btn.hide,
+#trials-view.is-hub #mt-leave-btn {display:none !important;}
+
+/* 2. Oversized Vertical Bleed on Arena Backdrop so Master Aligns Dead-Center */
+#mt-backdrop {overflow:hidden;}
+#mt-backdrop-svg {
+  position:absolute !important;
+  left:0 !important; top:-16% !important;
+  width:100% !important; height:132% !important;
+  transform:translate3d(0, 0, 0);
+  will-change:transform;
+}
+
+/* 3. Dedicated One-Shot FX Layer Above Ring (Prevents Double Strike Animations!) */
+#mt-fx-layer {
+  position:absolute; inset:0; pointer-events:none; z-index:18;
+  overflow:visible;
+}
+#mt-fx-layer .mt-fx-burst-wrap {
+  position:absolute; transform:translate(-50%, -50%);
+  width:96px; height:96px; pointer-events:none;
+}
+
+/* 4. Dead-Centered Full-Viewport Champion Podium */
+#mt-podium {
+  position:fixed !important; inset:0 !important; z-index:65 !important;
+  background:rgba(8, 3, 5, 0.86) !important;
+  backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; padding:18px;
+}
+#mt-podium.hide {display:none !important;}
+.mt-pod-reveal {
+  padding:6px 12px; font-size:8.5px; letter-spacing:1px;
+  background:rgba(255, 138, 52, 0.14);
+  border:1.5px solid rgba(255, 183, 51, 0.45);
+  color:#FFF1C2;
+}
+.mt-pod-reveal b {color:#FFD700;}
+.mt-pod-reveal.hide {display:none !important;}
+
+/* 5. Previous Round Reveal Pill inside Category Header */
+.mt-prev-word-pill {
+  display:inline-block; margin-left:8px; padding:2px 8px; font-size:7px; letter-spacing:.8px;
+  background:rgba(56, 189, 248, 0.14); border:1.5px solid rgba(94, 234, 212, 0.55);
+  color:#CCFBF1;
+}
+
+/* 6. Draggable & Pinnable Previous Words Drawer (Matches Standard Forge Log!) */
+#mt-wlog-tog {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 11px; font-family:inherit; font-size:8.5px; letter-spacing:.9px;
+  cursor:pointer;
+  background:rgba(16, 10, 14, 0.86); color:#F3DFCE;
+  border:1.5px solid rgba(255, 148, 96, 0.36);
+  transition:border-color .12s, background .12s, color .12s;
+}
+#mt-wlog-tog:hover {border-color:#FF9452; color:#FFF; background:rgba(36, 18, 20, 0.94);}
+#mt-wlog-tog.active {border-color:#FFB733; color:#FFF3CC; background:rgba(48, 22, 16, 0.94);}
+#mt-wlog-tog.hide {display:none !important;}
+
+#mt-word-log {
+  position:fixed !important;
+  right:auto !important; top:auto !important; transform:none !important;
+  z-index:38 !important;
+  width:254px !important; max-height:360px !important;
+  background:rgba(17, 10, 13, 0.95) !important;
+  border:2px solid rgba(255, 148, 96, 0.44) !important;
+  box-shadow:0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(0,0,0,0.6) !important;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+#mt-word-log.unpinned-drawer {
+  border-color:rgba(94, 234, 212, 0.55) !important;
+  box-shadow:0 14px 36px rgba(0, 0, 0, 0.80), 0 0 18px rgba(94, 234, 212, 0.16) !important;
+}
+#mt-word-log.hide {display:none !important;}
+
+#mt-wl-drag {
+  cursor:grab; touch-action:none; user-select:none;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:8px 9px;
+  background:rgba(34, 15, 18, 0.96);
+  border-bottom:1.5px solid rgba(255, 148, 96, 0.28);
+}
+#mt-wl-drag:active {cursor:grabbing;}
+.mt-wl-title-grp {display:flex; align-items:center; gap:6px; min-width:0;}
+.mt-wl-grip {color:#A89488; font-size:10px; letter-spacing:-2px; flex-shrink:0;}
+.mt-wl-title {font-size:7.6px; color:#FFD166; letter-spacing:.8px; white-space:nowrap;}
+.mt-wl-acts {display:flex; align-items:center; gap:4px; flex-shrink:0;}
+.mt-wl-btn {
+  border:1.5px solid #5e342c; background:#231113; color:#C8B6AE;
+  font-family:inherit; font-size:6.6px; padding:4px 6px; cursor:pointer; line-height:1;
+}
+.mt-wl-btn:hover {border-color:#FFB733; color:#FFF;}
+.mt-wl-btn.on {border-color:#FF9F1C; background:#3a1d0b; color:#FFD166;}
+
+#mt-wl-last {
+  padding:7px 9px;
+  background:rgba(46, 22, 16, 0.88);
+  border-bottom:1.5px solid rgba(255, 183, 51, 0.30);
+  display:flex; flex-direction:column; gap:3px;
+}
+#mt-wl-last.hide {display:none !important;}
+.mt-wll-k {font-size:5.8px; color:#FFB784; letter-spacing:.9px;}
+.mt-wll-v {font-size:9px; color:#FFF5D6; letter-spacing:.6px;}
+.mt-wll-s {font-size:5.8px; color:#C2B0A6;}
+
+@media (max-width: 820px) {
+  #mt-word-log {
+    position:fixed !important;
+    width:222px !important; max-height:260px !important;
+    margin:0 !important;
+  }
+  #mt-wl-list {flex-direction:column !important; flex-wrap:nowrap !important; padding:6px !important;}
+  .mt-wl-row {padding:5px 7px !important; font-size:7.2px !important;}
+}
 </style>
 </head>
 <body class="loading">
@@ -5075,10 +5198,10 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <path class="mt-lava-glow" d="M0,900 L260,900 L180,810 L90,750 L0,660 Z" fill="#C2410C" opacity="0.45"/>
       <path class="mt-lava-glow" d="M1600,900 L1340,900 L1420,810 L1510,750 L1600,660 Z" fill="#C2410C" opacity="0.45"/>
       <!-- Carved Concentric Basalt Arena Floor Rings -->
-      <ellipse cx="800" cy="445" rx="560" ry="310" fill="#231618" stroke="#12090A" stroke-width="10"/>
-      <ellipse cx="800" cy="445" rx="534" ry="292" fill="none" stroke="#392426" stroke-width="4" stroke-dasharray="28 14"/>
-      <ellipse cx="800" cy="445" rx="430" ry="230" fill="#281A1C" stroke="#160C0D" stroke-width="6"/>
-      <ellipse cx="800" cy="445" rx="300" ry="158" fill="#2C1D1F" stroke="#3D2627" stroke-width="4"/>
+      <ellipse cx="800" cy="450" rx="560" ry="310" fill="#231618" stroke="#12090A" stroke-width="10"/>
+      <ellipse cx="800" cy="450" rx="534" ry="292" fill="none" stroke="#392426" stroke-width="4" stroke-dasharray="28 14"/>
+      <ellipse cx="800" cy="450" rx="430" ry="230" fill="#281A1C" stroke="#160C0D" stroke-width="6"/>
+      <ellipse cx="800" cy="450" rx="300" ry="158" fill="#2C1D1F" stroke="#3D2627" stroke-width="4"/>
       <!-- Iron Chains Anchoring the Arena -->
       <line x1="80" y1="80" x2="360" y2="235" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
       <line x1="1520" y1="80" x2="1240" y2="235" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
@@ -5092,7 +5215,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
         <rect x="1362" y="432" width="28" height="20" fill="#3B2524"/><rect x="1366" y="416" width="20" height="16" fill="#FF7A1A"/><rect x="1372" y="408" width="8" height="10" fill="#FFE066"/>
       </g>
       <!-- Central Crucible Lava Glow -->
-      <ellipse class="mt-lava-glow" cx="800" cy="445" rx="115" ry="64" fill="url(#mtLavaPit)" stroke="#14090A" stroke-width="8"/>
+      <ellipse class="mt-lava-glow" cx="800" cy="450" rx="115" ry="64" fill="url(#mtLavaPit)" stroke="#14090A" stroke-width="8"/>
     </svg>
   </div>
 
@@ -5121,6 +5244,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       </div>
     </div>
     <div class="mt-tb-right">
+      <button class="hide" id="mt-wlog-tog" title="Toggle Previous Words Log"><span id="mt-wlog-lbl">WORDS (0)</span></button>
       <div class="mt-status-chip hide" id="mt-ready-chip"><span id="mt-ready-txt">0/6</span></div>
     </div>
   </div>
@@ -5264,11 +5388,22 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       </div>
     </div>
 
-    <div class="mt-arena-stage">
+    <div class="mt-arena-stage" id="mt-arena-stage">
       <div id="mt-arena-ring"></div>
-      <!-- UNIVERSAL PREVIOUS WORDS LOG (CLEARS ON NEW WORD!) -->
-      <div id="mt-word-log">
-        <div class="mt-wl-head"><span>PREVIOUS WORDS</span><span id="mt-wl-cnt">0</span></div>
+      <div id="mt-fx-layer"></div>
+      <!-- DRAGGABLE & PINNABLE PREVIOUS WORDS LOG (CLEARS ON NEW WORD!) -->
+      <div id="mt-word-log" class="hide">
+        <div id="mt-wl-drag" title="Drag to move Previous Words anywhere">
+          <div class="mt-wl-title-grp">
+            <span class="mt-wl-grip" aria-hidden="true">&#8942;&#8942;</span>
+            <span class="mt-wl-title">WORDS (<span id="mt-wl-cnt">0</span>)</span>
+          </div>
+          <div class="mt-wl-acts">
+            <button class="mt-wl-btn on" id="mt-wl-pin" title="Pin or unpin Previous Words">PINNED</button>
+            <button class="mt-wl-btn" id="mt-wl-close" title="Hide Previous Words">X</button>
+          </div>
+        </div>
+        <div id="mt-wl-last" class="hide"></div>
         <div id="mt-wl-list"></div>
       </div>
       <div id="mt-podium" class="hide">
@@ -5276,6 +5411,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
           <div class="mt-pod-kicker">&#9733; GRAND FORGE CHAMPION &#9733;</div>
           <div class="mt-pod-sprite mt-bob" id="mt-pod-sprite"></div>
           <div class="mt-pod-winner" id="mt-pod-winner">SMITH</div>
+          <div class="mt-pod-reveal hide" id="mt-pod-reveal"></div>
           <div style="font-size:7.5px;color:#C8B3A6" id="mt-pod-sub">LAST APPRENTICE STANDING</div>
           <div class="mt-pod-table" id="mt-pod-table"></div>
           <div class="mt-pod-acts">
@@ -5863,7 +5999,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.21</span>
+    <span>v15.22</span>
   </div>
 </div></div>
 
@@ -8074,8 +8210,10 @@ function render() {
     ForgeFX.setAmbient(false, 0, 0, 0, '#00E8FF');
     renderFinal();
   }
-  renderMenu();
-  SmithTalk.onStateUpdate();
+  if (!inTrials) {
+    renderMenu();
+    SmithTalk.onStateUpdate();
+  }
   if (typeof TutEngine !== 'undefined') TutEngine.onRender();
   if (lastPhase !== p) {
     hintConfirmOpen = false;
@@ -10151,7 +10289,18 @@ if ($('mtbtn')) {
   $('mtbtn').onclick = () => {
     SoundFX.unlock();
     if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+    // Instant optimistic transition into MoltenTrials Hub (<5ms!)
+    S = Object.assign({}, S, { phase: 'trials_hub' });
+    render();
     send('open_trials');
+    if (S.trials_rt && S.trials_rt.enabled) {
+      TrialsRT.fetchPublicRoomsDirect(S.trials_rt).then(fresh => {
+        if (Array.isArray(fresh) && S && S.phase === 'trials_hub' && S.trials) {
+          S.trials.public_rooms = fresh;
+          mtRenderHub();
+        }
+      });
+    }
   };
 }
 $('prof-pill').onclick = () => { SoundFX.unlock(); openAuthModal(); };
@@ -11117,6 +11266,89 @@ let mtSettingsTab = 'rules';
 let mtSettingsRoomCode = '';
 let mtPresetFlashUntil = 0;
 let mtPresetChangedKeys = new Set();
+let mtWordLogPinned = true;
+let mtWordLogOpen = true;
+let mtWordLogDragPos = null;
+let mtHubDirectFetched = false;
+let mtPlayedGuessAnimTs = {}; // player_id -> last guess ts already animated
+
+function mtAlignBackdropToMaster() {
+  const svg = $('mt-backdrop-svg');
+  const view = $('trials-view');
+  if (!svg || !view || view.classList.contains('hide')) return;
+  let anchor = null;
+  if (S && S.phase === 'trials_play') {
+    anchor = $('mt-arena-ring') ? $('mt-arena-ring').querySelector('.mt-ring-center') : null;
+  } else if (S && S.phase === 'trials_lobby') {
+    anchor = $('mt-ring') ? $('mt-ring').querySelector('.mt-ring-center') : null;
+  } else if (S && S.phase === 'trials_hub') {
+    anchor = $('mt-hub-master');
+  }
+  if (!anchor) {
+    svg.style.transform = 'translate3d(0, 0, 0)';
+    return;
+  }
+  const rect = anchor.getBoundingClientRect();
+  if (!rect || rect.height <= 0) return;
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 720;
+  // Target the base/feet of the Master Blacksmith on his rock dais
+  const targetY = rect.top + rect.height * 0.56;
+  const maxShift = Math.round(vh * 0.14);
+  const dy = clamp(Math.round(targetY - vh * 0.5), -maxShift, maxShift);
+  const dx = clamp(Math.round((rect.left + rect.width * 0.5) - vw * 0.5), -Math.round(vw * 0.08), Math.round(vw * 0.08));
+  svg.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+}
+
+function mtClampWordLogPos(x, y) {
+  const el = $('mt-word-log');
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 720;
+  const ww = (el && el.offsetWidth) || 254;
+  const wh = (el && el.offsetHeight) || 200;
+  return {
+    x: clamp(Math.round(x), 8, Math.max(8, vw - ww - 8)),
+    y: clamp(Math.round(y), 58, Math.max(58, vh - wh - 12)),
+  };
+}
+
+function mtApplyWordLogPos() {
+  const el = $('mt-word-log');
+  if (!el || el.classList.contains('hide')) return;
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 720;
+  const ww = el.offsetWidth || 254;
+  const wh = el.offsetHeight || 220;
+  let pos;
+  if (mtWordLogDragPos) {
+    pos = mtClampWordLogPos(mtWordLogDragPos.x, mtWordLogDragPos.y);
+    mtWordLogDragPos = pos;
+  } else {
+    const defX = vw - ww - 18;
+    const defY = Math.max(130, Math.round((vh - wh) * 0.5));
+    pos = mtClampWordLogPos(defX, defY);
+  }
+  el.style.left = pos.x + 'px';
+  el.style.top = pos.y + 'px';
+}
+
+function mtSyncWordLogUI() {
+  const el = $('mt-word-log');
+  const tog = $('mt-wlog-tog');
+  const pinBtn = $('mt-wl-pin');
+  const inPlay = !!(S && S.phase === 'trials_play' && S.trials && S.trials.room && S.trials.room.status === 'playing');
+  if (tog) show('mt-wlog-tog', inPlay);
+  if (!el) return;
+  const visible = inPlay && !!(mtWordLogPinned || mtWordLogOpen);
+  show('mt-word-log', visible);
+  el.classList.toggle('unpinned-drawer', !mtWordLogPinned);
+  if (tog) tog.classList.toggle('active', visible);
+  if (pinBtn) {
+    pinBtn.textContent = mtWordLogPinned ? 'PINNED' : 'PIN';
+    pinBtn.classList.toggle('on', mtWordLogPinned);
+  }
+  if (visible) requestAnimationFrame(mtApplyWordLogPos);
+}
 let mtPubPollTimer = null;
 let mtAutoStartSec = 0;
 let mtAutoStartTimer = null;
@@ -11240,6 +11472,19 @@ function mtRenderHub() {
       };
     });
   }
+
+  if ($('mt-create-btn')) { $('mt-create-btn').disabled = false; $('mt-create-btn').innerHTML = '&#9660; CREATE A LOBBY &#9660;'; }
+  if ($('mt-join-btn')) { $('mt-join-btn').disabled = false; $('mt-join-btn').textContent = 'JOIN'; }
+  if (!mtHubDirectFetched && S && S.trials_rt && S.trials_rt.enabled) {
+    mtHubDirectFetched = true;
+    TrialsRT.fetchPublicRoomsDirect(S.trials_rt).then(fresh => {
+      if (Array.isArray(fresh) && S && S.phase === 'trials_hub' && S.trials) {
+        S.trials.public_rooms = fresh;
+        mtRenderHub();
+      }
+    });
+  }
+  requestAnimationFrame(mtAlignBackdropToMaster);
 
   // Keep Public directory fresh every 10s directly via REST (ZERO Streamlit reruns!)
   if (!mtPubPollTimer) {
@@ -11374,6 +11619,7 @@ function mtRenderLobby() {
     }
   }
   $('mt-ring').innerHTML = ringHtml;
+  requestAnimationFrame(mtAlignBackdropToMaster);
 
   // Bind ring interactions
   const lm = $('mt-ring').querySelector('#mt-lobby-master');
@@ -11642,6 +11888,7 @@ function mtRenderLobby() {
 
 // Chunk 4 Active Arena Runtime State (v15.21 — Verified Multiplayer + Slide Category + Tap Hammer)
 let mtLiveTyping = {};
+  mtPlayedGuessAnimTs = {};
 let mtMatchId = 0;
 let mtLastEventId = 0;
 let mtPunishAnim = null;
@@ -11756,6 +12003,34 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
         curApp.classList.add('mt-bob');
       }
     }, 600);
+  }
+}
+
+function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId) {
+  const layer = $('mt-fx-layer');
+  if (!layer) return;
+  const fxWrap = document.createElement('div');
+  fxWrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  fxWrap.innerHTML = `
+    <svg id="mt-punish-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <line class="mt-beam-line" x1="50" y1="50" x2="${xPct.toFixed(1)}" y2="${yPct.toFixed(1)}"/>
+      <line class="mt-beam-core" x1="50" y1="50" x2="${xPct.toFixed(1)}" y2="${yPct.toFixed(1)}"/>
+    </svg>
+    <div class="mt-fx-burst-wrap" style="left:${xPct.toFixed(1)}%;top:${yPct.toFixed(1)}%">
+      <div class="mt-impact-burst">${TrialsArt.impactBurst()}</div>
+      <div class="mt-dmg-pop">${esc(dmgShort || '-1 ♥')}${quenched ? ' QUENCHED!' : ' STRUCK!'}</div>
+    </div>
+  `;
+  layer.appendChild(fxWrap);
+  setTimeout(() => { if (fxWrap && fxWrap.parentNode) fxWrap.remove(); }, 1220);
+
+  // Trigger one-shot recoil shake on victim seat cleanly (without re-triggering on re-renders)
+  const vEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${victimId}"]`) : null;
+  if (vEl) {
+    vEl.classList.remove('struck');
+    void vEl.offsetWidth;
+    vEl.classList.add('struck');
+    setTimeout(() => { if (vEl) vEl.classList.remove('struck'); }, 600);
   }
 }
 
@@ -11993,15 +12268,16 @@ function mtRenderArena() {
       const vSeat = vPl ? Number(vPl.seat_idx) : Number(le.seat_idx || 0);
       const sc = mtSeatCoords(vSeat, maxSeats);
       mtPunishAnim = {
+        id: le.id,
         seatIdx: vSeat,
         victimId: le.player_id || '',
         dmgShort: le.dmg_short || '-1 ♥',
         quenched: !!le.quenched,
-        until: Date.now() + 1200,
+        until: Date.now() + 1150,
         xPct: sc.left,
         yPct: sc.top,
       };
-      mtMasterSlamUntil = Date.now() + 1000;
+      mtMasterSlamUntil = Date.now() + 980;
       SoundFX.playEvent({ kind: 'quench', heat: 10, intensity: 2 });
       const arenaEl = $('trials-arena');
       if (arenaEl) {
@@ -12009,7 +12285,8 @@ function mtRenderArena() {
         void arenaEl.offsetWidth;
         arenaEl.classList.add('hit-flash');
       }
-      setTimeout(() => { if (S && S.phase === 'trials_play') mtRenderArena(); }, 1250);
+      // Spawn beam + impact burst strictly ONCE in dedicated #mt-fx-layer (never replays on re-renders!)
+      requestAnimationFrame(() => mtSpawnPunishFX(sc.left, sc.top, mtPunishAnim.dmgShort, mtPunishAnim.quenched, mtPunishAnim.victimId));
     } else if (le.kind === 'exact') {
       SoundFX.playEvent({ kind: 'crit_strike', heat: 100, intensity: 3 });
     } else if (le.kind === 'pass' || le.kind === 'rotate') {
@@ -12031,8 +12308,12 @@ function mtRenderArena() {
   const passHeat = Number(gs.pass_heat || 46);
   const wStrikes = Number(gs.word_strikes || 0);
   const sLimit = Number(gs.strikes_to_rotate || (alivePlayers.length <= 2 ? 2 : 3));
+  const prevRev = (gs.prev_round_reveal && typeof gs.prev_round_reveal === 'object' && gs.prev_round_reveal.word) ? gs.prev_round_reveal : null;
   const showNewCat = Date.now() < mtNewCatBadgeUntil;
-  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">&#9733; NEW CATEGORY</span>' : ''}`;
+  const prevPillHtml = (showNewCat && prevRev)
+    ? `<span class="mt-prev-word-pill">LAST WORD: &ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</span>`
+    : '';
+  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">&#9733; NEW CATEGORY</span>' : ''}${prevPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
   $('mt-pc-wave').textContent = `STRIKES ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
@@ -12065,9 +12346,23 @@ function mtRenderArena() {
     $('mt-univ-heat').style.color = lwWord ? heatColor(lwHeat) : '#FFB784';
   }
 
-  // Universal Previous Word Log (Clears on new word!)
+  // Universal Previous Word Log (Draggable + Pinnable + Previous Round Word Reveal!)
   const gList = Array.isArray(gs.guesses) ? gs.guesses : [];
   if ($('mt-wl-cnt')) $('mt-wl-cnt').textContent = String(gList.length);
+  if ($('mt-wlog-lbl')) $('mt-wlog-lbl').textContent = `WORDS (${gList.length})`;
+  const wLastEl = $('mt-wl-last');
+  if (wLastEl) {
+    if (prevRev && prevRev.word) {
+      const how = prevRev.reason === 'exact'
+        ? `FORGED BY ${String(prevRev.by || 'SMITH').toUpperCase()}`
+        : `REVEALED (R${Number(prevRev.round_idx || Math.max(1, rIdx - 1))})`;
+      wLastEl.innerHTML = `<div class="mt-wll-k">PREVIOUS ROUND WORD</div><div class="mt-wll-v">&ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</div><div class="mt-wll-s">${esc(how)}${prevRev.category ? ` &middot; ${esc(prevRev.category)}` : ''}</div>`;
+      show('mt-wl-last', true);
+    } else {
+      wLastEl.innerHTML = '';
+      show('mt-wl-last', false);
+    }
+  }
   if ($('mt-wl-list')) {
     if (!gList.length) {
       $('mt-wl-list').innerHTML = '<div class="mt-wl-empty">NO WORDS YET<br>FOR THIS PROMPT</div>';
@@ -12101,17 +12396,7 @@ function mtRenderArena() {
   mtMasterTension = `${initTension}:${faceRight ? 1 : 0}`;
   const masterPose = (initTension === 'calm') ? 'idle' : initTension;
 
-  let beamSvg = '';
-  if (activePunish) {
-    beamSvg = `
-      <svg id="mt-punish-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <line class="mt-beam-line" x1="50" y1="50" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
-        <line class="mt-beam-core" x1="50" y1="50" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
-      </svg>
-    `;
-  }
-
-  let ringHtml = beamSvg + `
+  let ringHtml = `
     <div class="mt-ring-center">
       <div class="mt-master-sprite mt-master-${initTension}" id="mt-arena-master-sprite">
         <span class="${faceRight ? 'mt-master-flip' : 'mt-master-noflip'}">${TrialsArt.master(masterPose)}</span>
@@ -12128,7 +12413,6 @@ function mtRenderArena() {
     const isMe = pl.player_id === myId;
     const isOnTrial = !isFinished && pl.alive && (pl.player_id === activeId);
     const isQuenched = !pl.alive;
-    const isStruck = activePunish && (pl.player_id === mtPunishAnim.victimId);
     const pedState = isQuenched ? 'quenched' : (isOnTrial ? 'molten' : 'idle');
 
     const lt = mtLiveTyping[pl.player_id];
@@ -12141,19 +12425,21 @@ function mtRenderArena() {
     // ALWAYS render .mt-typing-bubble (hidden when empty) so live typing NEVER misses DOM!
     let bubbleHtml = `<div class="mt-typing-bubble" style="display:none"></div>`;
     let spritePose = manualSwing ? 'hammer' : 'idle';
+    let playGuessPop = false;
     if (hasLive) {
       spritePose = 'hammer';
       bubbleHtml = `<div class="mt-typing-bubble">${esc(lt.text.toUpperCase())}<span class="mt-caret">_</span></div>`;
     } else if (hasRecentGuess && !lg.punished) {
       const bCls = lg.exact ? 'exact' : (lg.passed ? 'passed' : 'cold');
-      if ((now - Number(lg.ts)) < 1300) spritePose = 'hammer';
+      const gTs = Number(lg.ts || 0);
+      if ((now - gTs) < 1200 && mtPlayedGuessAnimTs[pl.player_id] !== gTs) {
+        mtPlayedGuessAnimTs[pl.player_id] = gTs;
+        spritePose = 'hammer';
+        playGuessPop = true;
+      }
       const bTxt = `${esc(String(lg.word).toUpperCase())} · ${Number(lg.heat || 0)}°${lg.exact ? ' ★' : (lg.passed ? ' ✓' : '')}`;
       bubbleHtml = `<div class="mt-typing-bubble ${bCls}" data-keep="1">${bTxt}</div>`;
     }
-
-    const impactHtml = isStruck
-      ? `<div class="mt-impact-burst">${TrialsArt.impactBurst()}</div><div class="mt-dmg-pop">${esc(mtPunishAnim.dmgShort)}${mtPunishAnim.quenched ? ' QUENCHED!' : ' STRUCK!'}</div>`
-      : '';
 
     const hostStar = pl.is_host ? '<span class="mt-name-star" title="Host">&#9733;</span>' : '';
     const heartsStr = isQuenched ? '<span style="color:#64748B;font-size:6.5px">QUENCHED</span>' : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
@@ -12163,13 +12449,12 @@ function mtRenderArena() {
     const canTapSwing = isMe && !isQuenched && !isFinished;
 
     ringHtml += `
-      <div class="mt-seat${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}${isStruck ? ' struck' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${canTapSwing ? 'title="Tap to swing your hammer!"' : ''}>
+      <div class="mt-seat${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${canTapSwing ? 'title="Tap to swing your hammer!"' : ''}>
         <div class="mt-seat-visual">
           ${bubbleHtml}
-          ${impactHtml}
           ${isOnTrial ? '<div class="mt-ped-aura"></div>' : ''}
           <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
-          ${isQuenched ? '' : `<div class="mt-app-svg ${spritePose === 'hammer' ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', spritePose)}</div>`}
+          ${isQuenched ? '' : `<div class="mt-app-svg ${playGuessPop || manualSwing ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', spritePose)}</div>`}
         </div>
         <div class="mt-seat-label">${hostStar}${esc(pl.name)}</div>
         <div class="mt-seat-sub"><span class="mt-seat-hearts">${heartsStr}</span>${goldStr}</div>
@@ -12183,6 +12468,7 @@ function mtRenderArena() {
     `;
   }
   $('mt-arena-ring').innerHTML = ringHtml;
+  requestAnimationFrame(mtAlignBackdropToMaster);
 
   // Bind Tap-to-Swing Hammer on your own Apprentice in-game!
   const mySeatEl = $('mt-arena-ring').querySelector(`.mt-seat.me-tap[data-pid="${myId}"]`);
@@ -12251,6 +12537,14 @@ function mtRenderArena() {
     const champ = players.find(p => p.player_id === gs.winner_id) || alivePlayers[0] || players[0];
     $('mt-pod-winner').textContent = String((champ && champ.name) || gs.winner_name || 'CHAMPION').toUpperCase();
     $('mt-pod-sprite').innerHTML = TrialsArt.apprentice((champ && champ.sprite) || 'ember_red', 'hammer');
+    if ($('mt-pod-reveal')) {
+      if (prevRev && prevRev.word) {
+        $('mt-pod-reveal').innerHTML = `FINAL WORD WAS: <b>&ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</b>`;
+        show('mt-pod-reveal', true);
+      } else {
+        show('mt-pod-reveal', false);
+      }
+    }
     $('mt-pod-sub').textContent = `SURVIVED ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`;
     const ranked = [...players].sort((a, b) => (Number(!!b.alive) - Number(!!a.alive)) || (Number(b.passes || 0) - Number(a.passes || 0)));
     $('mt-pod-table').innerHTML = ranked.map((pl, idx) => {
@@ -12320,7 +12614,9 @@ function renderTrials() {
       }
     }, 3000);
   }
+  if (!isHub) mtHubDirectFetched = false;
   mtUpdateRtChip();
+  mtSyncWordLogUI();
   if (isHub) mtRenderHub();
   else if (isLobby) mtRenderLobby();
   else if (isPlay) mtRenderArena();
@@ -12350,7 +12646,23 @@ TrialsRT.onEvent((evType, payload) => {
 
 // Wire MoltenTrials static button listeners
 $('mt-back-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); send('close_trials'); };
-$('mt-leave-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); TrialsRT.sendStateBump('leave'); send('trials_leave'); };
+function mtOptimisticExitToHub() {
+  SoundFX.unlock();
+  mtStopTimers();
+  mtStopArenaTimers();
+  TrialsRT.sendStateBump('leave');
+  TrialsRT.disconnect();
+  if (S && S.trials) {
+    S = Object.assign({}, S, {
+      phase: 'trials_hub',
+      trials: Object.assign({}, S.trials, { code: '', room: null, players: [], feedback: null }),
+    });
+    mtHubDirectFetched = false;
+    render();
+  }
+  send('trials_leave');
+}
+$('mt-leave-btn').onclick = mtOptimisticExitToHub;
 $('mt-refresh-pub').onclick = async () => {
   SoundFX.unlock();
   const fresh = await TrialsRT.fetchPublicRoomsDirect(S && S.trials_rt);
@@ -12370,6 +12682,8 @@ $('mt-vis-toggle').onclick = () => {
 
 $('mt-create-btn').onclick = () => {
   SoundFX.unlock();
+  $('mt-create-btn').disabled = true;
+  $('mt-create-btn').textContent = 'OPENING HALL...';
   const tr = (S && S.trials) || {};
   send('trials_create', {
     name: getPlayerName(),
@@ -12393,6 +12707,8 @@ $('mt-join-btn').onclick = () => {
     SoundFX.playEvent({ kind: 'invalid' });
     return;
   }
+  $('mt-join-btn').disabled = true;
+  $('mt-join-btn').textContent = '...';
   const tr = (S && S.trials) || {};
   send('trials_join', { code, name: getPlayerName(), sprite: tr.sprite || 'ember_red' });
 };
@@ -12526,13 +12842,7 @@ $('mt-rematch-btn').onclick = () => {
   send('trials_rematch');
   setTimeout(() => TrialsRT.sendStateBump('rematch'), 300);
 };
-$('mt-pod-leave-btn').onclick = () => {
-  SoundFX.unlock();
-  mtStopTimers();
-  mtStopArenaTimers();
-  TrialsRT.sendStateBump('leave');
-  send('trials_leave');
-};
+$('mt-pod-leave-btn').onclick = mtOptimisticExitToHub;
 
 $('mt-ping-hammer').onclick = () => {
   SoundFX.unlock();
@@ -12547,6 +12857,73 @@ $('mt-ping-hammer').onclick = () => {
     }
   }
 };
+
+
+// Wire Draggable & Pinnable Previous Words Drawer (#mt-word-log)
+$('mt-wlog-tog').onclick = () => {
+  SoundFX.unlock();
+  if (mtWordLogPinned) {
+    mtWordLogPinned = false;
+    mtWordLogOpen = false;
+  } else {
+    mtWordLogOpen = !mtWordLogOpen;
+  }
+  mtSyncWordLogUI();
+};
+$('mt-wl-pin').onclick = e => {
+  e.stopPropagation();
+  SoundFX.unlock();
+  mtWordLogPinned = !mtWordLogPinned;
+  if (mtWordLogPinned) mtWordLogOpen = true;
+  mtSyncWordLogUI();
+};
+$('mt-wl-close').onclick = e => {
+  e.stopPropagation();
+  SoundFX.unlock();
+  mtWordLogPinned = false;
+  mtWordLogOpen = false;
+  mtSyncWordLogUI();
+};
+(() => {
+  const head = $('mt-wl-drag');
+  const win = $('mt-word-log');
+  if (!head || !win) return;
+  let dragging = false, offX = 0, offY = 0;
+  head.addEventListener('pointerdown', e => {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    dragging = true;
+    const r = win.getBoundingClientRect();
+    offX = e.clientX - r.left;
+    offY = e.clientY - r.top;
+    if (head.setPointerCapture) { try { head.setPointerCapture(e.pointerId); } catch (_) {} }
+    e.preventDefault();
+  });
+  head.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const pos = mtClampWordLogPos(e.clientX - offX, e.clientY - offY);
+    mtWordLogDragPos = pos;
+    win.style.left = pos.x + 'px';
+    win.style.top = pos.y + 'px';
+  });
+  const stopDrag = () => { dragging = false; };
+  head.addEventListener('pointerup', stopDrag);
+  head.addEventListener('pointercancel', stopDrag);
+})();
+// Auto-tuck unpinned Previous Words drawer when clicking back onto the arena
+if ($('mt-arena-stage')) {
+  $('mt-arena-stage').addEventListener('pointerdown', e => {
+    if (!mtWordLogPinned && mtWordLogOpen && !(e.target && e.target.closest && e.target.closest('#mt-word-log'))) {
+      mtWordLogOpen = false;
+      mtSyncWordLogUI();
+    }
+  });
+}
+window.addEventListener('resize', () => {
+  if (S && ['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase)) {
+    requestAnimationFrame(mtAlignBackdropToMaster);
+    if (S.phase === 'trials_play') requestAnimationFrame(mtApplyWordLogPos);
+  }
+});
 
 </script>
 </body>
