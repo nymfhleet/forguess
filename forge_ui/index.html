@@ -3641,7 +3641,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.13</span>
+    <span>v15.14</span>
   </div>
 </div></div>
 
@@ -6923,7 +6923,7 @@ function renderMenu() {
       ${dailyStreakFlameSVG(dsP)}
       <div class="auth-signed-l">
         <div class="auth-signed-n">${isAcctP ? 'CLOUD ACCOUNT' : 'GUEST SESSION'} · DAILY STREAK ${dsP.count || 0}</div>
-        <div class="auth-signed-e">${isAcctP ? esc(S.auth_email || 'Cloud Synced') : 'Sign up to sync across devices'} · ${dsP.tier}${dsP.perfect_7 ? ' (7/7!)' : ''}</div>
+        <div class="auth-signed-e">${isAcctP ? (S.cloud_sync_err ? `<span style="color:#FF7A90">SYNC ERR: ${esc(S.cloud_sync_err)}</span>` : esc(S.auth_email || 'Cloud Synced')) : 'Sign up to sync across devices'} · ${dsP.tier}${dsP.perfect_7 ? ' (7/7!)' : ''}</div>
       </div>
     </div>
     <div class="auth-signed-acts">

@@ -1540,7 +1540,7 @@ for key, default in {
     "pending_unl_name": "", "pending_unl_pack_id": "",
     "profile_synced": False, "player_rev": 0,
     "auth": {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""},
-    "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False, "auth_cleared": False,
+    "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False, "auth_cleared": False, "cloud_sync_err": "",
     "tut_paused_ts": 0.0, "active_tour": "",
     "home_toast": None, "home_toast_id": 0,
     "data_feedback": None, "data_fb_id": 0,
@@ -1620,9 +1620,10 @@ def save_player() -> None:
     ss.player_rev += 1
     auth = ss.auth
     if auth.get("mode") == "account" and auth.get("user_id") and auth.get("access_token"):
-        _, refreshed = auth_store.save_cloud_profile_safe(
+        ok_sync, refreshed, sync_err = auth_store.save_cloud_profile_safe(
             auth, ss.player.get("name", "SMITH"), ss.player
         )
+        ss.cloud_sync_err = "" if ok_sync else (sync_err or "Cloud save failed")
         if refreshed:
             ss.auth_rev += 1
 
@@ -3183,6 +3184,7 @@ def build_state() -> dict:
         "auth_email": str(ss.auth.get("email", "")),
         "auth_rev": ss.auth_rev,
         "auth_cleared": bool(ss.get("auth_cleared", False)),
+        "cloud_sync_err": str(ss.get("cloud_sync_err", "") or ""),
         "auth_persist": (
             {
                 "mode": "account",

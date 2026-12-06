@@ -24,7 +24,11 @@ def is_auth_enabled() -> bool:
 
 
 def _creds():
-    return leaderboard_store._supabase_creds()
+    url, key = leaderboard_store._supabase_creds()
+    url = (url or "").strip().rstrip("/")
+    if url.endswith("/rest/v1"):
+        url = url[:-8].rstrip("/")
+    return url, (key or "").strip()
 
 
 def is_synthetic_email(email: str) -> bool:
@@ -255,11 +259,13 @@ def load_cloud_profile(user_id: str, access_token: str) -> dict:
     return {}
 
 
-def save_cloud_profile(user_id: str, access_token: str, nickname: str, blob: dict) -> bool:
-    """Upsert this authenticated user's profile in public.profiles."""
+def save_cloud_profile_detail(user_id: str, access_token: str, nickname: str, blob: dict) -> tuple:
+    """Upsert this authenticated user's profile in public.profiles. Returns (ok, err_msg)."""
     url, key = _creds()
-    if not url or not key or not user_id or not access_token:
-        return False
+    if not url or not key:
+        return False, "Missing Supabase URL or anon key"
+    if not user_id or not access_token:
+        return False, "Missing user_id or access_token"
     headers = _auth_headers(key, access_token)
     headers["Prefer"] = "resolution=merge-duplicates,return=minimal"
     payload = {
@@ -267,20 +273,29 @@ def save_cloud_profile(user_id: str, access_token: str, nickname: str, blob: dic
         "nickname": str(nickname or blob.get("name", "SMITH"))[:20] or "SMITH",
         "data": blob if isinstance(blob, dict) else {},
     }
-    ok, _, _ = _http_json("POST", f"{url}/rest/v1/profiles?on_conflict=user_id", headers, payload)
+    ok, data, status = _http_json("POST", f"{url}/rest/v1/profiles?on_conflict=user_id", headers, payload)
+    if ok:
+        return True, ""
+    err = str(data.get("error", f"HTTP {status}")) if isinstance(data, dict) else f"HTTP {status}"
+    return False, f"({status}) {err}"
+
+
+def save_cloud_profile(user_id: str, access_token: str, nickname: str, blob: dict) -> bool:
+    ok, _ = save_cloud_profile_detail(user_id, access_token, nickname, blob)
     return ok
 
 
 def save_cloud_profile_safe(auth: dict, nickname: str, blob: dict) -> tuple:
-    """Upsert cloud profile and automatically refresh an expired JWT once on failure. Returns (ok, refreshed)."""
+    """Upsert cloud profile and auto-refresh expired JWT once on failure. Returns (ok, refreshed, err_msg)."""
     if not isinstance(auth, dict) or auth.get("mode") != "account":
-        return False, False
+        return False, False, "Not signed into a cloud account"
     uid = str(auth.get("user_id", "") or "")
     tok = str(auth.get("access_token", "") or "")
     if not uid or not tok:
-        return False, False
-    if save_cloud_profile(uid, tok, nickname, blob):
-        return True, False
+        return False, False, "Session missing user_id or token"
+    ok1, err1 = save_cloud_profile_detail(uid, tok, nickname, blob)
+    if ok1:
+        return True, False, ""
     ref_tok = str(auth.get("refresh_token", "") or "")
     if ref_tok:
         ref = refresh_session(ref_tok)
@@ -289,6 +304,6 @@ def save_cloud_profile_safe(auth: dict, nickname: str, blob: dict) -> tuple:
             auth["refresh_token"] = ref["refresh_token"]
             if ref.get("user_id"):
                 auth["user_id"] = ref["user_id"]
-            ok2 = save_cloud_profile(auth["user_id"], auth["access_token"], nickname, blob)
-            return ok2, True
-    return False, False
+            ok2, err2 = save_cloud_profile_detail(auth["user_id"], auth["access_token"], nickname, blob)
+            return ok2, True, err2
+    return False, False, err1
