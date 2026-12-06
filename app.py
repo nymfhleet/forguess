@@ -4039,6 +4039,71 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
     return {"room": upd_room, "players": players}, ""
 
 
+def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
+    """
+    Safety enforcer called on sync: if a playing match has <=1 alive apprentice
+    or 0 alive humans (e.g. after a player leaves or disconnects), finish immediately;
+    if the active player left while >=2 remain alive, pass the turn cleanly.
+    """
+    if not snap or not isinstance(snap.get("room"), dict):
+        return snap
+    room = snap["room"]
+    if room.get("status") != "playing":
+        return snap
+    players = list(snap.get("players") or [])
+    if not players:
+        return snap
+    gs = dict(room.get("game_state") or {})
+    alive_now = [p for p in players if p.get("alive")]
+    has_any_human = any(not p.get("is_bot") for p in players)
+    alive_humans = [p for p in alive_now if not p.get("is_bot")]
+    all_humans_out = bool(has_any_human and len(alive_humans) == 0)
+
+    if len(alive_now) <= 1 or all_humans_out:
+        champ = _trials_pick_leading_survivor(alive_now, players[0])
+        target = str(gs.get("target", "") or "")
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["winner_id"] = champ["player_id"]
+        gs["winner_name"] = champ["name"]
+        gs["win_reason"] = "no_humans_left" if (all_humans_out and len(alive_now) > 1) else "last_standing"
+        gs["prev_round_reveal"] = {
+            "word": target,
+            "category": str(gs.get("category", "") or ""),
+            "clue": str(gs.get("clue", "") or ""),
+            "reason": "win",
+            "by": champ["name"],
+            "round_idx": int(gs.get("round_idx", 1)),
+        }
+        upd_room, _, conflict = trials_store.update_room_game_state_atomic(
+            code, int(room.get("version", 1)), status="finished", game_state=gs
+        )
+        if conflict or not upd_room:
+            fresh, _ = trials_store.get_room_state(code)
+            return fresh or snap
+        return {"room": upd_room, "players": players}
+
+    # If the active player left the room mid-turn, pass turn cleanly to next alive player
+    active_id = str(gs.get("active_player_id", "") or "")
+    if active_id and not any(p.get("player_id") == active_id and p.get("alive") for p in players):
+        nxt = alive_now[0]
+        now_ms = int(time.time() * 1000)
+        settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("wave", 0)))
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["active_player_id"] = nxt["player_id"]
+        gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
+        gs["active_name"] = nxt["name"]
+        gs["fuse_sec"] = next_fuse
+        gs["turn_started_ms"] = now_ms
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 900
+        upd_room, _, conflict = trials_store.update_room_game_state_atomic(
+            code, int(room.get("version", 1)), status="playing", game_state=gs
+        )
+        if not conflict and upd_room:
+            return {"room": upd_room, "players": players}
+    return snap
+
+
 def _trials_run_bot_turn(code: str, expected_turn_seq: int) -> tuple:
     """Pick a realistic word for an AI Apprentice Bot and run it through the authoritative scorer."""
     snap, err = trials_store.get_room_state(code)
@@ -4756,6 +4821,7 @@ def handle_event(ev: dict) -> None:
                     ss.trials_public_rooms = rooms
                 set_trials_feedback("error", err or "Room closed.")
             else:
+                snap = _trials_enforce_live_state(ss.trials_code, snap)
                 _apply_trials_snapshot(snap)
                 if ss.phase == "trials_hub":
                     ss.phase = "trials_lobby"
