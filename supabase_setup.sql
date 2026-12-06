@@ -7,6 +7,7 @@ create table if not exists public.scores (
   time double precision not null,
   rounds integer not null default 0,
   solved integer not null default 0,
+  attempts integer not null default 0,
   best_streak integer not null default 0,
   best_streak_tier text not null default 'COLD IRON',
   date text not null default '',
@@ -62,3 +63,9 @@ create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Ensure existing tables have the attempts column & proper API role grants
+alter table public.scores add column if not exists attempts integer not null default 0;
+grant usage on schema public to anon, authenticated;
+grant select, insert on table public.scores to anon, authenticated;
+grant select, insert, update on table public.profiles to authenticated;

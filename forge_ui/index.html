@@ -3641,7 +3641,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.14</span>
+    <span>v15.15</span>
   </div>
 </div></div>
 
@@ -5641,6 +5641,15 @@ function syncWordsDrawerUI() {
   tBtn.classList.toggle('active', visible);
   tBtn.classList.toggle('pinned', wordsPinned);
   if (sRow) sRow.classList.toggle('in-game-row', inGamePhase);
+  if (!inGamePhase) {
+    wordsOpen = false;
+    const wl = $('wlist');
+    if (wl) wl.innerHTML = '<div class="empty">NO WORDS YET</div>';
+    const wla = $('wlast');
+    if (wla) { wla.innerHTML = ''; show('wlast', false); }
+    const wtl = $('wtlbl');
+    if (wtl) wtl.textContent = 'WORDS (0)';
+  }
   if (pBtn) {
     pBtn.textContent = wordsPinned ? 'PINNED' : 'PIN';
     pBtn.classList.toggle('on', wordsPinned);
