@@ -43,7 +43,9 @@ REVEAL_SECONDS = 3.0
 REVEAL_SECONDS_FAST = 1.15
 ATTEMPTS_FIXED = 5
 DEFAULT_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 5, "hints": 4}
-DAILY_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 0, "hints": 0}
+DAILY_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 0, "hints": 2}
+DAILY_WORD_ATTEMPTS = 30
+DAILY_WORD_CFG = {"time": 0, "attempts": DAILY_WORD_ATTEMPTS, "lives": 0, "hints": 0}
 
 # Unlimited Mode Difficulty Presets (all game systems adapt dynamically!)
 DIFFICULTIES = {
@@ -97,7 +99,7 @@ DIFFICULTIES = {
     },
 }
 
-MAX_EXTRA_HINTS_DAILY = 1
+MAX_EXTRA_HINTS_DAILY = 2
 MAX_EXTRA_HINTS_UNLIMITED = 2
 HINT_COST = 0
 
@@ -763,6 +765,30 @@ def make_daily_plan(engine: dict, rng: random.Random) -> list:
     return [(ci, rng.choice(clues[ci]["targets"])) for ci in plan[:DAILY_ROUNDS]]
 
 
+def make_daily_word_plan(engine: dict, day_str: str) -> list:
+    """Pick 1 deterministic single-word Word of the Day, distinct from today's 7 Daily Quickplay targets."""
+    clues = engine["clues"]
+    dq_targets = {t for _, t in make_daily_plan(engine, random.Random(f"forguess-{day_str}"))}
+    rng = random.Random(f"forguess-wotd-{day_str}")
+    pool = [
+        (ci, t)
+        for ci, c in enumerate(clues)
+        if c["level"] in (1, 2)
+        for t in c["targets"]
+        if " " not in t and t not in dq_targets
+    ]
+    if not pool:
+        pool = [
+            (ci, t)
+            for ci, c in enumerate(clues)
+            for t in c["targets"]
+            if " " not in t and t not in dq_targets
+        ]
+    if not pool:
+        pool = [(ci, t) for ci, c in enumerate(clues) for t in c["targets"]]
+    return [rng.choice(pool)]
+
+
 def make_pack_plan(engine: dict, pack_id: str, rng: random.Random) -> list:
     pack = PACK_BY_ID.get(pack_id)
     if not pack:
@@ -1158,7 +1184,7 @@ def sort_scores(scores: list) -> list:
 
 def board(mode: str, day: str = "") -> list:
     return [d for d in load_scores()
-            if d.get("mode", "free") == mode and (mode != "daily" or d.get("day") == day)]
+            if d.get("mode", "free") == mode and (mode not in ("daily", "daily_word") or d.get("day") == day)]
 
 
 def save_score(entry: dict) -> None:
@@ -1297,6 +1323,11 @@ def daily_done() -> bool:
     return isinstance(d, dict) and d.get("date") == today()
 
 
+def daily_word_done() -> bool:
+    d = ss.player.get("daily_word")
+    return isinstance(d, dict) and d.get("date") == today()
+
+
 def reset_to_home() -> None:
     for k in ("game", "round", "ctx", "flash", "settings", "pending_correction", "last_rejected"):
         ss[k] = None
@@ -1388,8 +1419,11 @@ def start_game(
     save_player()
     if mode == "daily" and daily_done():
         return
+    if mode == "daily_word" and daily_word_done():
+        return
 
     is_unlimited = mode in ("unlimited", "pack_unlimited")
+    is_daily_word = (mode == "daily_word")
     fixed_rounds = not is_unlimited
 
     diff_key = difficulty if difficulty in DIFFICULTIES else "normal"
@@ -1411,6 +1445,10 @@ def start_game(
                 "hints": int(diff_info["hints"]),
             }
         diff_mult = float(diff_info["diff_mult"])
+    elif is_daily_word:
+        ss.settings = dict(DAILY_WORD_CFG)
+        diff_key = "daily_word"
+        diff_mult = 1.0
     else:
         ss.settings = dict(DAILY_CFG)
         ss.settings["attempts"] = ATTEMPTS_FIXED
@@ -1420,7 +1458,14 @@ def start_game(
     if mode == "daily":
         rng = random.Random(f"forguess-{today()}")
         plan = make_daily_plan(engine, rng)
-        mode_label = "DAILY FORGE"
+        mode_label = "DAILY QUICKPLAY"
+    elif mode == "daily_word":
+        plan = make_daily_word_plan(engine, today())
+        mode_label = "DAILY WORD"
+    elif mode == "quickplay":
+        rng = random.Random()
+        plan = make_daily_plan(engine, rng)
+        mode_label = "QUICKPLAY"
     elif mode == "archive":
         ad = archive_date or today()
         rng = random.Random(f"forguess-{ad}")
@@ -1440,7 +1485,7 @@ def start_game(
         mode_label = f"UNLIMITED · {diff_info['short']}"
 
     lives_max = int(ss.settings["lives"]) if is_unlimited else 0
-    hints_total = int(ss.settings["hints"]) if is_unlimited else 0
+    hints_total = int(ss.settings.get("hints", 0))
     rec = record_longest_streak(ss.player)
     ss.game = {
         "mode": mode,
@@ -1460,7 +1505,9 @@ def start_game(
         "idx": 0,
         "results": [],
         "daily": fixed_rounds,
-        "is_real_daily": (mode == "daily"),
+        "is_real_daily": (mode in ("daily", "daily_word")),
+        "no_clues": is_daily_word,
+        "untimed": is_daily_word,
         "name": name,
         "lives_max": lives_max,
         "lives_left": lives_max,
@@ -1500,6 +1547,8 @@ def resume_round_timer() -> None:
 
 
 def time_left() -> float:
+    if ss.settings and int(ss.settings.get("time", 30)) <= 0:
+        return 9999.0
     if not ss.round or not ss.round.get("start_ts"):
         return float(ss.settings["time"]) if ss.settings else 30.0
     now_t = ss.tut_paused_ts if ss.tut_paused_ts else time.time()
@@ -1508,7 +1557,7 @@ def time_left() -> float:
 
 def grant_auto_hint(play_sfx: bool = True) -> bool:
     r = ss.round
-    if ss.phase != "play" or r["auto_hint_used"]:
+    if ss.phase != "play" or r["auto_hint_used"] or (ss.game and ss.game.get("no_clues")):
         return False
     text = next_unused_hint(ss.ctx, r, engine)
     if not text:
@@ -1527,12 +1576,24 @@ def finish_round(reason: str) -> None:
     ss.pending_correction = None
     ss.last_rejected = None
     solved = reason == "solved"
-    elapsed = float(s["time"]) if reason == "timeout" else min(time.time() - r["start_ts"], float(s["time"]))
+    is_untimed = int(s.get("time", 30)) <= 0
+    if is_untimed:
+        elapsed = max(0.0, time.time() - (r["start_ts"] or time.time()))
+    else:
+        elapsed = float(s["time"]) if reason == "timeout" else min(time.time() - r["start_ts"], float(s["time"]))
     d_mult = float(g.get("diff_mult", 1.0))
 
-    raw_pts = round_points(solved, s["attempts"], r["attempts_used"], r["best_heat"], r["paid_hints"])
-    pts = round(raw_pts * d_mult, 1)
-    speed_pts = round(round_speed_bonus(solved, elapsed, s["time"]) * d_mult, 1)
+    if g.get("mode") == "daily_word":
+        if solved:
+            raw_pts = max(20.0, 100.0 - (r["attempts_used"] - 1) * (80.0 / max(1, s["attempts"] - 1)))
+        else:
+            raw_pts = round_points(False, s["attempts"], r["attempts_used"], r["best_heat"], 0)
+        pts = round(raw_pts, 1)
+        speed_pts = 0.0
+    else:
+        raw_pts = round_points(solved, s["attempts"], r["attempts_used"], r["best_heat"], r["paid_hints"])
+        pts = round(raw_pts * d_mult, 1)
+        speed_pts = round(round_speed_bonus(solved, elapsed, s["time"]) * d_mult, 1)
     best_tier = tier_index(100 if solved else r["best_heat"])
 
     cos_vals = [float(x["cos"]) for x in r["guesses"] if "cos" in x]
@@ -1827,7 +1888,7 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
     if r["attempts_used"] >= s["attempts"]:
         finish_round("attempts")
     else:
-        if not r["auto_hint_used"] and (r["attempts_used"] >= att_trig or time_left() <= sec_trig):
+        if not r["auto_hint_used"] and not ss.game.get("no_clues") and (r["attempts_used"] >= att_trig or time_left() <= sec_trig):
             grant_auto_hint(play_sfx=False)
         trigger_fx("strike", heat=g["heat"], intensity=2 if g["heat"] >= 68 else 1)
         trigger_sfx("guess", g["heat"])
@@ -1835,20 +1896,19 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
 
 def use_hint() -> None:
     r, g = ss.round, ss.game
-    if ss.phase != "play":
+    if ss.phase != "play" or g.get("no_clues"):
         return
     max_round = MAX_EXTRA_HINTS_DAILY if g["fixed_rounds"] else MAX_EXTRA_HINTS_UNLIMITED
     if r["extra_hints_used"] >= max_round:
         return
-    if not g["fixed_rounds"] and g["hints_left"] <= 0:
+    if g["hints_left"] <= 0:
         return
     text = next_unused_hint(ss.ctx, r, engine)
     if not text:
         return
     r["hints"].append({"text": text, "auto": False})
     r["extra_hints_used"] += 1
-    if not g["fixed_rounds"]:
-        g["hints_left"] = max(0, g["hints_left"] - 1)
+    g["hints_left"] = max(0, g["hints_left"] - 1)
     trigger_sfx("hint")
 
 
@@ -1882,8 +1942,8 @@ def finalize_game() -> None:
         elif g_mode == "unlimited":
             pstats["best_unlimited"] = max(float(pstats.get("best_unlimited", 0.0)), final)
 
-    board_mode = "daily" if g_mode == "daily" else ("free" if g_mode == "unlimited" else g_mode)
-    if len(res) > 0 and g_mode in ("daily", "unlimited"):
+    board_mode = "daily" if g_mode == "daily" else ("daily_word" if g_mode == "daily_word" else ("free" if g_mode == "unlimited" else g_mode))
+    if len(res) > 0 and g_mode in ("daily", "daily_word", "unlimited"):
         save_score({
             "id": entry_id,
             "name": g["name"],
@@ -1891,15 +1951,16 @@ def finalize_game() -> None:
             "time": round(total_time, 1),
             "rounds": len(res),
             "solved": solved_count,
+            "attempts": int(res[0].get("attempts", 0)) if g_mode == "daily_word" and res else 0,
             "best_streak": g["best_streak"],
             "best_streak_tier": best_tier_name,
             "date": day,
             "day": day,
-            "mode": "daily" if g_mode == "daily" else "free",
-            "difficulty": diff_id if g_mode == "unlimited" else "daily",
+            "mode": board_mode,
+            "difficulty": diff_id if g_mode == "unlimited" else g_mode,
             "settings": settings_str,
         })
-    rank = rank_for(final, total_time, board_mode, day) if board_mode in ("daily", "free") else 1
+    rank = rank_for(final, total_time, board_mode, day) if board_mode in ("daily", "daily_word", "free") else 1
 
     if g_mode == "daily":
         ss.player["daily"] = {"date": day, "score": final, "solved": solved_count}
@@ -1919,6 +1980,26 @@ def finalize_game() -> None:
         ss.player["daily_forged_last"] = solved_count
         if solved_count >= DAILY_ROUNDS:
             ss.player["daily_perfect_total"] = int(ss.player.get("daily_perfect_total", 0) or 0) + 1
+    elif g_mode == "daily_word":
+        att_used = int(res[0].get("attempts", 0)) if res else 0
+        ss.player["daily_word"] = {
+            "date": day,
+            "score": final,
+            "solved": bool(solved_count >= 1),
+            "attempts": att_used,
+            "word": res[0]["target"] if res else "",
+        }
+        yest = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+        last_d = str(ss.player.get("daily_last_date", "") or "")
+        prev_st = int(ss.player.get("daily_streak", 0) or 0)
+        if solved_count >= 1:
+            if last_d == yest:
+                ss.player["daily_streak"] = prev_st + 1
+            elif last_d == day:
+                ss.player["daily_streak"] = max(1, prev_st)
+            else:
+                ss.player["daily_streak"] = 1
+            ss.player["daily_last_date"] = day
     elif g_mode == "archive" and g.get("archive_date"):
         arch = ss.player.setdefault("archive_done", {})
         ad = g["archive_date"]
@@ -1956,7 +2037,7 @@ def finalize_game() -> None:
         "all_time_streak_tier": rec["tier"],
         "new_record": g["broke_record_in_run"],
         "max_accuracy": tot_r * 100,
-        "max_bonus": tot_r * TIME_BONUS_PER_ROUND,
+        "max_bonus": 0 if g.get("untimed") else tot_r * TIME_BONUS_PER_ROUND,
         "entry_id": entry_id,
         "total_guesses": total_guesses,
         "avg_cos": round(avg_cos_run, 3),
@@ -2009,7 +2090,7 @@ def next_round() -> None:
 # Events from the component
 # ===========================================================================
 ALLOWED_PROFILE_KEYS = {
-    "name", "cfg", "cfg_ver", "daily", "daily_streak", "daily_last_date",
+    "name", "cfg", "cfg_ver", "daily", "daily_word", "daily_streak", "daily_last_date",
     "daily_forged_last", "daily_perfect_total",
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
@@ -2220,7 +2301,7 @@ def handle_event(ev: dict) -> None:
         ss.round["start_ts"] = time.time()
         ss.phase = "play"
         sec_trig, _ = auto_hint_thresholds()
-        if ss.settings["time"] <= sec_trig:
+        if ss.settings["time"] > 0 and ss.settings["time"] <= sec_trig and not (ss.game and ss.game.get("no_clues")):
             grant_auto_hint(play_sfx=False)
         if ss.game and ss.game.get("pending_unl_tour"):
             ss.game["pending_unl_tour"] = False
@@ -2255,7 +2336,7 @@ def handle_event(ev: dict) -> None:
             save_player()
         ss.active_tour = ""
         resume_round_timer()
-    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and time_left() <= 1.0:
+    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and ss.settings["time"] > 0 and time_left() <= 1.0:
         finish_round("timeout")
     elif a == "next":
         next_round()
@@ -2266,6 +2347,9 @@ def handle_event(ev: dict) -> None:
     elif a == "restart_unlimited":
         g = ss.game
         open_difficulty_select(g["name"] if g else ss.player.get("name", "PLAYER"), pack_id=(g.get("pack_id", "") if g else ""))
+    elif a == "replay_quickplay":
+        g = ss.game
+        start_game("quickplay", g["name"] if g else ss.player.get("name", "PLAYER"))
     elif a == "replay_pack":
         g = ss.game
         if g and g.get("pack_id"):
@@ -2325,6 +2409,7 @@ def slim(scores: list) -> list:
             "score": float(d["score"]),
             "time": float(d["time"]),
             "solved": int(d.get("solved", 0)),
+            "attempts": int(d.get("attempts", 0)),
             "rounds": int(d.get("rounds", 0)),
             "best_streak": int(d.get("best_streak", 0)),
             "difficulty": str(d.get("difficulty", "normal") or "normal"),
@@ -2388,6 +2473,7 @@ def build_state() -> dict:
     elif engine["missing"]:
         note = f"{len(engine['missing'])} curated words are not in the vocabulary."
     daily = ss.player.get("daily") if daily_done() else None
+    dword = ss.player.get("daily_word") if daily_word_done() else None
     rec = record_longest_streak(ss.player)
     pstats = ensure_stats(ss.player)
     arch_done = ss.player.get("archive_done", {}) if isinstance(ss.player.get("archive_done"), dict) else {}
@@ -2407,6 +2493,10 @@ def build_state() -> dict:
         "pending_pack": ({"id": pending_pk_obj["id"], "name": pending_pk_obj["name"], "color": pending_pk_obj["color"]} if pending_pk_obj else None),
         "daily_done": daily_done(),
         "daily_score": float(daily["score"]) if daily else 0.0,
+        "daily_word_done": daily_word_done(),
+        "daily_word_score": float(dword["score"]) if dword else 0.0,
+        "daily_word_attempts": int(dword.get("attempts", 0)) if dword else 0,
+        "daily_word_solved": bool(dword.get("solved", False)) if dword else False,
         "skip_unl_intro": bool(ss.player.get("skip_unl_intro", False)),
         "fast_pace": is_fast_pace(),
         "low_power": is_low_power(),
@@ -2454,7 +2544,7 @@ def build_state() -> dict:
         },
         "packs": packs_summary(),
         "archive": archive_summary(),
-        "boards": {"daily": slim(board("daily", today())), "free": slim(board("free"))},
+        "boards": {"daily": slim(board("daily", today())), "daily_word": slim(board("daily_word", today())), "free": slim(board("free"))},
         "tiers": [{"emoji": t[2], "name": t[3], "tagline": t[4]} for t in TIERS],
         "show_math": bool(ss.show_math),
         "engine_status": engine["status"],
@@ -2503,6 +2593,8 @@ def build_state() -> dict:
             total_rounds=g.get("total_rounds", DAILY_ROUNDS),
             is_daily=g["fixed_rounds"],
             is_real_daily=g.get("is_real_daily", False),
+            no_clues=bool(g.get("no_clues", False)),
+            untimed=bool(g.get("untimed", False)),
             name=g["name"],
             time_total=s["time"],
             attempts_total=s["attempts"],
@@ -2525,7 +2617,7 @@ def build_state() -> dict:
         max_round = MAX_EXTRA_HINTS_DAILY if g["fixed_rounds"] else MAX_EXTRA_HINTS_UNLIMITED
         extra_left_round = max_round - r["extra_hints_used"]
         has_unused = next_unused_hint(ss.ctx, r, engine) is not None if ss.ctx else False
-        can_use_hint = has_unused and (extra_left_round > 0) and (g["fixed_rounds"] or g["hints_left"] > 0)
+        can_use_hint = (not g.get("no_clues")) and has_unused and (extra_left_round > 0) and (g["hints_left"] > 0)
         sec_trig, att_trig = auto_hint_thresholds()
         state.update(
             category=r["category"],
@@ -2545,7 +2637,8 @@ def build_state() -> dict:
             flash=ss.flash,
             time_total=s["time"],
             play_at_ms=int((ss.reveal_ts + ss.reveal_dur) * 1000),
-            deadline_ms=int((r["start_ts"] + s["time"]) * 1000) if r["start_ts"] else 0,
+            start_ms=int(r["start_ts"] * 1000) if r["start_ts"] else 0,
+            deadline_ms=int((r["start_ts"] + s["time"]) * 1000) if (r["start_ts"] and s["time"] > 0) else 0,
             best_heat=r["best_heat"],
             best_tier=tier_index(100 if (p in ("result", "powerup") and r["solved"]) else r["best_heat"]),
             score_total=score_total,

@@ -2339,6 +2339,176 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
   #diff-overlay .pu-sub {font-size:8px; line-height:1.55;}
   #diff-overlay .diff-card {min-height:156px; padding:12px 10px 10px; gap:7px;}
 }
+
+/* ============================================================================
+   v15.6 CHUNK 2:
+   - New Home Hierarchy: 2 Major Modes (Daily + Unlimited) over 2 Smaller Modes (Quickplay + Categories)
+   - Fixed Compact 2x2 Unlimited Difficulty Selector (Zero overflow/bleed on mobile!)
+   - Daily Mode Picker Overlay (Daily Word 30-try vs Daily Quickplay 7R)
+   - Daily Word 30-Attempt Compact Progress Bar
+   ============================================================================ */
+
+/* Emerald Quickplay Button Style */
+.btn.emerald {
+  background-color:#0d2820;
+  background-image:linear-gradient(rgba(16, 66, 52, 0.48), rgba(9, 34, 28, 0.62)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  box-shadow:0 -4px 0 0 #10B981, 0 4px 0 0 #10B981, -4px 0 0 0 #10B981, 4px 0 0 0 #10B981, 10px 10px 0 0 rgba(0,0,0,.4);
+}
+#qpbtn .mode-main {color:#34D399;}
+
+/* ---- 1. FULL DESKTOP (1920x1080) NEW 2-MAJOR + 2-MINOR HOME LAYOUT ---- */
+#smithy.home-mode {left:636px; top:260px; width:648px; height:312px;}
+
+/* Row 1: Two Major Modes (DAILY & UNLIMITED) */
+#begin, #unl {
+  top:614px; width:540px; height:128px;
+  flex-direction:column; gap:10px; padding:14px 20px; z-index:20;
+}
+#begin {left:390px;}
+#unl   {left:990px;}
+#begin .mode-main, #unl .mode-main {font-size:22px;}
+#begin .mode-sub, #unl .mode-sub {font-size:9.5px;}
+
+/* Row 2: Two Smaller Boxes underneath (QUICKPLAY beside CATEGORIES) */
+#qpbtn, #catbtn {
+  top:768px; width:410px; height:88px;
+  flex-direction:column; gap:7px; padding:10px 16px; z-index:20;
+}
+#qpbtn  {left:520px;}
+#catbtn {left:990px;}
+#qpbtn:hover:not(:disabled), #catbtn:hover:not(:disabled) {transform:translateY(-4px);}
+#qpbtn .mode-main, #catbtn .mode-main {font-size:15.5px; letter-spacing:.8px; text-shadow:3px 3px 0 #000;}
+#qpbtn .mode-sub, #catbtn .mode-sub {font-size:8.5px; color:#D8C8BC; line-height:1.45;}
+
+/* Row 3: Slim GAME-SETUP button centered underneath */
+#setupbtn {left:780px; top:884px; width:360px; height:48px; font-size:12px;}
+
+/* ---- 2. COMPACT / HALF-SCREEN NEW HOME LAYOUT ---- */
+body.compact-mode #m-home-modes {
+  order:6; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;
+  width:min(680px, 92vw); margin-top:4px; flex-shrink:0;
+}
+body.compact-mode #begin, body.compact-mode #unl {
+  width:100%; height:auto; min-height:84px; padding:11px 12px; gap:6px;
+}
+body.compact-mode #m-home-minor {
+  order:7; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;
+  width:min(540px, 84vw); margin-top:4px; flex-shrink:0;
+}
+body.compact-mode #qpbtn, body.compact-mode #catbtn {
+  width:100%; height:auto; min-height:60px; padding:8px 10px; gap:4px;
+}
+body.compact-mode #qpbtn {
+  box-shadow:0 -3px 0 0 #10B981, 0 3px 0 0 #10B981, -3px 0 0 0 #10B981, 3px 0 0 0 #10B981, 6px 6px 0 0 rgba(0,0,0,.38);
+}
+body.compact-mode #qpbtn .mode-main, body.compact-mode #catbtn .mode-main {font-size:12px;}
+body.compact-mode #qpbtn .mode-sub, body.compact-mode #catbtn .mode-sub {font-size:7.5px;}
+body.compact-mode #m-home-sub {order:8; margin-top:4px;}
+body.compact-mode #setupbtn {width:min(260px, 56vw); height:38px; font-size:10px;}
+
+/* ---- 3. MOBILE PORTRAIT NEW HOME LAYOUT ---- */
+body.mobile-mode #m-home-modes {
+  order:8; display:flex; flex-direction:column; gap:11px;
+  max-width:320px; width:92%; margin-top:0;
+}
+body.mobile-mode #begin, body.mobile-mode #unl {
+  min-height:48px !important; padding:8px 11px !important; gap:4px !important;
+}
+body.mobile-mode #m-home-minor {
+  order:9; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;
+  max-width:320px; width:92%; margin-top:4px; flex-shrink:0;
+}
+body.mobile-mode #qpbtn, body.mobile-mode #catbtn {
+  width:100%; min-height:44px !important; padding:7px 6px !important; gap:3px !important;
+}
+body.mobile-mode #qpbtn {
+  box-shadow:0 -3px 0 0 #10B981, 0 3px 0 0 #10B981, -3px 0 0 0 #10B981, 3px 0 0 0 #10B981, 4px 4px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode #catbtn {
+  box-shadow:0 -3px 0 0 #C084FC, 0 3px 0 0 #C084FC, -3px 0 0 0 #C084FC, 3px 0 0 0 #C084FC, 4px 4px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode #qpbtn .mode-main, body.mobile-mode #catbtn .mode-main {
+  font-size:clamp(8.5px, 2.7vw, 10.5px); text-shadow:2px 2px 0 #000;
+}
+body.mobile-mode #qpbtn .mode-sub, body.mobile-mode #catbtn .mode-sub {
+  font-size:6px; line-height:1.35;
+}
+body.mobile-mode #m-home-sub {
+  order:10; max-width:320px; width:92%; margin-top:5px;
+}
+body.mobile-mode #setupbtn {height:33px; font-size:8px;}
+
+/* ---- 4. DAILY MODE PICKER OVERLAY (#daily-overlay) ---- */
+#daily-overlay, #diff-overlay {
+  background:rgba(7, 3, 10, 0.84) !important;
+}
+.daily-grid {
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; width:100%;
+}
+.daily-card {
+  background:#211012; background-image:url(assets/forge_plate.png); background-size:64px 64px;
+  border:none; color:#fff; font-family:inherit; padding:22px 18px 18px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:13px;
+  text-align:center; min-height:260px;
+  box-shadow:0 -4px 0 0 var(--dc, #FF4D6D), 0 4px 0 0 var(--dc, #FF4D6D), -4px 0 0 0 var(--dc, #FF4D6D), 4px 0 0 0 var(--dc, #FF4D6D), 10px 10px 0 0 rgba(0,0,0,.6);
+  transition:transform .14s, filter .15s;
+}
+.daily-card:hover:not(:disabled) {transform:translateY(-6px) scale(1.02); filter:brightness(1.16);}
+.daily-card:disabled {opacity:.62; cursor:default;}
+.daily-card.done {box-shadow:0 -4px 0 0 #34D399, 0 4px 0 0 #34D399, -4px 0 0 0 #34D399, 4px 0 0 0 #34D399, 10px 10px 0 0 rgba(0,0,0,.6);}
+
+/* ---- 5. FIXED COMPACT 2x2 UNLIMITED DIFFICULTY OVERLAY (Fits cleanly on Mobile!) ---- */
+@media (max-width: 980px) {
+  #diff-overlay.blur-overlay, #daily-overlay.blur-overlay {
+    justify-content:center !important;
+    padding:14px 10px 60px !important;
+    overflow-y:auto;
+  }
+  #diff-overlay .pu-wrap, #daily-overlay .pu-wrap {gap:10px; width:min(560px, 96vw) !important;}
+  #diff-overlay .pu-kicker, #daily-overlay .pu-kicker {font-size:8.5px; letter-spacing:.6px;}
+  #diff-overlay .pu-title, #daily-overlay .pu-title {font-size:17px;}
+  #diff-overlay .pu-sub, #daily-overlay .pu-sub {font-size:7.5px; line-height:1.5;}
+
+  /* Force crisp 2x2 grid on mobile & tablet so ALL 4 difficulties fit on screen without cutoffs! */
+  #diff-overlay .diff-grid {
+    grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+    gap:10px !important;
+  }
+  #diff-overlay .diff-card {
+    min-height:0 !important;
+    padding:11px 8px 10px !important;
+    gap:7px !important;
+    box-shadow:0 -3px 0 0 var(--dc, #00E8FF), 0 3px 0 0 var(--dc, #00E8FF), -3px 0 0 0 var(--dc, #00E8FF), 3px 0 0 0 var(--dc, #00E8FF), 5px 5px 0 0 rgba(0,0,0,.55) !important;
+  }
+  #diff-overlay .dc-tag {font-size:7.5px; padding:3px 6px;}
+  #diff-overlay .dc-name {font-size:10px;}
+  #diff-overlay .dc-desc {display:none !important;}
+  #diff-overlay .dc-stats {font-size:7.5px; padding:7px 7px; gap:4px;}
+  #diff-overlay .pu-key, #daily-overlay .pu-key {display:none !important;}
+  #diff-cancel, #daily-cancel {height:40px !important; font-size:9.5px !important; margin-top:2px !important;}
+}
+@media (max-width: 600px) {
+  .daily-grid {grid-template-columns:1fr; gap:12px;}
+  .daily-card {min-height:0; padding:14px 12px 12px; gap:8px;}
+  .daily-card .dc-name {font-size:12px;}
+  .daily-card .dc-desc {font-size:8px; line-height:1.55;}
+  .daily-card .dc-stats {font-size:8px; padding:7px 8px; gap:4px;}
+  #diff-overlay .dc-stats {font-size:7px; padding:6px 6px;}
+  #diff-overlay .dc-name {font-size:9.5px;}
+}
+
+/* ---- 6. DAILY WORD 30-ATTEMPT COMPACT PROGRESS BAR & LEADERBOARD ---- */
+.att-bar-wrap {
+  width:92px; height:10px; background:#3a2224;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45);
+  overflow:hidden; flex-shrink:0;
+}
+.att-bar-fill {
+  height:100%; background:var(--acc); transition:width .35s ease, background-color .5s;
+}
+body.mobile-mode .att-bar-wrap {width:68px; height:8px;}
+.lbatt {font-size:8px; padding:2px 5px; background:#122436; color:#7dd3fc; border:1px solid #38bdf8;}
 </style>
 </head>
 <body class="loading">
@@ -2498,6 +2668,9 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
       <div id="m-home-modes" class="desk-contents">
         <button class="abs btn red" id="begin"></button>
         <button class="abs btn amber" id="unl"></button>
+      </div>
+      <div id="m-home-minor" class="desk-contents">
+        <button class="abs btn emerald" id="qpbtn"></button>
         <button class="abs btn royal" id="catbtn"></button>
       </div>
       <div id="m-home-sub" class="desk-contents">
@@ -2719,6 +2892,17 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
   </div>
 </div>
 
+<!-- DAILY MODE PICKER (DAILY WORD vs DAILY QUICKPLAY) -->
+<div id="daily-overlay" class="blur-overlay hide">
+  <div class="pu-wrap" style="width:min(880px, 94vw)">
+    <div class="pu-kicker">&#9733; TODAY'S FORGE CHALLENGES &#9733;</div>
+    <div class="pu-title">DAILY MODE</div>
+    <div class="pu-sub">CHOOSE TODAY'S CHALLENGE — COMPLETE EITHER TO IGNITE YOUR DAILY FLAME</div>
+    <div class="daily-grid" id="daily-grid"></div>
+    <button class="k-cta" id="daily-cancel" style="max-width:280px;margin-top:4px">&larr; BACK TO MAIN MENU</button>
+  </div>
+</div>
+
 <!-- UNLIMITED MODE DIFFICULTY SELECTOR -->
 <div id="diff-overlay" class="blur-overlay hide">
   <div class="pu-wrap" style="width:min(1220px, 96vw)">
@@ -2798,6 +2982,16 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
       </div>
       <div class="kt-lbl">UNLIMITED</div>
       <div class="kt-sub">ENDLESS STREAKS</div>
+    </button>
+
+    <button class="k-tile" id="mt-qp" style="border-color:#10B981">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 12 12" fill="#34D399" shape-rendering="crispEdges">
+          <rect x="2" y="1" width="2" height="10"/><rect x="4" y="2" width="2" height="8"/><rect x="6" y="3" width="2" height="6"/><rect x="8" y="4" width="2" height="4"/><rect x="10" y="5" width="1" height="2"/>
+        </svg>
+      </div>
+      <div class="kt-lbl" style="color:#34D399">QUICKPLAY</div>
+      <div class="kt-sub">7 ROUNDS · REPEATABLE</div>
     </button>
 
     <button class="k-tile" id="mt-archive">
@@ -2996,7 +3190,7 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.5 · CHUNK 1</span>
+    <span>v15.6 · CHUNK 2</span>
   </div>
 </div></div>
 
@@ -3075,7 +3269,7 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
   </div>
   <div class="faq-item">
     <div class="faq-q">WHAT WORDS CAN I GUESS?</div>
-    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Hints never deduct points, and a free Auto-Hint unlocks at attempt 3 or 10s left.</div>
+    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Daily Quickplay & Quickplay include 2 free hints total across all 7 rounds (plus auto-hints). Daily Word gives 30 attempts with zero clues — pure hot/cold deduction!</div>
   </div>
   <div class="faq-item">
     <div class="faq-q">HOW DO STREAKS &amp; POWER-UPS WORK IN UNLIMITED?</div>
@@ -3101,7 +3295,7 @@ body.mobile-mode #m-final-acts {padding-bottom:18px;}
     <span class="lb-pill local" id="lbmodepill">LOCAL LEADERBOARD</span>
     <button class="lb-ref" id="lbrefresh">&#8635; REFRESH</button>
   </div>
-  <div class="tabs"><button class="tab on" id="tabd">DAILY FORGE</button><button class="tab" id="taba">UNLIMITED</button></div>
+  <div class="tabs"><button class="tab on" id="tabd">DAILY QP</button><button class="tab" id="tabw">DAILY WORD</button><button class="tab" id="taba">UNLIMITED</button></div>
   <div id="lbbody"></div>
 </div></div>
 
@@ -3150,14 +3344,14 @@ let sent = {reveal: 0, timeout: 0, autoHint: 0, revealAt: 0, timeoutAt: 0, autoH
 let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
 let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
 let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, sentProfileSync = false;
-let authModalOpen = false, authTab = 'guest';
+let authModalOpen = false, authTab = 'guest', dailyModalOpen = false;
 const LS_GUEST_KEY = 'forguess_guest_v15';
 const LS_AUTH_KEY = 'forguess_auth_v15';
 let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isBlurEnabled = true, isColorblind = false, isMobile = false, isCompact = false;
 let wordsPinned = true, wordsOpen = true, wordsUserTouched = false;
 const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'profile', 'faq', 'lb'];
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function anyModalOpen() { return isAuthOpen() || dailyModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -4697,9 +4891,9 @@ SmithTalk.syncToggleUI();
 
 /* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
 (() => {
-  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit';
-  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'corr-no', 'menuquit', 'finalhome', 'wclosebtn']);
-  const PRIMARY_IDS = new Set(['begin', 'unl', 'catbtn', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
+  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .daily-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit';
+  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'corr-no', 'menuquit', 'finalhome', 'wclosebtn']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
   document.addEventListener('pointerover', e => {
@@ -5019,7 +5213,10 @@ function render() {
 
   const mustAuth = !!(S.profile_synced && !S.auth_ready);
   const showAuth = mustAuth || authModalOpen;
-  document.body.classList.toggle('blur-bg', showAuth || p === 'powerup' || p === 'intro' || p === 'difficulty');
+  if (!onStart) dailyModalOpen = false;
+  show('daily-overlay', dailyModalOpen && onStart && !showAuth);
+  if (dailyModalOpen && onStart && !showAuth) renderDailyPicker();
+  document.body.classList.toggle('blur-bg', showAuth || dailyModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
   show('auth-overlay', showAuth);
   if (showAuth) renderAuthModal(mustAuth);
   show('diff-overlay', p === 'difficulty');
@@ -5088,7 +5285,7 @@ function render() {
 
 function renderHome() {
   document.documentElement.style.setProperty('--acc', '#F54A4A');
-  $('rules').textContent = `5 attempts · free auto-hint at 3rd try or 10s · crank the forge to strike the word`;
+  $('rules').textContent = `daily word (30 tries) · quickplay (7 rounds, 2 hints) · unlimited streaks`;
 
   // Top-right Daily Streak Flame + Profile Pill
   const ds = S.daily_streak || {count: 0, level: 0, tier: 'UNLIT', color: '#64748b', core: '#334155', forged_last: 0, perfect_7: false};
@@ -5111,17 +5308,22 @@ function renderHome() {
   `;
 
   const b = $('begin');
-  if (S.daily_done) {
-    b.innerHTML = `<div class="mode-main">DAILY COMPLETE</div><div class="mode-sub">SCORE ${Math.round(S.daily_score)} · COME BACK TOMORROW</div>`;
-    b.disabled = true;
+  const dDoneCnt = (S.daily_done ? 1 : 0) + (S.daily_word_done ? 1 : 0);
+  b.disabled = false;
+  if (dDoneCnt >= 2) {
+    b.innerHTML = `<div class="mode-main">DAILY COMPLETE</div><div class="mode-sub">2 / 2 DONE TODAY · VIEW STATUS</div>`;
+  } else if (dDoneCnt === 1) {
+    const remTxt = S.daily_word_done ? 'DAILY QUICKPLAY READY' : 'DAILY WORD READY';
+    b.innerHTML = `<div class="mode-main">&gt; DAILY &lt;</div><div class="mode-sub">1 / 2 DONE · ${remTxt}</div>`;
   } else {
-    b.innerHTML = `<div class="mode-main">&gt; DAILY FORGE &lt;</div><div class="mode-sub">${S.rounds} ROUNDS · ${S.daily_cfg.time}s EACH · DAILY BOARD</div>`;
-    b.disabled = false;
+    b.innerHTML = `<div class="mode-main">&gt; DAILY &lt;</div><div class="mode-sub">DAILY WORD (30 TRIES) · DAILY QUICKPLAY</div>`;
   }
   const u = $('unl');
   u.innerHTML = `<div class="mode-main">&gt; UNLIMITED &lt;</div><div class="mode-sub">DIFFICULTY MODES · STREAKS &amp; POWER-UPS</div>`;
+  const qp = $('qpbtn');
+  qp.innerHTML = `<div class="mode-main">QUICKPLAY</div><div class="mode-sub">7 ROUNDS · 2 HINTS · REPEATABLE</div>`;
   const cb = $('catbtn');
-  cb.innerHTML = `<div class="mode-main">&gt; CATEGORIES &lt;</div><div class="mode-sub">6 REALMS · QUICKPLAY (7R) OR UNLIMITED</div>`;
+  cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">6 REALMS · QP OR UNLIMITED</div>`;
 }
 
 
@@ -5171,6 +5373,57 @@ function renderAuthModal(mustAuth) {
     $('ag-nick').value = S.name;
   }
   setAuthTab(authTab);
+}
+
+
+function openDailyPicker() {
+  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  closeAllModals();
+  dailyModalOpen = true;
+  render();
+}
+function renderDailyPicker() {
+  const dwDone = !!S.daily_word_done;
+  const dqDone = !!S.daily_done;
+  const dwStat = dwDone
+    ? (S.daily_word_solved ? `FORGED IN ${S.daily_word_attempts || 1}/30 TRIES · ${Math.round(S.daily_word_score)} PTS` : `ATTEMPTED · ${Math.round(S.daily_word_score)} PTS`)
+    : '1 SECRET WORD · 30 TRIES · NO CLUES';
+  const dqStat = dqDone
+    ? `COMPLETED · SCORE ${Math.round(S.daily_score)}`
+    : `${S.rounds} ROUNDS · ${S.daily_cfg.time}s EACH · 2 FREE HINTS TOTAL`;
+
+  $('daily-grid').innerHTML = `
+    <button class="daily-card${dwDone ? ' done' : ''}" id="pick-daily-word" style="--dc:#00E8FF" ${dwDone ? 'disabled' : ''}>
+      <span class="dc-tag">${dwDone ? '&#10003; DONE TODAY' : 'WORD OF THE DAY'}</span>
+      <div class="dc-name">DAILY WORD</div>
+      <div class="dc-desc">Pure hot-or-cold deduction! Guess today's single mystery word with zero clues in 30 attempts.</div>
+      <div class="dc-stats">
+        <div>TARGET: <b>1 MYSTERY WORD</b></div>
+        <div>CLUES: <b>NONE (PURE HEAT)</b></div>
+        <div>ATTEMPTS: <b>30 TRIES</b></div>
+        <div>TIMER: <b>UNTIMED</b></div>
+      </div>
+      <div class="dc-tag" style="width:100%;text-align:center">${dwStat}</div>
+      <div class="pu-key">[ PRESS 1 ]</div>
+    </button>
+    <button class="daily-card${dqDone ? ' done' : ''}" id="pick-daily-qp" style="--dc:#FF4D6D" ${dqDone ? 'disabled' : ''}>
+      <span class="dc-tag">${dqDone ? '&#10003; DONE TODAY' : '7-ROUND CHALLENGE'}</span>
+      <div class="dc-name">DAILY QUICKPLAY</div>
+      <div class="dc-desc">The classic 7 curated rounds of the day. Same words for every player, with 2 free hints for the whole run!</div>
+      <div class="dc-stats">
+        <div>ROUNDS: <b>${S.rounds} CURATED WORDS</b></div>
+        <div>TIMER: <b>${S.daily_cfg.time}s / ROUND</b></div>
+        <div>FREE HINTS: <b>2 TOTAL (WHOLE RUN)</b></div>
+        <div>ATTEMPTS: <b>5 / WORD</b></div>
+      </div>
+      <div class="dc-tag" style="width:100%;text-align:center">${dqStat}</div>
+      <div class="pu-key">[ PRESS 2 ]</div>
+    </button>
+  `;
+  const bw = $('pick-daily-word');
+  if (bw && !dwDone) bw.onclick = () => { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily_word', name: getPlayerName()}); };
+  const bq = $('pick-daily-qp');
+  if (bq && !dqDone) bq.onclick = () => { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); };
 }
 
 function renderDifficulty() {
@@ -5518,7 +5771,9 @@ function renderGame() {
         swordsHtml += pixelSwordSVG('empty', false, `Round ${i+1}`);
       }
     }
-    $('roundlabel').textContent = `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds} · ${S.mode_label || 'DAILY FORGE'}`;
+    $('roundlabel').textContent = S.no_clues
+      ? `WORD OF THE DAY · NO CLUES · 30 ATTEMPTS`
+      : `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds} · ${S.mode_label || 'DAILY QUICKPLAY'}`;
   } else {
     renderLivesDock(res);
     const recent = (S.results || []).slice(-7);
@@ -5560,26 +5815,44 @@ function renderGame() {
     $('cardhint').style.color = S.golden_lost ? '#FFD700' : (S.life_lost ? '#ff8a8a' : '#D8C8BC');
     $('cardhint').style.fontSize = '11px';
   } else {
-    $('cardlabel').textContent = S.is_daily ? `ROUND ${S.idx + 1} OF ${S.rounds}` : `ROUND ${S.idx + 1}`;
-    if (last) {
-      show('cardtemp', true);
-      $('cardtemp').textContent = `${last.heat}° ${(S.tiers[last.tier].name).toUpperCase()}`;
+    if (S.no_clues) {
+      $('cardlabel').textContent = 'DAILY WORD · NO CLUES';
+      show('cardwc', false);
+      if (last) {
+        show('cardtemp', true);
+        $('cardtemp').textContent = `${last.heat}° ${(S.tiers[last.tier].name).toUpperCase()}`;
+      } else {
+        show('cardtemp', false);
+      }
+      $('cluetext').style.fontSize = '22px';
+      $('cluetext').style.lineHeight = '30px';
+      $('cluetext').textContent = 'MYSTERY WORD OF THE DAY';
+      $('cardhint').textContent = 'No clues — guess any word or trait to follow the heat meter!';
+      $('cardhint').style.color = '#93C5FD';
+      $('cardhint').style.fontSize = '11px';
+      $('cardhints').innerHTML = '';
     } else {
-      show('cardtemp', false);
-    }
-    const cat = S.category || '';
-    $('cluetext').style.fontSize = cat.length > 34 ? '18px' : '22px';
-    $('cluetext').style.lineHeight = '30px';
-    $('cluetext').textContent = cat;
-    $('cardhint').textContent = S.clue ? `Clue: ${S.clue}` : '';
-    $('cardhint').style.color = '#C2B0A0';
-    $('cardhint').style.fontSize = '12px';
+      $('cardlabel').textContent = S.is_daily ? `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds}` : `ROUND ${S.idx + 1}`;
+      if (last) {
+        show('cardtemp', true);
+        $('cardtemp').textContent = `${last.heat}° ${(S.tiers[last.tier].name).toUpperCase()}`;
+      } else {
+        show('cardtemp', false);
+      }
+      const cat = S.category || '';
+      $('cluetext').style.fontSize = cat.length > 34 ? '18px' : '22px';
+      $('cluetext').style.lineHeight = '30px';
+      $('cluetext').textContent = cat;
+      $('cardhint').textContent = S.clue ? `Clue: ${S.clue}` : '';
+      $('cardhint').style.color = '#C2B0A0';
+      $('cardhint').style.fontSize = '12px';
 
-    const hints = S.hints || [];
-    $('cardhints').innerHTML = hints.map(h => {
-      const badge = h.auto ? '<span class="htag auto">AUTO</span>' : '<span class="htag">HINT</span>';
-      return `<div class="hline">${badge}<span>${esc(h.text)}</span></div>`;
-    }).join('');
+      const hints = S.hints || [];
+      $('cardhints').innerHTML = hints.map(h => {
+        const badge = h.auto ? '<span class="htag auto">AUTO</span>' : '<span class="htag">HINT</span>';
+        return `<div class="hline">${badge}<span>${esc(h.text)}</span></div>`;
+      }).join('');
+    }
   }
 
   show('trackcap', !res);
@@ -5629,15 +5902,16 @@ function renderGame() {
     $('tier').style.color = '#B6ACA8';
   }
 
-  ['hintbtn', 'hintsub', 'flash', 'm-hintwrap'].forEach(id => show(id, !res));
-  const extraLeft = S.extra_hints_left || 0;
+  show('flash', !res);
+  const showHintsUI = !res && !S.no_clues;
+  ['hintbtn', 'hintsub', 'm-hintwrap'].forEach(id => show(id, showHintsUI));
   $('hintbtn').disabled = p !== 'play' || !S.can_use_hint;
-  if (S.is_daily) {
-    $('hintsub').textContent = extraLeft > 0 ? 'free hint ready' : 'hint used';
-  } else {
+  if (showHintsUI) {
     const gLeft = S.game_hints_left || 0;
+    const gTot = S.game_hints_total || 0;
     if (gLeft <= 0) $('hintsub').textContent = '0 hints left';
     else if (!S.can_use_hint) $('hintsub').textContent = `max used (${gLeft} left)`;
+    else if (S.is_daily) $('hintsub').textContent = `${gLeft}/${gTot} free left`;
     else $('hintsub').textContent = `${gLeft} free left`;
   }
 
@@ -5651,9 +5925,14 @@ function renderGame() {
 
   // Symmetrical compact Attempts Pill on the left of the smithy
   const left = S.attempts_total - S.attempts_used;
-  let pips = '';
-  for (let i = 0; i < S.attempts_total; i++) pips += `<div class="pip${i < S.attempts_used ? ' used' : ''}"></div>`;
-  $('attdock').innerHTML = `<div class="att-pill"><span class="att-tag">TRIES ${left}/${S.attempts_total}</span><div class="att-pips">${pips}</div></div>`;
+  if (S.attempts_total > 10) {
+    const pct = clamp((left / S.attempts_total) * 100, 0, 100);
+    $('attdock').innerHTML = `<div class="att-pill"><span class="att-tag">TRIES ${left}/${S.attempts_total}</span><div class="att-bar-wrap"><div class="att-bar-fill" style="width:${pct}%"></div></div></div>`;
+  } else {
+    let pips = '';
+    for (let i = 0; i < S.attempts_total; i++) pips += `<div class="pip${i < S.attempts_used ? ' used' : ''}"></div>`;
+    $('attdock').innerHTML = `<div class="att-pill"><span class="att-tag">TRIES ${left}/${S.attempts_total}</span><div class="att-pips">${pips}</div></div>`;
+  }
 
   // Answer Corrections Preview Bar
   const pc = S.pending_correction;
@@ -5806,14 +6085,15 @@ function renderFinalChart() {
   $('ft-alg').onclick = () => { finalTab = 'algebra'; renderFinalChart(); };
 }
 
-function lbRows(list, hl, showStreak) {
-  if (!list.length) return '<div class="empty" style="padding:20px 0">NO SCORES YET</div>';
+function lbRows(list, hl, showStreak, isDailyWord = false) {
+  if (!list || !list.length) return '<div class="empty" style="padding:20px 0">NO SCORES YET</div>';
   const diffShort = {easy: 'EASY', normal: 'NORM', hard: 'HARD', custom: 'CUST'};
   return list.map((d, i) => {
     const df = (d.difficulty || 'normal').toLowerCase();
     const dBadge = showStreak ? `<span class="lbdiff ${df}">${diffShort[df] || 'NORM'}</span>` : '';
     const stCol = showStreak ? `<span class="lbst">x${d.best_streak || 0}</span>` : '';
-    return `<div class="lbrow${hl && d.id === hl ? ' me' : ''}"><span>${i + 1}</span><span>${esc(d.name)}</span>${dBadge}${stCol}<span>${Math.round(d.score)}</span><span>${fmtT(d.time)}</span></div>`;
+    const attCol = isDailyWord ? `<span class="lbatt">${d.attempts || 0}/30</span>` : '';
+    return `<div class="lbrow${hl && d.id === hl ? ' me' : ''}"><span>${i + 1}</span><span>${esc(d.name)}</span>${dBadge}${stCol}${attCol}<span>${Math.round(d.score)}</span><span>${fmtT(d.time)}</span></div>`;
   }).join('');
 }
 const fmtT = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -5829,29 +6109,48 @@ function renderFinal() {
   const streakLine = S.is_daily
     ? ''
     : `BONUSES +${totalStreakExtras} · BEST x${f.best_streak || 0} · RECORD x${f.all_time_streak || 0}${recBadge}<br>`;
-  const modeLine = S.is_real_daily
-    ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · RANK #${f.rank} TODAY`
-    : (S.is_daily ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · ${S.mode_label || 'RUN COMPLETE'}`
-      : (S.game_mode === 'pack_unlimited' ? `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · ${S.mode_label || 'CATEGORY UNLIMITED'}` : `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · RANK #${f.rank} ALL-TIME`));
+  const isDW = S.game_mode === 'daily_word';
+  const dwAtt = (res && res[0]) ? res[0].attempts : 0;
+  const modeLine = isDW
+    ? (f.solved_count >= 1 ? `FORGED IN ${dwAtt}/30 TRIES · RANK #${f.rank} TODAY` : `OUT OF TRIES (30/30) · RANK #${f.rank} TODAY`)
+    : (S.is_real_daily
+      ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · RANK #${f.rank} TODAY`
+      : (S.is_daily ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · ${S.mode_label || 'RUN COMPLETE'}`
+        : (S.game_mode === 'pack_unlimited' ? `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · ${S.mode_label || 'CATEGORY UNLIMITED'}` : `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · RANK #${f.rank} ALL-TIME`)));
+  const accSpeedLine = isDW
+    ? `DAILY WORD · ${res && res[0] ? esc(res[0].target.toUpperCase()) : ''} (${dwAtt}/30 TRIES)`
+    : `ACCURACY ${Math.round(f.accuracy)} · SPEED +${Math.round(f.bonus)}`;
   $('fscore').innerHTML = `<div class="flabel">FINAL SCORE · ${esc(S.name)}</div><div class="fbig">${Math.round(f.final)}${denom}</div>`
-    + `<div class="fline">ACCURACY ${Math.round(f.accuracy)} · SPEED +${Math.round(f.bonus)}<br>${streakLine}${modeLine} · TIME ${fmtT(f.time)}</div>`;
+    + `<div class="fline">${accSpeedLine}<br>${streakLine}${modeLine} · TIME ${fmtT(f.time)}</div>`;
 
   renderFinalChart();
 
-  const board = S.is_daily ? S.boards.daily : S.boards.free;
+  const board = isDW ? (S.boards.daily_word || []) : (S.is_daily ? (S.boards.daily || []) : (S.boards.free || []));
   $('fside').innerHTML = `<div class="flabel">ROUND BREAKDOWN (${res.length}) · CLICK TO INSPECT MATH</div>` + res.map((r, i) =>
     `<div class="lbrow clickable" data-ridx="${i}" style="border-left:6px solid ${heatColor(r.solved ? 100 : r.best_heat)}">
       <span>R${i + 1}</span><span>${esc(r.target)}</span>
       <span class="insp-tag">MATH</span>
       <span>${Math.round((r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0))}</span>
     </div>`).join('')
-    + `<div class="flabel" style="margin-top:22px">LEADERBOARD</div>` + lbRows(board.slice(0, 5), f.entry_id, !S.is_daily);
+    + `<div class="flabel" style="margin-top:22px">${isDW ? 'DAILY WORD BOARD' : 'LEADERBOARD'}</div>` + lbRows(board.slice(0, 5), f.entry_id, !S.is_daily, isDW);
 
   $('fside').querySelectorAll('.lbrow.clickable').forEach(el => {
     el.onclick = () => { SoundFX.unlock(); send('lab', {round_idx: +el.dataset.ridx}); };
   });
 
-  $('again').textContent = S.game_mode === 'pack' ? 'TRY THIS CATEGORY UNLIMITED >' : (S.game_mode === 'pack_unlimited' ? 'RESTART CATEGORY UNLIMITED >' : (S.is_daily ? 'PLAY UNLIMITED >' : 'RESTART UNLIMITED >'));
+  if (S.game_mode === 'quickplay') {
+    $('again').textContent = 'PLAY QUICKPLAY AGAIN >';
+  } else if (isDW) {
+    $('again').textContent = S.daily_done ? 'PLAY QUICKPLAY >' : 'PLAY DAILY QUICKPLAY >';
+  } else if (S.game_mode === 'daily') {
+    $('again').textContent = S.daily_word_done ? 'PLAY QUICKPLAY >' : 'PLAY DAILY WORD >';
+  } else if (S.game_mode === 'pack') {
+    $('again').textContent = 'TRY THIS CATEGORY UNLIMITED >';
+  } else if (S.game_mode === 'pack_unlimited') {
+    $('again').textContent = 'RESTART CATEGORY UNLIMITED >';
+  } else {
+    $('again').textContent = 'RESTART UNLIMITED >';
+  }
 }
 
 function setToggleUI(btnId, rowId, isOn) {
@@ -5873,9 +6172,10 @@ function renderMenu() {
   show('menu-run-wrap', inRun);
   show('menuendrestart', inUnl);
   show('menuendrun', inUnl && hasCompletedRounds);
-  $('mt-daily').disabled = !!S.daily_done;
-  $('mt-daily-lbl').textContent = S.daily_done ? 'DAILY DONE' : 'DAILY FORGE';
-  $('mt-daily-sub').textContent = S.daily_done ? `SCORE ${Math.round(S.daily_score)}` : '7 ROUNDS TODAY';
+  const dDoneMenu = (S.daily_done ? 1 : 0) + (S.daily_word_done ? 1 : 0);
+  $('mt-daily').disabled = false;
+  $('mt-daily-lbl').textContent = dDoneMenu >= 2 ? 'DAILY (2/2)' : 'DAILY';
+  $('mt-daily-sub').textContent = dDoneMenu >= 2 ? 'BOTH DONE TODAY' : (dDoneMenu === 1 ? '1 / 2 DONE' : 'WORD & QUICKPLAY');
   const st = S.stats || {};
   $('mt-arch-sub').textContent = `${st.archive_completed || 0} / 14 DONE`;
   $('enginenote').textContent = S.engine_note || '';
@@ -5992,8 +6292,11 @@ function renderLb() {
     pill.classList.toggle('local', !isGlobal);
   }
 
-  $('tabd').classList.toggle('on', lbTab === 'daily'); $('taba').classList.toggle('on', lbTab === 'free');
-  $('lbbody').innerHTML = lbRows(lbTab === 'daily' ? S.boards.daily : S.boards.free, (S.final && S.final.entry_id) || '', lbTab === 'free');
+  $('tabd').classList.toggle('on', lbTab === 'daily');
+  $('tabw').classList.toggle('on', lbTab === 'daily_word');
+  $('taba').classList.toggle('on', lbTab === 'free');
+  const lbList = lbTab === 'daily' ? (S.boards.daily || []) : (lbTab === 'daily_word' ? (S.boards.daily_word || []) : (S.boards.free || []));
+  $('lbbody').innerHTML = lbRows(lbList, (S.final && S.final.entry_id) || '', lbTab === 'free', lbTab === 'daily_word');
 }
 
 /* ---------- timer ---------- */
@@ -6003,7 +6306,7 @@ function tick() {
   if (S.phase === 'reveal') {
     const left = (S.play_at_ms - now) / 1000;
     const shown = Math.max(0, Math.ceil(left));
-    $('timernum').textContent = S.time_total; $('timebar').style.transform = 'scaleX(1)';
+    $('timernum').textContent = S.untimed ? '0:00' : S.time_total; $('timebar').style.transform = 'scaleX(1)';
     $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
     $('pts').innerHTML = `<span style="color:#FFD166">· ${shown}</span>`;
     if (shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
@@ -6018,6 +6321,14 @@ function tick() {
       $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
       return;
     }
+    if (S.untimed || !S.time_total) {
+      const elap = S.start_ms ? Math.max(0, Math.floor((now - S.start_ms) / 1000)) : 0;
+      $('timernum').textContent = fmtT(elap);
+      $('timebar').style.transform = 'scaleX(1)';
+      $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
+      $('timerimg').src = 'assets/' + (themeS > .5 ? 'timer_hot.png' : 'timer_cold.png');
+      return;
+    }
     const left = (S.deadline_ms - now) / 1000, shown = Math.max(0, Math.ceil(left)), low = left <= 5;
     $('timernum').textContent = shown;
     $('timebar').style.transform = `scaleX(${clamp(left / S.time_total, 0, 1)})`;
@@ -6026,7 +6337,7 @@ function tick() {
     if (low && shown > 0 && shown !== lastPlayTickSec) { lastPlayTickSec = shown; SoundFX.tickTimer(shown); }
     if (shown > 0) SmithTalk.onTimerTick(shown);
     const autoSec = S.auto_hint_sec || 10;
-    if (!S.auto_hint_used && left <= autoSec && left > 0 && (sent.autoHint !== S.deadline_ms || Date.now() - sent.autoHintAt > 2000)) {
+    if (!S.auto_hint_used && !S.no_clues && left <= autoSec && left > 0 && (sent.autoHint !== S.deadline_ms || Date.now() - sent.autoHintAt > 2000)) {
       sent.autoHint = S.deadline_ms; sent.autoHintAt = Date.now();
       send('auto_hint');
     }
@@ -6188,8 +6499,8 @@ const TutEngine = (() => {
     {
       sel: '#begin',
       kicker: 'UI TOUR · MODES',
-      title: 'DAILY FORGE',
-      body: 'Play the same 7 curated rounds as everyone else today! Solving Daily Forge builds your Daily Streak flame.',
+      title: 'DAILY CHALLENGES',
+      body: 'Click DAILY to pick between Daily Word (1 secret word, no clues, 30 tries) or Daily Quickplay (7 curated rounds, 2 free hints total)!',
     },
     {
       sel: '#unl',
@@ -6198,10 +6509,10 @@ const TutEngine = (() => {
       body: 'Go endless with Difficulty presets (Easy, Normal, Hard, Custom), Streak multipliers, Lives, and 10-streak Power-Ups.',
     },
     {
-      sel: '#catbtn',
+      sel: '#qpbtn',
       kicker: 'UI TOUR · MODES',
-      title: 'THEMED CATEGORIES',
-      body: 'Pick any of 6 realms (World, Science, Nature, History, Language, Craft) in Quickplay (7 rounds) or Unlimited!',
+      title: 'QUICKPLAY & CATEGORIES',
+      body: 'Play repeatable 7-round Quickplay anytime (2 free hints total), or pick one of 6 themed realms in Categories right beside it!',
     },
     {
       sel: '#setupbtn',
@@ -6747,6 +7058,12 @@ $('guess').addEventListener('keydown', e => {
 window.addEventListener('keydown', e => {
   if (!S) return;
   if (e.key === 'Escape' && isAuthOpen()) { if (S && S.auth_ready) { authModalOpen = false; render(); } return; }
+  if (dailyModalOpen) {
+    if (e.key === 'Escape') { dailyModalOpen = false; render(); }
+    else if (e.key === '1' && !S.daily_word_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily_word', name: getPlayerName()}); }
+    else if (e.key === '2' && !S.daily_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); }
+    return;
+  }
   if (e.key === 'Escape' && anyModalOpen()) { closeAllModals(); return; }
   if (anyModalOpen()) return;
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
@@ -6775,7 +7092,14 @@ $('hearth-fire').onclick = () => { fanFlames(true); SmithTalk.markActive(); Smit
 $('strike').onclick = submitGuess;
 $('hintbtn').onclick = () => { SoundFX.unlock(); if (TutEngine.isDemoActive()) { TutEngine.demoUseHint(); return; } send('hint'); };
 $('next').onclick = () => { SoundFX.unlock(); send('next'); };
-$('again').onclick = () => { SoundFX.unlock(); send('restart_unlimited'); };
+$('again').onclick = () => {
+  SoundFX.unlock();
+  if (S && S.game_mode === 'quickplay') send('replay_quickplay');
+  else if (S && S.game_mode === 'daily_word') send('start', {mode: S.daily_done ? 'quickplay' : 'daily', name: getPlayerName()});
+  else if (S && S.game_mode === 'daily') send('start', {mode: S.daily_word_done ? 'quickplay' : 'daily_word', name: getPlayerName()});
+  else send('restart_unlimited');
+};
+$('daily-cancel').onclick = () => { dailyModalOpen = false; if (S) render(); };
 $('finalhome').onclick = () => { SoundFX.unlock(); send('home'); };
 $('finallab').onclick = () => { SoundFX.unlock(); send('lab'); };
 $('setupbtn').onclick = () => { SoundFX.unlock(); openModal('gamesetup'); };
@@ -6818,8 +7142,12 @@ $('wclosebtn').onclick = () => {
 };
 $('begin').onclick = () => {
   SoundFX.unlock();
+  openDailyPicker();
+};
+$('qpbtn').onclick = () => {
+  SoundFX.unlock();
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
-  send('start', {mode: 'daily', name: getPlayerName()});
+  send('start', {mode: 'quickplay', name: getPlayerName()});
 };
 $('unl').onclick = () => {
   SoundFX.unlock();
@@ -6901,9 +7229,12 @@ $('lbclose').onclick = () => show('lb', false);
 
 // MENU tile actions
 $('mt-daily').onclick = () => {
-  if (S && S.daily_done) return;
   closeAllModals(); SoundFX.unlock();
-  send('start', {mode: 'daily', name: getPlayerName()});
+  openDailyPicker();
+};
+$('mt-qp').onclick = () => {
+  closeAllModals(); SoundFX.unlock();
+  send('start', {mode: 'quickplay', name: getPlayerName()});
 };
 $('mt-unl').onclick = () => {
   closeAllModals(); SoundFX.unlock();
@@ -6954,6 +7285,7 @@ $('faq-to-lab').onclick = () => { closeAllModals(); send('lab'); };
 
 // Leaderboard tabs
 $('tabd').onclick = () => { lbTab = 'daily'; renderLb(); };
+$('tabw').onclick = () => { lbTab = 'daily_word'; renderLb(); };
 $('taba').onclick = () => { lbTab = 'free'; renderLb(); };
 
 // Pre-Game Sliders
