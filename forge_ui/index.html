@@ -350,7 +350,7 @@ body.blur-bg #stage, body.blur-bg .layer, body.blur-bg #hud-layer {filter:blur(1
 .lives-tag {font-size:10px; color:#FF7A90; margin-right:3px; text-shadow:2px 2px 0 #000;}
 .px-heart {width:26px; height:24px; image-rendering:pixelated; display:block; flex-shrink:0;
   filter:drop-shadow(0 0 6px rgba(255,46,85,.55)); transition:transform .25s, opacity .3s;}
-.px-heart.gold {filter:drop-shadow(0 0 8px rgba(255,215,0,.85));}
+.px-heart.gold {filter:drop-shadow(0 0 9px rgba(192,132,252,.95));}
 .px-heart.md {width:21px; height:19px;}
 .px-heart.sm {width:18px; height:16px;}
 .px-heart.lost {filter:none; opacity:.45;}
@@ -4877,9 +4877,10 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
 
 #mt-word-log {
   position:fixed !important;
-  right:auto !important; top:auto !important; transform:none !important;
+  right:auto; bottom:auto; transform:none !important;
   z-index:38 !important;
-  width:254px !important; max-height:360px !important;
+  width:254px; height:310px; min-width:185px; min-height:130px;
+  max-width:92vw; max-height:85vh;
   background:rgba(17, 10, 13, 0.95) !important;
   border:2px solid rgba(255, 148, 96, 0.44) !important;
   box-shadow:0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(0,0,0,0.6) !important;
@@ -4924,7 +4925,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
 @media (max-width: 820px) {
   #mt-word-log {
     position:fixed !important;
-    width:222px !important; max-height:260px !important;
+    width:222px; height:240px;
     margin:0 !important;
   }
   #mt-wl-list {flex-direction:column !important; flex-wrap:nowrap !important; padding:6px !important;}
@@ -5051,6 +5052,194 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
 .mt-seat.struck .mt-app-svg {
   filter:brightness(1.45) sepia(0.6) saturate(2.8) drop-shadow(0 0 16px #FF5A1F) !important;
 }
+
+/* ============================================================================
+   v15.24: BORDERLESS MULTIPLAYER BONUS HINTS, BORDER-ONLY PRESET GLOW,
+           FREE DRAG + RESIZE WORD LOGS, CENTERED HIGH-VIS NOTIFICATIONS,
+           PURPLE EXTRA HEARTS
+   ============================================================================ */
+
+/* 1. Multiplayer Hints & Bonus Free Hints — Borderless Like Normal Modes! */
+#trials-arena .mt-pc-hints {
+  margin-top:4px; gap:5px; align-items:center;
+}
+#trials-arena .mt-pc-hline,
+#trials-arena .mt-pc-hline.free-hint {
+  background:transparent !important;
+  border:none !important;
+  padding:2px 4px !important;
+  color:#E8DCD4 !important;
+  font-size:9px !important;
+  line-height:1.55 !important;
+  gap:8px !important;
+  align-items:baseline !important;
+  text-shadow:1px 1px 0 rgba(0, 0, 0, 0.85);
+}
+#trials-arena .mt-pc-hline.free-hint {
+  color:#FFF1C2 !important;
+  animation:mtFreeHintPop 0.65s ease-out 1 !important;
+}
+@keyframes mtFreeHintPop {
+  0%   {opacity:0; transform:translateY(-6px);}
+  100% {opacity:1; transform:translateY(0);}
+}
+#trials-arena .mt-pc-htag {
+  font-size:7.5px !important;
+  padding:2px 6px !important;
+  background:#120808 !important;
+  color:#7DD3FC !important;
+  box-shadow:0 -2px 0 0 rgba(125,211,252,.45), 0 2px 0 0 rgba(125,211,252,.45) !important;
+}
+#trials-arena .mt-pc-hline.free-hint .mt-pc-htag {
+  background:#120808 !important;
+  color:#FFD166 !important;
+  box-shadow:0 -2px 0 0 rgba(255,209,102,.52), 0 2px 0 0 rgba(255,209,102,.52) !important;
+}
+
+/* 2. Preset Selection Glow — BORDER ONLY (Zero Background Box Fill!) */
+@keyframes mtChangedBorderOnly {
+  0%   {
+    border-color:#FFE066 !important;
+    box-shadow:0 0 14px rgba(255, 214, 72, 0.85), 0 0 3px rgba(255, 232, 130, 0.95);
+  }
+  65%  {
+    border-color:#FF9F38 !important;
+    box-shadow:0 0 9px rgba(255, 154, 52, 0.55);
+  }
+  100% {
+    border-color:rgba(255, 255, 255, 0.10);
+    box-shadow:none;
+  }
+}
+#mt-lobby-panel .mt-set-cell.preset-changed-glow {
+  background:rgba(10, 6, 9, 0.82) !important;
+  animation:mtChangedBorderOnly 1.35s ease-out 1 !important;
+}
+
+/* 3. Freely Draggable & Resizable Word Log Windows (BOTH Normal #words & Multiplayer #mt-word-log!) */
+#hud-layer #words {
+  min-width:185px; min-height:130px;
+  max-width:92vw; max-height:85vh;
+  overflow:hidden;
+}
+#hud-layer #words.resized {
+  max-height:none !important;
+}
+#hud-layer #words #wlist {
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow-y:auto !important;
+}
+#mt-word-log.dragging,
+#mt-word-log.resizing {
+  border-color:#FFD166 !important;
+  box-shadow:0 16px 40px rgba(0, 0, 0, 0.88), 0 0 14px rgba(255, 209, 102, 0.35) !important;
+}
+#mt-wl-list {
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+}
+.w-resize-handle {
+  position:absolute; right:0; bottom:0;
+  width:18px; height:18px; z-index:12;
+  cursor:nwse-resize; touch-action:none;
+  background:
+    linear-gradient(135deg,
+      transparent 0%, transparent 44%,
+      rgba(255, 196, 132, 0.55) 45%, rgba(255, 196, 132, 0.55) 54%,
+      transparent 55%, transparent 68%,
+      rgba(255, 196, 132, 0.75) 69%, rgba(255, 196, 132, 0.75) 78%,
+      transparent 79%
+    );
+  opacity:0.8;
+  transition:opacity .15s;
+}
+.w-resize-handle:hover {opacity:1;}
+body.mobile-mode #hud-layer #words {
+  width:min(216px, 72vw); max-height:80dvh;
+}
+body.mobile-mode #hud-layer #words #wlist {
+  max-height:none !important;
+}
+
+/* 4. Prominent Centered Notifications (Impossible to Miss — Never on the Side!) */
+@keyframes mtNoticePop {
+  0%   {opacity:0; transform:translate(-50%, 10px) scale(0.92);}
+  100% {opacity:1; transform:translate(-50%, 0) scale(1);}
+}
+@keyframes mtNoticeShake {
+  0%   {opacity:0; transform:translate(-50%, 8px) scale(0.94);}
+  20%  {opacity:1; transform:translate(calc(-50% - 8px), 0) scale(1.03);}
+  40%  {transform:translate(calc(-50% + 8px), 0) scale(1.02);}
+  60%  {transform:translate(calc(-50% - 5px), 0) scale(1);}
+  80%  {transform:translate(calc(-50% + 4px), 0) scale(1);}
+  100% {opacity:1; transform:translate(-50%, 0) scale(1);}
+}
+.mt-feedback-bar {
+  position:fixed !important;
+  left:50% !important; right:auto !important;
+  top:auto !important; bottom:136px !important;
+  transform:translateX(-50%) !important;
+  z-index:55 !important;
+  max-width:min(620px, 92vw) !important;
+  padding:11px 20px !important;
+  font-size:9.8px !important; line-height:1.5 !important; letter-spacing:.7px !important;
+  text-align:center !important;
+  background:rgba(20, 10, 14, 0.97) !important;
+  border:2px solid #FFB733 !important;
+  box-shadow:0 10px 30px rgba(0, 0, 0, 0.80), 0 0 18px rgba(255, 183, 51, 0.28) !important;
+  color:#FEF08A !important;
+  pointer-events:none;
+  animation:mtNoticePop 0.22s ease-out 1;
+}
+.mt-feedback-bar.error {
+  background:rgba(46, 12, 16, 0.98) !important;
+  border-color:#FF5A6E !important;
+  box-shadow:0 10px 32px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 72, 96, 0.45) !important;
+  color:#FFE4E6 !important;
+  animation:mtNoticeShake 0.36s ease-out 1;
+}
+.mt-feedback-bar.ok {
+  background:rgba(12, 34, 22, 0.97) !important;
+  border-color:#4ADE80 !important;
+  box-shadow:0 10px 28px rgba(0, 0, 0, 0.80), 0 0 18px rgba(74, 222, 128, 0.32) !important;
+  color:#DCFCE7 !important;
+}
+#trials-arena #mt-guess-inp.mt-bad-shake {
+  animation:inputShake .36s steps(5) 1 !important;
+  box-shadow:0 -4px 0 0 #FF4D6D, 0 4px 0 0 #FF4D6D, -4px 0 0 0 #FF4D6D, 4px 0 0 0 #FF4D6D, 0 0 22px rgba(255, 77, 109, 0.55) !important;
+}
+@media (max-width: 720px) {
+  .mt-feedback-bar {
+    bottom:108px !important; padding:9px 14px !important; font-size:8.2px !important;
+  }
+}
+
+/* Prominent Normal-Mode Flash Pop */
+@keyframes flashPop {
+  0%   {transform:scale(0.95); filter:brightness(1.35);}
+  50%  {transform:scale(1.03);}
+  100% {transform:scale(1); filter:brightness(1);}
+}
+#flash.pop {animation:flashPop 0.32s ease-out 1;}
+
+/* 5. Vivid Glowing Purple Extra Hearts in Multiplayer */
+.mt-seat-gold {
+  color:#C084FC !important;
+  margin-left:3px !important;
+  font-size:12px !important;
+  letter-spacing:2px !important;
+  line-height:1 !important;
+  text-shadow:0 0 9px rgba(192, 132, 252, 0.95), 0 0 18px rgba(168, 85, 247, 0.6), 1px 1px 0 #000 !important;
+}
+.mt-dmg-pop.purple {
+  background:rgba(44, 14, 68, 0.96) !important;
+  border-color:#C084FC !important;
+  color:#F3E8FF !important;
+  box-shadow:0 0 18px rgba(192, 132, 252, 0.72) !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -5131,36 +5320,67 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
           <rect x="119" y="54" width="7" height="1" fill="#bae6fd"/>
         </g>
 
-        <!-- Animated Pixel Blacksmith (Click to talk/poke!) -->
-        <g id="smith-grp"><title>Click the Blacksmith!</title>
-          <!-- Legs & Boots -->
-          <rect x="56" y="57" width="4" height="9" fill="#2c242b"/>
-          <rect x="63" y="57" width="4" height="9" fill="#2c242b"/>
-          <rect x="55" y="63" width="5" height="3" fill="#171216"/>
-          <rect x="63" y="63" width="5" height="3" fill="#171216"/>
-          <!-- Torso & Leather Apron -->
-          <rect x="54" y="40" width="15" height="17" fill="#5e3a28"/>
-          <rect x="56" y="41" width="11" height="16" fill="#3b2116"/>
-          <rect x="55" y="41" width="2" height="6" fill="#754932"/>
-          <rect x="66" y="41" width="2" height="6" fill="#754932"/>
-          <rect x="56" y="49" width="11" height="2" fill="#8b5a2b"/>
-          <rect x="60" y="49" width="3" height="2" fill="#ffd166"/>
-          <!-- Head, Cap, Beard & Eyes -->
-          <rect x="56" y="28" width="11" height="11" fill="#e6b08a"/>
-          <rect x="55" y="26" width="13" height="4" fill="#38303b"/>
-          <rect x="57" y="24" width="9" height="3" fill="#4f4554"/>
-          <rect x="55" y="35" width="12" height="5" fill="#2b1b17"/>
-          <rect x="57" y="39" width="8" height="2" fill="#2b1b17"/>
-          <rect id="smith-eye-l" x="59" y="32" width="2" height="2" fill="#140c0c"/>
-          <rect id="smith-eye-r" x="64" y="32" width="2" height="2" fill="#140c0c"/>
-          <!-- Forging Arm + Heavy Hammer -->
+        <!-- Animated Master Blacksmith Model (Click to talk/poke! Same rules & animations) -->
+        <g id="smith-grp"><title>Click the Master Blacksmith!</title>
+          <!-- Outer Silhouette & Heavy Forge Boots -->
+          <rect x="55" y="59" width="5" height="7" fill="#120c0c"/>
+          <rect x="63" y="59" width="5" height="7" fill="#120c0c"/>
+          <rect x="56" y="60" width="3" height="5" fill="#3d2618"/>
+          <rect x="64" y="60" width="3" height="5" fill="#3d2618"/>
+          <rect x="55" y="64" width="5" height="2" fill="#231710"/>
+          <rect x="63" y="64" width="5" height="2" fill="#231710"/>
+
+          <!-- Stout Chibi Master Torso & Strapped Leather Smithing Apron -->
+          <rect x="51" y="40" width="21" height="20" fill="#120c0c"/>
+          <!-- Back/Left Forearm & Gloved Fist -->
+          <rect x="52" y="46" width="3" height="7" fill="#e8ae82"/>
+          <rect x="52" y="51" width="3" height="3" fill="#3a2820"/>
+          <!-- Riveted Ember-Rune Iron Pauldrons -->
+          <rect x="51" y="41" width="5" height="5" fill="#464a52"/>
+          <rect x="52" y="41" width="4" height="1" fill="#6b7280"/>
+          <rect x="52" y="43" width="2" height="1" fill="#ff7a1a"/>
+          <rect x="67" y="41" width="5" height="5" fill="#464a52"/>
+          <rect x="67" y="41" width="4" height="1" fill="#6b7280"/>
+          <rect x="69" y="43" width="2" height="1" fill="#ff7a1a"/>
+          <!-- Leather Apron, Straps, Brass Rivets & Golden Belt Buckle -->
+          <rect x="55" y="42" width="13" height="17" fill="#7d4522"/>
+          <rect x="56" y="44" width="11" height="14" fill="#633418"/>
+          <rect x="55" y="42" width="2" height="5" fill="#4a2712"/>
+          <rect x="66" y="42" width="2" height="5" fill="#4a2712"/>
+          <rect x="56" y="45" width="1" height="1" fill="#d4a024"/>
+          <rect x="66" y="45" width="1" height="1" fill="#d4a024"/>
+          <rect x="55" y="51" width="13" height="2" fill="#2b1a12"/>
+          <rect x="60" y="51" width="3" height="2" fill="#e6b422"/>
+          <rect x="57" y="54" width="9" height="4" fill="#522b14"/>
+
+          <!-- Master Blacksmith Chibi Head (3/4 Right-Facing toward Anvil) -->
+          <rect x="55" y="25" width="13" height="1" fill="#120c0c"/>
+          <rect x="54" y="26" width="15" height="15" fill="#120c0c"/>
+          <!-- Bald Highlighted Crown & Face -->
+          <rect x="55" y="26" width="13" height="9" fill="#e8ae82"/>
+          <rect x="57" y="26" width="8" height="2" fill="#f8caa4"/>
+          <rect x="55" y="29" width="2" height="4" fill="#c98a5e"/>
+          <!-- Stern Furrowed Brows & Eyes (IDs preserved for Crit red-eye flare!) -->
+          <rect x="58" y="29" width="4" height="1" fill="#120c0c"/>
+          <rect x="64" y="29" width="4" height="1" fill="#120c0c"/>
+          <rect id="smith-eye-l" x="59" y="30" width="2" height="2" fill="#140c0c"/>
+          <rect id="smith-eye-r" x="65" y="30" width="2" height="2" fill="#140c0c"/>
+          <rect x="62" y="32" width="2" height="1" fill="#c98a5e"/>
+          <!-- Sculpted Heavy Dark Beard with Gleaming Steel Clasp -->
+          <rect x="55" y="34" width="14" height="7" fill="#262225"/>
+          <rect x="57" y="35" width="10" height="5" fill="#3a3439"/>
+          <rect x="61" y="36" width="4" height="1" fill="#120c0c"/>
+          <rect x="61" y="39" width="3" height="2" fill="#9ca3af"/>
+
+          <!-- Forging Arm + Heavy Ember-Rune Master War-Hammer (Exact 62 44 pivot!) -->
           <g id="smith-arm" transform="rotate(-24 62 44)">
-            <rect x="67" y="40" width="10" height="4" fill="#d99f77"/>
-            <rect x="75" y="39" width="3" height="5" fill="#3b2116"/>
-            <rect x="76" y="27" width="2" height="15" fill="#8b5a2b"/>
-            <rect x="72" y="22" width="11" height="6" fill="#4b5563"/>
-            <rect x="73" y="23" width="9" height="4" fill="#9ca3af"/>
-            <rect x="73" y="23" width="3" height="1" fill="#e5e7eb"/>
+            <rect x="67" y="40" width="10" height="4" fill="#e8ae82"/>
+            <rect x="75" y="39" width="3" height="5" fill="#3a2820"/>
+            <rect x="76" y="26" width="2" height="16" fill="#6e4427"/>
+            <rect x="71" y="20" width="13" height="8" fill="#120c0c"/>
+            <rect x="72" y="21" width="11" height="6" fill="#6b7280"/>
+            <rect x="73" y="22" width="9" height="2" fill="#cbd5e1"/>
+            <rect x="73" y="25" width="9" height="1" fill="#ff7a1a"/>
           </g>
         </g>
 
@@ -5600,6 +5820,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
         </div>
         <div id="mt-wl-last" class="hide"></div>
         <div id="mt-wl-list"></div>
+        <div class="w-resize-handle" id="mt-wl-resize" title="Drag to resize"></div>
       </div>
       <div id="mt-podium" class="hide">
         <div class="mt-pod-card">
@@ -5709,6 +5930,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
     <div id="wlast" class="hide" title="Click to inspect previous round in Linear Algebra Lab"></div>
     <div class="wsub">PREVIOUS WORDS</div>
     <div id="wlist"></div>
+    <div class="w-resize-handle" id="wresize" title="Drag to resize"></div>
   </div>
   <!-- DRAGGABLE LIVE ADMIN EVENT CONSOLE (Shown when Admin Mode is ON & ADM clicked) -->
   <div class="px hide" id="admin-dock">
@@ -6194,7 +6416,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.23-c2</span>
+    <span>v15.24</span>
   </div>
 </div></div>
 
@@ -6479,10 +6701,10 @@ function pixelSwordSVG(kind, isNow, title) {
 function pixelHeartSVG(state, sizeCls) {
   const isGold = state === 'gold';
   const cls = 'px-heart' + (sizeCls ? ' ' + sizeCls : '') + (isGold ? ' gold' : (state === 'lost' ? ' lost' : (state === 'just-lost' ? ' just-lost' : '')));
-  const fill = isGold ? '#FFD700' : (state === 'alive' ? '#FF2E55' : '#2c171b');
-  const shade = isGold ? '#D48800' : (state === 'alive' ? '#C41236' : '#1f0f13');
-  const border = isGold ? '#3a2200' : (state === 'alive' ? '#120508' : '#6b3a44');
-  const shineCol = isGold ? '#FFF9C4' : '#FF9EB2';
+  const fill = isGold ? '#C084FC' : (state === 'alive' ? '#FF2E55' : '#2c171b');
+  const shade = isGold ? '#9333EA' : (state === 'alive' ? '#C41236' : '#1f0f13');
+  const border = isGold ? '#2A0845' : (state === 'alive' ? '#120508' : '#6b3a44');
+  const shineCol = isGold ? '#F5D0FE' : '#FF9EB2';
   const shine = (state === 'alive' || isGold) ? `<rect x="2" y="2" width="1" height="1" fill="#FFFFFF"/><rect x="2" y="3" width="1" height="1" fill="${shineCol}"/><rect x="3" y="2" width="1" height="1" fill="${shineCol}"/>` : '';
   const crack = state === 'just-lost' ? '<path d="M5 2h1v2h-1v2h1v2h-1" stroke="#FF5A6E" stroke-width="1" fill="none"/>' : '';
   return `<svg class="${cls}" viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
@@ -8223,12 +8445,13 @@ function isFullScreenViewport(w, h) {
   return w >= 1140 && (w / Math.max(h, 1)) >= 1.40;
 }
 let wordsDragPos = null; // {x, y} once dragged by user
+let wordsSize = null;    // {w, h} once resized by user
 function clampWordsPos(x, y) {
   const wEl = $('words');
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
-  const ww = (wEl && wEl.offsetWidth) || (isMobile ? 210 : 248);
-  const wh = (wEl && wEl.offsetHeight) || 190;
+  const ww = (wordsSize && wordsSize.w) || (wEl && wEl.offsetWidth) || (isMobile ? 210 : 248);
+  const wh = (wordsSize && wordsSize.h) || (wEl && wEl.offsetHeight) || 220;
   return {
     x: clamp(Math.round(x), 6, Math.max(6, vw - ww - 6)),
     y: clamp(Math.round(y), 6, Math.max(6, vh - wh - 6)),
@@ -8239,14 +8462,21 @@ function applyWordsPosition() {
   if (!wEl || wEl.classList.contains('hide')) return;
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
+  if (wordsSize) {
+    const cw = clamp(Math.round(wordsSize.w), 185, Math.max(185, vw - 16));
+    const ch = clamp(Math.round(wordsSize.h), 130, Math.max(130, vh - 16));
+    wordsSize = { w: cw, h: ch };
+    wEl.style.width = cw + 'px';
+    wEl.style.height = ch + 'px';
+    wEl.classList.add('resized');
+  }
   const ww = wEl.offsetWidth || (isMobile ? 210 : 248);
-  const wh = wEl.offsetHeight || 190;
+  const wh = wEl.offsetHeight || 220;
   let pos;
   if (wordsDragPos) {
     pos = clampWordsPos(wordsDragPos.x, wordsDragPos.y);
     wordsDragPos = pos;
   } else {
-    // Clean default floating position: right side aligned with the smithy (never covers top HUD or bottom input!)
     const defX = vw - ww - (isMobile ? 8 : 16);
     const defY = isMobile ? Math.max(76, Math.round(vh * 0.44)) : Math.max(122, Math.round(vh * 0.36));
     pos = clampWordsPos(defX, defY);
@@ -8279,12 +8509,15 @@ function syncWordsDrawerUI() {
   }
   if (visible) requestAnimationFrame(applyWordsPosition);
 }
-// Initialize Pointer Dragging on Forge Log header (#wdrag)
+// Initialize Window-Level Free Dragging + Resizing on Normal Forge Log (#words)
 (() => {
   const head = $('wdrag');
   const win = $('words');
+  const grip = $('wresize');
   if (!head || !win) return;
   let dragging = false, offX = 0, offY = 0;
+  let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
+
   head.addEventListener('pointerdown', e => {
     if (e.target && e.target.closest && e.target.closest('button')) return;
     dragging = true;
@@ -8292,24 +8525,51 @@ function syncWordsDrawerUI() {
     offX = e.clientX - r.left;
     offY = e.clientY - r.top;
     win.classList.add('dragging');
-    try { head.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
-  head.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const pos = clampWordsPos(e.clientX - offX, e.clientY - offY);
-    wordsDragPos = pos;
-    win.style.left = pos.x + 'px';
-    win.style.top = pos.y + 'px';
+
+  if (grip) {
+    grip.addEventListener('pointerdown', e => {
+      resizing = true;
+      const r = win.getBoundingClientRect();
+      startX = e.clientX; startY = e.clientY;
+      startW = r.width; startH = r.height;
+      startL = r.left; startT = r.top;
+      win.style.left = Math.round(r.left) + 'px';
+      win.style.top = Math.round(r.top) + 'px';
+      wordsDragPos = { x: Math.round(r.left), y: Math.round(r.top) };
+      win.classList.add('dragging', 'resized');
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (dragging) {
+      const pos = clampWordsPos(e.clientX - offX, e.clientY - offY);
+      wordsDragPos = pos;
+      win.style.left = pos.x + 'px';
+      win.style.top = pos.y + 'px';
+    } else if (resizing) {
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      const nw = clamp(Math.round(startW + (e.clientX - startX)), 185, Math.max(185, vw - startL - 6));
+      const nh = clamp(Math.round(startH + (e.clientY - startY)), 130, Math.max(130, vh - startT - 6));
+      wordsSize = { w: nw, h: nh };
+      win.style.width = nw + 'px';
+      win.style.height = nh + 'px';
+    }
   });
-  const endDrag = e => {
-    if (!dragging) return;
-    dragging = false;
-    win.classList.remove('dragging');
-    try { head.releasePointerCapture(e.pointerId); } catch (err) {}
+
+  const endAll = () => {
+    if (dragging || resizing) {
+      dragging = false;
+      resizing = false;
+      win.classList.remove('dragging');
+    }
   };
-  head.addEventListener('pointerup', endDrag);
-  head.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endAll);
+  window.addEventListener('pointercancel', endAll);
 })();
 function fit() {
   const w = window.innerWidth || 1280;
@@ -8882,13 +9142,13 @@ function renderPowerup() {
   $('pu-kicker').textContent = `★ ${pu.streak}-STREAK MILESTONE REACHED! ★`;
   $('pu-sub').textContent = `FORGED: ${cap(S.target).toUpperCase()} (+${roundTotalPts} PTS) · PICK 1 POWER-UP TO START ROUND ${S.idx + 2}`;
 
-  const heartName = pu.heart_is_gold ? 'GOLDEN HEART' : 'REPLENISH HEART';
+  const heartName = pu.heart_is_gold ? 'PURPLE HEART' : 'REPLENISH HEART';
   const heartDesc = pu.heart_is_gold
     ? 'Full hearts! Forges an extra Golden Heart that absorbs a miss (max 3).'
     : 'Restores +1 missing heart to keep your endless run alive.';
   const heartStat = !pu.heart_can
-    ? `MAXED (${S.lives_left}/${S.lives_max} + ${S.golden_lives}/${S.max_golden_lives} GOLD)`
-    : (pu.heart_is_gold ? `GOLD HEARTS: ${S.golden_lives} → ${S.golden_lives + 1} / ${S.max_golden_lives}` : `LIVES: ${S.lives_left}/${S.lives_max} → ${S.lives_left + 1}/${S.lives_max}`);
+    ? `MAXED (${S.lives_left}/${S.lives_max} + ${S.golden_lives}/${S.max_golden_lives} PURPLE)`
+    : (pu.heart_is_gold ? `PURPLE HEARTS: ${S.golden_lives} → ${S.golden_lives + 1} / ${S.max_golden_lives}` : `LIVES: ${S.lives_left}/${S.lives_max} → ${S.lives_left + 1}/${S.lives_max}`);
   const heartIcon = pixelHeartSVG(pu.heart_is_gold ? 'gold' : 'alive', '').replace('class="px-heart', 'class="pu-icon');
 
   const hNow = S.game_hints_left || 0;
@@ -8898,7 +9158,7 @@ function renderPowerup() {
   const nextMult = curMult + (pu.bonus_mult_add || 0.25);
 
   $('pu-grid').innerHTML = `
-    <button class="pu-card" id="pu-heart" style="--pu-c:${pu.heart_is_gold ? '#FFD700' : '#FF2E55'}" ${pu.heart_can ? '' : 'disabled'}>
+    <button class="pu-card" id="pu-heart" style="--pu-c:${pu.heart_is_gold ? '#C084FC' : '#FF2E55'}" ${pu.heart_can ? '' : 'disabled'}>
       ${heartIcon}
       <div class="pu-name">${heartName}</div>
       <div class="pu-desc">${heartDesc}</div>
@@ -9034,10 +9294,10 @@ function renderGame() {
     const strikeTxt = S.strike_bonus >= 1 ? ` +${Math.round(S.strike_bonus)} strike` : '';
     const stBonusTxt = S.streak_bonus >= 1 ? ` +${Math.round(S.streak_bonus)} streak` : '';
     const lifeNote = S.golden_lost
-      ? ` · -1 GOLD HEART (${S.golden_lives} gold left)`
+      ? ` · -1 PURPLE HEART (${S.golden_lives} purple left)`
       : (S.life_lost ? ` · -1 LIFE (${S.lives_left} left)` : '');
     $('cardhint').textContent = `+${Math.round(S.round_points)}${strikeTxt}${stBonusTxt}${speedTxt} pts · ${Math.round(S.elapsed)}s${lifeNote}`;
-    $('cardhint').style.color = S.golden_lost ? '#FFD700' : (S.life_lost ? '#ff8a8a' : '#D8C8BC');
+    $('cardhint').style.color = S.golden_lost ? '#D8B4FE' : (S.life_lost ? '#ff8a8a' : '#D8C8BC');
     $('cardhint').style.fontSize = '11px';
   } else {
     const hints = S.hints || [];
@@ -9193,6 +9453,7 @@ function renderGame() {
   if (S.flash && S.flash.id !== lastFlashId) {
     lastFlashId = S.flash.id;
     $('flash').textContent = S.flash.text;
+    $('flash').classList.remove('pop'); void $('flash').offsetWidth; $('flash').classList.add('pop');
     $('flash').style.color = S.flash.kind === 'warn' ? '#ff8a8a' : (S.flash.kind === 'auto' ? '#7dd3fc' : '#ffd166');
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => $('flash').textContent = '', 3800);
@@ -9900,7 +10161,7 @@ const TutEngine = (() => {
     {
       sel: '#livesdock',
       kicker: 'UNLIMITED TOUR · TIMER PAUSED',
-      title: 'LIVES & GOLDEN HEARTS',
+      title: 'LIVES & PURPLE HEARTS',
       body: 'Missing a word costs 1 Heart and cools the blade. Reach 10 streaks to restore Hearts—or forge Golden Hearts that shield you from a miss!',
     },
     {
@@ -9963,7 +10224,7 @@ const TutEngine = (() => {
     {
       sel: '#livesdock',
       kicker: 'DEMO TUTORIAL · SURVIVAL',
-      title: 'HEARTS & GOLDEN HEARTS',
+      title: 'HEARTS & PURPLE HEARTS',
       body: 'Notice the glowing Golden Heart on the right! Earning a Heart Power-Up at full lives forges a Golden Heart that absorbs a miss.',
     },
     {
@@ -11655,6 +11916,7 @@ let mtPresetChangedKeys = new Set();
 let mtWordLogPinned = true;
 let mtWordLogOpen = true;
 let mtWordLogDragPos = null;
+let mtWordLogSize = null;
 let mtHubDirectFetched = false;
 let mtPlayedGuessAnimTs = {}; // player_id -> last guess ts already animated
 
@@ -11678,7 +11940,6 @@ function mtAlignBackdropToMaster() {
   if (!rect || rect.height <= 0) return;
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
-  // Target the base/feet of the Master Blacksmith on his rock dais
   const targetY = rect.top + rect.height * 0.56;
   const maxShift = Math.round(vh * 0.14);
   const dy = clamp(Math.round(targetY - vh * 0.5), -maxShift, maxShift);
@@ -11690,11 +11951,11 @@ function mtClampWordLogPos(x, y) {
   const el = $('mt-word-log');
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
-  const ww = (el && el.offsetWidth) || 254;
-  const wh = (el && el.offsetHeight) || 200;
+  const ww = (mtWordLogSize && mtWordLogSize.w) || (el && el.offsetWidth) || 254;
+  const wh = (mtWordLogSize && mtWordLogSize.h) || (el && el.offsetHeight) || 260;
   return {
-    x: clamp(Math.round(x), 8, Math.max(8, vw - ww - 8)),
-    y: clamp(Math.round(y), 58, Math.max(58, vh - wh - 12)),
+    x: clamp(Math.round(x), 6, Math.max(6, vw - ww - 6)),
+    y: clamp(Math.round(y), 6, Math.max(6, vh - wh - 6)),
   };
 }
 
@@ -11703,15 +11964,22 @@ function mtApplyWordLogPos() {
   if (!el || el.classList.contains('hide')) return;
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
+  if (mtWordLogSize) {
+    const cw = clamp(Math.round(mtWordLogSize.w), 185, Math.max(185, vw - 16));
+    const ch = clamp(Math.round(mtWordLogSize.h), 130, Math.max(130, vh - 16));
+    mtWordLogSize = { w: cw, h: ch };
+    el.style.width = cw + 'px';
+    el.style.height = ch + 'px';
+  }
   const ww = el.offsetWidth || 254;
-  const wh = el.offsetHeight || 220;
+  const wh = el.offsetHeight || 260;
   let pos;
   if (mtWordLogDragPos) {
     pos = mtClampWordLogPos(mtWordLogDragPos.x, mtWordLogDragPos.y);
     mtWordLogDragPos = pos;
   } else {
     const defX = vw - ww - 18;
-    const defY = Math.max(130, Math.round((vh - wh) * 0.5));
+    const defY = Math.max(118, Math.round((vh - wh) * 0.48));
     pos = mtClampWordLogPos(defX, defY);
   }
   el.style.left = pos.x + 'px';
@@ -11755,9 +12023,19 @@ function mtShowFeedback(kind, text) {
   if (!bar) return;
   if (mtFbTimer) { clearTimeout(mtFbTimer); mtFbTimer = null; }
   if (!text) { show('mt-feedback', false); return; }
-  bar.textContent = text;
+  const prefix = kind === 'error' ? '⚠ ' : (kind === 'ok' ? '✓ ' : '');
+  bar.textContent = prefix + text;
+  bar.className = 'mt-feedback-bar hide';
+  void bar.offsetWidth;
   bar.className = 'mt-feedback-bar ' + (kind || '');
-  mtFbTimer = setTimeout(() => { show('mt-feedback', false); }, 3400);
+  if (kind === 'error' && S && S.phase === 'trials_play' && $('mt-guess-inp')) {
+    const inp = $('mt-guess-inp');
+    inp.classList.remove('mt-bad-shake');
+    void inp.offsetWidth;
+    inp.classList.add('mt-bad-shake');
+    setTimeout(() => { if (inp) inp.classList.remove('mt-bad-shake'); }, 400);
+  }
+  mtFbTimer = setTimeout(() => { show('mt-feedback', false); }, 3200);
 }
 
 function mtUpdateRtChip() {}
@@ -12152,7 +12430,7 @@ function mtRenderLobby() {
           <div class="mt-set-lbl-row"><span class="mt-set-lbl">EXTRA HEARTS</span></div>
           <div class="mt-set-ctrl">
             <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="-1" ${Number(cfg.max_extra_hearts || 0) <= 0 ? 'disabled' : ''}>-</button>
-            <span class="mt-set-val">+${Number(cfg.max_extra_hearts ?? 2)} &#9733;</span>
+            <span class="mt-set-val">+${Number(cfg.max_extra_hearts ?? 2)} <span style="color:#C084FC;text-shadow:0 0 8px rgba(192,132,252,.8)">&#9829;</span></span>
             <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="1" ${Number(cfg.max_extra_hearts || 0) >= 3 ? 'disabled' : ''}>+</button>
           </div>
         </div>
@@ -12422,7 +12700,7 @@ function mtShowRevealBanner(word, reason) {
   setTimeout(() => { if (el) el.classList.add('hide'); }, 3650);
 }
 
-function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId) {
+function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId, dmgPurple = false) {
   const layer = $('mt-fx-layer');
   if (!layer) return;
   const fxWrap = document.createElement('div');
@@ -12437,7 +12715,7 @@ function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId) {
       <div class="mt-ldrop d3"></div>
       <div class="mt-ldrop d4"></div>
       <div class="mt-ldrop d5"></div>
-      <div class="mt-dmg-pop">${esc(dmgShort || '-1 ♥')}${quenched ? ' QUENCHED!' : ' ENGULFED!'}</div>
+      <div class="mt-dmg-pop${dmgPurple ? ' purple' : ''}">${esc(dmgShort || '-1 ♥')}${quenched ? ' QUENCHED!' : ' ENGULFED!'}</div>
     </div>
   `;
   layer.appendChild(fxWrap);
@@ -12727,7 +13005,7 @@ function mtRenderArena() {
       if (le.rotated_by_strikes && le.prev_target) {
         mtShowRevealBanner(le.prev_target, 'strikes');
       }
-      requestAnimationFrame(() => mtSpawnPunishFX(sc.left, sc.top, mtPunishAnim.dmgShort, mtPunishAnim.quenched, mtPunishAnim.victimId));
+      requestAnimationFrame(() => mtSpawnPunishFX(sc.left, sc.top, mtPunishAnim.dmgShort, mtPunishAnim.quenched, mtPunishAnim.victimId, !!le.dmg_purple));
     } else if (le.kind === 'exact') {
       playOnce(() => SoundFX.playEvent({ kind: 'crit_strike', heat: 100, intensity: 3 }));
       TrialsRT.sendSfx('crit_strike', 100, 3, le.id);
@@ -12899,7 +13177,7 @@ function mtRenderArena() {
 
     const hostStar = pl.is_host ? '<span class="mt-name-star" title="Host">&#9733;</span>' : '';
     const heartsStr = isQuenched ? '<span style="color:#64748B;font-size:6.5px">QUENCHED</span>' : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
-    const goldStr = (!isQuenched && Number(pl.golden_lives || 0) > 0) ? `<span class="mt-seat-gold">${'&#9733;'.repeat(Number(pl.golden_lives))}</span>` : '';
+    const goldStr = (!isQuenched && Number(pl.golden_lives || 0) > 0) ? `<span class="mt-seat-gold" title="Extra Purple Heart">${'&#9829;'.repeat(Number(pl.golden_lives))}</span>` : '';
     const tCur = Math.max(0, Number(pl.temper || 0));
     const tPct = clamp((tCur / temperMax) * 100, 0, 100).toFixed(1);
     const canTapSwing = isMe && !isQuenched && !isFinished;
@@ -13357,27 +13635,63 @@ $('mt-wl-close').onclick = e => {
 (() => {
   const head = $('mt-wl-drag');
   const win = $('mt-word-log');
+  const grip = $('mt-wl-resize');
   if (!head || !win) return;
   let dragging = false, offX = 0, offY = 0;
+  let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
+
   head.addEventListener('pointerdown', e => {
     if (e.target && e.target.closest && e.target.closest('button')) return;
     dragging = true;
     const r = win.getBoundingClientRect();
     offX = e.clientX - r.left;
     offY = e.clientY - r.top;
-    if (head.setPointerCapture) { try { head.setPointerCapture(e.pointerId); } catch (_) {} }
+    win.classList.add('dragging');
     e.preventDefault();
   });
-  head.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const pos = mtClampWordLogPos(e.clientX - offX, e.clientY - offY);
-    mtWordLogDragPos = pos;
-    win.style.left = pos.x + 'px';
-    win.style.top = pos.y + 'px';
+
+  if (grip) {
+    grip.addEventListener('pointerdown', e => {
+      resizing = true;
+      const r = win.getBoundingClientRect();
+      startX = e.clientX; startY = e.clientY;
+      startW = r.width; startH = r.height;
+      startL = r.left; startT = r.top;
+      win.style.left = Math.round(r.left) + 'px';
+      win.style.top = Math.round(r.top) + 'px';
+      mtWordLogDragPos = { x: Math.round(r.left), y: Math.round(r.top) };
+      win.classList.add('resizing');
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (dragging) {
+      const pos = mtClampWordLogPos(e.clientX - offX, e.clientY - offY);
+      mtWordLogDragPos = pos;
+      win.style.left = pos.x + 'px';
+      win.style.top = pos.y + 'px';
+    } else if (resizing) {
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      const nw = clamp(Math.round(startW + (e.clientX - startX)), 185, Math.max(185, vw - startL - 6));
+      const nh = clamp(Math.round(startH + (e.clientY - startY)), 130, Math.max(130, vh - startT - 6));
+      mtWordLogSize = { w: nw, h: nh };
+      win.style.width = nw + 'px';
+      win.style.height = nh + 'px';
+    }
   });
-  const stopDrag = () => { dragging = false; };
-  head.addEventListener('pointerup', stopDrag);
-  head.addEventListener('pointercancel', stopDrag);
+
+  const stopAll = () => {
+    if (dragging || resizing) {
+      dragging = false;
+      resizing = false;
+      win.classList.remove('dragging', 'resizing');
+    }
+  };
+  window.addEventListener('pointerup', stopAll);
+  window.addEventListener('pointercancel', stopAll);
 })();
 // Auto-tuck unpinned Previous Words drawer when clicking back onto the arena
 if ($('mt-arena-stage')) {

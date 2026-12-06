@@ -3025,7 +3025,7 @@ def _trials_apply_temper(player_row: dict, gain: float, threshold: float, max_ex
         elif golden < max_g:
             cur -= thr
             golden += 1
-            msgs.append("+1 EXTRA GOLDEN HEART!")
+            msgs.append("+1 EXTRA PURPLE HEART!")
         else:
             cur = min(cur, thr - 5.0)
             break
@@ -3683,12 +3683,14 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
     expl = int(victim.get("explosions", 0) or 0) + 1
     if golden > 0:
         golden -= 1
-        dmg_txt = "-1 GOLDEN HEART"
-        dmg_short = "-1 ★"
+        dmg_txt = "-1 PURPLE HEART"
+        dmg_short = "-1 ♥"
+        dmg_purple = True
     else:
         lives_left = max(0, lives_left - 1)
         dmg_txt = "-1 HEART"
         dmg_short = "-1 ♥"
+        dmg_purple = False
     still_alive = (lives_left > 0) or (golden > 0)
 
     victim["lives_left"] = lives_left
@@ -3728,6 +3730,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             "closest_words": [],
             "prev_target": target,
             "dmg_short": dmg_short,
+            "dmg_purple": dmg_purple,
             "quenched": not still_alive,
             "ts": now_ms,
         }
@@ -3812,6 +3815,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             "prev_target": prev_tgt,
             "rotated_by_strikes": bool(should_rotate),
             "dmg_short": dmg_short,
+            "dmg_purple": dmg_purple,
             "quenched": not still_alive,
             "ts": now_ms,
         }
