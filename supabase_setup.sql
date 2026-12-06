@@ -1,6 +1,5 @@
--- Run this ONCE in your free Supabase project's SQL Editor
--- Creates the global shared FORGUESS leaderboard table with public read & safe insert.
-
+-- Run this in your Supabase SQL Editor (safe to re-run anytime!).
+-- 1) Global FORGUESS Leaderboard table
 create table if not exists public.scores (
   id text primary key,
   name text not null,
@@ -37,3 +36,29 @@ create policy "Public can submit scores"
     and score <= 500000
     and time >= 0
   );
+
+-- 2) Per-User Cloud Profiles table (for Sign Up / Login / Daily Streak sync)
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  nickname text not null default 'SMITH',
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "Users can read own profile" on public.profiles;
+create policy "Users can read own profile"
+  on public.profiles for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update own profile" on public.profiles;
+create policy "Users can update own profile"
+  on public.profiles for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

@@ -115,7 +115,7 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 
 /* ---- SEAMLESS PIXEL STONE PLATFORM SMITHY (Shared across Home & Gameplay!) ---- */
 #smithy {position:absolute; z-index:15; pointer-events:none; transition:top .45s ease, left .45s ease, width .45s ease, height .45s ease;}
-#smithy.home-mode {left:610px; top:250px; width:700px; height:336px;}
+#smithy.home-mode {left:600px; top:264px; width:720px; height:346px;}
 #smithy.game-mode {left:640px; top:576px; width:640px; height:346px;}
 #fire-glow {position:absolute; left:-18%; top:-22%; width:76%; height:130%; border-radius:50%; pointer-events:none;
   background:radial-gradient(circle at 42% 58%, rgba(0, 215, 255, 0.34) 0%, rgba(0, 140, 220, 0.14) 40%, rgba(0,0,0,0) 72%);
@@ -196,15 +196,8 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 /* ---- HOME SCREEN (Blacksmith Hero Centerpiece + Equal Daily/Unlimited) ---- */
 #title {left:0; width:1920px; top:56px; font-size:92px; text-shadow:8px 8px 0 #152238; z-index:20;}
 #subtitle {left:0; width:1920px; top:166px; font-size:20px; color:#FF7B33; text-shadow:4px 4px 0 #152238; z-index:20;}
-#homerecord {left:0; width:1920px; top:206px; display:flex; justify-content:center; z-index:20;}
-.rec-pill {display:inline-flex; align-items:center; gap:10px; padding:8px 20px; font-size:12px; color:#FFD166;
-  background:rgba(24, 14, 18, 0.86);
-  box-shadow:0 -3px 0 0 #FFD166, 0 3px 0 0 #FFD166, -3px 0 0 0 #FFD166, 3px 0 0 0 #FFD166, 6px 6px 0 0 rgba(0,0,0,.4);}
-#namelabel {left:0; width:1920px; top:596px; font-size:13px; color:#E6EEF8; text-shadow:3px 3px 0 #101B2D; z-index:20;}
-#name {left:680px; top:624px; width:560px; height:66px; background:rgba(30, 16, 17, 0.94); border:none; color:#fff; font-family:inherit; font-size:22px; text-align:center; outline:none; z-index:20;
-  box-shadow:0 -4px 0 0 #604343, 0 4px 0 0 #604343, -4px 0 0 0 #604343, 4px 0 0 0 #604343;}
-#name:focus {box-shadow:0 -4px 0 0 #F54A4A, 0 4px 0 0 #F54A4A, -4px 0 0 0 #F54A4A, 4px 0 0 0 #F54A4A;}
-#begin, #unl, #catbtn {top:714px; width:516px; height:152px; flex-direction:column; gap:14px; padding:16px 20px; z-index:20;}
+#rules {left:0; width:1920px; top:212px; font-size:11.5px; color:#E8D8CC; text-shadow:3px 3px 0 #0c1421; z-index:20;}
+#begin, #unl, #catbtn {top:656px; width:516px; height:152px; flex-direction:column; gap:14px; padding:16px 20px; z-index:20;}
 #begin {left:150px;}
 #unl {left:702px;}
 #catbtn {left:1254px;}
@@ -214,9 +207,8 @@ body.blur-bg #stage, body.blur-bg .layer {filter:blur(11px) brightness(0.42); po
 #begin .mode-main {color:#FF6B6B;}
 #unl .mode-main {color:#FFB733;}
 #catbtn .mode-main {color:#D8B4FE;}
-#lbbtn {left:540px; top:892px; width:390px; height:56px; font-size:14px; z-index:20;}
-#homelab {left:990px; top:892px; width:390px; height:56px; font-size:13px; color:#00E8FF; z-index:20;}
-#rules {left:0; width:1920px; top:974px; font-size:12px; color:#C4D2E4; text-shadow:3px 3px 0 #0c1421; z-index:20;}
+#lbbtn {left:540px; top:842px; width:390px; height:56px; font-size:14px; z-index:20;}
+#homelab {left:990px; top:842px; width:390px; height:56px; font-size:13px; color:#00E8FF; z-index:20;}
 
 /* ---- TOP PIXEL SWORD ROUND INDICATORS ---- */
 #segs {left:0; width:1920px; top:12px; height:42px; display:flex; align-items:center; justify-content:center; gap:10px; z-index:20;}
@@ -872,12 +864,7 @@ body.mobile-mode #subtitle {
   order:3; width:100%; font-size:clamp(8.5px, 2.7vw, 12px);
   line-height:1.5; text-shadow:2px 2px 0 #152238;
 }
-body.mobile-mode #homerecord {order:4; width:100%; margin:2px 0;}
 body.mobile-mode .rec-pill {font-size:8.5px; padding:6px 12px; gap:6px;}
-body.mobile-mode #namelabel {order:6; width:100%; font-size:9.5px; margin-top:2px;}
-body.mobile-mode #name {
-  order:7; width:100%; max-width:460px; height:48px; font-size:16px; padding:0 12px;
-}
 body.mobile-mode #m-home-modes {flex-shrink:0;
   order:8; display:flex; flex-direction:column; gap:10px;
   width:100%; max-width:460px; margin-top:4px;
@@ -896,10 +883,6 @@ body.mobile-mode #m-home-sub {flex-shrink:0;
 body.mobile-mode #lbbtn,
 body.mobile-mode #homelab {
   width:100%; height:46px; font-size:9px; padding:0 6px; line-height:1.4;
-}
-body.mobile-mode #rules {
-  order:10; width:100%; max-width:460px; font-size:8.5px; line-height:1.7;
-  padding:4px 6px 10px;
 }
 
 /* ---- MOBILE GAMEPLAY SCREEN ---- */
@@ -1134,6 +1117,88 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
   .diff-card, .pu-card {min-height:0; padding:12px 10px; gap:8px;}
   .pu-icon {width:40px; height:40px;}
 }
+
+/* ---- TOP-RIGHT PROFILE PILL & DAILY STREAK FLAME (Main Menu) ---- */
+#home-profile-bar {right:43px; top:36px; display:flex; align-items:center; gap:10px; z-index:55;}
+.dstreak-chip, .prof-pill {
+  border:none; cursor:pointer; font-family:inherit; color:#fff;
+  display:inline-flex; align-items:center; gap:9px; height:48px; padding:0 14px;
+  background-color:#221113;
+  background-image:linear-gradient(rgba(36, 16, 18, 0.44), rgba(18, 8, 10, 0.58)), url(assets/forge_plate.png);
+  background-size:64px 64px; image-rendering:pixelated;
+  box-shadow:0 -3px 0 0 #683c35, 0 3px 0 0 #683c35, -3px 0 0 0 #683c35, 3px 0 0 0 #683c35, 5px 5px 0 0 rgba(0,0,0,.46);
+  transition:filter .15s, transform .12s, box-shadow .2s;
+}
+.dstreak-chip:hover, .prof-pill:hover {filter:brightness(1.2); transform:translateY(-2px);}
+.dstreak-chip {padding:0 13px; gap:7px;}
+.dstreak-chip.lv-1 {box-shadow:0 -3px 0 0 #FF9F1C, 0 3px 0 0 #FF9F1C, -3px 0 0 0 #FF9F1C, 3px 0 0 0 #FF9F1C, 5px 5px 0 0 rgba(0,0,0,.46);}
+.dstreak-chip.lv-2 {box-shadow:0 -3px 0 0 #FF7B00, 0 3px 0 0 #FF7B00, -3px 0 0 0 #FF7B00, 3px 0 0 0 #FF7B00, 0 0 12px rgba(255,123,0,.35), 5px 5px 0 0 rgba(0,0,0,.46);}
+.dstreak-chip.lv-3 {box-shadow:0 -3px 0 0 #FF3B3B, 0 3px 0 0 #FF3B3B, -3px 0 0 0 #FF3B3B, 3px 0 0 0 #FF3B3B, 0 0 16px rgba(255,59,59,.48), 5px 5px 0 0 rgba(0,0,0,.46);}
+.dstreak-chip.lv-4 {box-shadow:0 -3px 0 0 #FFF3B0, 0 3px 0 0 #FFF3B0, -3px 0 0 0 #FFF3B0, 3px 0 0 0 #FFF3B0, 0 0 20px rgba(255,220,100,.62), 5px 5px 0 0 rgba(0,0,0,.46);}
+.dstreak-chip.lv-5 {box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 0 0 22px rgba(0,232,255,.68), 5px 5px 0 0 rgba(0,0,0,.46);}
+.ds-flame {width:22px; height:26px; image-rendering:pixelated; display:block; flex-shrink:0;}
+.dstreak-chip.lv-2 .ds-flame {width:24px; height:28px; animation:flameFlicker .65s steps(2) infinite;}
+.dstreak-chip.lv-3 .ds-flame {width:26px; height:30px; animation:flameFlicker .48s steps(2) infinite; filter:drop-shadow(0 0 6px #FF4D4D);}
+.dstreak-chip.lv-4 .ds-flame {width:28px; height:32px; animation:flameFlicker .38s steps(2) infinite; filter:drop-shadow(0 0 9px #FFD166);}
+.dstreak-chip.lv-5 .ds-flame {width:30px; height:34px; animation:flameFlicker .32s steps(2) infinite; filter:drop-shadow(0 0 11px #00E8FF);}
+.ds-num {font-size:13px; text-shadow:2px 2px 0 #000;}
+.ds-p7 {font-size:7.5px; padding:2px 5px; background:#3a1f06; color:#FFD700; border:1px solid #FFD700;}
+.prof-ico {width:20px; height:20px; image-rendering:pixelated; flex-shrink:0;}
+.prof-meta {display:flex; flex-direction:column; align-items:flex-start; gap:3px;}
+.prof-name {font-size:11px; color:#FFF3E6; max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.prof-badge {font-size:7px; color:#FFB733; letter-spacing:.6px;}
+.prof-badge.guest {color:#94A3B8;}
+
+/* ---- BLURRED LOGIN / GUEST / SIGN UP POPUP ---- */
+#auth-overlay {z-index:340;}
+.auth-panel {width:min(520px, 94vw) !important; padding:26px 28px 24px !important;}
+.auth-tabs {display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px;}
+.auth-tab {height:40px; font-family:inherit; font-size:10px; background:#231113; border:3px solid #562f29;
+  color:#B99F94; cursor:pointer; box-shadow:3px 3px 0 #090304; transition:border-color .14s, color .14s, background-color .14s;}
+.auth-tab.on {background:#3d1a11; border-color:#FF8200; color:#FFD166;}
+.auth-form {display:flex; flex-direction:column; gap:10px;}
+.auth-lbl {font-size:9px; color:#D4A58C; letter-spacing:1px; margin-top:2px;}
+.auth-inp {width:100%; height:48px; background:#14090a; border:3px solid #6b382e; color:#fff;
+  font-family:inherit; font-size:14px; padding:0 14px; outline:none;}
+.auth-inp:focus {border-color:#FF8200; box-shadow:0 0 12px rgba(255,130,0,.35);}
+.auth-go {background:#3d1810 !important; border-color:#FF8200 !important; color:#FFD166 !important; height:50px !important; margin-top:6px !important;}
+.auth-go:hover {background:#542214 !important; color:#fff !important;}
+.auth-msg {padding:10px 12px; font-size:9px; line-height:1.7; margin-bottom:12px; border:2px solid #6b382e; background:#211012;}
+.auth-msg.error {border-color:#FF3B3B; background:#360d12; color:#FFA3AD;}
+.auth-msg.ok {border-color:#10B981; background:#0d261d; color:#6EE7B7;}
+.auth-msg.info {border-color:#00E8FF; background:#0d222c; color:#BAE6FD;}
+.auth-signed, .auth-acct-card {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:12px 14px; margin-bottom:14px; background:rgba(20, 9, 11, 0.88); border:2px solid #6b382e;
+}
+.auth-signed-l {display:flex; flex-direction:column; gap:5px;}
+.auth-signed-n {font-size:12px; color:#FFD166;}
+.auth-signed-e {font-size:8.5px; color:#A88D84;}
+.auth-signed-acts {display:flex; gap:8px; flex-wrap:wrap;}
+.auth-mini-btn {border:2px solid #6b382e; background:#2b1414; color:#FFE6D5; font-family:inherit; font-size:8.5px;
+  padding:8px 10px; cursor:pointer; box-shadow:3px 3px 0 #080303;}
+.auth-mini-btn:hover {border-color:#FFB733; color:#FFD166;}
+.auth-mini-btn.danger {border-color:#B91C1C; background:#361014; color:#FCA5A5;}
+.auth-mini-btn.danger:hover {border-color:#FF4D6D; color:#fff;}
+
+/* Mobile placement for #home-profile-bar & #rules (replaces removed #homerecord / #name) */
+body.mobile-mode #home-profile-bar {
+  order:1; width:100%; max-width:520px; justify-content:flex-end; gap:6px; margin-top:-2px;
+}
+body.mobile-mode .dstreak-chip, body.mobile-mode .prof-pill {height:36px; padding:0 10px; gap:6px;}
+body.mobile-mode .ds-flame {width:18px; height:21px;}
+body.mobile-mode .ds-num {font-size:10px;}
+body.mobile-mode .prof-ico {width:16px; height:16px;}
+body.mobile-mode .prof-name {font-size:9px; max-width:118px;}
+body.mobile-mode .prof-badge {font-size:6.5px;}
+body.mobile-mode #rules {
+  order:4; width:100%; max-width:460px; font-size:8px; line-height:1.65; padding:0 6px;
+}
+@media (max-width: 600px) {
+  .auth-panel {padding:20px 16px 18px !important;}
+  .auth-inp {font-size:16px; height:44px;}
+  .auth-tab {font-size:8.5px; height:36px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -1297,11 +1362,13 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
 
     <!-- HOME -->
     <div id="home">
+      <div class="abs" id="home-profile-bar">
+        <button class="dstreak-chip" id="dstreak-chip" title="Daily Forge Streak"></button>
+        <button class="prof-pill" id="prof-pill" title="Account &amp; Login"></button>
+      </div>
       <div class="abs center" id="title">FORGUESS</div>
       <div class="abs center" id="subtitle">FAN THE FLAMES · FIND THE WORD</div>
-      <div class="abs center" id="homerecord"></div>
-      <div class="abs center" id="namelabel">ENTER YOUR NAME</div>
-      <input class="abs" id="name" maxlength="20" placeholder="YOUR NAME" autocomplete="off" enterkeyhint="done">
+      <div class="abs center" id="rules"></div>
       <div id="m-home-modes" class="desk-contents">
         <button class="abs btn red" id="begin"></button>
         <button class="abs btn amber" id="unl"></button>
@@ -1311,7 +1378,6 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
         <button class="abs btn dark" id="lbbtn">LEADERBOARD</button>
         <button class="abs btn cyan" id="homelab">FORMULAS &amp; MATH LAB</button>
       </div>
-      <div class="abs center" id="rules"></div>
     </div>
 
     <!-- GAME -->
@@ -1392,6 +1458,69 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
         <button class="abs btn cyan" id="finallab">LINEAR ALGEBRA &amp; FORMULAS</button>
         <button class="abs btn dark" id="finalhome">MAIN MENU</button>
         <button class="abs btn amber" id="again">RESTART UNLIMITED &gt;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FIRST-VISIT & PROFILE LOGIN / GUEST / SIGN UP / FORGOT PASSWORD OVERLAY -->
+<div id="auth-overlay" class="blur-overlay hide">
+  <div class="kpanel auth-panel">
+    <button class="k-close hide" id="auth-close">X</button>
+    <div class="k-eyebrow">FORGUESS</div>
+    <div class="k-title" id="auth-heading">ENTER THE FORGE</div>
+    <div class="st-desc" id="auth-sub" style="margin-bottom:14px">Play instantly as a Guest or sign in to sync your Daily Streak &amp; progress across devices.</div>
+
+    <!-- Shown when already signed in / Guest & opened via top-right Profile icon -->
+    <div id="auth-signed-banner" class="auth-signed hide"></div>
+
+    <div class="auth-tabs" id="auth-tabs">
+      <button class="auth-tab on" id="atab-guest">GUEST</button>
+      <button class="auth-tab" id="atab-login">LOG IN</button>
+      <button class="auth-tab" id="atab-signup">SIGN UP</button>
+    </div>
+
+    <div id="auth-msg" class="auth-msg hide"></div>
+
+    <!-- GUEST FORM -->
+    <div id="aform-guest" class="auth-form">
+      <label class="auth-lbl" for="ag-nick">NICKNAME (THIS BROWSER ONLY)</label>
+      <input class="auth-inp" id="ag-nick" maxlength="20" placeholder="ENTER NICKNAME..." autocomplete="off" enterkeyhint="go">
+      <button class="k-cta auth-go" id="ag-submit">ENTER AS GUEST &gt;</button>
+      <div class="st-desc" style="text-align:center;margin-top:4px">Guest progress stays strictly on this device.</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="aform-login" class="auth-form hide">
+      <label class="auth-lbl" for="al-email">EMAIL</label>
+      <input class="auth-inp" id="al-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <label class="auth-lbl" for="al-pass">PASSWORD</label>
+      <input class="auth-inp" id="al-pass" type="password" placeholder="••••••••" autocomplete="current-password" enterkeyhint="go">
+      <button class="k-cta auth-go" id="al-submit">LOG IN &gt;</button>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <button class="k-link" id="al-forgot">FORGOT PASSWORD?</button>
+        <button class="k-link" id="al-to-signup">NEW? SIGN UP &rarr;</button>
+      </div>
+    </div>
+
+    <!-- SIGN UP FORM -->
+    <div id="aform-signup" class="auth-form hide">
+      <label class="auth-lbl" for="as-nick">NICKNAME</label>
+      <input class="auth-inp" id="as-nick" maxlength="20" placeholder="BLACKSMITH NAME" autocomplete="off">
+      <label class="auth-lbl" for="as-email">EMAIL</label>
+      <input class="auth-inp" id="as-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <label class="auth-lbl" for="as-pass">PASSWORD (6+ CHARS)</label>
+      <input class="auth-inp" id="as-pass" type="password" placeholder="••••••••" autocomplete="new-password" enterkeyhint="go">
+      <button class="k-cta auth-go" id="as-submit">CREATE ACCOUNT &gt;</button>
+    </div>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div id="aform-forgot" class="auth-form hide">
+      <label class="auth-lbl" for="af-email">ACCOUNT EMAIL</label>
+      <input class="auth-inp" id="af-email" type="email" placeholder="you@example.com" autocomplete="email" enterkeyhint="send">
+      <button class="k-cta auth-go" id="af-submit">SEND RESET LINK &gt;</button>
+      <div style="margin-top:6px">
+        <button class="k-link" id="af-back">&larr; BACK TO LOG IN</button>
       </div>
     </div>
   </div>
@@ -1654,7 +1783,7 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v14.3 · MATH 018</span>
+    <span>v15.0 · CHUNK 1</span>
   </div>
 </div></div>
 
@@ -1681,9 +1810,10 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
   <button class="k-close" id="profclose">X</button>
   <div class="k-eyebrow">FORGUESS</div>
   <div class="k-title">MY FORGE</div>
-  <div class="k-divider">BLACKSMITH PROFILE</div>
-  <div style="display:flex;gap:10px;margin-bottom:10px">
-    <input id="profname" maxlength="20" placeholder="YOUR NAME" style="flex:1;height:48px;background:#14090a;border:3px solid #6b382e;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
+  <div class="k-divider">ACCOUNT &amp; DAILY FLAME</div>
+  <div id="prof-acct-card" class="auth-acct-card"></div>
+  <div style="display:flex;gap:10px;margin-top:10px;margin-bottom:10px">
+    <input id="profname" maxlength="20" placeholder="NICKNAME" style="flex:1;height:48px;background:#14090a;border:3px solid #6b382e;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
     <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#FF8200;color:#FFD166">SAVE</button>
   </div>
   <div class="k-divider">CAREER STATS</div>
@@ -1730,7 +1860,6 @@ body.mobile-mode #finallab, body.mobile-mode #finalhome {
     <span class="lb-pill local" id="lbmodepill">LOCAL LEADERBOARD</span>
     <button class="lb-ref" id="lbrefresh">&#8635; REFRESH</button>
   </div>
-  <div class="st-desc" id="lbrecord" style="color:#FFD166;margin-bottom:14px"></div>
   <div class="tabs"><button class="tab on" id="tabd">DAILY FORGE</button><button class="tab" id="taba">UNLIMITED</button></div>
   <div id="lbbody"></div>
 </div></div>
@@ -1744,11 +1873,14 @@ let S = null, offset = 0, evN = 0, lbTab = 'daily', finalTab = 'points';
 let sent = {reveal: 0, timeout: 0, autoHint: 0, revealAt: 0, timeoutAt: 0, autoHintAt: 0};
 let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
 let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
-let lastPlayerRev = -1, sentProfileSync = false;
-const LS_PROFILE_KEY = 'forguess_player_v13';
+let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, sentProfileSync = false;
+let authModalOpen = false, authTab = 'guest';
+const LS_GUEST_KEY = 'forguess_guest_v15';
+const LS_AUTH_KEY = 'forguess_auth_v15';
 let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isColorblind = false, isMobile = false;
 const ALL_MODALS = ['menu', 'settings', 'archive', 'packs', 'profile', 'faq', 'lb'];
-function anyModalOpen() { return ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
+function anyModalOpen() { return isAuthOpen() || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -1863,6 +1995,32 @@ function pixelFlameSVG(color, broken, extraCls) {
     <path d="M4 1h1v2h1v1h1v2h1v2H7v2H3V8H2V6h1V4h1z" fill="${color}"/>
     <path d="M4 5h2v2h1v2H3V7h1z" fill="${inner}"/>
   </svg>`;
+}
+
+
+function dailyStreakFlameSVG(ds) {
+  const lv = clamp((ds && ds.level) || 0, 0, 5);
+  const col = (ds && ds.color) || '#64748b';
+  const core = (ds && ds.core) || '#334155';
+  const p7 = !!(ds && ds.perfect_7);
+  if (lv <= 0) {
+    return `<svg class="ds-flame" viewBox="0 0 12 13" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <path d="M5 4h2v2h1v2h1v2H8v2H4v-2H3V8h1V6h1z" fill="#1e293b"/>
+      <path d="M5 5h2v2h1v3H4V7h1z" fill="${col}"/>
+      <rect x="5" y="8" width="2" height="2" fill="${core}"/>
+    </svg>`;
+  }
+  const extraCrown = (lv >= 3 || p7)
+    ? `<rect x="5" y="0" width="2" height="2" fill="${core}"/><rect x="2" y="4" width="1" height="1" fill="${col}"/><rect x="9" y="3" width="1" height="1" fill="${core}"/>`
+    : '';
+  const wideOuter = lv >= 2
+    ? `<path d="M5 1h2v2h1v1h1v2h1v3H9v2H8v1H4v-1H3V9H2V6h1V4h1V3h1z" fill="#140707"/>
+       <path d="M5 2h2v2h1v2h1v3H8v2H4V9H3V6h1V4h1z" fill="${col}"/>
+       <path d="M5 6h2v2h1v2H4V8h1z" fill="${core}"/>`
+    : `<path d="M5 2h2v2h1v2h1v3H8v2H4V9H3V6h1V4h1z" fill="#140707"/>
+       <path d="M5 3h2v2h1v4H4V5h1z" fill="${col}"/>
+       <rect x="5" y="7" width="2" height="3" fill="${core}"/>`;
+  return `<svg class="ds-flame" viewBox="0 0 12 13" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${extraCrown}${wideOuter}</svg>`;
 }
 
 function pixelLanternSVG() {
@@ -2838,9 +2996,9 @@ SoundFX.syncUI();
 
 /* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
 (() => {
-  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .lb-ref, .corr-btn, .lbrow.clickable, #lastbox';
+  const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #lastbox';
   const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'corr-no', 'menuquit', 'finalhome']);
-  const PRIMARY_IDS = new Set(['begin', 'unl', 'catbtn', 'intro-go', 'next', 'again', 'profsave', 'corr-yes']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'catbtn', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
   document.addEventListener('pointerover', e => {
@@ -2925,20 +3083,47 @@ window.addEventListener('message', e => {
     show('boot', false);
     S = d.args.state;
     offset = S.now_ms - Date.now();
-    // Sync per-visitor profile with browser localStorage (critical for public cloud hosting!)
+    // Sync strictly THIS browser's isolated Guest or Account session (zero cross-device leakage!)
     if (!sentProfileSync) {
       sentProfileSync = true;
+      let guestObj = null, authObj = null;
       try {
-        const rawP = localStorage.getItem(LS_PROFILE_KEY);
-        if (rawP) {
-          const parsedP = JSON.parse(rawP);
-          if (parsedP && typeof parsedP === 'object') send('sync_profile', {profile: parsedP});
+        const rg = localStorage.getItem(LS_GUEST_KEY);
+        if (rg) guestObj = JSON.parse(rg);
+      } catch (err) {}
+      try {
+        const ra = localStorage.getItem(LS_AUTH_KEY);
+        if (ra) authObj = JSON.parse(ra);
+      } catch (err) {}
+      send('sync_session', {guest_profile: guestObj, auth_session: authObj});
+    }
+    if (S.auth_rev !== undefined && S.auth_rev !== lastAuthRev) {
+      lastAuthRev = S.auth_rev;
+      try {
+        if (S.auth_mode === 'account' && S.auth_persist) {
+          localStorage.setItem(LS_AUTH_KEY, JSON.stringify(S.auth_persist));
+        } else if (!S.auth_ready) {
+          localStorage.removeItem(LS_AUTH_KEY);
+          localStorage.removeItem(LS_GUEST_KEY);
+        } else if (S.auth_mode === 'guest') {
+          localStorage.removeItem(LS_AUTH_KEY);
         }
       } catch (err) {}
+      if (S.auth_ready && authModalOpen) {
+        authModalOpen = false;
+      }
     }
-    if (S.player_blob && S.player_rev !== undefined && S.player_rev !== lastPlayerRev) {
+    if (S.profile_synced && S.auth_mode === 'guest' && S.player_blob && S.player_rev !== undefined && S.player_rev !== lastPlayerRev) {
       lastPlayerRev = S.player_rev;
-      try { localStorage.setItem(LS_PROFILE_KEY, JSON.stringify(S.player_blob)); } catch (err) {}
+      try { localStorage.setItem(LS_GUEST_KEY, JSON.stringify(S.player_blob)); } catch (err) {}
+    }
+    if (S.auth_feedback && S.auth_feedback.id && S.auth_feedback.id !== lastAuthFbId) {
+      lastAuthFbId = S.auth_feedback.id;
+      if (S.auth_feedback.tab) setAuthTab(S.auth_feedback.tab);
+      const am = $('auth-msg');
+      am.textContent = S.auth_feedback.text || '';
+      am.className = 'auth-msg ' + (S.auth_feedback.kind || 'info');
+      show('auth-msg', !!S.auth_feedback.text);
     }
     render();
     if (S.sfx && S.sfx.id && S.sfx.id !== lastSfxId) {
@@ -3025,7 +3210,11 @@ function render() {
   $('smithy').classList.toggle('home-mode', onStart);
   $('smithy').classList.toggle('game-mode', inGame);
 
-  document.body.classList.toggle('blur-bg', p === 'powerup' || p === 'intro' || p === 'difficulty');
+  const mustAuth = !!(S.profile_synced && !S.auth_ready);
+  const showAuth = mustAuth || authModalOpen;
+  document.body.classList.toggle('blur-bg', showAuth || p === 'powerup' || p === 'intro' || p === 'difficulty');
+  show('auth-overlay', showAuth);
+  if (showAuth) renderAuthModal(mustAuth);
   show('diff-overlay', p === 'difficulty');
   show('intro-overlay', p === 'intro');
   show('pu-overlay', p === 'powerup');
@@ -3090,15 +3279,27 @@ function render() {
 
 function renderHome() {
   document.documentElement.style.setProperty('--acc', '#F54A4A');
-  if (document.activeElement !== $('name')) $('name').value = S.name || '';
-  const l = S.cfg.lives !== undefined ? S.cfg.lives : 5;
-  const h = S.cfg.hints !== undefined ? S.cfg.hints : 4;
   $('rules').textContent = `5 attempts · free auto-hint at 3rd try or 10s · crank the forge to strike the word`;
-  const rec = S.longest_streak || 0;
-  const recTier = S.longest_streak_tier || 'COLD IRON';
-  $('homerecord').innerHTML = rec > 0
-    ? `<div class="rec-pill">&#9733; LONGEST STREAK RECORD: x${rec} (${esc(recTier)}) &#9733;</div>`
-    : `<div class="rec-pill" style="color:#C8C8C8;box-shadow:0 -3px 0 0 #604343,0 3px 0 0 #604343,-3px 0 0 0 #604343,3px 0 0 0 #604343">LONGEST STREAK RECORD: x0</div>`;
+
+  // Top-right Daily Streak Flame + Profile Pill
+  const ds = S.daily_streak || {count: 0, level: 0, tier: 'UNLIT', color: '#64748b', core: '#334155', forged_last: 0, perfect_7: false};
+  const dChip = $('dstreak-chip');
+  dChip.className = 'dstreak-chip lv-' + (ds.level || 0);
+  dChip.title = ds.count > 0
+    ? `Daily Streak: ${ds.count} day${ds.count === 1 ? '' : 's'} (${ds.tier})${ds.perfect_7 ? ' · 7/7 MASTER FORGE BOOST!' : (ds.forged_last ? ` · Last Daily: ${ds.forged_last}/7 forged` : '')}`
+    : 'Complete today\'s Daily Forge to ignite your Daily Streak flame! Forge 7/7 to supercharge it.';
+  dChip.innerHTML = `${dailyStreakFlameSVG(ds)}<span class="ds-num" style="color:${ds.color}">${ds.count || 0}</span>${ds.perfect_7 ? '<span class="ds-p7">7/7</span>' : ''}`;
+
+  const pName = S.name || 'SIGN IN';
+  const isAcct = S.auth_mode === 'account';
+  const pTag = isAcct ? 'ACCOUNT' : (S.auth_ready ? 'GUEST' : 'LOG IN');
+  $('prof-pill').innerHTML = `
+    <img class="prof-ico" src="assets/anvil_icon.png" alt="profile">
+    <div class="prof-meta">
+      <span class="prof-name">${esc(pName.toUpperCase())}</span>
+      <span class="prof-badge${isAcct ? '' : ' guest'}">${pTag}</span>
+    </div>
+  `;
 
   const b = $('begin');
   if (S.daily_done) {
@@ -3112,6 +3313,55 @@ function renderHome() {
   u.innerHTML = `<div class="mode-main">&gt; UNLIMITED &lt;</div><div class="mode-sub">DIFFICULTY MODES · STREAKS &amp; POWER-UPS</div>`;
   const cb = $('catbtn');
   cb.innerHTML = `<div class="mode-main">&gt; CATEGORIES &lt;</div><div class="mode-sub">6 REALMS · QUICKPLAY (7R) OR UNLIMITED</div>`;
+}
+
+
+function setAuthTab(tab) {
+  authTab = tab || 'guest';
+  ['guest', 'login', 'signup', 'forgot'].forEach(t => show('aform-' + t, authTab === t));
+  ['guest', 'login', 'signup'].forEach(t => {
+    const b = $('atab-' + t);
+    if (b) b.classList.toggle('on', authTab === t);
+  });
+  show('auth-tabs', authTab !== 'forgot');
+  const titles = {guest: 'ENTER THE FORGE', login: 'BLACKSMITH LOGIN', signup: 'FORGE AN ACCOUNT', forgot: 'RESET PASSWORD'};
+  $('auth-heading').textContent = titles[authTab] || 'ENTER THE FORGE';
+}
+
+function openAuthModal(preferredTab) {
+  closeAllModals();
+  authModalOpen = true;
+  show('auth-msg', false);
+  if (preferredTab) setAuthTab(preferredTab);
+  else setAuthTab(S && S.auth_mode === 'account' ? 'login' : 'guest');
+  if (S) render();
+}
+
+function renderAuthModal(mustAuth) {
+  show('auth-close', !mustAuth);
+  const signedBox = $('auth-signed-banner');
+  if (S && S.auth_ready) {
+    show('auth-signed-banner', true);
+    const isAcct = S.auth_mode === 'account';
+    signedBox.innerHTML = `
+      <div class="auth-signed-l">
+        <div class="auth-signed-n">${esc((S.name || 'SMITH').toUpperCase())} · ${isAcct ? 'CLOUD ACCOUNT' : 'GUEST'}</div>
+        <div class="auth-signed-e">${isAcct ? esc(S.auth_email || '') : 'Progress saved locally in this browser'}</div>
+      </div>
+      <div class="auth-signed-acts">
+        <button class="auth-mini-btn" id="as-open-stats">MY FORGE STATS</button>
+        <button class="auth-mini-btn danger" id="as-signout">SIGN OUT</button>
+      </div>
+    `;
+    $('as-open-stats').onclick = () => { authModalOpen = false; show('auth-overlay', false); document.body.classList.remove('blur-bg'); openModal('profile'); };
+    $('as-signout').onclick = () => { SoundFX.unlock(); send('auth_logout'); };
+  } else {
+    show('auth-signed-banner', false);
+  }
+  if (S && S.name && !$('ag-nick').value && S.auth_mode === 'guest') {
+    $('ag-nick').value = S.name;
+  }
+  setAuthTab(authTab);
 }
 
 function renderDifficulty() {
@@ -3892,6 +4142,21 @@ function renderMenu() {
   });
 
   // 5. MY FORGE profile & stats modal
+  const dsP = S.daily_streak || {count: 0, level: 0, tier: 'UNLIT', color: '#64748b', core: '#334155', forged_last: 0, perfect_7: false};
+  const isAcctP = S.auth_mode === 'account';
+  $('prof-acct-card').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px">
+      ${dailyStreakFlameSVG(dsP)}
+      <div class="auth-signed-l">
+        <div class="auth-signed-n">${isAcctP ? 'CLOUD ACCOUNT' : 'GUEST SESSION'} · DAILY STREAK ${dsP.count || 0}</div>
+        <div class="auth-signed-e">${isAcctP ? esc(S.auth_email || '') : 'Sign up to sync across devices'} · ${dsP.tier}${dsP.perfect_7 ? ' (7/7!)' : ''}</div>
+      </div>
+    </div>
+    <div class="auth-signed-acts">
+      <button class="auth-mini-btn" id="prof-open-auth">${isAcctP ? 'ACCOUNT' : 'LOG IN / SIGN UP'}</button>
+    </div>
+  `;
+  $('prof-open-auth').onclick = () => openAuthModal(isAcctP ? 'login' : 'signup');
   if (document.activeElement !== $('profname')) $('profname').value = S.name || '';
   $('profstats').innerHTML = `
     <div class="stat-box"><div class="sb-v">${st.games_played || 0}</div><div class="sb-k">GAMES PLAYED</div></div>
@@ -3912,11 +4177,7 @@ function renderLb() {
     pill.textContent = isGlobal ? '● GLOBAL LIVE LEADERBOARD' : '● LOCAL LEADERBOARD';
     pill.classList.toggle('local', !isGlobal);
   }
-  const rec = S.longest_streak || 0;
-  const recHolder = S.longest_streak_holder ? ` BY ${S.longest_streak_holder.toUpperCase()}` : '';
-  $('lbrecord').textContent = rec > 0
-    ? `★ LONGEST STREAK ON RECORD: x${rec} (${S.longest_streak_tier || 'COLD IRON'})${recHolder}`
-    : 'LONGEST STREAK ON RECORD: x0';
+
   $('tabd').classList.toggle('on', lbTab === 'daily'); $('taba').classList.toggle('on', lbTab === 'free');
   $('lbbody').innerHTML = lbRows(lbTab === 'daily' ? S.boards.daily : S.boards.free, (S.final && S.final.entry_id) || '', lbTab === 'free');
 }
@@ -3952,7 +4213,7 @@ setInterval(tick, 200);
 
 /* ---------- interactions ---------- */
 function getPlayerName() {
-  const n = ($('name') && $('name').value.trim()) || (S && S.name) || 'PLAYER';
+  const n = (S && S.name) || 'PLAYER';
   return n.slice(0, 20);
 }
 function submitGuess() {
@@ -3979,6 +4240,7 @@ $('guess').addEventListener('keydown', e => {
 });
 window.addEventListener('keydown', e => {
   if (!S) return;
+  if (e.key === 'Escape' && isAuthOpen()) { if (S && S.auth_ready) { authModalOpen = false; render(); } return; }
   if (e.key === 'Escape' && anyModalOpen()) { closeAllModals(); return; }
   if (anyModalOpen()) return;
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
@@ -4011,23 +4273,57 @@ $('mathbtn').onclick = () => { SoundFX.unlock(); send('lab'); };
 $('fastbtn').onclick = () => { SoundFX.unlock(); send('fast_pace', {value: !(S && S.fast_pace)}); };
 $('begin').onclick = () => {
   SoundFX.unlock();
-  const n = $('name').value.trim();
-  if (!n) { $('name').focus(); $('namelabel').textContent = 'PLEASE ENTER YOUR NAME FIRST'; $('namelabel').style.color = '#ff8a8a'; return; }
-  send('start', {mode: 'daily', name: n});
+  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  send('start', {mode: 'daily', name: getPlayerName()});
 };
 $('unl').onclick = () => {
   SoundFX.unlock();
-  const n = $('name').value.trim();
-  if (!n) { $('name').focus(); $('namelabel').textContent = 'PLEASE ENTER YOUR NAME FIRST'; $('namelabel').style.color = '#ff8a8a'; return; }
-  send('choose_unl', {name: n});
+  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  send('choose_unl', {name: getPlayerName()});
 };
 $('catbtn').onclick = () => {
   SoundFX.unlock();
-  const n = $('name').value.trim();
-  if (n) send('name', {name: n});
+  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
   openModal('packs');
 };
-$('name').addEventListener('change', () => send('name', {name: $('name').value.trim()}));
+$('prof-pill').onclick = () => { SoundFX.unlock(); openAuthModal(); };
+$('dstreak-chip').onclick = () => { SoundFX.unlock(); openModal('profile'); };
+$('auth-close').onclick = () => { authModalOpen = false; if (S) render(); };
+$('atab-guest').onclick = () => { show('auth-msg', false); setAuthTab('guest'); };
+$('atab-login').onclick = () => { show('auth-msg', false); setAuthTab('login'); };
+$('atab-signup').onclick = () => { show('auth-msg', false); setAuthTab('signup'); };
+$('al-forgot').onclick = () => { show('auth-msg', false); setAuthTab('forgot'); };
+$('al-to-signup').onclick = () => { show('auth-msg', false); setAuthTab('signup'); };
+$('af-back').onclick = () => { show('auth-msg', false); setAuthTab('login'); };
+
+function submitGuestAuth() {
+  const nick = $('ag-nick').value.trim();
+  if (!nick) { $('ag-nick').focus(); return; }
+  SoundFX.unlock();
+  let gp = null;
+  try { const rg = localStorage.getItem(LS_GUEST_KEY); if (rg) gp = JSON.parse(rg); } catch (e) {}
+  send('auth_guest', {nickname: nick, guest_profile: gp});
+}
+function submitLoginAuth() {
+  SoundFX.unlock();
+  send('auth_login', {email: $('al-email').value.trim(), password: $('al-pass').value});
+}
+function submitSignupAuth() {
+  SoundFX.unlock();
+  send('auth_signup', {nickname: $('as-nick').value.trim(), email: $('as-email').value.trim(), password: $('as-pass').value});
+}
+function submitForgotAuth() {
+  SoundFX.unlock();
+  send('auth_forgot', {email: $('af-email').value.trim()});
+}
+$('ag-submit').onclick = submitGuestAuth;
+$('al-submit').onclick = submitLoginAuth;
+$('as-submit').onclick = submitSignupAuth;
+$('af-submit').onclick = submitForgotAuth;
+$('ag-nick').addEventListener('keydown', e => { if (e.key === 'Enter') submitGuestAuth(); });
+$('al-pass').addEventListener('keydown', e => { if (e.key === 'Enter') submitLoginAuth(); });
+$('as-pass').addEventListener('keydown', e => { if (e.key === 'Enter') submitSignupAuth(); });
+$('af-email').addEventListener('keydown', e => { if (e.key === 'Enter') submitForgotAuth(); });
 $('burger').onclick = () => { SoundFX.unlock(); openModal('menu'); };
 $('settingsbtn').onclick = () => { SoundFX.unlock(); openModal('settings'); };
 $('mutebtn').onclick = () => SoundFX.toggle();
@@ -4083,7 +4379,7 @@ $('st-to-lab').onclick = () => { closeAllModals(); send('lab'); };
 // MY FORGE & FAQ navigation
 $('profsave').onclick = () => {
   const v = $('profname').value.trim();
-  if (v) { send('name', {name: v}); $('name').value = v; }
+  if (v) { send('name', {name: v}); }
   $('profsave').textContent = 'SAVED!';
   setTimeout(() => { $('profsave').textContent = 'SAVE'; }, 1000);
 };

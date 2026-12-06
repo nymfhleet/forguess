@@ -18,6 +18,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import forge_data
+import auth_store
 import leaderboard_store
 import linalg_lab
 
@@ -1095,11 +1096,56 @@ def _write_json(path: str, data) -> None:
 
 
 def load_player() -> dict:
-    # In Cloud/Global mode, each browser owns its own profile in localStorage (never shared disk!)
-    if leaderboard_store.is_cloud_enabled():
-        return {}
-    p = _read_json(PLAYER_FILE, {})
-    return p if isinstance(p, dict) else {}
+    # Strictly per-browser / per-account isolation: never read shared server disk player.json!
+    return {}
+
+
+def daily_streak_info(player: dict) -> dict:
+    """Compute active Daily Forge streak + flame growth intensity (boosted by 7/7 perfect forges!)."""
+    day = today()
+    yest = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    last_d = str(player.get("daily_last_date", "") or "")
+    raw_st = int(player.get("daily_streak", 0) or 0)
+    active = raw_st if (raw_st > 0 and last_d in (day, yest)) else 0
+    forged_last = int(player.get("daily_forged_last", 0) or 0) if active > 0 else 0
+    perfect_total = int(player.get("daily_perfect_total", 0) or 0)
+    is_perfect_7 = (active > 0 and forged_last >= DAILY_ROUNDS)
+
+    if active <= 0:
+        base_lv = 0
+    elif active <= 2:
+        base_lv = 1
+    elif active <= 6:
+        base_lv = 2
+    elif active <= 13:
+        base_lv = 3
+    elif active <= 29:
+        base_lv = 4
+    else:
+        base_lv = 5
+
+    # Forging all 7/7 on Daily Forge surges the flame intensity up a tier!
+    level = min(5, base_lv + (1 if is_perfect_7 else 0))
+    tiers_meta = [
+        ("UNLIT",      "#64748b", "#334155"),
+        ("SPARK",      "#FF9F1C", "#FFF3B0"),
+        ("KINDLED",    "#FF7B00", "#FFE066"),
+        ("BLAZING",    "#FF3B3B", "#FFD166"),
+        ("INFERNO",    "#FFF3B0", "#FF6B00"),
+        ("SOULFLAME",  "#00E8FF", "#FFFFFF"),
+    ]
+    t_name, t_col, t_core = tiers_meta[level]
+    return {
+        "count": active,
+        "level": level,
+        "tier": t_name,
+        "color": t_col,
+        "core": t_core,
+        "forged_last": forged_last,
+        "perfect_7": is_perfect_7,
+        "perfect_total": perfect_total,
+        "done_today": (last_d == day),
+    }
 
 
 def load_scores() -> list:
@@ -1157,20 +1203,8 @@ ss = st.session_state
 
 if "player" not in ss:
     ss.player = load_player()
-    cfg = ss.player.get("cfg", {}) if isinstance(ss.player.get("cfg"), dict) else {}
-    saved_ver = int(ss.player.get("cfg_ver", 0) or 0)
-    default_hints = DEFAULT_CFG["hints"] if saved_ver < CFG_VERSION else int(cfg.get("hints", DEFAULT_CFG["hints"]))
-    ss.cfg = {
-        "time": int(cfg.get("time", DEFAULT_CFG["time"])),
-        "attempts": ATTEMPTS_FIXED,
-        "lives": int(min(10, max(1, cfg.get("lives", DEFAULT_CFG["lives"])))),
-        "hints": int(min(20, max(0, default_hints))),
-    }
+    ss.cfg = dict(DEFAULT_CFG)
     ensure_stats(ss.player)
-    if saved_ver < CFG_VERSION and not leaderboard_store.is_cloud_enabled():
-        ss.player["cfg_ver"] = CFG_VERSION
-        ss.player["cfg"] = dict(ss.cfg)
-        _write_json(PLAYER_FILE, ss.player)
 
 for key, default in {
     "phase": "home", "settings": None, "game": None, "round": None, "ctx": None,
@@ -1181,7 +1215,10 @@ for key, default in {
     "fx_event": None, "fx_id": 0,
     "pending_correction": None, "corr_id": 0,
     "last_rejected": None, "rej_id": 0,
-    "pending_unl_name": "", "pending_unl_pack_id": "", "profile_synced": False, "player_rev": 0,
+    "pending_unl_name": "", "pending_unl_pack_id": "",
+    "profile_synced": False, "player_rev": 0,
+    "auth": {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""},
+    "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False,
 }.items():
     ss.setdefault(key, default)
 
@@ -1213,13 +1250,21 @@ def trigger_fx(kind: str, heat: int = 0, intensity: int = 1, label: str = "") ->
     ss.fx_event = {"id": ss.fx_id, "kind": kind, "heat": int(heat), "intensity": int(intensity), "label": label}
 
 
+def set_auth_feedback(kind: str, text: str, tab: str = "") -> None:
+    ss.auth_fb_id += 1
+    ss.auth_feedback = {"id": ss.auth_fb_id, "kind": kind, "text": text, "tab": tab}
+
+
 def save_player() -> None:
     ss.cfg["attempts"] = ATTEMPTS_FIXED
     ss.player["cfg_ver"] = CFG_VERSION
     ss.player["cfg"] = dict(ss.cfg)
     ss.player_rev += 1
-    if not leaderboard_store.is_cloud_enabled():
-        _write_json(PLAYER_FILE, ss.player)
+    auth = ss.auth
+    if auth.get("mode") == "account" and auth.get("user_id") and auth.get("access_token"):
+        auth_store.save_cloud_profile(
+            auth["user_id"], auth["access_token"], ss.player.get("name", "SMITH"), ss.player
+        )
 
 
 def is_fast_pace() -> bool:
@@ -1830,7 +1875,23 @@ def finalize_game() -> None:
     rank = rank_for(final, total_time, board_mode, day) if board_mode in ("daily", "free") else 1
 
     if g_mode == "daily":
-        ss.player["daily"] = {"date": day, "score": final}
+        ss.player["daily"] = {"date": day, "score": final, "solved": solved_count}
+        yest = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+        last_d = str(ss.player.get("daily_last_date", "") or "")
+        prev_st = int(ss.player.get("daily_streak", 0) or 0)
+        if solved_count >= 1:
+            if last_d == yest:
+                ss.player["daily_streak"] = prev_st + 1
+            elif last_d == day:
+                ss.player["daily_streak"] = max(1, prev_st)
+            else:
+                ss.player["daily_streak"] = 1
+        else:
+            ss.player["daily_streak"] = 0
+        ss.player["daily_last_date"] = day
+        ss.player["daily_forged_last"] = solved_count
+        if solved_count >= DAILY_ROUNDS:
+            ss.player["daily_perfect_total"] = int(ss.player.get("daily_perfect_total", 0) or 0) + 1
     elif g_mode == "archive" and g.get("archive_date"):
         arch = ss.player.setdefault("archive_done", {})
         ad = g["archive_date"]
@@ -1920,23 +1981,25 @@ def next_round() -> None:
 # ===========================================================================
 # Events from the component
 # ===========================================================================
-def hydrate_browser_profile(blob: dict) -> None:
-    """Hydrate this visitor's session profile from browser localStorage (safe for multi-user cloud!)."""
-    if not isinstance(blob, dict) or ss.profile_synced:
-        return
-    ss.profile_synced = True
-    # Only apply non-empty browser data when in cloud mode or when server profile is empty
-    if not leaderboard_store.is_cloud_enabled() and ss.player.get("name"):
-        return
-    allowed = {
-        "name", "cfg", "cfg_ver", "daily", "archive_done", "packs_done", "packs_unl_done", "stats",
-        "longest_streak", "longest_streak_tier", "longest_streak_holder",
-        "fast_pace", "low_power", "colorblind", "preview_corrections",
-        "clear_rejected", "skip_unl_intro",
-    }
-    for k in allowed:
-        if k in blob:
-            ss.player[k] = blob[k]
+ALLOWED_PROFILE_KEYS = {
+    "name", "cfg", "cfg_ver", "daily", "daily_streak", "daily_last_date",
+    "daily_forged_last", "daily_perfect_total",
+    "archive_done", "packs_done", "packs_unl_done", "stats",
+    "longest_streak", "longest_streak_tier", "longest_streak_holder",
+    "fast_pace", "low_power", "colorblind", "preview_corrections",
+    "clear_rejected", "skip_unl_intro",
+}
+
+
+def apply_profile_blob(blob: dict, fallback_name: str = "") -> None:
+    """Replace current session profile cleanly with a user-owned blob (guest or cloud account)."""
+    ss.player = {}
+    if isinstance(blob, dict):
+        for k in ALLOWED_PROFILE_KEYS:
+            if k in blob:
+                ss.player[k] = blob[k]
+    if fallback_name and not ss.player.get("name"):
+        ss.player["name"] = fallback_name[:20]
     cfg = ss.player.get("cfg", {}) if isinstance(ss.player.get("cfg"), dict) else {}
     ss.cfg = {
         "time": int(min(120, max(10, cfg.get("time", DEFAULT_CFG["time"])))),
@@ -1947,10 +2010,120 @@ def hydrate_browser_profile(blob: dict) -> None:
     ensure_stats(ss.player)
 
 
+def hydrate_browser_session(ev: dict) -> None:
+    """Restore ONLY this browser's saved Guest or Account session (zero cross-device leakage!)."""
+    if ss.profile_synced:
+        return
+    ss.profile_synced = True
+    auth_sess = ev.get("auth_session")
+    guest_blob = ev.get("guest_profile")
+
+    # 1) Try restoring an authenticated Supabase account session via refresh token
+    if isinstance(auth_sess, dict) and auth_sess.get("refresh_token") and auth_store.is_auth_enabled():
+        ref = auth_store.refresh_session(str(auth_sess.get("refresh_token", "")))
+        if ref.get("ok"):
+            cloud_blob = auth_store.load_cloud_profile(ref["user_id"], ref["access_token"])
+            apply_profile_blob(cloud_blob, fallback_name=ref.get("nickname", "SMITH"))
+            ss.auth = {
+                "ready": True,
+                "mode": "account",
+                "user_id": ref["user_id"],
+                "email": ref["email"],
+                "access_token": ref["access_token"],
+                "refresh_token": ref["refresh_token"],
+            }
+            ss.auth_rev += 1
+            ss.player_rev += 1
+            return
+
+    # 2) Otherwise restore this browser's Guest session if they already entered a nickname
+    if isinstance(guest_blob, dict) and str(guest_blob.get("name", "")).strip():
+        apply_profile_blob(guest_blob)
+        ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+        return
+
+    # 3) Brand new visitor -> leave auth.ready = False so the blurred Login Popup appears!
+    ss.auth = {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+
+
 def handle_event(ev: dict) -> None:
     a = ev.get("action")
-    if a == "sync_profile":
-        hydrate_browser_profile(ev.get("profile"))
+    if a in ("sync_profile", "sync_session"):
+        hydrate_browser_session(ev)
+    elif a == "auth_guest":
+        nick = str(ev.get("nickname", "")).strip()[:20]
+        if not nick:
+            set_auth_feedback("error", "Please enter a nickname to continue as Guest.", "guest")
+            return
+        # Keep any guest stats if already a guest in this browser; reset if switching from logged-out
+        if ss.auth.get("mode") != "guest":
+            apply_profile_blob(ev.get("guest_profile") if isinstance(ev.get("guest_profile"), dict) else {}, fallback_name=nick)
+        ss.player["name"] = nick
+        ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+        ss.auth_rev += 1
+        ss.auth_force_open = False
+        save_player()
+        set_auth_feedback("ok", f"Welcome to the Forge, {nick}!", "guest")
+    elif a == "auth_login":
+        res = auth_store.login(str(ev.get("email", "")), str(ev.get("password", "")))
+        if not res.get("ok"):
+            set_auth_feedback("error", res.get("error", "Login failed."), "login")
+            return
+        cloud_blob = auth_store.load_cloud_profile(res["user_id"], res["access_token"])
+        apply_profile_blob(cloud_blob, fallback_name=res.get("nickname", "SMITH"))
+        ss.auth = {
+            "ready": True,
+            "mode": "account",
+            "user_id": res["user_id"],
+            "email": res["email"],
+            "access_token": res["access_token"],
+            "refresh_token": res["refresh_token"],
+        }
+        ss.auth_rev += 1
+        ss.auth_force_open = False
+        save_player()
+        set_auth_feedback("ok", f"Welcome back, {ss.player.get('name', 'SMITH')}!", "login")
+    elif a == "auth_signup":
+        nick = str(ev.get("nickname", "")).strip()[:20]
+        res = auth_store.signup(str(ev.get("email", "")), str(ev.get("password", "")), nick)
+        if not res.get("ok"):
+            set_auth_feedback("error", res.get("error", "Sign up failed."), "signup")
+            return
+        if res.get("needs_confirm"):
+            set_auth_feedback("info", res.get("message", "Check your email to confirm your account, then log in."), "login")
+            return
+        # Carry over current guest progress into their brand-new account if they played as Guest!
+        carry = dict(ss.player) if ss.auth.get("mode") == "guest" else {}
+        apply_profile_blob(carry, fallback_name=nick)
+        ss.player["name"] = nick
+        ss.auth = {
+            "ready": True,
+            "mode": "account",
+            "user_id": res["user_id"],
+            "email": res["email"],
+            "access_token": res["access_token"],
+            "refresh_token": res["refresh_token"],
+        }
+        ss.auth_rev += 1
+        ss.auth_force_open = False
+        save_player()
+        set_auth_feedback("ok", f"Account forged! Welcome, {nick}!", "signup")
+    elif a == "auth_forgot":
+        res = auth_store.forgot_password(str(ev.get("email", "")))
+        if not res.get("ok"):
+            set_auth_feedback("error", res.get("error", "Could not send reset email."), "forgot")
+        else:
+            set_auth_feedback("info", res.get("message", "Reset email sent!"), "forgot")
+    elif a == "auth_logout":
+        reset_to_home()
+        ss.player = {}
+        ss.cfg = dict(DEFAULT_CFG)
+        ensure_stats(ss.player)
+        ss.auth = {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+        ss.auth_rev += 1
+        ss.player_rev += 1
+        ss.auth_force_open = True
+        set_auth_feedback("info", "Signed out. Log in or enter as Guest to continue.", "guest")
     elif a == "choose_unl":
         open_difficulty_select(str(ev.get("name", "")), pack_id=str(ev.get("pack_id", "")))
     elif a == "pick_diff" and ss.phase == "difficulty":
@@ -2185,6 +2358,24 @@ def build_state() -> dict:
         "longest_streak_tier": rec["tier"],
         "longest_streak_holder": rec["holder"],
         "lb_backend": leaderboard_store.backend_mode(),
+        "auth_enabled": auth_store.is_auth_enabled(),
+        "auth_ready": bool(ss.auth.get("ready")),
+        "auth_mode": str(ss.auth.get("mode", "")),
+        "auth_email": str(ss.auth.get("email", "")),
+        "auth_rev": ss.auth_rev,
+        "auth_persist": (
+            {
+                "mode": "account",
+                "user_id": ss.auth.get("user_id", ""),
+                "email": ss.auth.get("email", ""),
+                "refresh_token": ss.auth.get("refresh_token", ""),
+            }
+            if ss.auth.get("mode") == "account" and ss.auth.get("refresh_token")
+            else None
+        ),
+        "auth_feedback": ss.auth_feedback,
+        "profile_synced": bool(ss.profile_synced),
+        "daily_streak": daily_streak_info(ss.player),
         "player_rev": ss.player_rev,
         "player_blob": ss.player,
         "stats": {
