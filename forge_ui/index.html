@@ -3277,6 +3277,248 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   .mt-ring-center .mt-crucible-ring {width:96px; height:34px; margin-top:-14px;}
   #mt-lobby-panel {padding:8px 10px; margin-bottom:6px;}
 }
+
+/* ============================================================================
+   v15.18-c4: MOLTENTRIALS ACTIVE TRIAL ARENA + LIVE TYPING + TEMPER METER
+              + PUNISHMENT BEAM + CHAMPION PODIUM
+   ============================================================================ */
+#trials-arena {
+  position:relative; z-index:4; flex:1; min-height:0;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+#trials-arena.hide {display:none !important;}
+
+/* Upper-Center Prompt & Hints Banner */
+#mt-prompt-card {
+  position:relative; z-index:8; flex-shrink:0;
+  width:min(760px, 94vw); margin:8px auto 0;
+  padding:10px 16px;
+  background:rgba(17, 8, 11, 0.94);
+  border:3px solid #6E3932;
+  box-shadow:0 8px 24px rgba(0,0,0,0.6), 0 0 18px rgba(255,106,43,0.18);
+  display:flex; flex-direction:column; gap:5px; text-align:center;
+}
+.mt-pc-top {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  font-size:7px; color:#FFB38A; letter-spacing:.8px;
+}
+.mt-pc-pills {display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.mt-pass-pill {
+  padding:3px 7px; font-size:7.5px; letter-spacing:.5px;
+  background:#471910; border:1.5px solid #FF6A2B; color:#FFE2C2;
+}
+.mt-wave-pill {
+  padding:3px 7px; font-size:7px;
+  background:#1c1218; border:1.5px solid #593a38; color:#D4C2B8;
+}
+.mt-pc-cat {
+  font-size:15px; color:#FFF4E8; text-shadow:2px 2px 0 #000; line-height:1.35;
+}
+.mt-pc-clue {
+  font-size:9px; color:#D8C4B6; line-height:1.5;
+}
+.mt-pc-hints {
+  display:flex; flex-direction:column; gap:4px; margin-top:3px;
+}
+.mt-pc-hline {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  font-size:7.5px; color:#BAE6FD; padding:3px 8px;
+  background:rgba(14, 34, 52, 0.72); border:1.5px solid #0284C7;
+}
+.mt-pc-htag {
+  font-size:6.5px; padding:2px 5px; background:#0369A1; color:#FFF; flex-shrink:0;
+}
+
+/* Active Arena Ring */
+.mt-arena-stage {
+  position:relative; flex:1; min-height:240px; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+#mt-arena-ring {
+  position:relative; width:min(940px, 96vw); height:min(450px, 100%);
+}
+#mt-punish-svg {
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; z-index:6;
+}
+@keyframes mtBeamFlash {
+  0%   {opacity:0; stroke-width:2;}
+  20%  {opacity:1; stroke-width:12;}
+  65%  {opacity:0.95; stroke-width:7;}
+  100% {opacity:0; stroke-width:1;}
+}
+.mt-beam-line {
+  stroke:#FF5A1F; stroke-linecap:square;
+  filter:drop-shadow(0 0 10px #FF6A2B);
+  animation:mtBeamFlash 0.85s ease-out forwards;
+}
+.mt-beam-core {
+  stroke:#FFF3A8; stroke-linecap:square;
+  animation:mtBeamFlash 0.85s ease-out forwards;
+}
+
+.mt-master-facing-r {transform:scaleX(-1);}
+.mt-fuse-pill {
+  margin-top:4px; padding:4px 10px; font-size:10px; letter-spacing:1px;
+  background:#220D0C; border:2px solid #FF8442; color:#FFF1D6;
+  box-shadow:0 0 14px rgba(255,106,43,0.4);
+}
+.mt-fuse-pill.urgent {
+  border-color:#EF4444; background:#450A0A; color:#FECACA;
+  box-shadow:0 0 20px rgba(239,68,68,0.75);
+  animation:mtPulseLava 0.45s ease-in-out infinite;
+}
+
+/* Active Station Glow + Live Typing Bubble + Temper Meter Below Hearts */
+.mt-seat.on-trial {z-index:9;}
+.mt-seat.on-trial .mt-seat-label {
+  border-color:#FF7B3D; background:#3A160E; color:#FFF3D6;
+  box-shadow:0 0 14px rgba(255,106,43,0.55);
+}
+.mt-seat.quenched {opacity:.68;}
+.mt-seat.quenched .mt-seat-label {border-color:#3B3436; color:#8C7C78; text-decoration:line-through;}
+
+@keyframes mtCaretBlink {
+  0%, 49% {opacity:1;}
+  50%, 100% {opacity:0;}
+}
+.mt-typing-bubble {
+  position:absolute; bottom:84px; left:50%; transform:translateX(-50%);
+  padding:5px 10px; min-width:72px; max-width:210px; z-index:12;
+  background:rgba(16, 8, 10, 0.96); border:2px solid #FFB733;
+  box-shadow:0 4px 16px rgba(0,0,0,0.75), 0 0 12px rgba(255,183,51,0.35);
+  font-size:8.5px; color:#FFF8E7; text-align:center; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+}
+.mt-typing-bubble.passed {border-color:#22C55E; color:#BBF7D0; background:rgba(10, 34, 20, 0.96);}
+.mt-typing-bubble.exact  {border-color:#FFD700; color:#FEF08A; background:rgba(48, 34, 8, 0.97);}
+.mt-typing-bubble.punish {border-color:#EF4444; color:#FECACA; background:rgba(56, 12, 16, 0.97);}
+.mt-typing-bubble.cold   {border-color:#38BDF8; color:#BAE6FD; background:rgba(12, 28, 42, 0.96);}
+.mt-caret {display:inline-block; width:7px; color:#FFB733; animation:mtCaretBlink 0.7s infinite;}
+
+.mt-seat-temper {
+  width:112px; margin-top:3px;
+  display:flex; flex-direction:column; gap:2px;
+  padding:3px 5px; background:rgba(15, 7, 9, 0.9);
+  border:1.5px solid #592C25;
+}
+.mt-st-bar {
+  width:100%; height:6px; background:#241114; overflow:hidden;
+}
+.mt-st-fill {
+  height:100%; width:0%;
+  background:linear-gradient(90deg, #FF5A2A 0%, #FFB733 65%, #4ADE80 100%);
+  transition:width .25s ease-out;
+}
+.mt-st-txt {
+  display:flex; justify-content:space-between; font-size:5.8px; color:#C9A99E;
+}
+.mt-seat-gold {color:#FFD700; margin-left:3px; font-size:8px;}
+
+/* Bottom Control Dock & Shared Trial Feed */
+#mt-arena-dock {
+  position:relative; z-index:8; flex-shrink:0;
+  width:min(940px, 96vw); margin:0 auto 10px;
+  background:rgba(17, 8, 11, 0.95);
+  border:3px solid #61342E;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.65);
+  padding:9px 12px;
+  display:flex; flex-direction:column; gap:7px;
+}
+.mt-fuse-bar-wrap {
+  width:100%; height:7px; background:#241013; border:1px solid #4A2422; overflow:hidden;
+}
+#mt-fuse-bar {
+  height:100%; width:100%;
+  background:linear-gradient(90deg, #FF5A2A 0%, #FFB733 100%);
+  transform-origin:left center;
+  transition:background-color .25s;
+}
+#mt-fuse-bar.urgent {background:#EF4444;}
+
+#mt-turn-controls {
+  display:flex; align-items:center; gap:8px;
+}
+#mt-turn-controls.hide {display:none !important;}
+#mt-guess-inp {
+  flex:1; min-width:0; height:44px; padding:0 14px;
+  font-family:inherit; font-size:13px; color:#FFF;
+  background:#14080A; border:2.5px solid #FF6A2B; outline:none;
+  box-shadow:0 0 14px rgba(255,106,43,0.28);
+}
+#mt-guess-inp:focus {border-color:#FFB733;}
+#mt-guess-inp::placeholder {color:#8C7872; font-size:10px;}
+
+#mt-watch-banner {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:8px 12px; background:rgba(12, 6, 8, 0.88); border:2px solid #442523;
+  font-size:8.5px; color:#D8C4B6;
+}
+#mt-watch-banner.hide {display:none !important;}
+.mt-watch-live {color:#FFB733; font-size:9px;}
+
+/* Shared Guesses & Event Feed Strip */
+#mt-feed-bar {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  border-top:1.5px solid #3A1F1E; padding-top:6px;
+}
+.mt-word-chips {
+  display:flex; align-items:center; gap:5px; flex-wrap:wrap; flex:1; min-width:0;
+}
+.mt-wchip {
+  font-size:7px; padding:3px 6px;
+  background:#1B0E11; border-left:3px solid #64748B; color:#EFE3DA;
+  white-space:nowrap;
+}
+.mt-wchip b {margin-left:4px;}
+.mt-feed-latest {
+  font-size:7px; color:#FFD166; text-align:right; max-width:420px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.mt-feed-latest.punish {color:#FCA5A5;}
+.mt-feed-latest.exact  {color:#FEF08A;}
+
+/* Champion Podium Overlay */
+#mt-podium {
+  position:absolute; inset:0; z-index:25;
+  background:rgba(10, 4, 6, 0.88);
+  display:flex; align-items:center; justify-content:center; padding:16px;
+}
+#mt-podium.hide {display:none !important;}
+.mt-pod-card {
+  width:min(540px, 94vw);
+  background:rgba(22, 10, 12, 0.98);
+  border:3px solid #FFD700;
+  box-shadow:0 0 36px rgba(255,215,0,0.32), 0 14px 40px rgba(0,0,0,0.85);
+  padding:20px 18px;
+  display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;
+}
+.mt-pod-kicker {font-size:8px; color:#FFD700; letter-spacing:2px;}
+.mt-pod-winner {font-size:18px; color:#FFF4CC; text-shadow:3px 3px 0 #000;}
+.mt-pod-sprite {width:88px; height:88px;}
+.mt-pod-table {
+  width:100%; display:flex; flex-direction:column; gap:5px;
+  max-height:210px; overflow-y:auto;
+}
+.mt-pod-row {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:7px 10px; background:#15090B; border:1.5px solid #442523; font-size:7.8px;
+}
+.mt-pod-row.champ {border-color:#FFD700; background:#2C1E0A; color:#FFF3B0;}
+.mt-pod-acts {display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;}
+
+@media (max-width: 640px) {
+  #mt-prompt-card {padding:7px 10px; margin-top:4px;}
+  .mt-pc-cat {font-size:11.5px;}
+  .mt-pc-clue {font-size:7.5px;}
+  #mt-arena-ring {height:min(300px, 100%);}
+  .mt-seat-temper {width:82px;}
+  .mt-typing-bubble {bottom:64px; font-size:7px; padding:3px 7px;}
+  #mt-guess-inp {height:36px; font-size:11px; padding:0 9px;}
+  #mt-arena-dock {padding:7px 8px; margin-bottom:5px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -3692,6 +3934,57 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
           <button class="mt-pill-btn good hide" id="mt-ready-btn">READY UP</button>
           <button class="mt-pill-btn hot hide" id="mt-start-btn">IGNITE TRIAL &gt;</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- VIEW C: ACTIVE TRIAL ARENA (INSIDE THE GAME) -->
+  <div id="trials-arena" class="hide">
+    <div id="mt-prompt-card">
+      <div class="mt-pc-top">
+        <span id="mt-pc-round">ROUND 1 · TRIAL ACTIVE</span>
+        <div class="mt-pc-pills">
+          <span class="mt-pass-pill" id="mt-pc-pass">PASS AT 52&deg;+</span>
+          <span class="mt-wave-pill" id="mt-pc-wave">WAVE 1/3</span>
+        </div>
+      </div>
+      <div class="mt-pc-cat" id="mt-pc-cat">CATEGORY</div>
+      <div class="mt-pc-clue" id="mt-pc-clue">Clue appears here...</div>
+      <div class="mt-pc-hints" id="mt-pc-hints"></div>
+    </div>
+
+    <div class="mt-arena-stage">
+      <div id="mt-arena-ring"></div>
+      <div id="mt-podium" class="hide">
+        <div class="mt-pod-card">
+          <div class="mt-pod-kicker">&#9733; GRAND FORGE CHAMPION &#9733;</div>
+          <div class="mt-pod-sprite mt-bob" id="mt-pod-sprite"></div>
+          <div class="mt-pod-winner" id="mt-pod-winner">SMITH</div>
+          <div style="font-size:7.5px;color:#C8B3A6" id="mt-pod-sub">LAST APPRENTICE STANDING</div>
+          <div class="mt-pod-table" id="mt-pod-table"></div>
+          <div class="mt-pod-acts">
+            <button class="mt-pill-btn hot hide" id="mt-rematch-btn">BACK TO LOBBY (REMATCH)</button>
+            <button class="mt-pill-btn bad" id="mt-pod-leave-btn">LEAVE ARENA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mt-arena-dock">
+      <div class="mt-fuse-bar-wrap"><div id="mt-fuse-bar"></div></div>
+      <div id="mt-turn-controls" class="hide">
+        <input id="mt-guess-inp" maxlength="32" placeholder="YOUR TURN! TYPE A WORD OR TRAIT..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button class="mt-pill-btn hot" id="mt-strike-btn" style="height:44px;padding:0 16px">STRIKE</button>
+        <button class="mt-pill-btn" id="mt-bellows-btn" style="height:44px;padding:0 12px">BELLOWS</button>
+      </div>
+      <div id="mt-watch-banner" class="hide">
+        <span id="mt-watch-txt">WATCHING APPRENTICE ON TRIAL...</span>
+        <span class="mt-watch-live" id="mt-watch-live"></span>
+      </div>
+      <div id="mt-feed-bar">
+        <div class="mt-word-chips" id="mt-word-chips"></div>
+        <div class="mt-feed-latest" id="mt-feed-latest"></div>
       </div>
     </div>
   </div>
@@ -4259,7 +4552,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.17-c3</span>
+    <span>v15.18-c4</span>
   </div>
 </div></div>
 
@@ -5801,7 +6094,7 @@ const SmithTalk = (() => {
   function say(key, mood = 'normal', prio = 2, durMs = 3400, vars = null) {
     if (!chatterOn) return;
     if (!S || !['home', 'reveal', 'play', 'result'].includes(S.phase)) return;
-    if (anyModalOpen()) return;
+    if (anyModalOpen() || (S && ['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase))) return;
     const now = Date.now();
     if (now < lockedUntil && prio < currentPrio) return;
     const text = fmt(pick(key), vars);
@@ -6347,7 +6640,7 @@ fit();
 function show(el, on) { $(el).classList.toggle('hide', !on); }
 function render() {
   const p = S.phase;
-  const inTrials = (p === 'trials_hub' || p === 'trials_lobby');
+  const inTrials = (p === 'trials_hub' || p === 'trials_lobby' || p === 'trials_play');
   const inGame = ['reveal', 'play', 'result', 'powerup'].includes(p);
   const onStart = (p === 'home' || p === 'intro' || p === 'difficulty');
   show('trials-view', inTrials);
@@ -9317,7 +9610,7 @@ function mtUpdateRtChip() {
   const cloudOk = !!(S && S.trials && S.trials.cloud_ready);
   const dot = $('mt-rt-dot'), txt = $('mt-rt-txt');
   if (!dot || !txt) return;
-  if (S && S.phase === 'trials_lobby') {
+  if (S && (S.phase === 'trials_lobby' || S.phase === 'trials_play')) {
     if (st.joined) {
       dot.className = 'mt-dot live';
       txt.textContent = 'WS LIVE';
@@ -9723,6 +10016,380 @@ function mtRenderLobby() {
   }
 }
 
+// Chunk 4 Active Arena Runtime State
+let mtLiveTyping = {};     // player_id -> { text, ts }
+let mtLastEventId = 0;
+let mtPunishAnim = null;   // { seatIdx, until, xPct, yPct }
+let mtFuseTickTimer = null;
+let mtTimeoutSentSeq = 0;
+let mtBotSchedSeq = 0;
+let mtBotTimers = [];
+let mtFallbackPollTimer = null;
+let mtLastActiveTurnSeq = 0;
+
+function mtClearBotTimers() {
+  mtBotTimers.forEach(t => clearTimeout(t));
+  mtBotTimers = [];
+}
+
+function mtStopArenaTimers() {
+  if (mtFuseTickTimer) { clearInterval(mtFuseTickTimer); mtFuseTickTimer = null; }
+  if (mtFallbackPollTimer) { clearInterval(mtFallbackPollTimer); mtFallbackPollTimer = null; }
+  mtClearBotTimers();
+}
+
+function mtSeatCoords(seatIdx, maxSeats) {
+  const rx = maxSeats >= 7 ? 42 : 39;
+  const ry = maxSeats >= 7 ? 38 : 35;
+  const angle = (Math.PI / 2) + (seatIdx * 2 * Math.PI / maxSeats);
+  return {
+    left: 50 + rx * Math.cos(angle),
+    top: 48 + ry * Math.sin(angle),
+  };
+}
+
+function mtUpdateArenaTypingDOM() {
+  if (!S || S.phase !== 'trials_play') return;
+  const tr = S.trials || {};
+  const room = tr.room || {};
+  const gs = room.game_state || {};
+  const activeId = gs.active_player_id || '';
+  const now = Date.now();
+  const lt = mtLiveTyping[activeId];
+  const hasLive = !!(lt && lt.text && (now - lt.ts) < 6000);
+
+  const bEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${activeId}"] .mt-typing-bubble`) : null;
+  if (bEl && hasLive) {
+    bEl.className = 'mt-typing-bubble';
+    bEl.innerHTML = `${esc(lt.text.toUpperCase())}<span class="mt-caret">_</span>`;
+    bEl.style.display = '';
+  }
+  const appEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${activeId}"] .mt-app-svg`) : null;
+  if (appEl && hasLive) {
+    const pl = (tr.players || []).find(p => p.player_id === activeId);
+    if (pl) {
+      appEl.innerHTML = TrialsArt.apprentice(pl.sprite || 'ember_red', 'hammer');
+      appEl.classList.add('mt-hammer-anim');
+    }
+  }
+  const wl = $('mt-watch-live');
+  if (wl) {
+    wl.textContent = hasLive ? `TYPING: “${lt.text.toUpperCase()}”` : '';
+  }
+}
+
+function mtTickArenaFuse() {
+  if (!S || S.phase !== 'trials_play') return;
+  const tr = S.trials || {};
+  const room = tr.room || {};
+  if (room.status !== 'playing') return;
+  const gs = room.game_state || {};
+  const deadline = Number(gs.turn_deadline_ms || 0);
+  const fuseTotal = Math.max(1, Number(gs.fuse_sec || 16));
+  if (!deadline) return;
+
+  const now = Date.now() + offset;
+  const rem = Math.max(0, (deadline - now) / 1000);
+  const frac = clamp(rem / fuseTotal, 0, 1);
+  const urgent = rem <= 4.0;
+
+  const fp = $('mt-arena-ring') ? $('mt-arena-ring').querySelector('#mt-fuse-pill') : null;
+  if (fp) {
+    fp.textContent = `${rem.toFixed(1)}s`;
+    fp.classList.toggle('urgent', urgent);
+  }
+  const fb = $('mt-fuse-bar');
+  if (fb) {
+    fb.style.transform = `scaleX(${frac.toFixed(3)})`;
+    fb.classList.toggle('urgent', urgent);
+  }
+
+  const tSeq = Number(gs.turn_seq || 0);
+  if (rem <= 0.05 && tSeq > 0 && mtTimeoutSentSeq !== tSeq) {
+    mtTimeoutSentSeq = tSeq;
+    send('trials_timeout', { turn_seq: tSeq });
+    TrialsRT.sendStateBump('timeout');
+  }
+}
+
+function mtScheduleBotIfNeeded(room, players, myId) {
+  if (!room || room.status !== 'playing') { mtClearBotTimers(); return; }
+  const gs = room.game_state || {};
+  const tSeq = Number(gs.turn_seq || 0);
+  const activeId = gs.active_player_id || '';
+  const activePl = (players || []).find(p => p.player_id === activeId);
+  const isHost = room.host_id === myId;
+  if (!isHost || !activePl || !activePl.is_bot || !activePl.alive) return;
+  if (mtBotSchedSeq === tSeq) return;
+  mtBotSchedSeq = tSeq;
+  mtClearBotTimers();
+
+  // Simulate realistic bot hammering & live typing before submitting!
+  const fakeSteps = ['...', 'FORG...', 'STRIK...'];
+  mtBotTimers.push(setTimeout(() => {
+    mtLiveTyping[activeId] = { text: fakeSteps[0], ts: Date.now() };
+    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: fakeSteps[0] });
+    mtUpdateArenaTypingDOM();
+  }, 750));
+  mtBotTimers.push(setTimeout(() => {
+    mtLiveTyping[activeId] = { text: fakeSteps[1], ts: Date.now() };
+    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: fakeSteps[1] });
+    mtUpdateArenaTypingDOM();
+  }, 1500));
+  mtBotTimers.push(setTimeout(() => {
+    delete mtLiveTyping[activeId];
+    if (S && S.phase === 'trials_play') {
+      send('trials_bot_turn', { turn_seq: tSeq });
+      TrialsRT.sendStateBump('bot_turn');
+    }
+  }, 2400));
+}
+
+function mtRenderArena() {
+  if (mtPubPollTimer) { clearInterval(mtPubPollTimer); mtPubPollTimer = null; }
+  if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
+
+  const tr = (S && S.trials) || {};
+  const room = tr.room;
+  const players = Array.isArray(tr.players) ? tr.players : [];
+  if (!room) {
+    send('trials_sync');
+    return;
+  }
+
+  const gs = room.game_state || {};
+  const cfg = room.settings || {};
+  const myId = tr.player_id || '';
+  const isHost = room.host_id === myId;
+  const isFinished = room.status === 'finished';
+  const maxSeats = Number(room.max_seats || cfg.max_seats || 6);
+  const temperMax = Math.max(80, Number(cfg.temper_threshold || 150));
+  const activeId = gs.active_player_id || '';
+  const activeSeat = Number(gs.active_seat_idx || 0);
+  const tSeq = Number(gs.turn_seq || 0);
+  const alivePlayers = players.filter(p => p.alive);
+  const meRow = players.find(p => p.player_id === myId);
+  const isMyTurn = !isFinished && (activeId === myId) && !!(meRow && meRow.alive);
+
+  // Detect fresh room events (punishment slam, exact forge, pass) for animations & SFX
+  const le = gs.last_event || null;
+  if (le && le.id && le.id !== mtLastEventId) {
+    mtLastEventId = le.id;
+    delete mtLiveTyping[le.player_id || ''];
+    if (le.kind === 'punish' || le.kind === 'win') {
+      const sc = mtSeatCoords(Number(le.seat_idx || 0), maxSeats);
+      mtPunishAnim = { seatIdx: Number(le.seat_idx || 0), until: Date.now() + 1000, xPct: sc.left, yPct: sc.top };
+      mtMasterSlamUntil = Date.now() + 950;
+      SoundFX.play('quench', 10);
+      setTimeout(() => { if (S && S.phase === 'trials_play') mtRenderArena(); }, 1050);
+    } else if (le.kind === 'exact') {
+      SoundFX.play('crit_strike', 100, 3);
+    } else if (le.kind === 'pass' || le.kind === 'rotate') {
+      SoundFX.play('hint');
+    } else if (le.kind === 'guess' && le.player_id !== myId) {
+      SoundFX.play('guess', Number(le.heat || 30));
+    }
+  }
+
+  // Top Bar
+  $('mt-title').textContent = 'MOLTENTRIALS';
+  $('mt-subtitle').textContent = isFinished
+    ? `TRIAL COMPLETE · CHAMPION: ${(gs.winner_name || 'SMITH').toUpperCase()}`
+    : `ROUND ${Number(gs.round_idx || 1)} · ${String(gs.active_name || 'APPRENTICE').toUpperCase()} ON TRIAL`;
+  show('mt-back-btn', false);
+  show('mt-code-box', true);
+  show('mt-ready-chip', true);
+  show('mt-leave-btn', true);
+  $('mt-code-val').textContent = room.code || '----';
+  $('mt-vis-tag').textContent = room.is_public ? 'PUBLIC' : 'PRIVATE';
+  $('mt-vis-tag').className = 'mt-vis-tag ' + (room.is_public ? 'pub' : 'priv');
+  $('mt-ready-txt').textContent = `ALIVE ${alivePlayers.length}/${players.length}`;
+
+  // Upper-Center Prompt Card
+  $('mt-pc-round').textContent = `ROUND ${Number(gs.round_idx || 1)} · LVL ${Number(gs.level || 1)}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}`;
+  $('mt-pc-pass').innerHTML = `PASS AT ${Number(gs.pass_heat || 52)}&deg;+`;
+  $('mt-pc-wave').textContent = `WAVE ${Math.min(Number(gs.max_passes_per_word || 3), Number(gs.word_passes || 0) + 1)}/${Number(gs.max_passes_per_word || 3)}`;
+  $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
+  $('mt-pc-clue').textContent = gs.clue ? `Clue: ${gs.clue}` : '';
+  const hints = Array.isArray(gs.hints) ? gs.hints : [];
+  $('mt-pc-hints').innerHTML = hints.map(h =>
+    `<div class="mt-pc-hline"><span class="mt-pc-htag">${esc(h.badge || 'CLUE')}</span><span>${esc(h.text || '')}</span></div>`
+  ).join('');
+
+  // Render Circular Arena Ring with Master Blacksmith + Punishment Beam + Apprentice Stations
+  const bySeat = {};
+  players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
+  const now = Date.now();
+  const activeCoords = mtSeatCoords(activeSeat, maxSeats);
+  const faceRight = activeCoords.left > 52;
+  const masterSlamming = now < mtMasterSlamUntil;
+  const masterPose = masterSlamming ? 'slam' : 'idle';
+
+  let beamSvg = '';
+  if (mtPunishAnim && now < mtPunishAnim.until) {
+    beamSvg = `
+      <svg id="mt-punish-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line class="mt-beam-line" x1="50" y1="47" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
+        <line class="mt-beam-core" x1="50" y1="47" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
+      </svg>
+    `;
+  }
+
+  const deadline = Number(gs.turn_deadline_ms || 0);
+  const remInit = deadline ? Math.max(0, (deadline - (Date.now() + offset)) / 1000) : Number(gs.fuse_sec || 16);
+
+  let ringHtml = beamSvg + `
+    <div class="mt-ring-center">
+      <div class="mt-master-sprite ${masterSlamming ? 'mt-hammer-anim' : 'mt-bob'} ${faceRight ? 'mt-master-facing-r' : ''}">${TrialsArt.master(masterPose)}</div>
+      <div class="mt-crucible-ring mt-lava-glow"></div>
+      ${isFinished ? '' : `<div class="mt-fuse-pill${remInit <= 4 ? ' urgent' : ''}" id="mt-fuse-pill">${remInit.toFixed(1)}s</div>`}
+    </div>
+  `;
+
+  for (let i = 0; i < maxSeats; i++) {
+    const pos = mtSeatCoords(i, maxSeats);
+    const pl = bySeat[i];
+    if (!pl) {
+      ringHtml += `
+        <div class="mt-seat empty" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%">
+          <div class="mt-seat-visual"><div class="mt-pedestal-svg">${TrialsArt.pedestal('empty')}</div></div>
+        </div>
+      `;
+      continue;
+    }
+
+    const isMe = pl.player_id === myId;
+    const isOnTrial = !isFinished && pl.alive && (pl.player_id === activeId);
+    const isQuenched = !pl.alive;
+    const pedState = isQuenched ? 'quenched' : (isOnTrial ? 'molten' : 'idle');
+
+    // Determine live typing bubble or recent strike bubble
+    const lt = mtLiveTyping[pl.player_id];
+    const hasLive = isOnTrial && !!(lt && lt.text && (now - lt.ts) < 6000);
+    const lg = (pl.last_guess && typeof pl.last_guess === 'object') ? pl.last_guess : null;
+    const hasRecentGuess = !!(lg && lg.word && lg.ts && (now - Number(lg.ts)) < 5500);
+
+    let bubbleHtml = '';
+    let spritePose = 'idle';
+    if (hasLive) {
+      spritePose = 'hammer';
+      bubbleHtml = `<div class="mt-typing-bubble">${esc(lt.text.toUpperCase())}<span class="mt-caret">_</span></div>`;
+    } else if (hasRecentGuess) {
+      const bCls = lg.punished ? 'punish' : (lg.exact ? 'exact' : (lg.passed ? 'passed' : 'cold'));
+      if (!lg.punished && (now - Number(lg.ts)) < 1400) spritePose = 'hammer';
+      const bTxt = lg.punished
+        ? 'PUNISHED!'
+        : `${esc(String(lg.word).toUpperCase())} · ${Number(lg.heat || 0)}°${lg.exact ? ' ★' : (lg.passed ? ' ✓' : '')}`;
+      bubbleHtml = `<div class="mt-typing-bubble ${bCls}">${bTxt}</div>`;
+    } else if (isOnTrial) {
+      bubbleHtml = `<div class="mt-typing-bubble" style="border-color:#FF7B3D;color:#FFD8B8">ON TRIAL...</div>`;
+    }
+
+    const heartsStr = isQuenched ? '<span style="color:#64748B">QUENCHED</span>' : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
+    const goldStr = (!isQuenched && Number(pl.golden_lives || 0) > 0) ? `<span class="mt-seat-gold">${'&#9733;'.repeat(Number(pl.golden_lives))}</span>` : '';
+    const tCur = Math.max(0, Number(pl.temper || 0));
+    const tPct = clamp((tCur / temperMax) * 100, 0, 100).toFixed(1);
+
+    ringHtml += `
+      <div class="mt-seat${isMe ? ' me' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%">
+        <div class="mt-seat-visual">
+          ${bubbleHtml}
+          <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
+          ${isQuenched ? '' : `<div class="mt-app-svg ${spritePose === 'hammer' ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', spritePose)}</div>`}
+        </div>
+        <div class="mt-seat-label">${esc(pl.name)}${isMe ? ' (YOU)' : ''}</div>
+        <div class="mt-seat-sub"><span class="mt-seat-hearts">${heartsStr}</span>${goldStr}</div>
+        ${isQuenched ? '' : `
+          <div class="mt-seat-temper">
+            <div class="mt-st-bar"><div class="mt-st-fill" style="width:${tPct}%"></div></div>
+            <div class="mt-st-txt"><span>TEMPER</span><span>${Math.round(tCur)}/${Math.round(temperMax)}</span></div>
+          </div>
+        `}
+      </div>
+    `;
+  }
+  $('mt-arena-ring').innerHTML = ringHtml;
+
+  // Bottom Control Dock: Your Turn Input vs Watching Banner
+  show('mt-turn-controls', isMyTurn);
+  show('mt-watch-banner', !isMyTurn && !isFinished);
+  if (isMyTurn) {
+    const hMode = String(cfg.hints_mode || 'bellows');
+    const bUsed = Number(gs.bellows_used || 0);
+    const bMax = Number(gs.bellows_max || 2);
+    const showBel = hMode !== 'off';
+    show('mt-bellows-btn', showBel);
+    if (showBel) {
+      const myT = Number((meRow && meRow.temper) || 0);
+      const costLbl = hMode === 'free' ? 'FREE' : (myT >= 25 ? '-25T' : '-2s');
+      $('mt-bellows-btn').disabled = bUsed >= bMax;
+      $('mt-bellows-btn').textContent = bUsed >= bMax ? `CLUES ${bMax}/${bMax}` : `BELLOWS (${costLbl})`;
+    }
+    if (mtLastActiveTurnSeq !== tSeq) {
+      mtLastActiveTurnSeq = tSeq;
+      $('mt-guess-inp').value = '';
+      if (!isMobile) setTimeout(() => { if ($('mt-guess-inp')) $('mt-guess-inp').focus(); }, 40);
+    }
+  } else if (!isFinished) {
+    const spectating = !!(meRow && !meRow.alive);
+    $('mt-watch-txt').textContent = spectating
+      ? `SPECTATING (QUENCHED) · ${String(gs.active_name || 'APPRENTICE').toUpperCase()} IS ON TRIAL`
+      : `WATCHING ${String(gs.active_name || 'APPRENTICE').toUpperCase()} HAMMER AT THE ANVIL...`;
+    const ltA = mtLiveTyping[activeId];
+    $('mt-watch-live').textContent = (ltA && ltA.text && (now - ltA.ts) < 6000) ? `TYPING: “${ltA.text.toUpperCase()}”` : '';
+  }
+
+  // Shared Guesses & Event Feed Bar
+  const gList = Array.isArray(gs.guesses) ? gs.guesses : [];
+  if (gList.length) {
+    $('mt-word-chips').innerHTML = gList.slice(-6).reverse().map(g => {
+      const col = heatColor(Number(g.heat || 0));
+      const b0 = (Array.isArray(g.badges) && g.badges.length) ? ` · ${esc(g.badges[0].text.split(' ')[0])}` : '';
+      return `<span class="mt-wchip" style="border-left-color:${col}">${esc(g.word)}<b style="color:${col}">${g.heat}&deg;</b>${b0}</span>`;
+    }).join('');
+  } else if (le && Array.isArray(le.closest_words) && le.closest_words.length) {
+    $('mt-word-chips').innerHTML = `<span style="font-size:6.8px;color:#B8A89E">CLOSEST TO “${esc((le.prev_target || '').toUpperCase())}”:</span>` +
+      le.closest_words.map(c => `<span class="mt-wchip" style="border-left-color:#FFB733">${esc(c.word)}<b style="color:#FFB733">${c.heat}&deg;</b></span>`).join('');
+  } else {
+    $('mt-word-chips').innerHTML = `<span style="font-size:7px;color:#8E7B73">NO STRIKES ON THIS PROMPT YET...</span>`;
+  }
+  const fl = $('mt-feed-latest');
+  if (fl) {
+    fl.textContent = (le && le.text) ? le.text : '';
+    fl.className = 'mt-feed-latest ' + ((le && le.kind) || '');
+  }
+
+  // Champion Podium Overlay
+  show('mt-podium', isFinished);
+  if (isFinished) {
+    const champ = players.find(p => p.player_id === gs.winner_id) || alivePlayers[0] || players[0];
+    $('mt-pod-winner').textContent = String((champ && champ.name) || gs.winner_name || 'CHAMPION').toUpperCase();
+    $('mt-pod-sprite').innerHTML = TrialsArt.apprentice((champ && champ.sprite) || 'ember_red', 'hammer');
+    $('mt-pod-sub').textContent = `SURVIVED ${Number(gs.wave || 0)} WAVES · ${Number(gs.round_idx || 1)} PROMPTS`;
+    const ranked = [...players].sort((a, b) => (Number(!!b.alive) - Number(!!a.alive)) || (Number(b.passes || 0) - Number(a.passes || 0)));
+    $('mt-pod-table').innerHTML = ranked.map((pl, idx) => {
+      const isCh = champ && pl.player_id === champ.player_id;
+      return `
+        <div class="mt-pod-row${isCh ? ' champ' : ''}">
+          <span>#${idx + 1} ${esc(pl.name)}${isCh ? ' &#9733;' : ''}</span>
+          <span>${Number(pl.passes || 0)} PASS · ${Number(pl.exacts || 0)} EXACT · ${Number(pl.explosions || 0)} HIT</span>
+        </div>
+      `;
+    }).join('');
+    show('mt-rematch-btn', isHost);
+  }
+
+  // Start smooth 100ms fuse timer + bot orchestration + fallback sync guard
+  if (!isFinished && !mtFuseTickTimer) {
+    mtFuseTickTimer = setInterval(mtTickArenaFuse, 100);
+  } else if (isFinished && mtFuseTickTimer) {
+    clearInterval(mtFuseTickTimer);
+    mtFuseTickTimer = null;
+  }
+  mtTickArenaFuse();
+  mtScheduleBotIfNeeded(room, players, myId);
+}
+
 function renderTrials() {
   const tr = (S && S.trials) || {};
   const fb = tr.feedback;
@@ -9732,21 +10399,36 @@ function renderTrials() {
   }
   const isHub = S.phase === 'trials_hub';
   const isLobby = S.phase === 'trials_lobby';
+  const isPlay = S.phase === 'trials_play';
   show('trials-hub', isHub);
   show('trials-lobby', isLobby);
+  show('trials-arena', isPlay);
   if (!isLobby) {
     mtSpritePopOpen = false;
     show('mt-lobby-sp-pop', false);
   }
+  if (!isPlay) {
+    mtStopArenaTimers();
+  } else if (!mtFallbackPollTimer) {
+    mtFallbackPollTimer = setInterval(() => {
+      if (S && (S.phase === 'trials_play' || S.phase === 'trials_lobby') && !TrialsRT.getStatus().joined) {
+        send('trials_sync');
+      }
+    }, 3500);
+  }
   mtUpdateRtChip();
   if (isHub) mtRenderHub();
   else if (isLobby) mtRenderLobby();
+  else if (isPlay) mtRenderArena();
 }
 
 // Listen to live Realtime WebSocket events (status dot + instant hammer pings across tabs!)
 TrialsRT.onEvent((evType, payload) => {
   if (evType === 'status') {
     mtUpdateRtChip();
+  } else if (evType === 'typing' && payload && payload.player_id) {
+    mtLiveTyping[payload.player_id] = { text: String(payload.text || '').slice(0, 32), ts: Date.now() };
+    mtUpdateArenaTypingDOM();
   } else if (evType === 'hammer' && payload && payload.player_id) {
     mtHammerState[payload.player_id] = { until: Date.now() + 900, text: 'CLANG!' };
     if (S && S.phase === 'trials_lobby') {
@@ -9757,8 +10439,8 @@ TrialsRT.onEvent((evType, payload) => {
 });
 
 // Wire MoltenTrials static button listeners
-$('mt-back-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); send('close_trials'); };
-$('mt-leave-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); TrialsRT.sendStateBump('leave'); send('trials_leave'); };
+$('mt-back-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); send('close_trials'); };
+$('mt-leave-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); TrialsRT.sendStateBump('leave'); send('trials_leave'); };
 $('mt-refresh-pub').onclick = () => { SoundFX.unlock(); send('trials_list'); };
 
 $('mt-vis-pub').onclick = () => { mtCreatePublic = true; if (S && S.phase === 'trials_hub') mtRenderHub(); };
@@ -9858,6 +10540,54 @@ $('mt-ready-btn').onclick = () => {
 $('mt-start-btn').onclick = () => {
   SoundFX.unlock();
   send('trials_start');
+  setTimeout(() => TrialsRT.sendStateBump('start'), 350);
+};
+
+function mtSubmitArenaGuess() {
+  const inp = $('mt-guess-inp');
+  if (!inp) return;
+  const word = (inp.value || '').trim();
+  if (!word) return;
+  SoundFX.unlock();
+  inp.value = '';
+  TrialsRT.sendTyping('', true);
+  send('trials_guess', { word });
+  setTimeout(() => TrialsRT.sendStateBump('guess'), 250);
+}
+
+$('mt-guess-inp').oninput = () => {
+  const val = $('mt-guess-inp').value || '';
+  const myId = (S && S.trials && S.trials.player_id) || '';
+  if (myId) {
+    mtLiveTyping[myId] = { text: val, ts: Date.now() };
+    mtUpdateArenaTypingDOM();
+  }
+  TrialsRT.sendTyping(val, false);
+};
+$('mt-guess-inp').onkeydown = e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    mtSubmitArenaGuess();
+  }
+};
+$('mt-strike-btn').onclick = mtSubmitArenaGuess;
+$('mt-bellows-btn').onclick = () => {
+  SoundFX.unlock();
+  send('trials_bellows');
+  setTimeout(() => TrialsRT.sendStateBump('bellows'), 250);
+};
+$('mt-rematch-btn').onclick = () => {
+  SoundFX.unlock();
+  mtStopArenaTimers();
+  send('trials_rematch');
+  setTimeout(() => TrialsRT.sendStateBump('rematch'), 300);
+};
+$('mt-pod-leave-btn').onclick = () => {
+  SoundFX.unlock();
+  mtStopTimers();
+  mtStopArenaTimers();
+  TrialsRT.sendStateBump('leave');
+  send('trials_leave');
 };
 
 $('mt-ping-hammer').onclick = () => {

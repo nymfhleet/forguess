@@ -1100,6 +1100,7 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
 
     ctx = {
         "category": cat_entry["category"],
+        "level": int(cat_entry.get("level", 1) or 1),
         "clue": info.get("clue", ""),
         "target": target,
         "ti": t_idxs[0] if len(t_idxs) == 1 else -1,
@@ -1258,6 +1259,129 @@ GENERIC_HINT_WORDS = {
     "middle", "part", "body", "leaf", "leaves", "skin", "color", "sound", "shape", "move", "use", "make",
 }
 
+
+
+def _pick_compass_word(ctx: dict, tried_guesses: list, engine: dict):
+    """Compass vector-triangulation hint: picks an unguessed link close to target yet distinct from hottest guess."""
+    t = ctx["target"]
+    cat = ctx.get("category", "")
+    clue = ctx.get("clue", "")
+    tried_words = [x["word"] if isinstance(x, dict) else str(x) for x in (tried_guesses or [])]
+
+    shown_text = f"{cat} {clue} {t} " + " ".join(tried_words)
+    shown_tokens = set(normalize_phrase(shown_text).split())
+    shown_stems = word_stems(shown_text)
+
+    def _is_rep(w: str) -> bool:
+        if any(same_word(w, x) for x in tried_words):
+            return True
+        ws = word_stems(w)
+        if ws & shown_stems:
+            return True
+        for st_w in ws:
+            if len(st_w) >= 4:
+                for tok in shown_tokens:
+                    if len(tok) >= 4 and (st_w in tok or tok in st_w):
+                        return True
+        return False
+
+    w2i = engine["w2i"]
+    core_w = [w for w in ctx.get("core", []) if w in w2i and not _is_rep(w)]
+    loose_w = [w for w in ctx.get("loose", []) if w in w2i and not _is_rep(w)]
+    desc_w = [w for w in ctx.get("desc", []) if w in w2i and not _is_rep(w)]
+
+    cands = []
+    for w in (
+        [w for w in core_w if w not in GENERIC_HINT_WORDS]
+        + [w for w in loose_w if w not in GENERIC_HINT_WORDS]
+        + [w for w in desc_w if w not in GENERIC_HINT_WORDS]
+        + [w for w in core_w if w in GENERIC_HINT_WORDS]
+        + [w for w in loose_w if w in GENERIC_HINT_WORDS]
+    ):
+        if w not in cands:
+            cands.append(w)
+
+    if not cands:
+        return None, 0
+
+    u_hot = None
+    if tried_guesses:
+        best_g = None
+        for item in tried_guesses:
+            if isinstance(item, dict):
+                if best_g is None or int(item.get("heat", 0)) > int(best_g.get("heat", 0)):
+                    best_g = item
+        if best_g and best_g.get("word"):
+            u_hot, _, _ = phrase_vector(engine, best_g["word"])
+        elif tried_words:
+            u_hot, _, _ = phrase_vector(engine, tried_words[-1])
+
+    v_c = ctx.get("v_c") if ctx.get("v_c") is not None else ctx.get("v_t")
+    best_w = cands[0]
+    if v_c is not None and len(cands) > 1:
+        best_score = -1e9
+        for idx_c, w in enumerate(cands[:12]):
+            u_w, _, _ = phrase_vector(engine, w)
+            if u_w is None:
+                continue
+            sim_t = float(np.dot(u_w, v_c))
+            tier_bonus = 0.05 if w in core_w else (0.02 if w in loose_w else 0.0)
+            nov_pen = 0.55 * float(np.dot(u_w, u_hot)) if u_hot is not None else 0.0
+            sc = sim_t - nov_pen + tier_bonus - (idx_c * 0.004)
+            if sc > best_score:
+                best_score = sc
+                best_w = w
+
+    try:
+        h_val = int(score_guess(engine, ctx, best_w)["heat"])
+    except Exception:
+        h_val = 70
+    return best_w, h_val
+
+
+def letter_pattern_hint(target: str) -> str:
+    parts = target.split()
+    if len(parts) > 1:
+        lens = ", ".join(str(len(p)) for p in parts)
+        return f"Starts with “{target[0].upper()}” · {len(parts)} words ({lens} letters)"
+    return f"Starts with “{target[0].upper()}” · {len(target)} letters"
+
+
+def closest_words_for_ctx(ctx: dict, engine: dict, k: int = 3) -> list:
+    """Return top-k closest semantic words to the target from ctx['adj_sims']."""
+    if not ctx or engine.get("status") != "glove" or "adj_sims" not in ctx:
+        return []
+    adj = ctx["adj_sims"]
+    words = engine["words"]
+    target = ctx["target"]
+    t_stems = word_stems(target)
+    t_toks = set(content_tokens(target))
+    n_pick = min(40, len(adj) - 1)
+    if n_pick <= 0:
+        return []
+    cand_idxs = np.argpartition(adj, -n_pick)[-n_pick:]
+    cand_idxs = cand_idxs[np.argsort(adj[cand_idxs])[::-1]]
+
+    out = []
+    seen_stems = set(t_stems)
+    for ci in cand_idxs:
+        w = words[int(ci)]
+        if not w or len(w) < 3 or not w.isalpha():
+            continue
+        if same_word(w, target) or w in t_toks or w in STOP_WORDS or w in FUNCTION_FILLER_WORDS:
+            continue
+        ws = word_stems(w)
+        if ws & seen_stems:
+            continue
+        try:
+            h = int(score_guess(engine, ctx, w)["heat"])
+        except Exception:
+            continue
+        out.append({"word": w, "heat": h})
+        seen_stems |= ws
+        if len(out) >= k:
+            break
+    return out
 
 def hint_options(ctx: dict, tried: list, engine: dict) -> list:
     t = ctx["target"]
@@ -2591,7 +2715,7 @@ def set_trials_feedback(kind: str, text: str) -> None:
     ss.trials_feedback = {"id": ss.trials_fb_id, "kind": kind, "text": text}
 
 
-def _apply_trials_snapshot(snap: dict | None) -> None:
+def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
     if not snap or not isinstance(snap, dict):
         ss.trials_code = ""
         ss.trials_room = None
@@ -2602,6 +2726,764 @@ def _apply_trials_snapshot(snap: dict | None) -> None:
     ss.trials_code = str(room.get("code", "") or "") if isinstance(room, dict) else ""
     ss.trials_room = room
     ss.trials_players = players
+    if sync_phase and isinstance(room, dict) and ss.phase in ("trials_hub", "trials_lobby", "trials_play"):
+        st_r = str(room.get("status", "waiting") or "waiting")
+        if st_r in ("playing", "finished"):
+            ss.phase = "trials_play"
+        else:
+            ss.phase = "trials_lobby"
+
+
+# ===========================================================================
+# MOLTENTRIALS CHUNK 4: ACTIVE TRIAL ARENA GAMEPLAY ENGINE
+# ===========================================================================
+TRIALS_MAX_PASSES_PER_WORD = 3
+TRIALS_SIBLING_DECAY = 12
+TRIALS_BELLOWS_TEMPER_COST = 25.0
+TRIALS_BELLOWS_TIME_COST = 2.0
+TRIALS_MAX_BELLOWS = 2
+
+
+def _trials_pass_heat(level: int, difficulty: str = "normal", word_passes: int = 0) -> int:
+    lvl = int(level or 1)
+    diff = str(difficulty or "normal").lower()
+    if diff == "easy":
+        base = {1: 46, 2: 42, 3: 38}.get(lvl, 42)
+        cap = 64
+    elif diff == "hard":
+        base = {1: 58, 2: 54, 3: 50}.get(lvl, 54)
+        cap = 74
+    else:
+        base = {1: 52, 2: 48, 3: 44}.get(lvl, 48)
+        cap = 68
+    return int(min(cap, base + int(word_passes) * 4))
+
+
+def _trials_fuse_sec(base_fuse: int, wave: int) -> float:
+    return max(7.0, round(float(base_fuse or 16) - float(wave or 0) * 0.55, 1))
+
+
+def _trials_temper_gain(heat: int, pass_heat: int, solved: bool = False, rising_combo: bool = False) -> tuple:
+    h = int(heat)
+    if solved or h >= 100:
+        base, tag = 65.0, "EXACT"
+    elif h >= 90:
+        base, tag = 32.0, "BLAZING"
+    elif h >= 80:
+        base, tag = 22.0, "SCORCHING"
+    elif h >= 70:
+        base, tag = 13.0, "HOT"
+    elif h >= int(pass_heat):
+        base, tag = 7.0, "PASS"
+    else:
+        return 0.0, ""
+    gain = round(base * 1.25, 1) if rising_combo else base
+    lbl = f"+{int(round(gain))} {tag}" + (" · RISING!" if rising_combo else "")
+    return gain, lbl
+
+
+def _trials_apply_temper(player_row: dict, gain: float, threshold: float, max_extra_hearts: int) -> tuple:
+    """Apply accuracy temper charge; return (patch_dict, replenished_msg)."""
+    cur = float(player_row.get("temper", 0.0) or 0.0) + float(gain or 0.0)
+    lives_left = int(player_row.get("lives_left", 3) or 0)
+    lives_max = int(player_row.get("lives_max", 3) or 3)
+    golden = int(player_row.get("golden_lives", 0) or 0)
+    thr = max(80.0, float(threshold or 150.0))
+    max_g = max(0, min(3, int(max_extra_hearts or 0)))
+
+    msgs = []
+    while cur >= thr:
+        if lives_left < lives_max:
+            cur -= thr
+            lives_left += 1
+            msgs.append("+1 HEART TEMPERED!")
+        elif golden < max_g:
+            cur -= thr
+            golden += 1
+            msgs.append("+1 EXTRA GOLDEN HEART!")
+        else:
+            cur = min(cur, thr - 5.0)
+            break
+
+    patch = {
+        "temper": round(max(0.0, cur), 1),
+        "lives_left": lives_left,
+        "lives_max": lives_max,
+        "golden_lives": golden,
+    }
+    return patch, (msgs[-1] if msgs else "")
+
+
+def _trials_next_alive(players: list, cur_pid: str) -> dict | None:
+    ordered = sorted(players, key=lambda p: int(p.get("seat_idx", 0)))
+    alive = [p for p in ordered if p.get("alive")]
+    if not alive:
+        return None
+    if len(alive) == 1:
+        return alive[0]
+    ids = [p["player_id"] for p in ordered]
+    start_idx = (ids.index(cur_pid) + 1) % len(ordered) if cur_pid in ids else 0
+    for off in range(len(ordered)):
+        cand = ordered[(start_idx + off) % len(ordered)]
+        if cand.get("alive"):
+            return cand
+    return alive[0]
+
+
+def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, settings: dict) -> tuple:
+    pack_id = str((settings or {}).get("category_pack", "all") or "all")
+    if pack_id == "all":
+        pack_id = ""
+    diff = str((settings or {}).get("difficulty", "normal") or "normal")
+    seen_set = set(seen_targets or [])
+    clue_idx, target = pick_endless_round(engine, seen_set, list(recent_cats or []), int(round_idx), diff, pack_id)
+    ctx = build_ctx(engine, clue_idx, target)
+    return clue_idx, target, ctx
+
+
+def _trials_push_feed(gs: dict, kind: str, text: str, ts_ms: int) -> None:
+    feed = list(gs.get("feed") or [])
+    feed.append({"kind": kind, "text": text, "ts": ts_ms})
+    gs["feed"] = feed[-14:]
+
+
+def _trials_start_match(code: str, actor_id: str) -> tuple:
+    snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    players = snap["players"]
+    if room.get("status") == "playing":
+        return snap, ""
+    is_host = room.get("host_id") == actor_id
+    if not is_host and not room.get("is_public"):
+        return None, "Only the Host can ignite a Private Trial."
+    if len(players) < 2:
+        return None, "Need at least 2 Apprentices (or add a Bot) to ignite!"
+
+    settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+    start_hearts = int(settings.get("start_hearts", 3))
+    ok_rst, rst_err = trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=True)
+    if not ok_rst:
+        return None, rst_err
+
+    ordered = sorted(players, key=lambda p: int(p.get("seat_idx", 0)))
+    starter = random.choice(ordered)
+    clue_idx, target, ctx = _trials_pick_word([], [], 0, settings)
+    now_ms = int(time.time() * 1000)
+    fuse_sec = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), 0)
+    pass_h = _trials_pass_heat(int(ctx.get("level", 1)), settings.get("difficulty", "normal"), 0)
+
+    gs = {
+        "match_id": now_ms,
+        "round_idx": 1,
+        "turn_seq": 1,
+        "wave": 0,
+        "clue_idx": int(clue_idx),
+        "category": ctx["category"],
+        "clue": ctx["clue"],
+        "target": target,
+        "level": int(ctx.get("level", 1)),
+        "word_count": int(ctx.get("word_count", 1)),
+        "pass_heat": pass_h,
+        "word_passes": 0,
+        "max_passes_per_word": TRIALS_MAX_PASSES_PER_WORD,
+        "siblings_used": 0,
+        "bellows_used": 0,
+        "bellows_max": TRIALS_MAX_BELLOWS,
+        "hints": [],
+        "guesses": [],
+        "rising_streak": 0,
+        "active_player_id": starter["player_id"],
+        "active_seat_idx": int(starter.get("seat_idx", 0)),
+        "active_name": starter["name"],
+        "fuse_sec": fuse_sec,
+        "turn_started_ms": now_ms,
+        "turn_deadline_ms": now_ms + int(fuse_sec * 1000),
+        "seen_targets": [target],
+        "recent_cats": [int(clue_idx)],
+        "last_event": {
+            "id": 1,
+            "kind": "ignite",
+            "player_id": starter["player_id"],
+            "player_name": starter["name"],
+            "seat_idx": int(starter.get("seat_idx", 0)),
+            "text": f"TRIAL IGNITED! {starter['name']} steps to the anvil!",
+            "word": "",
+            "heat": 0,
+            "badges": [],
+            "closest_words": [],
+            "prev_target": "",
+            "ts": now_ms,
+        },
+        "feed": [
+            {"kind": "ignite", "text": f"TRIAL IGNITED! {starter['name']} is first on trial.", "ts": now_ms}
+        ],
+        "winner_id": "",
+        "winner_name": "",
+    }
+    _, u_err, _ = trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
+    if u_err:
+        return trials_store.get_room_state(code)
+    return trials_store.get_room_state(code)
+
+
+def _trials_resolve_guess(code: str, actor_id: str, raw_word: str) -> tuple:
+    """Authoritative MoltenTrials guess scorer (used for both Humans and AI Bots)."""
+    snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    players = snap["players"]
+    if room.get("status") != "playing":
+        return snap, "Trial is not active."
+
+    gs = dict(room.get("game_state") or {})
+    if gs.get("active_player_id") != actor_id:
+        return snap, "It is not your turn on the anvil!"
+
+    actor = next((p for p in players if p.get("player_id") == actor_id), None)
+    if not actor or not actor.get("alive"):
+        return snap, "Your forge is quenched."
+
+    clean = normalize_phrase(raw_word)
+    if not clean or len(clean.replace(" ", "")) < 2:
+        return snap, "Type a valid word or trait."
+
+    target = str(gs.get("target", "") or "")
+    clue_idx = int(gs.get("clue_idx", 0) or 0)
+    if clue_idx >= len(engine["clues"]) or target not in engine["clues"][clue_idx]["rel"]:
+        return snap, "Round context expired — syncing."
+    ctx = build_ctx(engine, clue_idx, target)
+
+    # Check word vector or gentle autocorrect
+    word = clean
+    vec_u, _, _ = phrase_vector(engine, word)
+    if vec_u is None and not same_word(word, target):
+        fixed = autocorrect_phrase(word, engine, target=target)
+        if fixed:
+            word = fixed
+            vec_u, _, _ = phrase_vector(engine, word)
+    if vec_u is None and not same_word(word, target):
+        return snap, f"“{clean}” isn't in the forge dictionary! Keep hammering!"
+
+    guesses = list(gs.get("guesses") or [])
+    if any(same_word(word, g.get("word", "")) for g in guesses):
+        return snap, f"“{word}” was already struck on this prompt!"
+
+    settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+    now_ms = int(time.time() * 1000)
+    pass_h = int(gs.get("pass_heat", 52))
+    prev_heat = int(guesses[-1]["heat"]) if guesses else None
+    is_exact = same_word(word, target)
+
+    badges = []
+    if is_exact:
+        heat = 100
+        tier = tier_index(100)
+        tip = "Perfectly forged!"
+        badges.append({"kind": "exact", "text": "EXACT FORGE"})
+    else:
+        sc = score_guess(engine, ctx, word)
+        heat = int(sc["heat"])
+        tier = int(sc["tier"])
+        tip = str(sc.get("tip", "") or "")
+        is_sib = any(same_word(word, sb) for sb in ctx.get("siblings", set()))
+        if is_sib:
+            sib_n = int(gs.get("siblings_used", 0))
+            gs["siblings_used"] = sib_n + 1
+            if sib_n >= 1:
+                pen = sib_n * TRIALS_SIBLING_DECAY
+                heat = max(0, heat - pen)
+                tier = tier_index(heat)
+                tip = f"Same realm spam (-{pen}°)! Pivot to traits."
+                badges.append({"kind": "sibling", "text": f"SAME REALM -{pen}°"})
+            else:
+                badges.append({"kind": "sibling", "text": "SAME REALM"})
+        if sc.get("relation") == "contrast":
+            badges.append({"kind": "contrast", "text": "OPPOSITE"})
+
+    if prev_heat is not None and heat > prev_heat:
+        gs["rising_streak"] = int(gs.get("rising_streak", 0)) + 1
+    else:
+        gs["rising_streak"] = 0
+    rising_combo = bool(gs["rising_streak"] >= 2)
+    if rising_combo:
+        badges.append({"kind": "rising", "text": "RISING +25%"})
+
+    passed = is_exact or (heat >= pass_h)
+    if passed and not is_exact:
+        badges.append({"kind": "passed", "text": f"PASSED {pass_h}°+"})
+
+    gain, gain_lbl = _trials_temper_gain(heat, pass_h, solved=is_exact, rising_combo=rising_combo)
+    t_patch, repl_msg = _trials_apply_temper(
+        actor,
+        gain,
+        threshold=float(settings.get("temper_threshold", 150)),
+        max_extra_hearts=int(settings.get("max_extra_hearts", 2)),
+    )
+
+    guess_rec = {
+        "word": word,
+        "heat": heat,
+        "tier": tier,
+        "tip": tip,
+        "player_id": actor_id,
+        "name": actor["name"],
+        "badges": badges,
+        "passed": passed,
+        "exact": is_exact,
+        "temper_gain": gain,
+        "temper_lbl": gain_lbl,
+        "ts": now_ms,
+    }
+    guesses.append(guess_rec)
+    gs["guesses"] = guesses[-16:]
+
+    p_patch = {
+        **t_patch,
+        "last_guess": {
+            "word": word,
+            "heat": heat,
+            "tier": tier,
+            "passed": passed,
+            "exact": is_exact,
+            "badges": badges,
+            "temper_lbl": gain_lbl,
+            "repl_msg": repl_msg,
+            "ts": now_ms,
+        },
+    }
+    if passed:
+        p_patch["passes"] = int(actor.get("passes", 0) or 0) + 1
+    if is_exact:
+        p_patch["exacts"] = int(actor.get("exacts", 0) or 0) + 1
+
+    trials_store.update_player_game_state(code, actor_id, p_patch)
+
+    ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
+
+    if passed:
+        nxt = _trials_next_alive(players, actor_id) or actor
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["wave"] = int(gs.get("wave", 0)) + 1
+        gs["word_passes"] = int(gs.get("word_passes", 0)) + 1
+        gs["active_player_id"] = nxt["player_id"]
+        gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
+        gs["active_name"] = nxt["name"]
+
+        need_new_word = is_exact or (gs["word_passes"] >= TRIALS_MAX_PASSES_PER_WORD)
+        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), gs["wave"])
+        gs["fuse_sec"] = next_fuse
+        gs["turn_started_ms"] = now_ms
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000)
+
+        prev_target = target if need_new_word else ""
+        if need_new_word:
+            seen = list(gs.get("seen_targets") or [])
+            rcats = list(gs.get("recent_cats") or [])
+            new_ridx = int(gs.get("round_idx", 1)) + 1
+            nci, ntgt, nctx = _trials_pick_word(seen, rcats, new_ridx, settings)
+            seen.append(ntgt)
+            rcats.append(int(nci))
+            gs["round_idx"] = new_ridx
+            gs["clue_idx"] = int(nci)
+            gs["category"] = nctx["category"]
+            gs["clue"] = nctx["clue"]
+            gs["target"] = ntgt
+            gs["level"] = int(nctx.get("level", 1))
+            gs["word_count"] = int(nctx.get("word_count", 1))
+            gs["word_passes"] = 0
+            gs["siblings_used"] = 0
+            gs["bellows_used"] = 0
+            gs["hints"] = []
+            gs["guesses"] = []
+            gs["rising_streak"] = 0
+            gs["pass_heat"] = _trials_pass_heat(gs["level"], settings.get("difficulty", "normal"), 0)
+            gs["seen_targets"] = seen[-60:]
+            gs["recent_cats"] = rcats[-20:]
+            ev_kind = "exact" if is_exact else "rotate"
+            ev_txt = (
+                f"{actor['name']} EXACT FORGED “{prev_target.upper()}” ({gain_lbl})! Fresh word for {nxt['name']}!"
+                if is_exact
+                else f"{actor['name']} passed “{word}” ({heat}°) · 3-PASS ROTATE (was “{prev_target.upper()}”)! {nxt['name']}'s turn!"
+            )
+        else:
+            gs["pass_heat"] = _trials_pass_heat(int(gs.get("level", 1)), settings.get("difficulty", "normal"), gs["word_passes"])
+            ev_kind = "pass"
+            ev_txt = f"{actor['name']} hammered “{word}” ({heat}°) · PASSED to {nxt['name']} (need {gs['pass_heat']}°+)"
+
+        if repl_msg:
+            ev_txt += f" · {repl_msg}"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": ev_kind,
+            "player_id": actor_id,
+            "player_name": actor["name"],
+            "seat_idx": int(actor.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": word,
+            "heat": heat,
+            "badges": badges,
+            "closest_words": [],
+            "prev_target": prev_target,
+            "ts": now_ms,
+        }
+        _trials_push_feed(gs, ev_kind, ev_txt, now_ms)
+    else:
+        ev_txt = f"{actor['name']} struck “{word}” ({heat}°, need {pass_h}°+)"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": "guess",
+            "player_id": actor_id,
+            "player_name": actor["name"],
+            "seat_idx": int(actor.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": word,
+            "heat": heat,
+            "badges": badges,
+            "closest_words": [],
+            "prev_target": "",
+            "ts": now_ms,
+        }
+        _trials_push_feed(gs, "guess", ev_txt, now_ms)
+
+    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
+    return trials_store.get_room_state(code)
+
+
+def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
+    snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    players = snap["players"]
+    if room.get("status") != "playing":
+        return snap, "Trial is not active."
+    gs = dict(room.get("game_state") or {})
+    if gs.get("active_player_id") != actor_id:
+        return snap, "Only the active Apprentice can pump Bellows."
+
+    settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+    h_mode = str(settings.get("hints_mode", "bellows") or "bellows")
+    if h_mode == "off":
+        return snap, "Hints are disabled in this room."
+
+    used = int(gs.get("bellows_used", 0))
+    if used >= TRIALS_MAX_BELLOWS:
+        return snap, "Max clues used on this word (2/2)."
+
+    actor = next((p for p in players if p.get("player_id") == actor_id), None)
+    if not actor:
+        return snap, "Player not found."
+
+    now_ms = int(time.time() * 1000)
+    rem_sec = (int(gs.get("turn_deadline_ms", now_ms)) - now_ms) / 1000.0
+    cur_t = float(actor.get("temper", 0.0) or 0.0)
+
+    cost_kind = "free"
+    if h_mode == "bellows":
+        if cur_t >= TRIALS_BELLOWS_TEMPER_COST:
+            cost_kind = "temper"
+        elif rem_sec > TRIALS_BELLOWS_TIME_COST + 1.0:
+            cost_kind = "time"
+        else:
+            return snap, "Need 25 Temper or >3s fuse left to pump Bellows!"
+
+    target = str(gs.get("target", "") or "")
+    clue_idx = int(gs.get("clue_idx", 0) or 0)
+    ctx = build_ctx(engine, clue_idx, target)
+    already = {h.get("text", "") for h in (gs.get("hints") or [])}
+
+    hint_text = None
+    badge_lbl = "COMPASS"
+    if used == 0:
+        cw, ch = _pick_compass_word(ctx, gs.get("guesses", []), engine)
+        if cw:
+            cand = f"Compass: “{cw}” · {ch}°"
+            if cand not in already:
+                hint_text = cand
+        if not hint_text:
+            rid = hint_library.CURATED_RIDDLES.get(normalize_phrase(target))
+            if rid:
+                hint_text = f"Riddle: {rid}"
+                badge_lbl = "RIDDLE"
+        if not hint_text:
+            hint_text = letter_pattern_hint(target)
+            badge_lbl = "PATTERN"
+    else:
+        hint_text = letter_pattern_hint(target)
+        badge_lbl = "PATTERN"
+        if hint_text in already:
+            cw, ch = _pick_compass_word(ctx, gs.get("guesses", []), engine)
+            if cw:
+                hint_text = f"Compass: “{cw}” · {ch}°"
+                badge_lbl = "COMPASS"
+
+    if not hint_text:
+        return snap, "No more clues available."
+
+    if cost_kind == "temper":
+        trials_store.update_player_game_state(code, actor_id, {"temper": round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)})
+        cost_str = f"-{int(TRIALS_BELLOWS_TEMPER_COST)} TEMPER"
+    elif cost_kind == "time":
+        gs["turn_deadline_ms"] = int(gs.get("turn_deadline_ms", now_ms)) - int(TRIALS_BELLOWS_TIME_COST * 1000)
+        cost_str = f"-{int(TRIALS_BELLOWS_TIME_COST)}s FUSE"
+    else:
+        cost_str = "FREE"
+
+    hints = list(gs.get("hints") or [])
+    hints.append({"text": hint_text, "badge": badge_lbl, "by": actor["name"]})
+    gs["hints"] = hints
+    gs["bellows_used"] = used + 1
+
+    ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
+    ev_txt = f"{actor['name']} pumped {badge_lbl} ({cost_str})!"
+    gs["last_event"] = {
+        "id": ev_id,
+        "kind": "hint",
+        "player_id": actor_id,
+        "player_name": actor["name"],
+        "seat_idx": int(actor.get("seat_idx", 0)),
+        "text": ev_txt,
+        "word": "",
+        "heat": 0,
+        "badges": [],
+        "closest_words": [],
+        "prev_target": "",
+        "ts": now_ms,
+    }
+    _trials_push_feed(gs, "hint", ev_txt, now_ms)
+    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
+    return trials_store.get_room_state(code)
+
+
+def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
+    """Master Blacksmith Punishment Strike when fuse hits 0 (idempotent via turn_seq + version)."""
+    snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    players = snap["players"]
+    if room.get("status") != "playing":
+        return snap, ""
+
+    gs = dict(room.get("game_state") or {})
+    if int(gs.get("turn_seq", 0)) != int(expected_turn_seq or 0):
+        return snap, ""
+
+    now_ms = int(time.time() * 1000)
+    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 350:
+        return snap, ""
+
+    victim_id = str(gs.get("active_player_id", "") or "")
+    victim = next((p for p in players if p.get("player_id") == victim_id), None)
+    if not victim:
+        return snap, ""
+
+    target = str(gs.get("target", "") or "")
+    clue_idx = int(gs.get("clue_idx", 0) or 0)
+    closest = []
+    if clue_idx < len(engine["clues"]) and target in engine["clues"][clue_idx]["rel"]:
+        ctx = build_ctx(engine, clue_idx, target)
+        closest = closest_words_for_ctx(ctx, engine, k=3)
+
+    lives_left = int(victim.get("lives_left", 0) or 0)
+    golden = int(victim.get("golden_lives", 0) or 0)
+    expl = int(victim.get("explosions", 0) or 0) + 1
+    if golden > 0:
+        golden -= 1
+        dmg_txt = "-1 GOLDEN HEART"
+    else:
+        lives_left = max(0, lives_left - 1)
+        dmg_txt = "-1 HEART"
+    still_alive = (lives_left > 0) or (golden > 0)
+
+    # Update local copy so we know who remains alive
+    victim["lives_left"] = lives_left
+    victim["golden_lives"] = golden
+    victim["alive"] = still_alive
+    victim["explosions"] = expl
+
+    alive_after = [p for p in players if p.get("alive")]
+    settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+    ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
+
+    # Optimistically update room FIRST so only ONE client wins the race on simultaneous timeouts!
+    if len(alive_after) <= 1:
+        champ = alive_after[0] if alive_after else victim
+        new_status = "finished"
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["winner_id"] = champ["player_id"]
+        gs["winner_name"] = champ["name"]
+        ev_txt = f"MASTER PUNISHED {victim['name']} ({dmg_txt}, word was “{target.upper()}”) · {champ['name']} WINS THE TRIAL!"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": "win",
+            "player_id": victim_id,
+            "player_name": victim["name"],
+            "seat_idx": int(victim.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": target,
+            "heat": 0,
+            "badges": [],
+            "closest_words": closest,
+            "prev_target": target,
+            "ts": now_ms,
+        }
+        _trials_push_feed(gs, "win", ev_txt, now_ms)
+    else:
+        nxt = _trials_next_alive(players, victim_id) or alive_after[0]
+        seen = list(gs.get("seen_targets") or [])
+        rcats = list(gs.get("recent_cats") or [])
+        new_ridx = int(gs.get("round_idx", 1)) + 1
+        nci, ntgt, nctx = _trials_pick_word(seen, rcats, new_ridx, settings)
+        seen.append(ntgt)
+        rcats.append(int(nci))
+        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("wave", 0)))
+
+        new_status = "playing"
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["round_idx"] = new_ridx
+        gs["clue_idx"] = int(nci)
+        gs["category"] = nctx["category"]
+        gs["clue"] = nctx["clue"]
+        gs["target"] = ntgt
+        gs["level"] = int(nctx.get("level", 1))
+        gs["word_count"] = int(nctx.get("word_count", 1))
+        gs["word_passes"] = 0
+        gs["siblings_used"] = 0
+        gs["bellows_used"] = 0
+        gs["hints"] = []
+        gs["guesses"] = []
+        gs["rising_streak"] = 0
+        gs["pass_heat"] = _trials_pass_heat(gs["level"], settings.get("difficulty", "normal"), 0)
+        gs["active_player_id"] = nxt["player_id"]
+        gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
+        gs["active_name"] = nxt["name"]
+        gs["fuse_sec"] = next_fuse
+        gs["turn_started_ms"] = now_ms
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000)
+        gs["seen_targets"] = seen[-60:]
+        gs["recent_cats"] = rcats[-20:]
+        quench_tag = " · QUENCHED!" if not still_alive else ""
+        ev_txt = f"MASTER PUNISHED {victim['name']} ({dmg_txt}{quench_tag}, was “{target.upper()}”) · {nxt['name']}'s turn!"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": "punish",
+            "player_id": victim_id,
+            "player_name": victim["name"],
+            "seat_idx": int(victim.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": target,
+            "heat": 0,
+            "badges": [],
+            "closest_words": closest,
+            "prev_target": target,
+            "ts": now_ms,
+        }
+        _trials_push_feed(gs, "punish", ev_txt, now_ms)
+
+    _, u_err, conflict = trials_store.update_room_game_state_atomic(
+        code, int(room.get("version", 1)), status=new_status, game_state=gs
+    )
+    if conflict:
+        return trials_store.get_room_state(code)
+    if u_err:
+        return None, u_err
+
+    # Commit victim's heart loss now that we won the atomic version lock
+    trials_store.update_player_game_state(
+        code,
+        victim_id,
+        {
+            "lives_left": lives_left,
+            "golden_lives": golden,
+            "alive": still_alive,
+            "explosions": expl,
+            "last_guess": {"word": "PUNISHED!", "heat": 0, "tier": 0, "passed": False, "punished": True, "ts": now_ms},
+        },
+    )
+    return trials_store.get_room_state(code)
+
+
+def _trials_run_bot_turn(code: str, expected_turn_seq: int) -> tuple:
+    """Pick a realistic word for an AI Apprentice Bot and run it through the authoritative scorer."""
+    snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    players = snap["players"]
+    if room.get("status") != "playing":
+        return snap, ""
+    gs = dict(room.get("game_state") or {})
+    if int(gs.get("turn_seq", 0)) != int(expected_turn_seq or 0):
+        return snap, ""
+
+    bot_id = str(gs.get("active_player_id", "") or "")
+    bot = next((p for p in players if p.get("player_id") == bot_id and p.get("is_bot") and p.get("alive")), None)
+    if not bot:
+        return snap, ""
+
+    target = str(gs.get("target", "") or "")
+    clue_idx = int(gs.get("clue_idx", 0) or 0)
+    if clue_idx >= len(engine["clues"]) or target not in engine["clues"][clue_idx]["rel"]:
+        return snap, ""
+    ctx = build_ctx(engine, clue_idx, target)
+    tried = [g.get("word", "") for g in (gs.get("guesses") or [])]
+
+    def _ok(w: str) -> bool:
+        return bool(w) and w in engine["w2i"] and not any(same_word(w, x) for x in tried)
+
+    roll = random.random()
+    chosen = ""
+    if roll < 0.08 and int(gs.get("word_passes", 0)) >= 1:
+        chosen = target
+    elif roll < 0.84:
+        pool = [w for w in (ctx.get("core", []) + ctx.get("desc", []) + ctx.get("loose", [])) if _ok(w)]
+        if pool:
+            chosen = random.choice(pool[:10])
+    if not chosen:
+        # Cold / off-mark stumble so bots feel human and can lose hearts!
+        sibs = [w for w in list(ctx.get("siblings", set())) if _ok(w)]
+        if sibs and random.random() < 0.5:
+            chosen = random.choice(sibs)
+        else:
+            fallback_words = ["stone", "cloud", "river", "glass", "wheel", "lantern", "shadow", "forest", "copper", "bridge"]
+            cands = [w for w in fallback_words if _ok(w)]
+            chosen = random.choice(cands) if cands else target
+
+    return _trials_resolve_guess(code, bot_id, chosen)
+
+
+def _trials_rematch(code: str, actor_id: str) -> tuple:
+    snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    if room.get("host_id") != actor_id:
+        return None, "Only the Host can return the party to the Waiting Room."
+    settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+    start_hearts = int(settings.get("start_hearts", 3))
+    trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=False)
+    now_ms = int(time.time() * 1000)
+    gs = {"round_idx": 0, "feed": [{"kind": "ignite", "text": "Returned to Waiting Room for a Rematch!", "ts": now_ms}]}
+    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="waiting", game_state=gs)
+    return trials_store.get_room_state(code)
+
+
+def _sanitize_trials_room_for_client(room: dict | None) -> dict | None:
+    """Never expose secret `target` to clients while a round is actively playing."""
+    if not isinstance(room, dict):
+        return room
+    out = dict(room)
+    gs = room.get("game_state")
+    if isinstance(gs, dict) and room.get("status") == "playing":
+        safe_gs = dict(gs)
+        safe_gs.pop("target", None)
+        safe_gs.pop("seen_targets", None)
+        out["game_state"] = safe_gs
+    return out
 
 def handle_admin_cmd(cmd: str) -> None:
     """Admin Mode developer triggers for testing game states, streaks, power-ups, timers, and dailies."""
@@ -3171,7 +4053,7 @@ def handle_event(ev: dict) -> None:
             snap, err = trials_store.get_room_state(ss.trials_code)
             if err or not snap:
                 _apply_trials_snapshot(None)
-                if ss.phase == "trials_lobby":
+                if ss.phase in ("trials_lobby", "trials_play"):
                     ss.phase = "trials_hub"
                     rooms, _ = trials_store.list_public_rooms()
                     ss.trials_public_rooms = rooms
@@ -3231,24 +4113,74 @@ def handle_event(ev: dict) -> None:
                 trigger_sfx("ready")
     elif a == "trials_start":
         if ss.trials_code:
-            snap, err = trials_store.get_room_state(ss.trials_code)
-            if err or not snap:
-                set_trials_feedback("error", err or "Room not found.")
+            snap, err = _trials_start_match(ss.trials_code, get_trials_player_id())
+            if err:
+                set_trials_feedback("error", err)
                 trigger_sfx("invalid")
             else:
                 _apply_trials_snapshot(snap)
-                room = snap["room"]
-                players = snap["players"]
-                is_host = room.get("host_id") == get_trials_player_id()
-                if not is_host and not room.get("is_public"):
-                    set_trials_feedback("error", "Only the Host can ignite a Private Trial.")
-                    trigger_sfx("invalid")
-                elif len(players) < 2:
-                    set_trials_feedback("error", "Need at least 2 Apprentices (or add a Bot) to ignite!")
-                    trigger_sfx("invalid")
+                set_trials_feedback("ok", "THE MOLTEN TRIAL HAS BEGUN!")
+                trigger_sfx("powerup_pick")
+    elif a == "trials_guess":
+        if ss.trials_code:
+            snap, err = _trials_resolve_guess(ss.trials_code, get_trials_player_id(), str(ev.get("word", "") or ""))
+            if snap:
+                _apply_trials_snapshot(snap)
+            if err:
+                set_trials_feedback("error", err)
+                trigger_sfx("invalid")
+            else:
+                le = ((ss.trials_room or {}).get("game_state") or {}).get("last_event") or {}
+                k = le.get("kind", "")
+                if k == "exact":
+                    trigger_sfx("crit_strike", 100, intensity=3)
+                elif k in ("pass", "rotate"):
+                    trigger_sfx("hint")
                 else:
-                    set_trials_feedback("ok", f"{len(players)} Apprentices seated & ready! Live Trial combat arrives in Chunk 4.")
-                    trigger_sfx("powerup_pick")
+                    trigger_sfx("guess", int(le.get("heat", 30)))
+    elif a == "trials_bellows":
+        if ss.trials_code:
+            snap, err = _trials_resolve_bellows(ss.trials_code, get_trials_player_id())
+            if snap:
+                _apply_trials_snapshot(snap)
+            if err:
+                set_trials_feedback("error", err)
+                trigger_sfx("invalid")
+            else:
+                trigger_sfx("hint")
+    elif a == "trials_timeout":
+        if ss.trials_code:
+            snap, err = _trials_resolve_timeout(ss.trials_code, int(ev.get("turn_seq", 0) or 0))
+            if snap:
+                _apply_trials_snapshot(snap)
+            if err:
+                set_trials_feedback("error", err)
+            else:
+                trigger_sfx("quench", 10)
+    elif a == "trials_bot_turn":
+        if ss.trials_code:
+            snap, err = _trials_run_bot_turn(ss.trials_code, int(ev.get("turn_seq", 0) or 0))
+            if snap:
+                _apply_trials_snapshot(snap)
+            if not err:
+                le = ((ss.trials_room or {}).get("game_state") or {}).get("last_event") or {}
+                k = le.get("kind", "")
+                if k == "exact":
+                    trigger_sfx("crit_strike", 100, intensity=2)
+                elif k in ("pass", "rotate"):
+                    trigger_sfx("hint")
+                else:
+                    trigger_sfx("guess", int(le.get("heat", 30)))
+    elif a == "trials_rematch":
+        if ss.trials_code:
+            snap, err = _trials_rematch(ss.trials_code, get_trials_player_id())
+            if err:
+                set_trials_feedback("error", err)
+                trigger_sfx("invalid")
+            else:
+                _apply_trials_snapshot(snap)
+                set_trials_feedback("ok", "Back in the Waiting Room! Tweak settings or ignite again.")
+                trigger_sfx("ready")
     elif a == "lab":
         ss.lab_return = ss.phase
         ss.lab_entered_ts = time.time()
@@ -3452,7 +4384,7 @@ def build_state() -> dict:
             "presets": trials_store.TRIAL_PRESETS,
             "packs": [{"id": "all", "name": "ALL REALMS"}] + [{"id": pk["id"], "name": pk["name"]} for pk in THEMED_PACKS],
             "code": ss.trials_code,
-            "room": ss.trials_room,
+            "room": _sanitize_trials_room_for_client(ss.trials_room),
             "players": ss.trials_players,
             "public_rooms": ss.trials_public_rooms,
             "feedback": ss.trials_feedback,

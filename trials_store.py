@@ -696,6 +696,69 @@ def update_player_game_state(code: str, player_id: str, patch: dict) -> tuple:
     return True, ""
 
 
+
+def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool = False) -> tuple:
+    """Reset all seated players' match counters in a single REST PATCH call."""
+    url, key = _creds()
+    if not url or not key:
+        return False, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    q_c = urllib.parse.quote(c, safe="")
+    hearts = max(1, min(5, int(start_hearts or 3)))
+    payload = {
+        "alive": True,
+        "lives_left": hearts,
+        "lives_max": hearts,
+        "golden_lives": 0,
+        "temper": 0.0,
+        "passes": 0,
+        "exacts": 0,
+        "explosions": 0,
+        "last_guess": {},
+        "last_seen": _iso_now(),
+    }
+    if mark_ready:
+        payload["is_ready"] = True
+    ok, res, _ = _http("PATCH", f"{url}/rest/v1/trial_players?room_code=eq.{q_c}", key, payload=payload)
+    if not ok:
+        return False, res.get("error", "Player reset failed") if isinstance(res, dict) else "Player reset failed"
+    return True, ""
+
+
+def update_room_game_state_atomic(code: str, expected_version: int, status: str | None = None, game_state: dict | None = None) -> tuple:
+    """
+    Optimistic-concurrency update on trial_rooms using `version=eq.{expected_version}`.
+    Returns (updated_room_or_None, err_str, conflict_bool).
+    Prevents duplicate timeouts or race conditions when multiple tabs act simultaneously.
+    """
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured.", False
+    c = normalize_code(code)
+    q_c = urllib.parse.quote(c, safe="")
+    body = {
+        "version": int(expected_version) + 1,
+        "updated_at": _iso_now(),
+    }
+    if status is not None:
+        body["status"] = str(status)
+    if game_state is not None:
+        body["game_state"] = game_state
+
+    ok, data, _ = _http(
+        "PATCH",
+        f"{url}/rest/v1/trial_rooms?code=eq.{q_c}&version=eq.{int(expected_version)}",
+        key,
+        payload=body,
+        prefer="return=representation",
+    )
+    if not ok:
+        return None, (data.get("error", "Update failed") if isinstance(data, dict) else "Update failed"), False
+    if not isinstance(data, list) or not data:
+        return None, "State already updated by another player.", True
+    return data[0], "", False
+
+
 def run_diagnostics() -> dict:
     """
     End-to-end health check for Chunk 2:
