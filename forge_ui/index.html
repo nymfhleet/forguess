@@ -822,20 +822,7 @@ body.mobile-mode #stage-inner > * {
   flex-shrink:0;
 }
 
-/* ---- MOBILE TOP UTILITY BAR ---- */
-body.mobile-mode #m-topbar {
-  display:grid; grid-template-columns:42px 42px 1fr 1fr 1fr; gap:6px;
-  width:100%; max-width:520px; flex-shrink:0; z-index:50; order:1;
-}
-body.mobile-mode #burger,
-body.mobile-mode #settingsbtn,
-body.mobile-mode #mutebtn,
-body.mobile-mode #mathbtn,
-body.mobile-mode #fastbtn {
-  width:100% !important; height:38px !important; font-size:8px; padding:0 4px;
-}
-body.mobile-mode #burger img {width:24px; height:20px;}
-body.mobile-mode #settingsbtn svg {width:20px; height:20px;}
+/* Legacy mobile topbar removed (handled by #hud-tl) */
 
 /* ---- MOBILE SHARED PIXEL SMITHY ---- */
 body.mobile-mode #smithy,
@@ -880,10 +867,7 @@ body.mobile-mode #m-home-sub {flex-shrink:0;
   order:9; display:grid; grid-template-columns:1fr 1fr; gap:8px;
   width:100%; max-width:460px; margin-top:2px;
 }
-body.mobile-mode #lbbtn,
-body.mobile-mode #homelab {
-  width:100%; height:46px; font-size:9px; padding:0 6px; line-height:1.4;
-}
+
 
 /* ---- MOBILE GAMEPLAY SCREEN ---- */
 body.mobile-mode #game:not(.hide) {display:contents;}
@@ -2130,6 +2114,231 @@ body.mobile-mode #strike {
 }
 body.mobile-mode #timebar {order:5; width:100%; height:5px; margin-top:-2px;}
 body.mobile-mode #next {order:6; width:100%; height:44px; font-size:11px; margin-top:2px;}
+
+/* ============================================================================
+   v15.5 CHUNK 1: SLEEK COMPACT TOP HUD, DRAGGABLE FORGE LOG WINDOW,
+   INTEGRATED HEAT METER BAR, SMALLER WELL-SPACED TRIES & LIVES BARS
+   ============================================================================ */
+
+/* ---- 1. SLEEKER, SMALLER TOP HUD BUTTONS (Desktop, Compact & Mobile) ---- */
+#hud-tl {left:12px; top:10px; gap:8px;}
+.hud-tl-row, .hud-tl-sub {gap:8px;}
+#hud-tl #burger, #hud-tl #lbbtn, #hud-tl #settingsbtn {
+  width:34px !important; height:34px !important; padding:0 !important; flex-shrink:0;
+}
+#hud-tl #burger img {width:18px !important; height:15px !important;}
+#hud-tl #lbbtn svg, #hud-tl #settingsbtn svg {width:16px !important; height:16px !important; display:block;}
+#hud-tl #mutebtn {
+  width:64px !important; height:34px !important; font-size:7.5px !important;
+  padding:0 5px !important; white-space:nowrap;
+}
+
+#hud-tr {right:12px; top:10px; gap:6px;}
+#home-profile-bar {gap:8px;}
+#home-profile-bar .dstreak-chip, #home-profile-bar .prof-pill {height:34px; padding:0 9px; gap:6px;}
+#home-profile-bar .ds-flame {width:16px; height:19px;}
+#home-profile-bar .ds-num {font-size:10px;}
+#home-profile-bar .prof-ico {width:15px; height:15px;}
+#home-profile-bar .prof-name {font-size:8.5px; max-width:120px;}
+#home-profile-bar .prof-badge {font-size:6px;}
+
+#game-tr-wrap {gap:7px;}
+#hud-tr #scorebox {width:168px; padding:7px 11px; gap:5px;}
+#hud-tr #scorebox.has-streak {width:214px; padding:7px 11px;}
+#hud-tr #scorelabel {font-size:8.5px;}
+#hud-tr #scoreval, #hud-tr #scorebox.has-streak #scoreval {font-size:16px;}
+#hud-tr #streaksec {padding-top:5px; gap:5px;}
+#hud-tr .st-flame {width:15px; height:18px;}
+#hud-tr .st-count {font-size:9px;}
+#hud-tr .st-tier {font-size:7px; margin-top:2px;}
+#hud-tr .st-mult {font-size:8.5px; padding:3px 5px;}
+#hud-tr .st-bar {height:5px; gap:3px;}
+#hud-tr #wordstog {height:27px; padding:0 9px; font-size:7.5px; gap:6px;}
+
+/* Mobile Top HUD: ultra-crisp, small & consistent! */
+body.mobile-mode #hud-tl {left:8px; top:max(6px, env(safe-area-inset-top)); gap:7px;}
+body.mobile-mode .hud-tl-row, body.mobile-mode .hud-tl-sub {gap:7px;}
+body.mobile-mode #hud-tl #burger,
+body.mobile-mode #hud-tl #lbbtn,
+body.mobile-mode #hud-tl #settingsbtn {
+  width:26px !important; height:26px !important; padding:0 !important;
+}
+body.mobile-mode #hud-tl #burger img {width:14px !important; height:12px !important;}
+body.mobile-mode #hud-tl #lbbtn svg,
+body.mobile-mode #hud-tl #settingsbtn svg {width:13px !important; height:13px !important;}
+body.mobile-mode #hud-tl #mutebtn {
+  width:50px !important; height:26px !important; font-size:6px !important; padding:0 3px !important;
+}
+body.mobile-mode #hud-tr {right:8px; top:max(6px, env(safe-area-inset-top)); gap:5px;}
+body.mobile-mode #home-profile-bar {gap:6px;}
+body.mobile-mode #home-profile-bar .dstreak-chip,
+body.mobile-mode #home-profile-bar .prof-pill {height:26px; padding:0 7px; gap:4px;}
+body.mobile-mode #home-profile-bar .ds-flame {width:12px; height:14px;}
+body.mobile-mode #home-profile-bar .ds-num {font-size:7.5px;}
+body.mobile-mode #home-profile-bar .prof-ico {width:12px; height:12px;}
+body.mobile-mode #home-profile-bar .prof-name {font-size:7px; max-width:74px;}
+body.mobile-mode #home-profile-bar .prof-badge {font-size:5px;}
+body.mobile-mode #game-tr-wrap {gap:5px;}
+body.mobile-mode #hud-tr #scorebox {width:116px; padding:4px 7px; gap:2px;}
+body.mobile-mode #hud-tr #scorebox.has-streak {width:136px; padding:4px 7px;}
+body.mobile-mode #hud-tr #scorelabel {font-size:6.5px;}
+body.mobile-mode #hud-tr #scoreval,
+body.mobile-mode #hud-tr #scorebox.has-streak #scoreval {font-size:11px;}
+body.mobile-mode #hud-tr .st-flame {width:11px; height:13px;}
+body.mobile-mode #hud-tr .st-count {font-size:6.5px;}
+body.mobile-mode #hud-tr .st-tier {font-size:5.5px;}
+body.mobile-mode #hud-tr .st-mult {font-size:6.5px; padding:2px 4px;}
+body.mobile-mode #hud-tr #wordstog {height:22px; padding:0 7px; font-size:6.5px; gap:4px;}
+
+/* ---- 2. DRAGGABLE FLOATING FORGE LOG WINDOW (#words inside #hud-layer) ---- */
+#hud-layer #words {
+  position:fixed !important;
+  left:auto; top:auto; right:auto; bottom:auto;
+  width:248px; height:auto; max-height:min(350px, 60dvh);
+  padding:8px 9px 9px; margin:0;
+  display:flex; flex-direction:column; gap:7px;
+  pointer-events:auto; z-index:135;
+  box-shadow:0 -3px 0 0 #683c35, 0 3px 0 0 #683c35, -3px 0 0 0 #683c35, 3px 0 0 0 #683c35, 0 12px 32px rgba(0,0,0,.78);
+}
+#hud-layer #words.unpinned-drawer {
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 0 14px 36px rgba(0,0,0,.84);
+}
+#hud-layer #words.dragging {
+  box-shadow:0 -3px 0 0 #FFD166, 0 3px 0 0 #FFD166, -3px 0 0 0 #FFD166, 3px 0 0 0 #FFD166, 0 18px 42px rgba(0,0,0,.9) !important;
+  opacity:0.96;
+}
+#hud-layer #words .whead {
+  cursor:grab; touch-action:none;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:2px 2px 6px; border-bottom:2px solid rgba(255,255,255,.12);
+}
+#hud-layer #words.dragging .whead {cursor:grabbing;}
+.wgrip {font-size:11px; color:#A88D84; letter-spacing:-2px; flex-shrink:0; line-height:1; opacity:.85;}
+#hud-layer #words #wtitle {position:static !important; font-size:8.5px; color:#FFD166; letter-spacing:.5px; flex:1; text-align:left !important; margin:0 !important;}
+#hud-layer #words #wlist {
+  position:static !important; width:100% !important; height:auto !important;
+  max-height:195px; overflow-y:auto; padding-right:3px; display:block !important;
+}
+#hud-layer #words .wrow {min-height:28px; font-size:9.5px; padding:0 7px; margin-bottom:4px; border-left-width:4px;}
+#hud-layer #words .empty {font-size:8px; padding:12px 0;}
+body.mobile-mode #hud-layer #words {
+  width:min(216px, 72vw) !important; max-height:46dvh; padding:7px 7px 8px; gap:5px;
+}
+body.mobile-mode #hud-layer #words #wtitle {font-size:7px !important;}
+body.mobile-mode #hud-layer #words .wmini {font-size:6px; padding:3px 5px;}
+body.mobile-mode #hud-layer #words .wsub {font-size:6px;}
+body.mobile-mode #hud-layer #words #wlist {max-height:125px !important;}
+body.mobile-mode #hud-layer #words .wrow {min-height:23px; font-size:8px; padding:0 6px; margin-bottom:3px;}
+
+/* ---- 3. INTEGRATED HEAT METER BAR (#track + #track-hud) ---- */
+#trackcap {display:none !important;}
+#track {
+  left:553px; top:388px; width:814px; height:48px;
+  position:absolute; overflow:hidden;
+}
+#track-hud {
+  position:absolute; inset:0; z-index:6; pointer-events:none;
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  padding:0 16px;
+}
+#track-hud #tier, #track-hud #pts {
+  position:static !important; left:auto !important; top:auto !important;
+  width:auto !important; height:auto !important; margin:0 !important;
+  display:inline-flex; align-items:center; gap:8px; white-space:nowrap;
+}
+#track-hud #tier {
+  font-size:15px; color:#FFFFFF !important; letter-spacing:.6px;
+  text-shadow:2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+#track-hud #pts {
+  font-size:13px; color:#FFF4D6;
+  text-shadow:2px 2px 0 #000, -1px -1px 0 #000;
+}
+#track-hud .delta-pill {
+  font-size:9px; padding:3px 6px; background:rgba(12, 6, 8, 0.88);
+}
+#tipbar {top:448px; font-size:10.5px;}
+#flash {top:472px; font-size:11px;}
+#streakcue {top:498px;}
+#hintbtn {top:450px; width:116px; height:40px; font-size:14px;}
+#hintsub {top:496px; font-size:8.5px;}
+
+/* Compact & Mobile Integrated Heat Bar */
+body.compact-mode #track {width:min(640px, 88vw); height:38px;}
+body.compact-mode #track-hud {gap:10px; padding:0 12px;}
+body.compact-mode #track-hud #tier {font-size:12px;}
+body.compact-mode #track-hud #pts {font-size:11px;}
+body.compact-mode #track-hud .delta-pill {font-size:8px; padding:2px 5px;}
+body.compact-mode #tipbar {font-size:9px; margin-top:2px;}
+
+body.mobile-mode #track {width:100%; max-width:520px; height:30px; margin-top:2px;}
+body.mobile-mode #track-hud {gap:7px; padding:0 8px;}
+body.mobile-mode #track-hud #tier {font-size:9px !important; letter-spacing:.3px;}
+body.mobile-mode #track-hud #pts {font-size:8.5px !important; gap:5px;}
+body.mobile-mode #track-hud .delta-pill {font-size:6.5px; padding:2px 4px;}
+body.mobile-mode #tipbar {font-size:7px; margin-top:2px;}
+
+/* Clean vertical room above Blacksmith (no longer squeezed!) */
+body.compact-mode #smithy-row, body.compact-mode #smithy-row.in-game-row {padding-top:46px;}
+body.mobile-mode #smithy-row {padding-top:42px;}
+body.mobile-mode #smithy-row.in-game-row {padding-top:44px;}
+
+/* ---- 4. SMALLER, WELL-SPACED TRIES & LIVES BARS (Zero touching!) ---- */
+.att-pill, .lives-pill {
+  padding:5px 10px; gap:7px;
+  box-shadow:0 -2px 0 0 var(--acc-dark), 0 2px 0 0 var(--acc-dark), -2px 0 0 0 var(--acc-dark), 2px 0 0 0 var(--acc-dark), 4px 4px 0 0 rgba(0,0,0,.42);
+}
+.lives-pill {
+  box-shadow:0 -2px 0 0 #6b2b38, 0 2px 0 0 #6b2b38, -2px 0 0 0 #6b2b38, 2px 0 0 0 #6b2b38, 4px 4px 0 0 rgba(0,0,0,.42);
+}
+.att-tag, .lives-tag {font-size:8px; margin-right:1px;}
+.att-pips {gap:4px;}
+.pip {width:12px; height:12px;}
+.px-heart {width:18px; height:16px;}
+.px-heart.md {width:15px; height:14px;}
+.px-heart.sm {width:13px; height:12px;}
+
+body.compact-mode #m-docks {gap:22px; justify-content:center; padding:0 8px;}
+body.compact-mode .att-pill, body.compact-mode .lives-pill {padding:4px 9px; gap:6px;}
+body.compact-mode .att-tag, body.compact-mode .lives-tag {font-size:7.5px;}
+body.compact-mode .pip {width:10px; height:10px;}
+body.compact-mode .px-heart {width:15px; height:14px;}
+body.compact-mode .px-heart.md, body.compact-mode .px-heart.sm {width:13px; height:12px;}
+
+body.mobile-mode #m-docks {
+  gap:16px !important; row-gap:8px !important;
+  justify-content:center; padding:0 6px;
+}
+body.mobile-mode .att-pill, body.mobile-mode .lives-pill {
+  padding:3px 7px !important; gap:4px !important;
+}
+body.mobile-mode .att-tag, body.mobile-mode .lives-tag {font-size:6.5px !important;}
+body.mobile-mode .att-pips {gap:3px;}
+body.mobile-mode .pip {width:8px !important; height:8px !important;}
+body.mobile-mode .px-heart {width:12px !important; height:11px !important;}
+body.mobile-mode .px-heart.md, body.mobile-mode .px-heart.sm {width:10.5px !important; height:10px !important;}
+
+/* ---- 5. FINAL RESULTS & DIFFICULTY PICKER TOP/BOTTOM CLEARANCE ---- */
+body.mobile-mode #stage-inner.in-final-scroll {
+  justify-content:flex-start;
+  padding:max(68px, calc(env(safe-area-inset-top) + 60px)) 10px max(78px, env(safe-area-inset-bottom));
+  gap:8px;
+}
+body.compact-mode #stage-inner.in-final-scroll {
+  justify-content:flex-start;
+  padding:64px 18px 74px;
+}
+body.mobile-mode #ftitle {font-size:14px; padding:0 4px;}
+body.mobile-mode #m-final-acts {padding-bottom:18px;}
+
+/* Difficulty Picker clean top clearance & tighter cards on narrow screens */
+@media (max-width: 980px) {
+  #diff-overlay.blur-overlay {padding:54px 12px 76px !important;}
+  #diff-overlay .pu-kicker {font-size:9px;}
+  #diff-overlay .pu-title {font-size:18px;}
+  #diff-overlay .pu-sub {font-size:8px; line-height:1.55;}
+  #diff-overlay .diff-card {min-height:156px; padding:12px 10px 10px; gap:7px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -2278,19 +2487,7 @@ body.mobile-mode #next {order:6; width:100%; height:44px; font-size:11px; margin
       </svg>
     </div>
 
-    <!-- Unified Pinnable / Peekable Forge Log (Sits cleanly BESIDE the Blacksmith!) -->
-    <div class="abs px hide" id="words">
-      <div class="whead">
-        <span id="wtitle">FORGE LOG</span>
-        <div class="wacts">
-          <button class="wmini" id="wpinbtn" title="Pin or unpin Forge Log">PIN</button>
-          <button class="wmini close" id="wclosebtn" title="Hide Forge Log">X</button>
-        </div>
-      </div>
-      <div id="wlast" class="hide" title="Click to inspect previous round in Linear Algebra Lab"></div>
-      <div class="wsub">PREVIOUS WORDS</div>
-      <div id="wlist"></div>
-    </div>
+
     </div><!-- /#smithy-row -->
 
     <!-- HOME -->
@@ -2326,11 +2523,15 @@ body.mobile-mode #next {order:6; width:100%; height:44px; font-size:11px; margin
         <div id="cardhints"></div>
       </div>
 
-      <!-- Heat Gauge + Tier + Delta + Semantic Tip + Streak Cue -->
-      <div class="abs center" id="trackcap">&gt; closer word or trait is hotter &lt;</div>
-      <div class="abs" id="track"><div id="fill"></div></div>
-      <div class="abs center" id="tier"></div>
-      <div class="abs center" id="pts"></div>
+      <!-- Integrated Heat Gauge Bar (Tier + Heat Score + Delta right inside the bar!) -->
+      <div class="abs hide" id="trackcap"></div>
+      <div class="abs" id="track">
+        <div id="fill"></div>
+        <div id="track-hud">
+          <span id="tier">TYPE A WORD</span>
+          <span id="pts"></span>
+        </div>
+      </div>
       <div class="abs center" id="tipbar"></div>
       <div class="abs center" id="flash"></div>
       <div class="abs hide" id="streakcue"></div>
@@ -2436,6 +2637,21 @@ body.mobile-mode #next {order:6; width:100%; height:44px; font-size:11px; margin
   <!-- BOTTOM-RIGHT CORNER (Home): How to Play / FAQ Quick Access (clears Streamlit Manage App badge!) -->
   <div id="hud-br">
     <button class="btn dark hud-corner-btn" id="br-faq" title="How to Play &amp; FAQ">HOW TO PLAY</button>
+  </div>
+
+  <!-- DRAGGABLE FLOATING FORGE LOG WINDOW (Drag header by mouse or touch!) -->
+  <div class="px hide" id="words">
+    <div class="whead" id="wdrag" title="Drag to move Forge Log anywhere">
+      <span class="wgrip" aria-hidden="true">&#8942;&#8942;</span>
+      <span id="wtitle">FORGE LOG</span>
+      <div class="wacts">
+        <button class="wmini" id="wpinbtn" title="Pin or unpin Forge Log">PIN</button>
+        <button class="wmini close" id="wclosebtn" title="Hide Forge Log">X</button>
+      </div>
+    </div>
+    <div id="wlast" class="hide" title="Click to inspect previous round in Linear Algebra Lab"></div>
+    <div class="wsub">PREVIOUS WORDS</div>
+    <div id="wlist"></div>
   </div>
 </div>
 
@@ -2780,7 +2996,7 @@ body.mobile-mode #next {order:6; width:100%; height:44px; font-size:11px; margin
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.4 · POLISH</span>
+    <span>v15.5 · CHUNK 1</span>
   </div>
 </div></div>
 
@@ -4518,18 +4734,17 @@ SmithTalk.syncToggleUI();
 
 /* ---------- Continuous In-Game Hammering (Streaks Carry Over, Misses = Cold Hammering, Streak Tremor!) ---------- */
 (function scheduleHammerBeat() {
-  const activePhases = S && (S.phase === 'play' || S.phase === 'reveal' || S.phase === 'result');
+  const activePhases = S && (S.phase === 'play' || S.phase === 'reveal');
   const canHammer = activePhases
     && !document.hidden
     && !anyModalOpen()
     && Date.now() > smithBusyUntil;
 
   if (canHammer) {
-    const failedResult = (S.phase === 'result' && !S.solved);
-    const streak = (!S.is_daily && !failedResult) ? (S.streak || 0) : 0;
+    const streak = !S.is_daily ? (S.streak || 0) : 0;
     const stTier = (streak > 0 && S.streak_tier) ? (S.streak_tier.idx || 0) : 0;
-    // Failed round => cold hammering (heat 0, tier 0); active streak carries warm resonance across rounds!
-    const effHeat = (failedResult || isColdHammerMode)
+    // Active streak carries warm resonance across live rounds; hammering pauses cleanly on Round Over!
+    const effHeat = isColdHammerMode
       ? 0
       : Math.max(currentHeat, streak > 0 ? Math.min(86, 28 + streak * 7) : 0);
 
@@ -4539,7 +4754,7 @@ SmithTalk.syncToggleUI();
     sm.classList.add('st-idle-tap');
     // Strike lands ~105ms into animation
     setTimeout(() => {
-      const stillActive = S && (S.phase === 'play' || S.phase === 'reveal' || S.phase === 'result');
+      const stillActive = S && (S.phase === 'play' || S.phase === 'reveal');
       if (Date.now() > smithBusyUntil && stillActive && !anyModalOpen()) {
         ForgeFX.burstSparks(effHeat, true, stTier);
         SoundFX.playHammerTap(effHeat, false, stTier);
@@ -4665,6 +4880,38 @@ function applyTheme(heat) {
 function isFullScreenViewport(w, h) {
   return w >= 1140 && (w / Math.max(h, 1)) >= 1.40;
 }
+let wordsDragPos = null; // {x, y} once dragged by user
+function clampWordsPos(x, y) {
+  const wEl = $('words');
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 720;
+  const ww = (wEl && wEl.offsetWidth) || (isMobile ? 210 : 248);
+  const wh = (wEl && wEl.offsetHeight) || 190;
+  return {
+    x: clamp(Math.round(x), 6, Math.max(6, vw - ww - 6)),
+    y: clamp(Math.round(y), 6, Math.max(6, vh - wh - 6)),
+  };
+}
+function applyWordsPosition() {
+  const wEl = $('words');
+  if (!wEl || wEl.classList.contains('hide')) return;
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 720;
+  const ww = wEl.offsetWidth || (isMobile ? 210 : 248);
+  const wh = wEl.offsetHeight || 190;
+  let pos;
+  if (wordsDragPos) {
+    pos = clampWordsPos(wordsDragPos.x, wordsDragPos.y);
+    wordsDragPos = pos;
+  } else {
+    // Clean default floating position: right side aligned with the smithy (never covers top HUD or bottom input!)
+    const defX = vw - ww - (isMobile ? 8 : 16);
+    const defY = isMobile ? Math.max(76, Math.round(vh * 0.44)) : Math.max(122, Math.round(vh * 0.36));
+    pos = clampWordsPos(defX, defY);
+  }
+  wEl.style.left = pos.x + 'px';
+  wEl.style.top = pos.y + 'px';
+}
 function syncWordsDrawerUI() {
   const wEl = $('words'), tBtn = $('wordstog'), pBtn = $('wpinbtn'), sRow = $('smithy-row');
   if (!wEl || !tBtn) return;
@@ -4674,15 +4921,45 @@ function syncWordsDrawerUI() {
   wEl.classList.toggle('unpinned-drawer', !wordsPinned);
   tBtn.classList.toggle('active', visible);
   tBtn.classList.toggle('pinned', wordsPinned);
-  if (sRow) {
-    sRow.classList.toggle('in-game-row', inGamePhase);
-    sRow.classList.toggle('with-words', visible);
-  }
+  if (sRow) sRow.classList.toggle('in-game-row', inGamePhase);
   if (pBtn) {
     pBtn.textContent = wordsPinned ? 'PINNED' : 'PIN';
     pBtn.classList.toggle('on', wordsPinned);
   }
+  if (visible) requestAnimationFrame(applyWordsPosition);
 }
+// Initialize Pointer Dragging on Forge Log header (#wdrag)
+(() => {
+  const head = $('wdrag');
+  const win = $('words');
+  if (!head || !win) return;
+  let dragging = false, offX = 0, offY = 0;
+  head.addEventListener('pointerdown', e => {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    dragging = true;
+    const r = win.getBoundingClientRect();
+    offX = e.clientX - r.left;
+    offY = e.clientY - r.top;
+    win.classList.add('dragging');
+    try { head.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  head.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const pos = clampWordsPos(e.clientX - offX, e.clientY - offY);
+    wordsDragPos = pos;
+    win.style.left = pos.x + 'px';
+    win.style.top = pos.y + 'px';
+  });
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    win.classList.remove('dragging');
+    try { head.releasePointerCapture(e.pointerId); } catch (err) {}
+  };
+  head.addEventListener('pointerup', endDrag);
+  head.addEventListener('pointercancel', endDrag);
+})();
 function fit() {
   const w = window.innerWidth || 1280;
   const h = window.innerHeight || 720;
@@ -4734,6 +5011,7 @@ function render() {
   $('smithy').classList.toggle('game-mode', inGame);
   syncWordsDrawerUI();
   $('stage-inner').classList.toggle('in-game-scroll', inGame);
+  $('stage-inner').classList.toggle('in-final-scroll', p === 'final');
   show('home-profile-bar', onStart);
   show('game-tr-wrap', inGame);
   show('hud-bl', onStart);
@@ -5324,7 +5602,6 @@ function renderGame() {
     $('tier').textContent = 'GET READY';
     $('pts').innerHTML = '';
     $('tipbar').textContent = 'Pulling fresh iron from the quench trough...';
-    $('tier').style.color = '#D8C8BC';
   } else if (res) {
     const barCol = heatColor(shownHeat);
     const tIdx = S.best_tier !== undefined ? S.best_tier : (last ? last.tier : 0);
@@ -5342,13 +5619,13 @@ function renderGame() {
       else if (last.delta < 0) deltaHtml = `<span class="delta-pill down">&#9660; ${last.delta} COLDER</span>`;
       else deltaHtml = `<span class="delta-pill">SAME HEAT</span>`;
     }
-    $('pts').innerHTML = `<span>${last.heat} pts</span>${deltaHtml}`;
+    $('pts').innerHTML = `<span>${last.heat}°</span>${deltaHtml}`;
     $('tipbar').textContent = last.tip ? `“${last.word}” — ${last.tip}` : '';
     $('tier').style.color = barCol;
   } else {
     $('tier').textContent = 'TYPE A WORD';
     $('pts').innerHTML = '';
-    $('tipbar').textContent = 'Try a noun or descriptive adjective to heat the forge!';
+    $('tipbar').textContent = 'Closer words & descriptive traits heat the forge!';
     $('tier').style.color = '#B6ACA8';
   }
 
@@ -5728,7 +6005,7 @@ function tick() {
     const shown = Math.max(0, Math.ceil(left));
     $('timernum').textContent = S.time_total; $('timebar').style.transform = 'scaleX(1)';
     $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
-    $('pts').innerHTML = `<span style="font-size:32px">${shown}</span>`;
+    $('pts').innerHTML = `<span style="color:#FFD166">· ${shown}</span>`;
     if (shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
     if (left <= 0 && (sent.reveal !== S.play_at_ms || Date.now() - sent.revealAt > 2000)) { sent.reveal = S.play_at_ms; sent.revealAt = Date.now(); send('reveal_done'); }
   } else if (S.phase === 'play') {
