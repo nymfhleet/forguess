@@ -114,7 +114,7 @@ body.blur-bg #stage, body.blur-bg .layer, body.blur-bg #hud-layer {filter:blur(1
 .lb-tag {font-size:9px; color:#00E8FF;}
 
 /* ---- SEAMLESS PIXEL STONE PLATFORM SMITHY (Shared across Home & Gameplay!) ---- */
-#smithy {position:absolute; z-index:15; pointer-events:none; transition:top .45s ease, left .45s ease, width .45s ease, height .45s ease;}
+#smithy {position:absolute; z-index:35; pointer-events:none; transition:top .45s ease, left .45s ease, width .45s ease, height .45s ease;}
 #smithy.home-mode {left:600px; top:264px; width:720px; height:346px;}
 #smithy.game-mode {left:640px; top:576px; width:640px; height:346px;}
 #fire-glow {position:absolute; left:-18%; top:-22%; width:76%; height:130%; border-radius:50%; pointer-events:none;
@@ -843,7 +843,7 @@ body.mobile-mode #smithy.home-mode,
 body.mobile-mode #smithy.game-mode {
   position:relative !important; left:auto !important; top:auto !important;
   right:auto !important; bottom:auto !important;
-  transition:none; flex-shrink:0; z-index:15;
+  transition:none; flex-shrink:0; z-index:35;
 }
 body.mobile-mode #smithy.home-mode {
   width:min(310px, 84vw) !important; height:auto !important; aspect-ratio:144 / 82;
@@ -1355,7 +1355,7 @@ body.compact-mode #smithy,
 body.compact-mode #smithy.home-mode,
 body.compact-mode #smithy.game-mode {
   position:relative !important; left:auto !important; top:auto !important;
-  right:auto !important; bottom:auto !important; transition:none; flex-shrink:0;
+  right:auto !important; bottom:auto !important; transition:none; flex-shrink:0; z-index:35;
 }
 body.compact-mode #smithy.home-mode {
   order:5; width:min(460px, 60vw) !important; height:auto !important; aspect-ratio:144 / 82; margin:4px 0;
@@ -1585,7 +1585,7 @@ body.low-power #fill {
 body.low-power #smith-bubble.show {
   animation:none !important;
   opacity:1;
-  transform:translateX(-50%) scale(1);
+  transform:translate(-50%, -100%) scale(1);
 }
 
 /* ---- CLICKABLE BLACKSMITH & PIXEL SPEECH BUBBLE ---- */
@@ -1596,7 +1596,7 @@ body.low-power #smith-grp:hover {filter:none;}
 #smith-bubble {
   position:absolute;
   left:44%;
-  top:-14px;
+  top:23%;
   transform:translate(-50%, -100%);
   max-width:340px;
   min-width:140px;
@@ -1655,22 +1655,24 @@ body.low-power #smith-grp:hover {filter:none;}
 }
 #smith-bubble.show {animation:bubblePop .22s steps(4) forwards;}
 
-/* In Gameplay, float the bubble neatly beside/above the smith's right shoulder so it never covers #tipbar or #streakcue */
+/* Keep bubble anchored right over the Blacksmith's cap across Game, Compact & Mobile with zero text overlap */
 #smithy.game-mode #smith-bubble {
   left:44%;
-  top:10px;
+  top:23%;
   max-width:300px;
   font-size:9.5px;
   padding:8px 11px;
 }
 body.compact-mode #smith-bubble {
+  left:44%;
+  top:22%;
   max-width:250px;
   font-size:8.5px;
   padding:7px 10px;
 }
 body.mobile-mode #smith-bubble {
   left:46%;
-  top:4px;
+  top:22%;
   max-width:min(240px, 82vw);
   min-width:110px;
   font-size:7.5px;
