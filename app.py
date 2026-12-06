@@ -3419,7 +3419,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         gs["active_name"] = nxt["name"]
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 700
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 1200
         quench_tag = " · QUENCHED!" if not still_alive else ""
 
         if should_rotate:
