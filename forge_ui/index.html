@@ -3766,7 +3766,6 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   display:none;
   font-size:6.5px; color:#9E8D85; letter-spacing:2.4px;
 }
-#trials-view.is-lobby .mt-lobby-kicker {display:block;}
 #trials-view.is-lobby .mt-hub-logo {
   display:block; font-size:24px; letter-spacing:4px;
 }
@@ -4046,7 +4045,6 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   padding:10px 18px 2px; align-items:flex-start;
 }
 #trials-view.is-play .mt-hub-logo,
-#trials-view.is-play .mt-lobby-kicker,
 #trials-view.is-play .mt-hero-blurb,
 #trials-view.is-play .mt-subline {display:none !important;}
 #trials-view.is-play .mt-brand {
@@ -4609,7 +4607,6 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       </div>
     </div>
     <div class="mt-tb-center">
-      <div class="mt-lobby-kicker">LOBBY</div>
       <div class="mt-hub-logo">FORGUESS</div>
       <div class="mt-brand" id="mt-title">MOLTENTRIALS</div>
       <div class="mt-subline" id="mt-subtitle">GRAND FORGE MULTIPLAYER ARENA</div>
@@ -5344,7 +5341,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.19-f4</span>
+    <span>v15.19-f5</span>
   </div>
 </div></div>
 
@@ -10725,7 +10722,7 @@ function mtRenderLobby() {
   const isHost = room.host_id === myId;
   const isPublic = !!room.is_public;
   const cfg = room.settings || {};
-  const maxSeats = Math.max(2, Number(gs.active_seats || room.max_seats || players.length || 2));
+  const maxSeats = Math.max(2, Number(room.max_seats || cfg.max_seats || 6));
   const startHearts = Number(cfg.start_hearts || 3);
 
   // If non-host, force settings panel closed
