@@ -6758,160 +6758,6 @@ body.mobile-mode #stage-inner.has-pinned-words #m-bottom-dock {
 #trials-arena #mt-turn-hint.hide {
   display:none !important;
 }
-
-/* ============================================================================
-   v15.37: COMPACT MOBILE WORD CATEGORY WINDOW & TOP BAR (GIVES ARENA SPACE!)
-   ============================================================================ */
-@media (max-width: 720px) {
-  /* 1. Compact Single-Row Top Bar in MoltenTrials Play (No 2-row wrapping!) */
-  #trials-view.is-play .mt-topbar {
-    padding:6px 10px 2px !important;
-    gap:6px !important;
-    align-items:center !important;
-  }
-  #trials-view.is-play .mt-tb-left {gap:6px !important;}
-  #trials-view.is-play .mt-tb-center {padding-top:0 !important;}
-  #trials-view.is-play .mt-brand {font-size:8px !important; letter-spacing:1.4px !important;}
-  #trials-view.is-play .mt-tb-right {
-    gap:5px !important;
-    flex-wrap:nowrap !important;
-    align-items:center !important;
-  }
-  #trials-view.is-play #mt-leave-btn {
-    width:auto !important; height:26px !important;
-    padding:0 7px !important; gap:4px !important;
-    font-size:6.8px !important;
-  }
-  #trials-view.is-play #mt-leave-btn svg {width:13px !important; height:13px !important;}
-  #trials-view.is-play #mt-wlog-tog {
-    height:26px !important; padding:0 7px !important;
-    font-size:6.4px !important; white-space:nowrap !important;
-  }
-  #trials-view.is-play #mt-ready-chip {
-    padding:4px 6px !important; height:26px !important;
-    display:inline-flex !important; align-items:center !important;
-    font-size:6.8px !important; letter-spacing:.5px !important;
-    white-space:nowrap !important;
-  }
-
-  /* 2. Ultra-Compact Word Category Window (#mt-prompt-stage / #mt-prompt-card) */
-  #mt-prompt-stage {
-    width:96vw !important;
-    margin:1px auto 0 !important;
-  }
-  #trials-arena #mt-prompt-card {
-    padding:5px 8px 5px !important;
-    gap:3px !important;
-    border-width:1.5px !important;
-    box-shadow:0 6px 18px rgba(0, 0, 0, 0.55) !important;
-  }
-  #mt-prompt-ghost {
-    padding:5px 8px 5px !important;
-    gap:3px !important;
-  }
-  #trials-arena .mt-pc-top {
-    font-size:5.6px !important;
-    letter-spacing:.5px !important;
-    gap:4px !important;
-    justify-content:space-between !important;
-    align-items:center !important;
-    flex-wrap:nowrap !important;
-  }
-  #trials-arena #mt-pc-round {
-    display:inline-flex; align-items:center; gap:4px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    min-width:0;
-  }
-  /* Keep top bar 1 single row: hide redundant LAST WORD pill inside card on mobile (shown in toast & WORDS log!) */
-  #trials-arena .mt-prev-word-pill {display:none !important;}
-  #trials-arena .mt-new-cat-pill {
-    margin-left:3px !important;
-    padding:1px 4px !important;
-    font-size:5px !important;
-    letter-spacing:.4px !important;
-    border-width:1px !important;
-  }
-  #trials-arena .mt-pc-pills {
-    gap:4px !important;
-    flex-wrap:nowrap !important;
-    flex-shrink:0 !important;
-  }
-  #trials-arena .mt-pass-pill,
-  #trials-arena .mt-wave-pill {
-    padding:2px 5px !important;
-    font-size:5.6px !important;
-    border-width:1px !important;
-    white-space:nowrap !important;
-  }
-  #trials-arena .mt-pc-cat {
-    font-size:9.5px !important;
-    line-height:1.28 !important;
-    letter-spacing:.25px !important;
-  }
-  #trials-arena .mt-pc-clue {
-    font-size:6.4px !important;
-    line-height:1.35 !important;
-  }
-  #trials-arena .mt-pc-hints {
-    margin-top:2px !important;
-    gap:2px !important;
-  }
-  #trials-arena .mt-pc-hline,
-  #trials-arena .mt-pc-hline.free-hint {
-    font-size:6.2px !important;
-    line-height:1.32 !important;
-    padding:1px 2px !important;
-    gap:5px !important;
-  }
-  #trials-arena .mt-pc-htag,
-  #trials-arena .mt-pc-hline.free-hint .mt-pc-htag {
-    font-size:5.2px !important;
-    padding:1px 4px !important;
-  }
-
-  /* 3. Slim Universal Heat Meter & Compact Non-Blocking Reveal Banner */
-  #trials-arena #mt-univ-meter {
-    width:96vw !important;
-    height:20px !important;
-    margin:4px auto 0 !important;
-    border-width:1.5px !important;
-  }
-  #mt-univ-hud {
-    padding:0 8px !important;
-    font-size:6.2px !important;
-  }
-  #mt-univ-heat {font-size:7px !important;}
-  #mt-univ-pass-pin {top:-2px !important; bottom:-2px !important; width:2px !important;}
-
-  #mt-reveal-banner {
-    width:auto !important;
-    max-width:92vw !important;
-    padding:4px 10px !important;
-    font-size:6.5px !important;
-    line-height:1.3 !important;
-    letter-spacing:.5px !important;
-    border-width:1.5px !important;
-  }
-
-  /* 4. Expanded Arena Breathing Room Now That Top Category Card Is Half Its Old Height! */
-  #trials-arena .mt-arena-stage {
-    padding:22px 0 8px !important;
-    min-height:260px !important;
-  }
-  #trials-arena #mt-arena-ring {
-    height:clamp(250px, 48dvh, 360px) !important;
-  }
-}
-
-/* Also slightly tighten Solo Mode Category Card (#card) on Mobile for consistent compact feel */
-body.mobile-mode #card {
-  min-height:60px !important;
-  padding:6px 9px 5px !important;
-}
-body.mobile-mode #cardlabel {font-size:7px !important;}
-body.mobile-mode #cluetext {font-size:11.5px !important; line-height:1.3 !important; margin-bottom:2px !important;}
-body.mobile-mode #cardhint {font-size:7px !important; line-height:1.3 !important; margin-bottom:2px !important;}
-body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !important; gap:3px !important;}
 </style>
 </head>
 <body class="loading">
@@ -8259,7 +8105,7 @@ body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !import
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.37</span>
+    <span>v15.36</span>
   </div>
 </div></div>
 
@@ -15453,7 +15299,7 @@ function mtRenderArena() {
   const prevPillHtml = (showNewCat && prevRev)
     ? `<span class="mt-prev-word-pill">LAST WORD: &ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</span>`
     : '';
-  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">${mtIsNarrowMobile() ? '&#9733; NEW' : '&#9733; NEW CATEGORY'}</span>' : ''}${prevPillHtml}`;
+  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">&#9733; NEW CATEGORY</span>' : ''}${prevPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
   $('mt-pc-wave').textContent = maxTurns > 0 ? `TURN ${wTurns}/${maxTurns} · HIT ${wStrikes}/${sLimit}` : `STRIKES ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
