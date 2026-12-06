@@ -48,6 +48,24 @@ DAILY_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 0, "hints": 2}
 DAILY_WORD_ATTEMPTS = 30
 DAILY_WORD_CFG = {"time": 0, "attempts": DAILY_WORD_ATTEMPTS, "lives": 0, "hints": 0}
 
+# Molten Fuse (Ticking Bomb + Level-Scaled Pass + 3-Pass Rotation + 150pt Temper Meter + Hotseat)
+MF_START_LIVES = 3
+MF_MAX_LIVES = 5
+MF_MAX_GOLDEN_LIVES = 3
+MF_TEMPER_THRESHOLD = 150.0
+MF_FUSE_START_SEC = 16.0
+MF_FUSE_MIN_SEC = 7.0
+MF_FUSE_STEP_SEC = 0.6
+MF_PASS_BY_LEVEL = {1: 52, 2: 48, 3: 44}
+MF_PASS_STEP = 4
+MF_PASS_CAP = 68
+MF_MAX_PASSES_PER_WORD = 3
+MF_SIBLING_DECAY = 12
+MF_BELLOWS_TEMPER_COST = 25.0
+MF_BELLOWS_TIME_COST = 2.0
+MF_MAX_BELLOWS_PER_WORD = 2
+MF_MAX_TRIES_PER_WAVE = 8
+
 # Unlimited Mode Difficulty Presets (all game systems adapt dynamically!)
 DIFFICULTIES = {
     "easy": {
@@ -1097,6 +1115,7 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
 
     ctx = {
         "category": cat_entry["category"],
+        "level": int(cat_entry.get("level", 1) or 1),
         "clue": info.get("clue", ""),
         "target": target,
         "ti": t_idxs[0] if len(t_idxs) == 1 else -1,
@@ -1256,19 +1275,23 @@ GENERIC_HINT_WORDS = {
 }
 
 
-def hint_options(ctx: dict, tried: list, engine: dict) -> list:
+def _pick_compass_word(ctx: dict, tried_guesses: list, engine: dict):
+    """
+    Compass Vector-Triangulation Hint:
+    Finds an unguessed semantic link that is close to the target centroid YET
+    distinct from the player's current hottest guess, and returns (word, heat_score).
+    """
     t = ctx["target"]
-    parts = t.split()
     cat = ctx.get("category", "")
     clue = ctx.get("clue", "")
+    tried_words = [x["word"] if isinstance(x, dict) else str(x) for x in (tried_guesses or [])]
 
-    # Never suggest a hint word that repeats the category, clue, target, or already-tried words
-    shown_text = f"{cat} {clue} {t} " + " ".join(tried)
+    shown_text = f"{cat} {clue} {t} " + " ".join(tried_words)
     shown_tokens = set(normalize_phrase(shown_text).split())
     shown_stems = word_stems(shown_text)
 
     def _is_repetitive(w: str) -> bool:
-        if any(same_word(w, x) for x in tried):
+        if any(same_word(w, x) for x in tried_words):
             return True
         ws = word_stems(w)
         if ws & shown_stems:
@@ -1285,30 +1308,124 @@ def hint_options(ctx: dict, tried: list, engine: dict) -> list:
     loose_w = [w for w in ctx.get("loose", []) if w in w2i and not _is_repetitive(w)]
     desc_w = [w for w in ctx.get("desc", []) if w in w2i and not _is_repetitive(w)]
 
-    best_cands = (
+    cands = []
+    for w in (
         [w for w in core_w if w not in GENERIC_HINT_WORDS]
         + [w for w in loose_w if w not in GENERIC_HINT_WORDS]
+        + [w for w in desc_w if w not in GENERIC_HINT_WORDS]
         + [w for w in core_w if w in GENERIC_HINT_WORDS]
         + [w for w in loose_w if w in GENERIC_HINT_WORDS]
-        + [w for w in desc_w if w not in GENERIC_HINT_WORDS]
-    )
+    ):
+        if w not in cands:
+            cands.append(w)
 
-    opts = []
-    if best_cands:
-        opts.append(f"Linked to: {best_cands[0]}")
+    if not cands:
+        return None, 0
+
+    u_hot = None
+    if tried_guesses:
+        best_g = None
+        for item in tried_guesses:
+            if isinstance(item, dict):
+                if best_g is None or int(item.get("heat", 0)) > int(best_g.get("heat", 0)):
+                    best_g = item
+        if best_g and best_g.get("word"):
+            u_hot, _, _ = phrase_vector(engine, best_g["word"])
+        elif tried_words:
+            u_hot, _, _ = phrase_vector(engine, tried_words[-1])
+
+    v_c = ctx.get("v_c") if ctx.get("v_c") is not None else ctx.get("v_t")
+    best_w = cands[0]
+    if v_c is not None and len(cands) > 1:
+        best_score = -1e9
+        for idx_c, w in enumerate(cands[:12]):
+            u_w, _, _ = phrase_vector(engine, w)
+            if u_w is None:
+                continue
+            sim_t = float(np.dot(u_w, v_c))
+            tier_bonus = 0.05 if w in core_w else (0.02 if w in loose_w else 0.0)
+            nov_pen = 0.55 * float(np.dot(u_w, u_hot)) if u_hot is not None else 0.0
+            sc = sim_t - nov_pen + tier_bonus - (idx_c * 0.004)
+            if sc > best_score:
+                best_score = sc
+                best_w = w
+
+    try:
+        h_val = int(score_guess(engine, ctx, best_w)["heat"])
+    except Exception:
+        h_val = 70
+    return best_w, h_val
+
+
+def letter_pattern_hint(target: str) -> str:
+    parts = target.split()
     if len(parts) > 1:
         lens = ", ".join(str(len(p)) for p in parts)
-        opts.append(f"Starts with “{t[0].upper()}” · {len(parts)} words ({lens} letters)")
+        return f"Starts with “{target[0].upper()}” · {len(parts)} words ({lens} letters)"
+    return f"Starts with “{target[0].upper()}” · {len(target)} letters"
+
+
+def closest_words_for_ctx(ctx: dict, engine: dict, k: int = 3) -> list:
+    """Return top-k closest semantic words to the target from ctx['adj_sims'] for post-round reveal."""
+    if not ctx or engine.get("status") != "glove" or "adj_sims" not in ctx:
+        return []
+    adj = ctx["adj_sims"]
+    words = engine["words"]
+    target = ctx["target"]
+    t_stems = word_stems(target)
+    t_toks = set(content_tokens(target))
+    n_pick = min(40, len(adj) - 1)
+    if n_pick <= 0:
+        return []
+    cand_idxs = np.argpartition(adj, -n_pick)[-n_pick:]
+    cand_idxs = cand_idxs[np.argsort(adj[cand_idxs])[::-1]]
+
+    out = []
+    seen_stems = set(t_stems)
+    for ci in cand_idxs:
+        w = words[int(ci)]
+        if not w or len(w) < 3 or not w.isalpha():
+            continue
+        if same_word(w, target) or w in t_toks or w in STOP_WORDS or w in FUNCTION_FILLER_WORDS:
+            continue
+        ws = word_stems(w)
+        if ws & seen_stems:
+            continue
+        try:
+            h = int(score_guess(engine, ctx, w)["heat"])
+        except Exception:
+            continue
+        out.append({"word": w, "heat": h})
+        seen_stems |= ws
+        if len(out) >= k:
+            break
+    return out
+
+
+def hint_options(ctx: dict, tried: list, engine: dict) -> list:
+    t = ctx["target"]
+    parts = t.split()
+    opts = []
+
+    cw, ch = _pick_compass_word(ctx, tried, engine)
+    if cw:
+        opts.append(f"Compass: “{cw}” · {ch}°")
+
+    riddle = hint_library.CURATED_RIDDLES.get(normalize_phrase(t))
+    if riddle:
+        opts.append(f"Riddle: {riddle}")
+
+    opts.append(letter_pattern_hint(t))
+    if len(parts) > 1:
         opts.append(f"2nd word starts with “{parts[1][0].upper()}” · ends with “{t[-1].upper()}”")
     else:
-        opts.append(f"Starts with “{t[0].upper()}” · {len(t)} letters")
         opts.append(f"Ends with “{t[-1].upper()}”")
     return opts
 
 
 def next_unused_hint(ctx: dict, r: dict, engine: dict):
     already = {h["text"] for h in r["hints"]}
-    opts = hint_options(ctx, [x["word"] for x in r["guesses"]], engine)
+    opts = hint_options(ctx, r.get("guesses", []), engine)
     for opt in opts:
         if opt not in already:
             return opt
@@ -1720,7 +1837,19 @@ def begin_round(keep_fx: bool = False) -> None:
         "streak_grade": "",
         "streak_cue": None,
         "new_record": False,
+        "mf_level": int(ss.ctx.get("level", 1)),
+        "mf_pass_heat": _mf_pass_threshold(int(ss.ctx.get("level", 1)), 0),
+        "mf_word_passes": 0,
+        "mf_siblings_used": 0,
+        "mf_bellows_used": 0,
+        "rising_streak": 0,
+        "closest_words": [],
     }
+    if g.get("is_molten_fuse"):
+        f_sec = _mf_fuse_seconds(int(g.get("mf_waves", 0)))
+        ss.settings["time"] = f_sec
+        ss.settings["attempts"] = MF_MAX_TRIES_PER_WAVE
+        _mf_sync_active_to_game(g)
     ss.pending_correction = None
     ss.last_rejected = None
     ss.reveal_dur = REVEAL_SECONDS_FAST if is_fast_pace() else REVEAL_SECONDS
@@ -1741,6 +1870,278 @@ def open_difficulty_select(name: str, pack_id: str = "") -> None:
     ss.player["name"] = clean
     save_player()
     ss.phase = "difficulty"
+
+
+
+# ===========================================================================
+# 5B. MOLTEN FUSE (TICKING BOMB + 150PT TEMPERING METER + HOTSEAT TURN ENGINE)
+# ===========================================================================
+def _mf_fuse_seconds(waves: int) -> float:
+    return max(MF_FUSE_MIN_SEC, round(MF_FUSE_START_SEC - float(waves) * MF_FUSE_STEP_SEC, 2))
+
+
+def _mf_pass_threshold(level: int, passes_on_word: int = 0) -> int:
+    base = MF_PASS_BY_LEVEL.get(int(level or 1), 48)
+    return int(min(MF_PASS_CAP, base + int(passes_on_word) * MF_PASS_STEP))
+
+
+def _mf_temper_charge(heat: int, pass_heat: int, solved: bool = False, rising_combo: bool = False) -> tuple:
+    """Hard-earned 150pt Accuracy Tempering charge table + 25% Rising-Heat Combo."""
+    h = int(heat)
+    if solved or h >= 100:
+        base, tag = 65.0, "EXACT"
+    elif h >= 90:
+        base, tag = 32.0, "BLAZING"
+    elif h >= 80:
+        base, tag = 22.0, "SCORCHING"
+    elif h >= 70:
+        base, tag = 13.0, "HOT"
+    elif h >= int(pass_heat):
+        base, tag = 7.0, "PASS"
+    else:
+        return 0.0, ""
+    gain = round(base * 1.25, 1) if rising_combo else base
+    lbl = f"+{int(round(gain))} {tag}" + (" · RISING!" if rising_combo else "")
+    return gain, lbl
+
+
+def _mf_active_player(g: dict) -> dict:
+    players = g.get("mf_players") or []
+    if not players:
+        return {}
+    idx = int(g.get("mf_turn", 0)) % len(players)
+    return players[idx]
+
+
+def _mf_sync_active_to_game(g: dict) -> None:
+    """Mirror the currently active Molten Fuse player into top-level HUD fields."""
+    ap = _mf_active_player(g)
+    if not ap:
+        return
+    g["lives_left"] = int(ap["lives_left"])
+    g["lives_max"] = int(ap["lives_max"])
+    g["golden_lives"] = int(ap["golden_lives"])
+    g["mf_temper"] = float(ap["temper"])
+    g["mf_active_name"] = str(ap["name"])
+
+
+def _mf_next_alive_turn(g: dict, advance: bool = True) -> int:
+    players = g.get("mf_players") or []
+    n = len(players)
+    if n <= 1:
+        return 0
+    cur = int(g.get("mf_turn", 0)) % n
+    start = (cur + 1) % n if advance else cur
+    for off in range(n):
+        idx = (start + off) % n
+        if players[idx].get("alive"):
+            return idx
+    return cur
+
+
+def _mf_alive_players(g: dict) -> list:
+    return [p for p in (g.get("mf_players") or []) if p.get("alive")]
+
+
+def _mf_is_match_over(g: dict) -> bool:
+    alive = _mf_alive_players(g)
+    if g.get("mf_hotseat"):
+        return len(alive) <= 1
+    return len(alive) <= 0
+
+
+def _mf_award_temper(g: dict, gain: float, reason_tag: str = "") -> tuple:
+    """
+    Add accuracy charge to the active player's Tempering Meter (threshold 150).
+    Surplus carries over cleanly! Returns (replenished_bool, msg_str).
+    """
+    ap = _mf_active_player(g)
+    if not ap or gain <= 0:
+        return False, ""
+    cur = float(ap["temper"]) + float(gain)
+    repl_msgs = []
+    while cur >= MF_TEMPER_THRESHOLD:
+        if ap["lives_left"] < ap["lives_max"]:
+            cur -= MF_TEMPER_THRESHOLD
+            ap["lives_left"] += 1
+            repl_msgs.append("+1 HEART TEMPERED!")
+        elif ap["lives_max"] < MF_MAX_LIVES:
+            cur -= MF_TEMPER_THRESHOLD
+            ap["lives_max"] += 1
+            ap["lives_left"] += 1
+            repl_msgs.append("+1 EXTRA HEART FORGED!")
+        elif ap["golden_lives"] < MF_MAX_GOLDEN_LIVES:
+            cur -= MF_TEMPER_THRESHOLD
+            ap["golden_lives"] += 1
+            repl_msgs.append("+1 GOLDEN HEART FORGED!")
+        else:
+            cur = min(cur, MF_TEMPER_THRESHOLD - 10.0)
+            repl_msgs.append("HEARTS MAXED!")
+            break
+    ap["temper"] = round(max(0.0, cur), 1)
+    _mf_sync_active_to_game(g)
+    if repl_msgs:
+        msg = repl_msgs[-1]
+        g["mf_replenish_id"] = int(g.get("mf_replenish_id", 0)) + 1
+        g["mf_last_replenish"] = msg
+        return True, msg
+    return False, ""
+
+
+def _mf_rotate_word_on_pass(g: dict, r: dict, reason_msg: str) -> None:
+    """After 3 passes on one word, archive it cleanly and spawn a fresh word without stopping the fuse."""
+    elapsed = min(time.time() - (r["start_ts"] or time.time()), float(ss.settings["time"]))
+    cos_vals = [float(x["cos"]) for x in r["guesses"] if "cos" in x]
+    ang_vals = [float(x["angle"]) for x in r["guesses"] if "angle" in x]
+    dist_vals = [float(x["dist"]) for x in r["guesses"] if "dist" in x]
+    pts = round(max(45.0, float(r["best_heat"]) * 0.85), 1)
+    g["results"].append({
+        "category": r["category"],
+        "clue": r["clue"],
+        "target": r["target"],
+        "solved": False,
+        "attempts": len(r["guesses"]),
+        "best_heat": r["best_heat"],
+        "best_tier": tier_index(r["best_heat"]),
+        "sword_tier": "steel",
+        "elapsed": elapsed,
+        "hints": len(r["hints"]),
+        "staged_hints_used": 0,
+        "hint_attempts_spent": 0,
+        "paid_hints": 0,
+        "points": pts,
+        "speed_bonus": 0.0,
+        "strike_bonus": 0.0,
+        "streak_bonus": 0.0,
+        "streak_eval": "3-PASS ROTATE",
+        "guess_words": [x["word"] for x in r["guesses"]],
+        "best_cos": round(max(cos_vals), 4) if cos_vals else 0.0,
+        "avg_cos": round(float(np.mean(cos_vals)), 4) if cos_vals else 0.0,
+        "best_angle": round(min(ang_vals), 2) if ang_vals else 90.0,
+        "avg_angle": round(float(np.mean(ang_vals)), 2) if ang_vals else 90.0,
+        "avg_dist": round(float(np.mean(dist_vals)), 4) if dist_vals else 1.414,
+        "guess_count": len(r["guesses"]),
+    })
+    g["last_round"] = {
+        "round_idx": len(g["results"]) - 1,
+        "word": r["target"],
+        "solved": False,
+        "points": pts,
+        "best_heat": r["best_heat"],
+        "sword_tier": "steel",
+        "eval": "3-PASS ROTATE",
+        "broke_streak": False,
+    }
+    g["idx"] += 1
+    begin_round(keep_fx=True)
+    ss.phase = "play"
+    ss.round["start_ts"] = time.time()
+    set_flash("auto", reason_msg)
+
+
+def start_molten_fuse(players=None, mode_variant: str = "solo", name: str = "") -> None:
+    """Launch Molten Fuse (Solo Bomb Survival OR 2-6 Player Local Hotseat)."""
+    default_name = (name or ss.player.get("name", "") or "SMITH").strip()[:20] or "SMITH"
+    ss.player["name"] = default_name
+    save_player()
+
+    clean_names = []
+    if mode_variant == "hotseat" and isinstance(players, list):
+        for i, raw_p in enumerate(players[:6]):
+            nm = str(raw_p or "").strip()[:16] or f"SMITH {i + 1}"
+            clean_names.append(nm)
+    if mode_variant == "hotseat" and len(clean_names) < 2:
+        clean_names = [default_name[:16], "SMITH 2"]
+    elif mode_variant != "hotseat":
+        clean_names = [default_name[:16]]
+
+    is_hotseat = len(clean_names) >= 2
+    mf_players = [
+        {
+            "idx": i,
+            "name": nm,
+            "lives_left": MF_START_LIVES,
+            "lives_max": MF_START_LIVES,
+            "golden_lives": 0,
+            "temper": 0.0,
+            "passes": 0,
+            "exacts": 0,
+            "explosions": 0,
+            "alive": True,
+        }
+        for i, nm in enumerate(clean_names)
+    ]
+
+    fuse_sec = _mf_fuse_seconds(0)
+    ss.settings = {
+        "time": fuse_sec,
+        "attempts": MF_MAX_TRIES_PER_WAVE,
+        "lives": MF_START_LIVES,
+        "hints": 0,
+    }
+    ss.game = {
+        "mode": "molten_fuse",
+        "mode_label": f"MOLTEN FUSE · {len(mf_players)}P HOTSEAT" if is_hotseat else "MOLTEN FUSE · SOLO",
+        "difficulty": "molten_fuse",
+        "difficulty_name": "MOLTEN FUSE",
+        "difficulty_short": f"{len(mf_players)}P FUSE" if is_hotseat else "FUSE",
+        "difficulty_color": "#FF5A2A",
+        "diff_mult": 1.15,
+        "archive_date": "",
+        "pack_id": "",
+        "fixed_rounds": False,
+        "total_rounds": 0,
+        "plan": [],
+        "seen_targets": set(),
+        "recent_cats": [],
+        "idx": 0,
+        "results": [],
+        "daily": False,
+        "is_real_daily": False,
+        "no_clues": False,
+        "staged_hints": False,
+        "untimed": False,
+        "hints_total": 0,
+        "hints_left": 0,
+        "lives_max": MF_START_LIVES,
+        "lives_left": MF_START_LIVES,
+        "golden_lives": 0,
+        "streak": 0,
+        "best_streak": 0,
+        "streak_tier_idx": 0,
+        "best_streak_tier": 0,
+        "bonus_mult": 0.0,
+        "pending_powerup": False,
+        "streak_event_id": 0,
+        "last_streak_cue": None,
+        "broke_record_in_run": False,
+        "name": default_name,
+        "start_ts": time.time(),
+        "final": None,
+        "is_molten_fuse": True,
+        "mf_hotseat": is_hotseat,
+        "mf_players": mf_players,
+        "mf_turn": 0,
+        "mf_active_name": mf_players[0]["name"],
+        "mf_temper": 0.0,
+        "mf_temper_max": MF_TEMPER_THRESHOLD,
+        "mf_last_gain": 0.0,
+        "mf_last_gain_lbl": "",
+        "mf_replenish_id": 0,
+        "mf_last_replenish": "",
+        "mf_waves": 0,
+        "mf_passes": 0,
+        "mf_explosions": 0,
+        "mf_winner": "",
+        "mf_setup_names": clean_names,
+    }
+    ss.pending_unl_pack_id = ""
+    ss.last_round = None
+    ss.pending_correction = None
+    ss.last_rejected = None
+    ss.active_tour = ""
+    ss.tut_paused_ts = 0.0
+    begin_round()
 
 
 def start_game(
@@ -2008,17 +2409,34 @@ def finish_round(reason: str) -> None:
             }
             g["last_streak_cue"] = streak_cue
 
-            if g["streak"] % POWERUP_STREAK_STEP == 0:
+            if not g.get("is_molten_fuse") and g["streak"] % POWERUP_STREAK_STEP == 0:
                 open_powerup = True
                 g["pending_powerup"] = True
                 sfx_kind = "powerup_ready"
         else:
-            if g["golden_lives"] > 0:
-                g["golden_lives"] -= 1
-                golden_lost = True
+            if g.get("is_molten_fuse"):
+                ap = _mf_active_player(g)
+                g["mf_explosions"] = int(g.get("mf_explosions", 0)) + 1
+                g["mf_last_gain"] = 0.0
+                g["mf_last_gain_lbl"] = "DETONATED!"
+                if ap:
+                    ap["explosions"] += 1
+                    if ap["golden_lives"] > 0:
+                        ap["golden_lives"] -= 1
+                        golden_lost = True
+                    else:
+                        ap["lives_left"] = max(0, ap["lives_left"] - 1)
+                        life_lost = True
+                    if ap["lives_left"] <= 0 and ap["golden_lives"] <= 0:
+                        ap["alive"] = False
+                    _mf_sync_active_to_game(g)
             else:
-                g["lives_left"] = max(0, g["lives_left"] - 1)
-                life_lost = True
+                if g["golden_lives"] > 0:
+                    g["golden_lives"] -= 1
+                    golden_lost = True
+                else:
+                    g["lives_left"] = max(0, g["lives_left"] - 1)
+                    life_lost = True
             g["streak"] = 0
             g["bonus_mult"] = 0.0
             if prev_streak > 0:
@@ -2074,6 +2492,7 @@ def finish_round(reason: str) -> None:
         life_lost=life_lost,
         golden_lost=golden_lost,
         new_record=new_record,
+        closest_words=closest_words_for_ctx(ss.ctx, engine, k=3),
     )
     round_record = {
         "category": r["category"],
@@ -2122,11 +2541,20 @@ def finish_round(reason: str) -> None:
         trigger_fx("quench", heat=r["best_heat"], intensity=1, label="QUENCHED")
     trigger_sfx(sfx_kind, 100 if solved else r["best_heat"], intensity=bf_intensity)
 
-    game_is_over = (g["idx"] >= g["total_rounds"] - 1) if g["fixed_rounds"] else (g["lives_left"] <= 0 and g["golden_lives"] <= 0)
+    if g.get("is_molten_fuse"):
+        game_is_over = _mf_is_match_over(g)
+        if game_is_over and g.get("mf_hotseat"):
+            rem = _mf_alive_players(g)
+            g["mf_winner"] = rem[0]["name"] if rem else ""
+    else:
+        game_is_over = (g["idx"] >= g["total_rounds"] - 1) if g["fixed_rounds"] else (g["lives_left"] <= 0 and g["golden_lives"] <= 0)
 
     if open_powerup:
         ss.phase = "powerup"
     elif is_fast_pace() and not game_is_over:
+        if g.get("is_molten_fuse"):
+            g["mf_turn"] = _mf_next_alive_turn(g, advance=True)
+            _mf_sync_active_to_game(g)
         g["idx"] += 1
         begin_round(keep_fx=True)
     else:
@@ -2210,12 +2638,33 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
             set_flash("auto", f"Auto-corrected “{autocorrected_from}” → “{target}”")
         r["attempts_used"] += 1
         prev_heat = r["guesses"][-1]["heat"] if r["guesses"] else None
+        is_rising = (prev_heat is not None and 100 > prev_heat)
+        r["rising_streak"] = (int(r.get("rising_streak", 0)) + 1) if is_rising else 0
+        rising_combo = bool(r["rising_streak"] >= 2)
+        badges = [{"kind": "exact", "text": "EXACT FORGE"}]
+        if rising_combo:
+            badges.append({"kind": "rising", "text": "RISING +25%"})
         r["best_heat"] = 100
         r["guesses"].append({
             "word": target, "heat": 100, "delta": (100 - prev_heat) if prev_heat is not None else None,
             "tier": tier_index(100), "tip": "Perfectly forged!",
             "cos": 1.0, "angle": 0.0, "dist": 0.0, "dot": 1.0, "nu": 1.0, "nv": 1.0, "rank_t": 0, "relation": "exact",
+            "badges": badges,
         })
+        if ss.game and ss.game.get("is_molten_fuse"):
+            gm = ss.game
+            ap = _mf_active_player(gm)
+            if ap:
+                ap["exacts"] += 1
+                ap["passes"] += 1
+            gm["mf_waves"] = int(gm.get("mf_waves", 0)) + 1
+            gm["mf_passes"] = int(gm.get("mf_passes", 0)) + 1
+            gain, gain_lbl = _mf_temper_charge(100, int(r.get("mf_pass_heat", 52)), solved=True, rising_combo=rising_combo)
+            gm["mf_last_gain"] = gain
+            gm["mf_last_gain_lbl"] = gain_lbl
+            repl, repl_msg = _mf_award_temper(gm, gain, reason_tag=f"EXACT {target.upper()}")
+            if repl:
+                set_flash("auto", f"EXACT FORGE! {gain_lbl} · {repl_msg}")
         finish_round("solved")
         return
 
@@ -2231,11 +2680,105 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
         set_flash("auto", f"Auto-corrected “{autocorrected_from}” → “{word}”")
 
     g = score_guess(engine, ss.ctx, word)
+    gm = ss.game
+    is_mf = bool(gm and gm.get("is_molten_fuse"))
+    badges = []
+
+    is_sib = any(same_word(word, sb) for sb in ss.ctx.get("siblings", set()))
+    if is_sib:
+        if is_mf:
+            sib_n = int(r.get("mf_siblings_used", 0))
+            r["mf_siblings_used"] = sib_n + 1
+            if sib_n >= 1:
+                pen = sib_n * MF_SIBLING_DECAY
+                g["heat"] = max(0, int(g["heat"]) - pen)
+                g["tier"] = tier_index(g["heat"])
+                g["tip"] = f"Same category spam penalty (-{pen}°)! Use the clue & traits instead."
+                badges.append({"kind": "sibling", "text": f"SAME REALM -{pen}°"})
+            else:
+                badges.append({"kind": "sibling", "text": "SAME REALM"})
+        else:
+            badges.append({"kind": "sibling", "text": "SAME REALM"})
+
+    if g.get("relation") == "contrast":
+        badges.append({"kind": "contrast", "text": "OPPOSITE"})
+
     prev_heat = r["guesses"][-1]["heat"] if r["guesses"] else None
     g["delta"] = (g["heat"] - prev_heat) if prev_heat is not None else None
+
+    if prev_heat is not None and g["heat"] > prev_heat:
+        r["rising_streak"] = int(r.get("rising_streak", 0)) + 1
+    else:
+        r["rising_streak"] = 0
+    rising_combo = bool(r["rising_streak"] >= 2)
+    if rising_combo:
+        badges.append({"kind": "rising", "text": "RISING +25%" if is_mf else "RISING"})
+
+    g["badges"] = badges
     r["attempts_used"] += 1
     r["best_heat"] = max(r["best_heat"], g["heat"])
     r["guesses"].append(g)
+
+    if is_mf:
+        pass_h = int(r.get("mf_pass_heat", 52))
+        passed = bool(g["heat"] >= pass_h)
+        gain, gain_lbl = _mf_temper_charge(g["heat"], pass_h, solved=False, rising_combo=rising_combo)
+        gm["mf_last_gain"] = gain
+        gm["mf_last_gain_lbl"] = gain_lbl
+        repl, repl_msg = _mf_award_temper(gm, gain, reason_tag=f"{word.upper()} {g['heat']}°")
+
+        if passed:
+            badges.append({"kind": "passed", "text": f"PASSED {pass_h}°+"})
+            ap = _mf_active_player(gm)
+            if ap:
+                ap["passes"] += 1
+            gm["mf_waves"] = int(gm.get("mf_waves", 0)) + 1
+            gm["mf_passes"] = int(gm.get("mf_passes", 0)) + 1
+            gm["streak"] = int(gm.get("streak", 0)) + 1
+            gm["best_streak"] = max(int(gm.get("best_streak", 0)), int(gm["streak"]))
+            r["mf_word_passes"] = int(r.get("mf_word_passes", 0)) + 1
+
+            gm["mf_turn"] = _mf_next_alive_turn(gm, advance=True)
+            _mf_sync_active_to_game(gm)
+            next_nm = gm.get("mf_active_name", "")
+
+            if r["mf_word_passes"] >= MF_MAX_PASSES_PER_WORD:
+                rot_msg = (
+                    f"3 PASSES! Fresh word for {next_nm}!"
+                    if gm.get("mf_hotseat")
+                    else f"3 PASSES CLEARED ({g['heat']}°)! Fresh word spawned!"
+                )
+                if repl_msg:
+                    rot_msg += f" · {repl_msg}"
+                _mf_rotate_word_on_pass(gm, r, rot_msg)
+                trigger_sfx("powerup_pick" if repl else "hint")
+                trigger_fx("strike", heat=g["heat"], intensity=2)
+                return
+
+            next_pass_h = _mf_pass_threshold(int(r.get("mf_level", 1)), r["mf_word_passes"])
+            r["mf_pass_heat"] = next_pass_h
+            next_fuse = _mf_fuse_seconds(int(gm.get("mf_waves", 0)))
+            ss.settings["time"] = next_fuse
+            r["start_ts"] = time.time()
+            r["attempts_used"] = 0
+            pass_msg = (
+                f"FUSE PASSED ({g['heat']}°)! {next_nm}'s turn · Need {next_pass_h}°+ ({next_fuse:.1f}s)"
+                if gm.get("mf_hotseat")
+                else f"FUSE PASSED ({g['heat']}°)! Wave {r['mf_word_passes'] + 1}/3 · Need {next_pass_h}°+ ({next_fuse:.1f}s)"
+            )
+            if repl_msg:
+                pass_msg += f" · {repl_msg}"
+            set_flash("auto", pass_msg)
+            trigger_sfx("powerup_pick" if repl else "hint")
+            trigger_fx("strike", heat=g["heat"], intensity=2 if g["heat"] >= 72 else 1)
+            return
+        else:
+            if r["attempts_used"] >= s["attempts"]:
+                finish_round("attempts")
+                return
+            trigger_fx("strike", heat=g["heat"], intensity=1)
+            trigger_sfx("guess", g["heat"])
+            return
 
     sec_trig, att_trig = auto_hint_thresholds()
     if r["attempts_used"] >= s["attempts"]:
@@ -2250,6 +2793,68 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
 def use_hint() -> None:
     r, g, s = ss.round, ss.game, ss.settings
     if ss.phase != "play" or not g or not r:
+        return
+
+    if g.get("is_molten_fuse"):
+        used = int(r.get("mf_bellows_used", 0))
+        if used >= MF_MAX_BELLOWS_PER_WORD:
+            set_flash("info", "Max Bellows clues used on this word (2/2).")
+            trigger_sfx("invalid")
+            return
+        ap = _mf_active_player(g)
+        cur_t = float(ap["temper"]) if ap else 0.0
+        t_rem = time_left()
+        if cur_t >= MF_BELLOWS_TEMPER_COST:
+            cost_kind = "temper"
+        elif t_rem > MF_BELLOWS_TIME_COST + 1.0:
+            cost_kind = "time"
+        else:
+            set_flash("warn", "Need 25 Temper or >3s fuse left to pump Bellows!")
+            trigger_sfx("invalid")
+            return
+
+        already = {h["text"] for h in r["hints"]}
+        hint_text = None
+        badge_lbl = "COMPASS"
+        if used == 0:
+            cw, ch = _pick_compass_word(ss.ctx, r.get("guesses", []), engine)
+            if cw:
+                cand = f"Compass: “{cw}” · {ch}°"
+                if cand not in already:
+                    hint_text = cand
+            if not hint_text:
+                rid = hint_library.CURATED_RIDDLES.get(normalize_phrase(ss.ctx["target"]))
+                if rid:
+                    hint_text = f"Riddle: {rid}"
+                    badge_lbl = "RIDDLE"
+            if not hint_text:
+                hint_text = letter_pattern_hint(ss.ctx["target"])
+                badge_lbl = "PATTERN"
+        else:
+            hint_text = letter_pattern_hint(ss.ctx["target"])
+            badge_lbl = "PATTERN"
+            if hint_text in already:
+                cw, ch = _pick_compass_word(ss.ctx, r.get("guesses", []), engine)
+                if cw:
+                    hint_text = f"Compass: “{cw}” · {ch}°"
+                    badge_lbl = "COMPASS"
+
+        if not hint_text:
+            return
+
+        if cost_kind == "temper" and ap:
+            ap["temper"] = round(max(0.0, cur_t - MF_BELLOWS_TEMPER_COST), 1)
+            _mf_sync_active_to_game(g)
+            cost_str = f"-{int(MF_BELLOWS_TEMPER_COST)} TEMPER"
+        else:
+            if r.get("start_ts"):
+                r["start_ts"] -= MF_BELLOWS_TIME_COST
+            cost_str = f"-{int(MF_BELLOWS_TIME_COST)}s FUSE"
+
+        r["hints"].append({"text": hint_text, "auto": False, "badge": badge_lbl})
+        r["mf_bellows_used"] = used + 1
+        set_flash("auto", f"BELLOWS PUMPED ({cost_str})!")
+        trigger_sfx("hint")
         return
 
     # 3-Stage Escalating Hint System for Daily Word & Quickplay One Word (costs 2 -> 4 -> 8 tries)
@@ -2435,6 +3040,13 @@ def finalize_game() -> None:
         "avg_cos": round(avg_cos_run, 3),
         "avg_angle": round(avg_ang_run, 1),
         "avg_dist": round(avg_dist_run, 3),
+        "is_molten_fuse": bool(g.get("is_molten_fuse", False)),
+        "mf_hotseat": bool(g.get("mf_hotseat", False)),
+        "mf_winner": str(g.get("mf_winner", "") or ""),
+        "mf_passes": int(g.get("mf_passes", 0)),
+        "mf_waves": int(g.get("mf_waves", 0)),
+        "mf_explosions": int(g.get("mf_explosions", 0)),
+        "mf_players": list(g.get("mf_players", []) or []),
     }
 
 
@@ -2467,6 +3079,15 @@ def next_round() -> None:
             finalize_game()
             ss.phase = "final"
         else:
+            g["idx"] += 1
+            begin_round()
+    elif g.get("is_molten_fuse"):
+        if _mf_is_match_over(g):
+            finalize_game()
+            ss.phase = "final"
+        else:
+            g["mf_turn"] = _mf_next_alive_turn(g, advance=True)
+            _mf_sync_active_to_game(g)
             g["idx"] += 1
             begin_round()
     else:
@@ -2829,6 +3450,22 @@ def handle_event(ev: dict) -> None:
         ss.auth_force_open = True
         ss.auth_cleared = True
         set_auth_feedback("info", "Signed out. Log in or enter as Guest to continue.", "guest")
+    elif a == "start_molten_fuse":
+        start_molten_fuse(
+            players=ev.get("players"),
+            mode_variant=str(ev.get("variant", "solo") or "solo"),
+            name=str(ev.get("name", "") or ""),
+        )
+    elif a == "replay_molten_fuse":
+        g = ss.game
+        if g and g.get("is_molten_fuse"):
+            start_molten_fuse(
+                players=g.get("mf_setup_names", []),
+                mode_variant="hotseat" if g.get("mf_hotseat") else "solo",
+                name=g.get("name", ""),
+            )
+        else:
+            start_molten_fuse(mode_variant="solo", name=ss.player.get("name", "SMITH"))
     elif a == "choose_unl":
         if is_daily_locked():
             set_flash("warn", "Finish today's Daily run before switching modes!")
@@ -3051,6 +3688,7 @@ def guess_json(g: dict) -> dict:
     d = {
         "word": g["word"], "heat": int(g["heat"]), "tier": int(g["tier"]),
         "tip": g.get("tip", ""), "delta": g.get("delta"), "relation": g.get("relation"),
+        "badges": g.get("badges") or [],
     }
     if ss.show_math and "dot" in g:
         d.update({k: g[k] for k in ("dot", "nu", "nv", "cos", "angle", "dist", "rank_t")})
@@ -3278,6 +3916,22 @@ def build_state() -> dict:
             best_streak=g["best_streak"],
             streak_tier=st_info,
             streak_cue=g["last_streak_cue"],
+            is_molten_fuse=bool(g.get("is_molten_fuse", False)),
+            mf_hotseat=bool(g.get("mf_hotseat", False)),
+            mf_players=g.get("mf_players", []),
+            mf_turn=int(g.get("mf_turn", 0)),
+            mf_active_name=str(g.get("mf_active_name", "") or ""),
+            mf_temper=float(g.get("mf_temper", 0.0)),
+            mf_temper_max=float(g.get("mf_temper_max", MF_TEMPER_THRESHOLD)),
+            mf_last_gain=float(g.get("mf_last_gain", 0.0)),
+            mf_last_gain_lbl=str(g.get("mf_last_gain_lbl", "") or ""),
+            mf_replenish_id=int(g.get("mf_replenish_id", 0)),
+            mf_last_replenish=str(g.get("mf_last_replenish", "") or ""),
+            mf_waves=int(g.get("mf_waves", 0)),
+            mf_passes=int(g.get("mf_passes", 0)),
+            mf_explosions=int(g.get("mf_explosions", 0)),
+            mf_winner=str(g.get("mf_winner", "") or ""),
+            mf_game_over=bool(_mf_is_match_over(g)) if g.get("is_molten_fuse") else False,
         )
     if g and r and p in ("reveal", "play", "result", "powerup"):
         score_total = sum(x["points"] + x["speed_bonus"] + x.get("strike_bonus", 0.0) + x.get("streak_bonus", 0.0) for x in g["results"])
@@ -3301,6 +3955,11 @@ def build_state() -> dict:
                     "can_afford": att_left >= (cost + 1),
                 }
             can_use_hint = bool(next_staged_hint and next_staged_hint["can_afford"])
+        elif g.get("is_molten_fuse"):
+            b_used = int(r.get("mf_bellows_used", 0))
+            ap = _mf_active_player(g)
+            cur_t = float(ap["temper"]) if ap else 0.0
+            can_use_hint = (b_used < MF_MAX_BELLOWS_PER_WORD) and (cur_t >= MF_BELLOWS_TEMPER_COST or time_left() > MF_BELLOWS_TIME_COST + 1.0)
         else:
             has_unused = next_unused_hint(ss.ctx, r, engine) is not None if ss.ctx else False
             can_use_hint = (not g.get("no_clues")) and has_unused and (extra_left_round > 0) and (g["hints_left"] > 0)
@@ -3332,6 +3991,15 @@ def build_state() -> dict:
             best_heat=r["best_heat"],
             best_tier=tier_index(100 if (p in ("result", "powerup") and r["solved"]) else r["best_heat"]),
             score_total=score_total,
+            mf_level=int(r.get("mf_level", 1)),
+            mf_pass_heat=int(r.get("mf_pass_heat", 52)),
+            mf_word_passes=int(r.get("mf_word_passes", 0)),
+            mf_max_passes=MF_MAX_PASSES_PER_WORD,
+            mf_bellows_used=int(r.get("mf_bellows_used", 0)),
+            mf_bellows_max=MF_MAX_BELLOWS_PER_WORD,
+            mf_bellows_cost_kind=("temper" if float(g.get("mf_temper", 0.0)) >= MF_BELLOWS_TEMPER_COST else "time"),
+            mf_bellows_temper_cost=int(MF_BELLOWS_TEMPER_COST),
+            mf_bellows_time_cost=int(MF_BELLOWS_TIME_COST),
         )
         if p in ("result", "powerup"):
             state.update(
@@ -3349,6 +4017,7 @@ def build_state() -> dict:
                 life_lost=r["life_lost"],
                 golden_lost=r["golden_lost"],
                 new_record=r["new_record"],
+                closest_words=r.get("closest_words") or [],
             )
         if p == "powerup":
             heart_can = (g["lives_left"] < g["lives_max"]) or (g["golden_lives"] < MAX_GOLDEN_LIVES)
