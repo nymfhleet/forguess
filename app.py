@@ -1791,7 +1791,91 @@ def daily_streak_info(player: dict) -> dict:
         "perfect_7": is_perfect_7,
         "perfect_total": perfect_total,
         "done_today": (last_d == day),
+        "best_count": best_daily_streak_val(player),
     }
+
+
+
+# ===========================================================================
+# MASTER BLACKSMITH SKINS (Unlockable via Daily Streak!)
+# ===========================================================================
+SMITH_SKINS = [
+    {
+        "id": "classic",
+        "name": "Classic Leather",
+        "desc": "Weathered brown smithing apron & forged steel.",
+        "min_streak": 0,
+        "swatch": "#7D4522",
+        "accent": "#E6B422",
+    },
+    {
+        "id": "ember_guard",
+        "name": "Ember Guard",
+        "desc": "Crimson hearth-leather & charred iron plate.",
+        "min_streak": 1,
+        "swatch": "#B91C1C",
+        "accent": "#FF8C24",
+    },
+    {
+        "id": "frostforge",
+        "name": "Frostforge Smith",
+        "desc": "Cobalt tunic, silver pauldrons & glacial trim.",
+        "min_streak": 3,
+        "swatch": "#1D4ED8",
+        "accent": "#38BDF8",
+    },
+    {
+        "id": "emerald_warden",
+        "name": "Emerald Warden",
+        "desc": "Deep jade smithing coat & burnished bronze.",
+        "min_streak": 5,
+        "swatch": "#15803D",
+        "accent": "#4ADE80",
+    },
+    {
+        "id": "amethyst_sovereign",
+        "name": "Amethyst Sovereign",
+        "desc": "Royal violet mantle & obsidian-runed steel.",
+        "min_streak": 7,
+        "swatch": "#7E22CE",
+        "accent": "#D8B4FE",
+    },
+    {
+        "id": "golden_forgemaster",
+        "name": "Golden Forgemaster",
+        "desc": "Radiant gilded plate & crimson-gem buckle.",
+        "min_streak": 14,
+        "swatch": "#D97706",
+        "accent": "#FFE066",
+    },
+]
+SMITH_SKIN_BY_ID = {s["id"]: s for s in SMITH_SKINS}
+
+
+def best_daily_streak_val(player: dict) -> int:
+    if not isinstance(player, dict):
+        return 0
+    cur = int(player.get("daily_streak", 0) or 0)
+    best = int(player.get("best_daily_streak", 0) or 0)
+    return max(cur, best)
+
+
+def smith_skins_for_player(player: dict, is_admin: bool = False) -> list:
+    best_st = best_daily_streak_val(player)
+    out = []
+    for sk in SMITH_SKINS:
+        req = int(sk.get("min_streak", 0) or 0)
+        unlocked = bool(is_admin or req <= 0 or best_st >= req)
+        out.append({**sk, "unlocked": unlocked})
+    return out
+
+
+def sanitize_smith_skin(skin_id: str, player: dict, is_admin: bool = False) -> str:
+    sid = str(skin_id or "classic").strip().lower()
+    catalog = {s["id"]: s for s in smith_skins_for_player(player, is_admin=is_admin)}
+    if sid in catalog and catalog[sid]["unlocked"]:
+        return sid
+    return "classic"
 
 
 def load_scores() -> list:
@@ -2736,6 +2820,7 @@ def finalize_game() -> None:
                 ss.player["daily_streak"] = 1
         else:
             ss.player["daily_streak"] = 0
+        ss.player["best_daily_streak"] = max(int(ss.player.get("best_daily_streak", 0) or 0), int(ss.player.get("daily_streak", 0) or 0))
         ss.player["daily_last_date"] = day
         ss.player["daily_forged_last"] = solved_count
         if solved_count >= DAILY_ROUNDS:
@@ -2759,6 +2844,7 @@ def finalize_game() -> None:
                 ss.player["daily_streak"] = max(1, prev_st)
             else:
                 ss.player["daily_streak"] = 1
+            ss.player["best_daily_streak"] = max(int(ss.player.get("best_daily_streak", 0) or 0), int(ss.player.get("daily_streak", 0) or 0))
             ss.player["daily_last_date"] = day
     elif g_mode == "archive" and g.get("archive_date"):
         arch = ss.player.setdefault("archive_done", {})
@@ -2850,13 +2936,13 @@ def next_round() -> None:
 # Events from the component
 # ===========================================================================
 ALLOWED_PROFILE_KEYS = {
-    "name", "cfg", "cfg_ver", "daily", "daily_word", "daily_streak", "daily_last_date",
+    "name", "cfg", "cfg_ver", "daily", "daily_word", "daily_streak", "best_daily_streak", "daily_last_date",
     "daily_forged_last", "daily_perfect_total",
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
     "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
     "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
-    "trials_sprite", "recent_words",
+    "trials_sprite", "smith_skin", "recent_words",
     "admin_mode", "admin_unlocked",
 }
 IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked"}
@@ -3014,7 +3100,7 @@ def _trials_apply_temper(player_row: dict, gain: float, threshold: float, max_ex
     lives_max = int(player_row.get("lives_max", 3) or 3)
     golden = int(player_row.get("golden_lives", 0) or 0)
     thr = max(80.0, float(threshold or 150.0))
-    max_g = max(0, min(3, int(max_extra_hearts or 0)))
+    max_g = max(0, min(5, int(max_extra_hearts or 0)))
 
     msgs = []
     while cur >= thr:
@@ -3421,8 +3507,9 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     trials_store.update_player_game_state(code, actor_id, p_patch)
 
     ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
+    win_heart_goal = max(1, min(5, int(settings.get("extra_heart_win_target", 3) or 3)))
     new_golden_val = int(t_patch.get("golden_lives", actor.get("golden_lives", 0)) or 0)
-    won_by_hearts = bool(passed and settings.get("extra_heart_win") and new_golden_val >= 3)
+    won_by_hearts = bool(passed and settings.get("extra_heart_win") and new_golden_val >= win_heart_goal)
     new_room_status = "playing"
 
     if won_by_hearts:
@@ -3432,6 +3519,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         gs["winner_id"] = actor_id
         gs["winner_name"] = actor["name"]
         gs["win_reason"] = "hearts"
+        gs["win_heart_target"] = win_heart_goal
         gs["prev_round_reveal"] = {
             "word": target,
             "category": str(gs.get("category", "") or ""),
@@ -3440,7 +3528,8 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             "by": actor["name"],
             "round_idx": int(gs.get("round_idx", 1)),
         }
-        ev_txt = f"{actor['name']} FORGED 3 EXTRA PURPLE HEARTS AND WINS THE TRIAL!"
+        h_word = "HEART" if win_heart_goal == 1 else "HEARTS"
+        ev_txt = f"{actor['name']} FORGED {win_heart_goal} EXTRA PURPLE {h_word} AND WINS THE TRIAL!"
         gs["last_event"] = {
             "id": ev_id,
             "kind": "heart_win",
@@ -4332,6 +4421,11 @@ def handle_event(ev: dict) -> None:
     elif a == "fast_pace":
         ss.player["fast_pace"] = bool(ev.get("value"))
         save_player()
+    elif a == "set_smith_skin":
+        chosen = sanitize_smith_skin(str(ev.get("skin", "classic") or "classic"), ss.player, is_admin=is_admin_active())
+        ss.player["smith_skin"] = chosen
+        save_player()
+        trigger_sfx("ready")
     elif a == "refresh_lb":
         leaderboard_store.refresh_cache()
     elif a == "guess" and ss.phase == "play":
@@ -4900,6 +4994,8 @@ def build_state() -> dict:
         "auth_feedback": ss.auth_feedback,
         "profile_synced": bool(ss.profile_synced),
         "daily_streak": daily_streak_info(ss.player),
+        "smith_skin": sanitize_smith_skin(str(ss.player.get("smith_skin", "classic") or "classic"), ss.player, is_admin=is_admin_active()),
+        "smith_skins": smith_skins_for_player(ss.player, is_admin=is_admin_active()),
         "player_rev": ss.player_rev,
         "player_blob": ss.player,
         "stats": {

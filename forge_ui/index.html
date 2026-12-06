@@ -128,13 +128,13 @@ body.blur-bg #stage, body.blur-bg .layer, body.blur-bg #hud-layer {filter:blur(1
   filter:drop-shadow(0 14px 18px rgba(0,0,0,0.65));}
 
 /* Overhauled Multi-Part Master Blacksmith & Forge SVG Animations (v15.25) */
-#smith-grp {transform-origin:60px 62px; transition:transform .18s steps(3);}
-#smith-body {transform-origin:60px 60px;}
-#smith-head {transform-origin:60px 40px;}
-#smith-arm {transform-origin:66px 44px; transform:rotate(-18deg);}
-#anvil-grp {transform-origin:86px 65px;}
-#anvil-flash {transform-origin:85px 48px; opacity:0; pointer-events:none;}
-#hearth-fire {transform-origin:29px 60px; animation:fireDance .36s steps(2) infinite;}
+#smith-grp {transform-origin:70px 62px; transition:transform .18s steps(3);}
+#smith-body {transform-origin:70px 60px;}
+#smith-head {transform-origin:70px 40px;}
+#smith-arm {transform-origin:76px 44px; transform:rotate(-18deg);}
+#anvil-grp {transform-origin:96px 65px;}
+#anvil-flash {transform-origin:95px 48px; opacity:0; pointer-events:none;}
+#hearth-fire {transform-origin:39px 60px; animation:fireDance .36s steps(2) infinite;}
 #water-rip {animation:waterWave 1.1s steps(2) infinite;}
 @keyframes fireDance {0%, 100% {transform:scaleY(1);} 50% {transform:scaleY(1.14) translateY(-1px);}}
 @keyframes waterWave {0%, 100% {transform:translateX(0);} 50% {transform:translateX(1px);}}
@@ -347,7 +347,7 @@ body.low-power #smith-body, body.low-power #smith-head {animation:none !importan
 
 /* ---- TOGGLEABLE PIXEL BELLOWS (Click the fan itself — zero obstructing buttons!) ---- */
 #smithy {pointer-events:none;}
-#bellows-grp {transform-origin:15px 62px; cursor:pointer; pointer-events:all; transition:filter .18s;}
+#bellows-grp {transform-origin:25px 60px; cursor:pointer; pointer-events:all; transition:filter .18s;}
 #bellows-grp:hover {filter:drop-shadow(0 0 6px #FFD166) brightness(1.18);}
 #hearth-fire {pointer-events:all;}
 #smithy.fan-on #bellows-grp {filter:drop-shadow(0 0 8px #FF8200) brightness(1.15);}
@@ -5486,6 +5486,69 @@ body.mobile-mode #hud-layer #words #wlist {
   .mt-wl-by {font-size:6.8px !important;}
   .mt-wll-v {font-size:10.5px !important;}
 }
+
+/* ============================================================================
+   v15.27: MASTER BLACKSMITH SKINS WARDROBE + ADJUSTABLE EXTRA-HEART WIN STEPPER
+   ============================================================================ */
+
+/* Quick SKINS Pill on Home Profile Bar */
+.skin-chip {
+  height:36px; padding:0 11px; font-family:inherit; font-size:8.5px; letter-spacing:.9px;
+  cursor:pointer; color:#FFE6B8;
+  background:rgba(36, 16, 14, 0.92);
+  border:2px solid #A85B32;
+  box-shadow:0 3px 0 rgba(0,0,0,0.45);
+  transition:transform .12s, border-color .14s, background .14s;
+}
+.skin-chip:hover {transform:translateY(-2px); border-color:#FFB733; background:rgba(58, 24, 16, 0.96); color:#FFF;}
+body.mobile-mode .skin-chip {height:27px; padding:0 8px; font-size:7px;}
+
+/* Master Blacksmith Skins Grid inside MY FORGE (#profile) */
+.skin-grid {
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;
+  margin-bottom:12px;
+}
+.skin-card {
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:8px 6px 7px; font-family:inherit; cursor:pointer;
+  background:rgba(16, 9, 11, 0.92);
+  border:2px solid #4A2A27;
+  color:#E8D8CC; text-align:center;
+  transition:transform .12s, border-color .14s, box-shadow .14s;
+}
+.skin-card:hover:not(.locked) {transform:translateY(-2px); border-color:#FF9452;}
+.skin-card.equipped {
+  border-color:#FFD166; background:rgba(52, 24, 14, 0.92);
+  box-shadow:0 0 14px rgba(255, 209, 102, 0.32);
+}
+.skin-card.locked {opacity:.58; cursor:not-allowed; border-style:dashed;}
+.skin-prev {width:52px; height:52px; display:flex; align-items:center; justify-content:center;}
+.skin-prev svg {width:52px; height:52px; display:block;}
+.skin-name {font-size:7.2px; color:#FFF4E8; letter-spacing:.4px; line-height:1.35;}
+.skin-req {
+  font-size:6px; letter-spacing:.5px; padding:2px 6px;
+  background:rgba(255,255,255,0.06); color:#C4B0A4;
+}
+.skin-card.equipped .skin-req {background:#4A2608; color:#FFE066; border:1px solid #FFD166;}
+.skin-card.unlocked:not(.equipped) .skin-req {background:#0F2E1D; color:#86EFAC; border:1px solid rgba(74,222,128,0.45);}
+.skin-card.locked .skin-req {background:#2A1318; color:#FCA5A5; border:1px solid rgba(248,113,113,0.4);}
+@media (max-width: 620px) {
+  .skin-grid {grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;}
+  .skin-prev, .skin-prev svg {width:42px; height:42px;}
+}
+
+/* Inline Adjustable Extra-Heart Win Stepper in Host Game Settings */
+.mt-win-ctrls {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.mt-win-stepper {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:3px 7px;
+  background:rgba(34, 12, 54, 0.85);
+  border:1.5px solid rgba(192, 132, 252, 0.55);
+}
+.mt-win-stepper.hide {display:none !important;}
+.mt-win-stepper .mt-set-val {font-size:10px !important; color:#F3E8FF !important; min-width:34px; text-align:center;}
 </style>
 </head>
 <body class="loading">
@@ -5516,230 +5579,236 @@ body.mobile-mode #hud-layer #words #wlist {
     <div id="smithy" class="home-mode">
       <div id="smith-bubble" class="hide" aria-live="polite"><span id="smith-bubble-txt"></span></div>
       <div id="fire-glow"></div>
-      <svg id="forge-svg" viewBox="0 0 144 82" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-        <!-- Chunky 8-Bit Leather & Forged-Iron Bellows (Click to toggle auto-fan!) -->
-        <g id="bellows-grp"><title>Click to toggle bellows (Fan the Flames)</title>
-          <!-- Outer Silhouette -->
-          <rect x="0" y="51" width="15" height="15" fill="#120c0c"/>
-          <rect x="14" y="57" width="6" height="4" fill="#120c0c"/>
-          <!-- Wooden Grips & Top/Bottom Planks -->
-          <rect x="1" y="52" width="3" height="3" fill="#8b5a2b"/>
-          <rect x="1" y="62" width="3" height="3" fill="#6b3e26"/>
-          <rect x="3" y="52" width="11" height="3" fill="#7d4522"/>
-          <rect x="4" y="52" width="9" height="1" fill="#a86434"/>
-          <rect x="3" y="62" width="11" height="3" fill="#522b14"/>
-          <!-- Pleated Crimson-Rust Leather Lung -->
-          <rect x="4" y="55" width="10" height="7" fill="#9a3412"/>
-          <rect x="5" y="56" width="8" height="2" fill="#c2410c"/>
-          <rect x="5" y="59" width="8" height="2" fill="#7c2d12"/>
-          <!-- Brass Rivets & Iron Air Nozzle -->
-          <rect x="5" y="53" width="1" height="1" fill="#e6b422"/>
-          <rect x="11" y="53" width="1" height="1" fill="#e6b422"/>
-          <rect x="14" y="58" width="5" height="2" fill="#8b949e"/>
-          <rect x="14" y="58" width="4" height="1" fill="#cbd5e1"/>
-        </g>
-
-        <!-- Chunky Carved Basalt Furnace Hearth & Stepped Chimney -->
+      <svg id="forge-svg" viewBox="0 0 158 82" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- Chunky Carved Basalt Furnace Hearth & Stepped Chimney (shifted +10px so bellows fits 100% cleanly!) -->
         <g id="hearth-arch">
           <!-- Stepped Chimney Silhouette & Stonework -->
-          <rect x="17" y="4" width="24" height="31" fill="#120c0c"/>
-          <rect x="19" y="5" width="20" height="29" fill="#322a30"/>
-          <rect x="20" y="6" width="18" height="27" fill="#3d343b"/>
-          <rect x="21" y="9" width="7" height="4" fill="#4e434c"/>
-          <rect x="30" y="15" width="7" height="4" fill="#4a3f48"/>
-          <rect x="21" y="22" width="8" height="4" fill="#483d46"/>
+          <rect x="27" y="4" width="24" height="31" fill="#120c0c"/>
+          <rect x="29" y="5" width="20" height="29" fill="#322a30"/>
+          <rect x="30" y="6" width="18" height="27" fill="#3d343b"/>
+          <rect x="31" y="9" width="7" height="4" fill="#4e434c"/>
+          <rect x="40" y="15" width="7" height="4" fill="#4a3f48"/>
+          <rect x="31" y="22" width="8" height="4" fill="#483d46"/>
           <!-- Iron Chimney Band -->
-          <rect x="18" y="29" width="22" height="3" fill="#1f1b20"/>
-          <rect x="21" y="30" width="2" height="1" fill="#6b7280"/>
-          <rect x="28" y="30" width="2" height="1" fill="#6b7280"/>
-          <rect x="35" y="30" width="2" height="1" fill="#6b7280"/>
+          <rect x="28" y="29" width="22" height="3" fill="#1f1b20"/>
+          <rect x="31" y="30" width="2" height="1" fill="#6b7280"/>
+          <rect x="38" y="30" width="2" height="1" fill="#6b7280"/>
+          <rect x="45" y="30" width="2" height="1" fill="#6b7280"/>
           <!-- Heavy Stepped Stone Mantle & Arch Hood -->
-          <rect x="13" y="33" width="32" height="7" fill="#120c0c"/>
-          <rect x="14" y="34" width="30" height="5" fill="#524952"/>
-          <rect x="15" y="34" width="28" height="2" fill="#6b616b"/>
+          <rect x="23" y="33" width="32" height="7" fill="#120c0c"/>
+          <rect x="24" y="34" width="30" height="5" fill="#524952"/>
+          <rect x="25" y="34" width="28" height="2" fill="#6b616b"/>
           <!-- Hearth Pillars & Deep Firebox Cavity -->
-          <rect x="14" y="40" width="30" height="26" fill="#120c0c"/>
-          <rect x="15" y="40" width="4" height="26" fill="#3c343b"/>
-          <rect x="16" y="41" width="2" height="24" fill="#4f464e"/>
-          <rect x="39" y="40" width="4" height="26" fill="#3c343b"/>
-          <rect x="40" y="41" width="2" height="24" fill="#4f464e"/>
-          <rect x="19" y="41" width="20" height="25" fill="#14080a"/>
+          <rect x="24" y="40" width="30" height="26" fill="#120c0c"/>
+          <rect x="25" y="40" width="4" height="26" fill="#3c343b"/>
+          <rect x="26" y="41" width="2" height="24" fill="#4f464e"/>
+          <rect x="49" y="40" width="4" height="26" fill="#3c343b"/>
+          <rect x="50" y="41" width="2" height="24" fill="#4f464e"/>
+          <rect x="29" y="41" width="20" height="25" fill="#14080a"/>
           <!-- Glowing Coal & Ember Grate -->
-          <rect x="19" y="61" width="20" height="5" fill="#3b120c"/>
-          <rect x="20" y="62" width="5" height="3" fill="#ff5500"/>
-          <rect x="26" y="61" width="6" height="4" fill="#ff8800"/>
-          <rect x="33" y="62" width="5" height="3" fill="#ff3b00"/>
-          <rect x="27" y="62" width="3" height="2" fill="#ffe066"/>
+          <rect x="29" y="61" width="20" height="5" fill="#3b120c"/>
+          <rect x="30" y="62" width="5" height="3" fill="#ff5500"/>
+          <rect x="36" y="61" width="6" height="4" fill="#ff8800"/>
+          <rect x="43" y="62" width="5" height="3" fill="#ff3b00"/>
+          <rect x="37" y="62" width="3" height="2" fill="#ffe066"/>
         </g>
 
         <!-- Dynamic Animated Hearth Fire (Click to fan flames!) -->
         <g id="hearth-fire" style="cursor:pointer">
-          <path id="fire-outer" d="M21 63h16v-6h-2v-4h-3v-5h-6v5h-3v4h-2z" fill="#00a8cc"/>
-          <path id="fire-mid" d="M24 63h10v-5h-2v-4h-6v4h-2z" fill="#00e8ff"/>
-          <path id="fire-core" d="M27 63h4v-6h-4z" fill="#e0fcff"/>
+          <path id="fire-outer" d="M31 63h16v-6h-2v-4h-3v-5h-6v5h-3v4h-2z" fill="#00a8cc"/>
+          <path id="fire-mid" d="M34 63h10v-5h-2v-4h-6v4h-2z" fill="#00e8ff"/>
+          <path id="fire-core" d="M37 63h4v-6h-4z" fill="#e0fcff"/>
+        </g>
+
+        <!-- 100% FULLY VISIBLE 8-Bit Leather & Forged-Iron Bellows (Drawn on top of hearth side, sits squarely on platform!) -->
+        <g id="bellows-grp"><title>Click to toggle bellows (Fan the Flames)</title>
+          <!-- Outer Silhouette with generous left margin (x=6..27) -->
+          <rect x="6" y="51" width="16" height="15" fill="#120c0c"/>
+          <rect x="21" y="56" width="7" height="5" fill="#120c0c"/>
+          <!-- Wooden Top & Bottom Lever Handles -->
+          <rect x="7" y="52" width="4" height="3" fill="#a86434"/>
+          <rect x="7" y="62" width="4" height="3" fill="#6b3e26"/>
+          <rect x="10" y="52" width="11" height="3" fill="#7d4522"/>
+          <rect x="11" y="52" width="9" height="1" fill="#b8733c"/>
+          <rect x="10" y="62" width="11" height="3" fill="#522b14"/>
+          <!-- Pleated Crimson-Rust Leather Lung -->
+          <rect x="11" y="55" width="10" height="7" fill="#9a3412"/>
+          <rect x="12" y="56" width="8" height="2" fill="#d9480f"/>
+          <rect x="12" y="59" width="8" height="2" fill="#7c2d12"/>
+          <!-- Brass Rivets & Visible Forged-Iron Nozzle Plugging Into Hearth -->
+          <rect x="12" y="53" width="1" height="1" fill="#e6b422"/>
+          <rect x="18" y="53" width="1" height="1" fill="#e6b422"/>
+          <rect x="21" y="57" width="6" height="3" fill="#8b949e"/>
+          <rect x="21" y="57" width="5" height="1" fill="#e2e8f0"/>
+          <rect x="25" y="57" width="2" height="3" fill="#4b5563"/>
         </g>
 
         <!-- Chunky Stone-and-Iron Quench Basin (Far Right) -->
         <g id="quench-grp">
-          <rect x="105" y="49" width="31" height="17" fill="#120c0c"/>
+          <rect x="115" y="49" width="31" height="17" fill="#120c0c"/>
           <!-- Basalt Vat Walls -->
-          <rect x="106" y="51" width="29" height="14" fill="#3b343c"/>
-          <rect x="107" y="51" width="27" height="3" fill="#544b55"/>
-          <rect x="108" y="55" width="11" height="8" fill="#473f48"/>
-          <rect x="121" y="55" width="12" height="8" fill="#433b44"/>
+          <rect x="116" y="51" width="29" height="14" fill="#3b343c"/>
+          <rect x="117" y="51" width="27" height="3" fill="#544b55"/>
+          <rect x="118" y="55" width="11" height="8" fill="#473f48"/>
+          <rect x="131" y="55" width="12" height="8" fill="#433b44"/>
           <!-- Riveted Iron Straps -->
-          <rect x="105" y="54" width="31" height="2" fill="#252930"/>
-          <rect x="105" y="61" width="31" height="2" fill="#252930"/>
-          <rect x="108" y="54" width="2" height="1" fill="#8b949e"/>
-          <rect x="131" y="54" width="2" height="1" fill="#8b949e"/>
-          <rect x="108" y="61" width="2" height="1" fill="#8b949e"/>
-          <rect x="131" y="61" width="2" height="1" fill="#8b949e"/>
+          <rect x="115" y="54" width="31" height="2" fill="#252930"/>
+          <rect x="115" y="61" width="31" height="2" fill="#252930"/>
+          <rect x="118" y="54" width="2" height="1" fill="#8b949e"/>
+          <rect x="141" y="54" width="2" height="1" fill="#8b949e"/>
+          <rect x="118" y="61" width="2" height="1" fill="#8b949e"/>
+          <rect x="141" y="61" width="2" height="1" fill="#8b949e"/>
           <!-- Deep Quench Water Surface & Shimmer Ripples -->
-          <rect x="108" y="50" width="25" height="4" fill="#0369a1"/>
-          <rect x="109" y="50" width="23" height="2" fill="#0284c7"/>
+          <rect x="118" y="50" width="25" height="4" fill="#0369a1"/>
+          <rect x="119" y="50" width="23" height="2" fill="#0284c7"/>
           <g id="water-rip">
-            <rect x="111" y="51" width="6" height="1" fill="#7dd3fc"/>
-            <rect x="121" y="52" width="7" height="1" fill="#bae6fd"/>
+            <rect x="121" y="51" width="6" height="1" fill="#7dd3fc"/>
+            <rect x="131" y="52" width="7" height="1" fill="#bae6fd"/>
           </g>
         </g>
 
         <!-- Blade Dunked in Quench Basin (shown when cooling down!) -->
         <g id="quench-blade" class="hide">
-          <rect x="118" y="34" width="5" height="19" fill="#120c0c"/>
-          <rect x="119" y="40" width="3" height="13" fill="#9ca3af"/>
-          <rect x="116" y="38" width="9" height="3" fill="#120c0c"/>
-          <rect x="117" y="39" width="7" height="1" fill="#ffd166"/>
-          <rect x="119" y="34" width="3" height="4" fill="#6b3e26"/>
+          <rect x="128" y="34" width="5" height="19" fill="#120c0c"/>
+          <rect x="129" y="40" width="3" height="13" fill="#9ca3af"/>
+          <rect x="126" y="38" width="9" height="3" fill="#120c0c"/>
+          <rect x="127" y="39" width="7" height="1" fill="#ffd166"/>
+          <rect x="129" y="34" width="3" height="4" fill="#6b3e26"/>
         </g>
 
-        <!-- OVERHAULED MULTI-PART 8-BIT CHIBI MASTER BLACKSMITH (Click to poke/talk!) -->
+        <!-- CLEAN 2-ARM SKINNABLE 8-BIT CHIBI MASTER BLACKSMITH (Click to poke/talk!) -->
         <g id="smith-grp"><title>Click the Master Blacksmith!</title>
           <!-- Grounded Heavy Forge Boots -->
           <g id="smith-legs">
-            <rect x="52" y="59" width="6" height="7" fill="#120c0c"/>
             <rect x="62" y="59" width="6" height="7" fill="#120c0c"/>
-            <rect x="53" y="60" width="4" height="4" fill="#462b1b"/>
-            <rect x="63" y="60" width="4" height="4" fill="#462b1b"/>
-            <rect x="52" y="64" width="6" height="2" fill="#231710"/>
+            <rect x="72" y="59" width="6" height="7" fill="#120c0c"/>
+            <rect id="smith-boot-l" x="63" y="60" width="4" height="4" fill="#462b1b"/>
+            <rect id="smith-boot-r" x="73" y="60" width="4" height="4" fill="#462b1b"/>
             <rect x="62" y="64" width="6" height="2" fill="#231710"/>
+            <rect x="72" y="64" width="6" height="2" fill="#231710"/>
           </g>
 
-          <!-- Stout Animated Torso, Ember-Rune Pauldrons, Strapped Apron & Tongs Arm -->
+          <!-- Tightly Fitted Torso + Left Arm ONLY (Zero dangling block under right shoulder!) -->
           <g id="smith-body">
-            <rect x="48" y="40" width="23" height="20" fill="#120c0c"/>
-            <!-- Left Arm & Iron Tongs Steadying the Blade on the Anvil -->
-            <rect x="49" y="46" width="3" height="7" fill="#e8ae82"/>
-            <rect x="49" y="51" width="3" height="3" fill="#3a2820"/>
-            <!-- Riveted Ember-Rune Iron Pauldrons -->
-            <rect x="48" y="41" width="6" height="6" fill="#464a52"/>
-            <rect x="49" y="41" width="5" height="2" fill="#6b7280"/>
-            <rect id="smith-rune-l" x="49" y="44" width="3" height="1" fill="#ff7a1a"/>
-            <rect x="65" y="41" width="6" height="6" fill="#464a52"/>
-            <rect x="65" y="41" width="5" height="2" fill="#6b7280"/>
-            <rect id="smith-rune-r" x="67" y="44" width="3" height="1" fill="#ff7a1a"/>
-            <!-- Strapped Leather Smithing Apron & Golden Buckle -->
-            <rect x="53" y="42" width="13" height="17" fill="#7d4522"/>
-            <rect x="54" y="44" width="11" height="14" fill="#633418"/>
-            <rect x="53" y="42" width="2" height="5" fill="#4a2712"/>
-            <rect x="64" y="42" width="2" height="5" fill="#4a2712"/>
-            <rect x="54" y="45" width="1" height="1" fill="#e6b422"/>
-            <rect x="64" y="45" width="1" height="1" fill="#e6b422"/>
-            <rect x="53" y="51" width="13" height="3" fill="#2b1a12"/>
-            <rect x="58" y="51" width="3" height="3" fill="#e6b422"/>
-            <rect x="55" y="55" width="9" height="4" fill="#522b14"/>
+            <!-- Fitted Torso Silhouette (strictly around apron x=62..77) -->
+            <rect x="62" y="40" width="15" height="20" fill="#120c0c"/>
+            <!-- Fitted Left Arm Silhouette (resting cleanly at left side x=58..63) -->
+            <rect x="58" y="40" width="6" height="15" fill="#120c0c"/>
+            <!-- Left Forearm & Gloved Hand -->
+            <rect x="59" y="47" width="3" height="5" fill="#e8ae82"/>
+            <rect x="59" y="51" width="3" height="3" fill="#3a2820"/>
+            <!-- Left Riveted Ember-Rune Iron Pauldron -->
+            <rect id="smith-pauldron-l" x="58" y="41" width="6" height="6" fill="#464a52"/>
+            <rect id="smith-pauldron-l-hi" x="59" y="41" width="5" height="2" fill="#6b7280"/>
+            <rect id="smith-rune-l" x="59" y="44" width="3" height="1" fill="#ff7a1a"/>
+            <!-- Skinnable Strapped Leather Smithing Apron & Golden Buckle -->
+            <rect id="smith-apron" x="63" y="42" width="13" height="17" fill="#7d4522"/>
+            <rect id="smith-apron-in" x="64" y="44" width="11" height="14" fill="#633418"/>
+            <rect id="smith-strap-l" x="63" y="42" width="2" height="5" fill="#4a2712"/>
+            <rect id="smith-strap-r" x="74" y="42" width="2" height="5" fill="#4a2712"/>
+            <rect id="smith-rivet-l" x="64" y="45" width="1" height="1" fill="#e6b422"/>
+            <rect id="smith-rivet-r" x="74" y="45" width="1" height="1" fill="#e6b422"/>
+            <rect id="smith-belt" x="63" y="51" width="13" height="3" fill="#2b1a12"/>
+            <rect id="smith-buckle" x="68" y="51" width="3" height="3" fill="#e6b422"/>
+            <rect id="smith-apron-hem" x="65" y="55" width="9" height="4" fill="#522b14"/>
           </g>
 
           <!-- Expressive Animated Chibi Master Head (Tilts, Nods, Glares!) -->
           <g id="smith-head">
-            <rect x="53" y="23" width="14" height="1" fill="#120c0c"/>
-            <rect x="51" y="24" width="18" height="17" fill="#120c0c"/>
+            <rect x="63" y="23" width="14" height="1" fill="#120c0c"/>
+            <rect x="61" y="24" width="18" height="17" fill="#120c0c"/>
             <!-- Highlighted Bald Crown & Face (3/4 Right-Facing toward Anvil) -->
-            <rect x="52" y="24" width="16" height="10" fill="#e8ae82"/>
-            <rect x="55" y="24" width="9" height="2" fill="#f8caa4"/>
-            <rect x="52" y="28" width="2" height="4" fill="#c98a5e"/>
+            <rect x="62" y="24" width="16" height="10" fill="#e8ae82"/>
+            <rect x="65" y="24" width="9" height="2" fill="#f8caa4"/>
+            <rect x="62" y="28" width="2" height="4" fill="#c98a5e"/>
             <!-- Stern Furrowed Brows & Eyes -->
-            <rect id="smith-brow-l" x="56" y="28" width="4" height="1" fill="#120c0c"/>
-            <rect id="smith-brow-r" x="63" y="28" width="4" height="1" fill="#120c0c"/>
-            <rect id="smith-eye-l" x="58" y="29" width="2" height="2" fill="#140c0c"/>
-            <rect id="smith-eye-r" x="64" y="29" width="2" height="2" fill="#140c0c"/>
-            <rect x="61" y="31" width="2" height="1" fill="#c98a5e"/>
-            <!-- Sculpted Heavy Dark Beard with Gleaming Steel Clasp -->
-            <rect x="52" y="33" width="16" height="8" fill="#262225"/>
-            <rect x="54" y="34" width="12" height="6" fill="#3a3439"/>
-            <rect x="59" y="35" width="4" height="1" fill="#120c0c"/>
-            <rect x="59" y="39" width="3" height="2" fill="#9ca3af"/>
+            <rect id="smith-brow-l" x="66" y="28" width="4" height="1" fill="#120c0c"/>
+            <rect id="smith-brow-r" x="73" y="28" width="4" height="1" fill="#120c0c"/>
+            <rect id="smith-eye-l" x="68" y="29" width="2" height="2" fill="#140c0c"/>
+            <rect id="smith-eye-r" x="74" y="29" width="2" height="2" fill="#140c0c"/>
+            <rect x="71" y="31" width="2" height="1" fill="#c98a5e"/>
+            <!-- Sculpted Heavy Dark Beard with Gleaming Clasp -->
+            <rect x="62" y="33" width="16" height="8" fill="#262225"/>
+            <rect x="64" y="34" width="12" height="6" fill="#3a3439"/>
+            <rect x="69" y="35" width="4" height="1" fill="#120c0c"/>
+            <rect id="smith-clasp" x="69" y="39" width="3" height="2" fill="#9ca3af"/>
           </g>
 
-          <!-- Properly Anchored Forging Arm + Heavy Ember-Rune Master War-Hammer (Pivot at 66 44!) -->
+          <!-- Right Arm Holding War-Hammer (Directly Attached to Right Shoulder Pauldron Cap — 2 Arms Total!) -->
           <g id="smith-arm">
-            <!-- Arm & Gloved Fist -->
-            <rect x="65" y="42" width="12" height="5" fill="#120c0c"/>
-            <rect x="66" y="43" width="8" height="3" fill="#e8ae82"/>
-            <rect x="73" y="42" width="4" height="5" fill="#3a2820"/>
+            <!-- Forearm & Gloved Fist -->
+            <rect x="75" y="42" width="12" height="5" fill="#120c0c"/>
+            <rect x="76" y="43" width="8" height="3" fill="#e8ae82"/>
+            <rect x="83" y="42" width="4" height="5" fill="#3a2820"/>
+            <!-- Right Shoulder Pauldron Cap Pivoting Naturally with Arm -->
+            <rect x="74" y="40" width="7" height="7" fill="#120c0c"/>
+            <rect id="smith-pauldron-r" x="75" y="41" width="5" height="5" fill="#464a52"/>
+            <rect id="smith-pauldron-r-hi" x="75" y="41" width="5" height="2" fill="#6b7280"/>
+            <rect id="smith-rune-r" x="76" y="44" width="3" height="1" fill="#ff7a1a"/>
             <!-- Thick Hardwood Shaft -->
-            <rect x="74" y="27" width="4" height="18" fill="#120c0c"/>
-            <rect x="75" y="28" width="2" height="16" fill="#7c4a26"/>
+            <rect x="84" y="27" width="4" height="18" fill="#120c0c"/>
+            <rect x="85" y="28" width="2" height="16" fill="#7c4a26"/>
             <!-- Chunky Ember-Rune War-Hammer Head -->
-            <rect x="69" y="20" width="14" height="9" fill="#120c0c"/>
-            <rect x="70" y="21" width="12" height="7" fill="#6b7280"/>
-            <rect x="71" y="21" width="10" height="2" fill="#d1d5db"/>
-            <rect id="smith-hammer-rune" x="71" y="25" width="10" height="2" fill="#ff7a1a"/>
+            <rect x="79" y="20" width="14" height="9" fill="#120c0c"/>
+            <rect id="smith-hammer-head" x="80" y="21" width="12" height="7" fill="#6b7280"/>
+            <rect id="smith-hammer-hi" x="81" y="21" width="10" height="2" fill="#d1d5db"/>
+            <rect id="smith-hammer-rune" x="81" y="25" width="10" height="2" fill="#ff7a1a"/>
           </g>
         </g>
 
         <!-- Heavy Chunky 8-Bit Master Anvil & Oak Stump Block -->
         <g id="anvil-grp">
           <!-- Iron-Banded Oak Stump -->
-          <rect x="77" y="57" width="21" height="9" fill="#120c0c"/>
-          <rect x="78" y="58" width="19" height="7" fill="#5e3a24"/>
-          <rect x="80" y="59" width="5" height="6" fill="#4b2d1b"/>
-          <rect x="89" y="59" width="6" height="6" fill="#4b2d1b"/>
-          <rect x="77" y="61" width="21" height="2" fill="#252930"/>
-          <rect x="80" y="61" width="2" height="1" fill="#8b949e"/>
-          <rect x="93" y="61" width="2" height="1" fill="#8b949e"/>
+          <rect x="87" y="57" width="21" height="9" fill="#120c0c"/>
+          <rect x="88" y="58" width="19" height="7" fill="#5e3a24"/>
+          <rect x="90" y="59" width="5" height="6" fill="#4b2d1b"/>
+          <rect x="99" y="59" width="6" height="6" fill="#4b2d1b"/>
+          <rect x="87" y="61" width="21" height="2" fill="#252930"/>
+          <rect x="90" y="61" width="2" height="1" fill="#8b949e"/>
+          <rect x="103" y="61" width="2" height="1" fill="#8b949e"/>
           <!-- Massive Forged Steel Horn Anvil -->
-          <rect x="74" y="50" width="28" height="4" fill="#120c0c"/>
-          <rect x="77" y="53" width="22" height="5" fill="#120c0c"/>
-          <path d="M72 51h29v3l-4 3H78l-2-3h-4z" fill="#5a6270"/>
-          <rect x="75" y="51" width="25" height="2" fill="#9ca3af"/>
-          <rect x="76" y="51" width="22" height="1" fill="#d1d5db"/>
-          <rect x="80" y="55" width="15" height="3" fill="#464d59"/>
+          <rect x="84" y="50" width="28" height="4" fill="#120c0c"/>
+          <rect x="87" y="53" width="22" height="5" fill="#120c0c"/>
+          <path d="M82 51h29v3l-4 3H88l-2-3h-4z" fill="#5a6270"/>
+          <rect x="85" y="51" width="25" height="2" fill="#9ca3af"/>
+          <rect x="86" y="51" width="22" height="1" fill="#d1d5db"/>
+          <rect x="90" y="55" width="15" height="3" fill="#464d59"/>
           <!-- Glowing Sword Blank Resting on Anvil -->
           <g id="anvil-blade">
-            <rect x="75" y="47" width="24" height="5" fill="#120c0c"/>
-            <rect id="blade-metal" x="76" y="48" width="17" height="3" fill="#52525b"/>
-            <rect id="blade-glow" x="77" y="49" width="14" height="1" fill="#9ca3af"/>
-            <rect x="93" y="46" width="2" height="7" fill="#ffd166"/>
-            <rect x="95" y="48" width="4" height="3" fill="#7c4a26"/>
+            <rect x="85" y="47" width="24" height="5" fill="#120c0c"/>
+            <rect id="blade-metal" x="86" y="48" width="17" height="3" fill="#52525b"/>
+            <rect id="blade-glow" x="87" y="49" width="14" height="1" fill="#9ca3af"/>
+            <rect x="103" y="46" width="2" height="7" fill="#ffd166"/>
+            <rect x="105" y="48" width="4" height="3" fill="#7c4a26"/>
           </g>
           <!-- 8-Bit Impact Spark Starburst (Flares right on hammer strike!) -->
           <g id="anvil-flash">
-            <rect x="84" y="42" width="2" height="5" fill="#fff7c2"/>
-            <rect x="78" y="47" width="5" height="2" fill="#ffb733"/>
-            <rect x="87" y="47" width="5" height="2" fill="#ffb733"/>
-            <rect x="80" y="44" width="3" height="2" fill="#ff7a1a"/>
-            <rect x="87" y="44" width="3" height="2" fill="#ff7a1a"/>
-            <rect x="83" y="46" width="4" height="4" fill="#fffbeb"/>
+            <rect x="94" y="42" width="2" height="5" fill="#fff7c2"/>
+            <rect x="88" y="47" width="5" height="2" fill="#ffb733"/>
+            <rect x="97" y="47" width="5" height="2" fill="#ffb733"/>
+            <rect x="90" y="44" width="3" height="2" fill="#ff7a1a"/>
+            <rect x="97" y="44" width="3" height="2" fill="#ff7a1a"/>
+            <rect x="93" y="46" width="4" height="4" fill="#fffbeb"/>
           </g>
         </g>
 
-        <!-- Chunky Carved Basalt Forging Dais Ledge (Matches MoltenTrials Arena Stone!) -->
-        <rect x="4" y="65" width="136" height="12" fill="#120c0c"/>
-        <rect x="6" y="66" width="132" height="3" fill="#5e5860"/>
-        <rect x="8" y="66" width="128" height="1" fill="#827a85"/>
-        <rect x="7" y="69" width="130" height="7" fill="#353136"/>
+        <!-- Wide Carved Basalt Forging Dais Ledge (Extends cleanly under Bellows + Hearth + Smith + Anvil + Quench!) -->
+        <rect x="2" y="65" width="154" height="12" fill="#120c0c"/>
+        <rect x="4" y="66" width="150" height="3" fill="#5e5860"/>
+        <rect x="6" y="66" width="146" height="1" fill="#827a85"/>
+        <rect x="5" y="69" width="148" height="7" fill="#353136"/>
         <!-- Basalt Stone Brick Courses & Subtle Ember Seams -->
-        <rect x="13" y="69" width="19" height="4" fill="#464047"/>
-        <rect x="35" y="69" width="23" height="5" fill="#423c43"/>
-        <rect x="62" y="69" width="24" height="4" fill="#4a444b"/>
-        <rect x="90" y="69" width="21" height="5" fill="#413b42"/>
-        <rect x="115" y="69" width="18" height="4" fill="#484249"/>
-        <rect x="20" y="74" width="16" height="1" fill="#ff7a1a" opacity="0.55"/>
-        <rect x="76" y="74" width="20" height="1" fill="#ff7a1a" opacity="0.45"/>
+        <rect x="9" y="69" width="20" height="4" fill="#464047"/>
+        <rect x="33" y="69" width="24" height="5" fill="#423c43"/>
+        <rect x="61" y="69" width="25" height="4" fill="#4a444b"/>
+        <rect x="90" y="69" width="25" height="5" fill="#413b42"/>
+        <rect x="119" y="69" width="28" height="4" fill="#484249"/>
+        <rect x="24" y="74" width="18" height="1" fill="#ff7a1a" opacity="0.55"/>
+        <rect x="86" y="74" width="22" height="1" fill="#ff7a1a" opacity="0.45"/>
         <!-- Stepped Rocky Underside Blending Naturally into the Cave -->
-        <rect x="14" y="77" width="116" height="2" fill="#231d23"/>
-        <rect x="26" y="79" width="92" height="2" fill="#181218"/>
-        <rect x="40" y="81" width="64" height="1" fill="#100b10"/>
+        <rect x="14" y="77" width="130" height="2" fill="#231d23"/>
+        <rect x="28" y="79" width="102" height="2" fill="#181218"/>
+        <rect x="44" y="81" width="70" height="1" fill="#100b10"/>
       </svg>
     </div>
 
@@ -6209,7 +6278,8 @@ body.mobile-mode #hud-layer #words #wlist {
   <!-- TOP-RIGHT CORNER: Profile + Daily Flame (Home) OR Integrated Score/Streak + Pinnable Forge Log (Game) -->
   <div id="hud-tr">
     <div id="home-profile-bar">
-      <button class="dstreak-chip" id="dstreak-chip" title="Daily Forge Streak"></button>
+      <button class="dstreak-chip" id="dstreak-chip" title="Daily Forge Streak &amp; Skins"></button>
+      <button class="skin-chip" id="home-skins-btn" title="Master Blacksmith Skins (Unlock via Daily Streak)">SKINS</button>
       <button class="prof-pill" id="prof-pill" title="Account &amp; Login"></button>
     </div>
 
@@ -6737,10 +6807,11 @@ body.mobile-mode #hud-layer #words #wlist {
   <div class="k-foot">
     <div class="k-links">
       <button class="k-link" id="st-to-menu">MENU</button>
+      <button class="k-link" id="st-to-skins" style="color:#FFB733">SKINS</button>
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.26</span>
+    <span>v15.27</span>
   </div>
 </div></div>
 
@@ -6800,6 +6871,8 @@ body.mobile-mode #hud-layer #words #wlist {
     <input id="profname" maxlength="20" placeholder="NICKNAME" style="flex:1;height:48px;background:#14090a;border:3px solid #6b382e;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
     <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#FF8200;color:#FFD166">SAVE</button>
   </div>
+  <div class="k-divider">MASTER BLACKSMITH SKINS &middot; <span id="prof-skin-streak" style="color:#FFB733">0-DAY BEST STREAK</span></div>
+  <div class="skin-grid" id="prof-skins"></div>
   <div class="k-divider">CAREER STATS</div>
   <div class="stat-grid" id="profstats"></div>
   <div class="k-foot">
@@ -6949,10 +7022,10 @@ function smithyPoint(vx, vy) {
   const el = $('smithy');
   if (isMobile || isCompact) {
     const r = el.getBoundingClientRect();
-    return [r.left + (vx / 144) * r.width, r.top + (vy / 82) * r.height];
+    return [r.left + (vx / 158) * r.width, r.top + (vy / 82) * r.height];
   }
   return [
-    el.offsetLeft + (vx / 144) * el.offsetWidth,
+    el.offsetLeft + (vx / 158) * el.offsetWidth,
     el.offsetTop + (vy / 82) * el.offsetHeight,
   ];
 }
@@ -7167,7 +7240,7 @@ const ForgeFX = (() => {
   }
 
   function burstSparks(heat, smallIdle = false, streakTier = 0) {
-    const [cx, cy] = smithyPoint(85, 50);
+    const [cx, cy] = smithyPoint(95, 50);
     const st = clamp(streakTier || 0, 0, 5);
     const count = smallIdle
       ? (heat <= 5 ? 3 : ((heat >= 60 ? 7 : 4) + st * 2))
@@ -7189,7 +7262,7 @@ const ForgeFX = (() => {
   }
 
   function burstSteam(count = 24) {
-    const [wx, wy] = smithyPoint(119, 52);
+    const [wx, wy] = smithyPoint(129, 52);
     for (let i = 0; i < count; i++) {
       spawnParticle(
         wx + (Math.random() - 0.5) * 54, wy + (Math.random() - 0.5) * 12,
@@ -7206,7 +7279,7 @@ const ForgeFX = (() => {
   }
 
   function burstFanFlames(heat) {
-    const [fx, fy] = smithyPoint(29, 54);
+    const [fx, fy] = smithyPoint(39, 54);
     const cols = heat >= 65 ? ['#FF3B3B', '#FF8200', '#FFD166', '#FFF7C2']
       : (heat >= 35 ? ['#FF8200', '#FFD166', '#FFF3B0'] : ['#00E8FF', '#FFD166', '#FF9F1C', '#FFF7C2']);
     for (let i = 0; i < 30; i++) {
@@ -7221,7 +7294,7 @@ const ForgeFX = (() => {
   }
 
   function burstStagger() {
-    const [cx, cy] = smithyPoint(63, 42);
+    const [cx, cy] = smithyPoint(73, 42);
     for (let i = 0; i < 24; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 3 + Math.random() * 8;
@@ -7255,7 +7328,7 @@ const ForgeFX = (() => {
 
     shakeStage(lv >= 2 ? 'heavy' : 'light');
 
-    const [ax, ay] = smithyPoint(85, 50);
+    const [ax, ay] = smithyPoint(95, 50);
     const origins = lv >= 3 ? [[ax, ay], [canvas.width * 0.5, canvas.height * 0.55]] : [[ax, ay]];
     const boltCount = 5 + lv * 4;
     origins.forEach(([ox, oy]) => {
@@ -7583,7 +7656,7 @@ const ForgeFX = (() => {
     // 2. Foreground forge embers, streak particles, shockwaves, lightning
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (showSmithy) {
-      const [fx, fy] = smithyPoint(29, 50);
+      const [fx, fy] = smithyPoint(39, 50);
       if (!isLowPower && Math.random() < (0.16 + ambientHeat / 145)) {
         const col = ambientHeat >= 50 ? (Math.random() < 0.5 ? '#FF8200' : '#FFD166') : '#00E8FF';
         spawnParticle(fx + (Math.random() - 0.5) * 44, fy, (Math.random() - 0.5) * 1.0, -1.6 - Math.random() * 2.4,
@@ -9306,6 +9379,126 @@ function renderIntro() {
   `;
 }
 
+
+// ============================================================================
+// MASTER BLACKSMITH SKINS ENGINE (Unlockable via Daily Streak!)
+// ============================================================================
+const SMITH_SKIN_PALETTES = {
+  classic: {
+    apron: '#7d4522', apronIn: '#633418', strap: '#4a2712', hem: '#522b14',
+    belt: '#2b1a12', buckle: '#e6b422', rivet: '#e6b422', clasp: '#9ca3af',
+    pauldron: '#464a52', pauldronHi: '#6b7280', boot: '#462b1b',
+    hammer: '#6b7280', hammerHi: '#d1d5db', runeDefault: '#ff7a1a',
+  },
+  ember_guard: {
+    apron: '#b91c1c', apronIn: '#881313', strap: '#450a0a', hem: '#691010',
+    belt: '#1c1214', buckle: '#ff922b', rivet: '#ffb733', clasp: '#ff922b',
+    pauldron: '#342c30', pauldronHi: '#594b52', boot: '#381515',
+    hammer: '#4b454c', hammerHi: '#9ca3af', runeDefault: '#ff5a1f',
+  },
+  frostforge: {
+    apron: '#1d4ed8', apronIn: '#1e3a8a', strap: '#172554', hem: '#172e6e',
+    belt: '#1e293b', buckle: '#38bdf8', rivet: '#7dd3fc', clasp: '#bae6fd',
+    pauldron: '#64748b', pauldronHi: '#cbd5e1', boot: '#1e293b',
+    hammer: '#64748b', hammerHi: '#e2e8f0', runeDefault: '#38bdf8',
+  },
+  emerald_warden: {
+    apron: '#15803d', apronIn: '#166534', strap: '#14532d', hem: '#114d29',
+    belt: '#3f2e18', buckle: '#fbbf24', rivet: '#fde047', clasp: '#86efac',
+    pauldron: '#785a32', pauldronHi: '#a6824c', boot: '#2c3d24',
+    hammer: '#5c6b5e', hammerHi: '#a7c4ad', runeDefault: '#4ade80',
+  },
+  amethyst_sovereign: {
+    apron: '#7e22ce', apronIn: '#581c87', strap: '#3b0764', hem: '#4c1475',
+    belt: '#1f102e', buckle: '#e9d5ff', rivet: '#c084fc', clasp: '#d8b4fe',
+    pauldron: '#3b2d4d', pauldronHi: '#6b538a', boot: '#2e1642',
+    hammer: '#52416b', hammerHi: '#c4b5fd', runeDefault: '#c084fc',
+  },
+  golden_forgemaster: {
+    apron: '#d97706', apronIn: '#b45309', strap: '#78350f', hem: '#92400e',
+    belt: '#451a03', buckle: '#ff4d6d', rivet: '#fef08a', clasp: '#ffe066',
+    pauldron: '#eab308', pauldronHi: '#fef08a', boot: '#5c3409',
+    hammer: '#d97706', hammerHi: '#fef08a', runeDefault: '#fff3a8',
+  },
+};
+
+function applySmithSkin(skinId) {
+  const pal = SMITH_SKIN_PALETTES[skinId] || SMITH_SKIN_PALETTES.classic;
+  const setF = (id, col) => { const el = $(id); if (el) el.setAttribute('fill', col); };
+  setF('smith-apron', pal.apron);
+  setF('smith-apron-in', pal.apronIn);
+  setF('smith-strap-l', pal.strap);
+  setF('smith-strap-r', pal.strap);
+  setF('smith-apron-hem', pal.hem);
+  setF('smith-belt', pal.belt);
+  setF('smith-buckle', pal.buckle);
+  setF('smith-rivet-l', pal.rivet);
+  setF('smith-rivet-r', pal.rivet);
+  setF('smith-clasp', pal.clasp);
+  setF('smith-pauldron-l', pal.pauldron);
+  setF('smith-pauldron-l-hi', pal.pauldronHi);
+  setF('smith-pauldron-r', pal.pauldron);
+  setF('smith-pauldron-r-hi', pal.pauldronHi);
+  setF('smith-boot-l', pal.boot);
+  setF('smith-boot-r', pal.boot);
+  setF('smith-hammer-head', pal.hammer);
+  setF('smith-hammer-hi', pal.hammerHi);
+}
+
+function smithSkinPreviewSVG(skinId) {
+  const pal = SMITH_SKIN_PALETTES[skinId] || SMITH_SKIN_PALETTES.classic;
+  return `<svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <!-- Silhouette -->
+    <rect x="9" y="4" width="10" height="1" fill="#120c0c"/>
+    <rect x="8" y="5" width="12" height="9" fill="#120c0c"/>
+    <rect x="5" y="13" width="4" height="9" fill="#120c0c"/>
+    <rect x="8" y="13" width="12" height="11" fill="#120c0c"/>
+    <rect x="19" y="13" width="5" height="6" fill="#120c0c"/>
+    <rect x="8" y="24" width="4" height="3" fill="#120c0c"/>
+    <rect x="16" y="24" width="4" height="3" fill="#120c0c"/>
+    <!-- Head & Beard -->
+    <rect x="9" y="5" width="10" height="6" fill="#e8ae82"/>
+    <rect x="11" y="5" width="6" height="2" fill="#f8caa4"/>
+    <rect x="10" y="7" width="3" height="1" fill="#120c0c"/>
+    <rect x="15" y="7" width="3" height="1" fill="#120c0c"/>
+    <rect x="11" y="8" width="1" height="2" fill="#120c0c"/>
+    <rect x="16" y="8" width="1" height="2" fill="#120c0c"/>
+    <rect x="8" y="10" width="12" height="5" fill="#262225"/>
+    <rect x="10" y="11" width="8" height="3" fill="#3a3439"/>
+    <rect x="13" y="13" width="2" height="2" fill="${pal.clasp}"/>
+    <!-- Pauldrons -->
+    <rect x="5" y="13" width="4" height="4" fill="${pal.pauldron}"/>
+    <rect x="6" y="13" width="3" height="1" fill="${pal.pauldronHi}"/>
+    <rect x="6" y="15" width="2" height="1" fill="${pal.runeDefault}"/>
+    <rect x="19" y="13" width="4" height="4" fill="${pal.pauldron}"/>
+    <rect x="19" y="13" width="3" height="1" fill="${pal.pauldronHi}"/>
+    <rect x="20" y="15" width="2" height="1" fill="${pal.runeDefault}"/>
+    <!-- Left Arm -->
+    <rect x="6" y="17" width="2" height="4" fill="#e8ae82"/>
+    <rect x="6" y="20" width="2" height="2" fill="#3a2820"/>
+    <!-- Skinnable Apron & Belt -->
+    <rect x="9" y="15" width="10" height="8" fill="${pal.apron}"/>
+    <rect x="10" y="16" width="8" height="6" fill="${pal.apronIn}"/>
+    <rect x="9" y="14" width="2" height="4" fill="${pal.strap}"/>
+    <rect x="17" y="14" width="2" height="4" fill="${pal.strap}"/>
+    <rect x="10" y="16" width="1" height="1" fill="${pal.rivet}"/>
+    <rect x="17" y="16" width="1" height="1" fill="${pal.rivet}"/>
+    <rect x="9" y="19" width="10" height="2" fill="${pal.belt}"/>
+    <rect x="13" y="19" width="2" height="2" fill="${pal.buckle}"/>
+    <rect x="11" y="21" width="6" height="2" fill="${pal.hem}"/>
+    <!-- Boots -->
+    <rect x="9" y="24" width="2" height="2" fill="${pal.boot}"/>
+    <rect x="17" y="24" width="2" height="2" fill="${pal.boot}"/>
+    <!-- Right Hand War-Hammer -->
+    <rect x="22" y="16" width="3" height="2" fill="#e8ae82"/>
+    <rect x="23" y="6" width="2" height="11" fill="#7c4a26"/>
+    <rect x="19" y="1" width="8" height="6" fill="#120c0c"/>
+    <rect x="20" y="2" width="6" height="4" fill="${pal.hammer}"/>
+    <rect x="21" y="2" width="4" height="1" fill="${pal.hammerHi}"/>
+    <rect x="21" y="4" width="4" height="1" fill="${pal.runeDefault}"/>
+  </svg>`;
+}
+
 function updateForgeScene(hasInput, heat, res, solved, keepGold = false) {
   const h = hasInput ? clamp(heat, 0, 100) : 0;
   const fScale = hasInput ? (0.86 + 0.92 * (h / 100)) : 0.48;
@@ -9344,7 +9537,10 @@ function updateForgeScene(hasInput, heat, res, solved, keepGold = false) {
   $('blade-metal').setAttribute('fill', bMetal);
   $('blade-glow').setAttribute('fill', bGlow);
   $('fire-glow').style.background = glowCss;
-  const runeCol = h >= 85 ? '#fff3a8' : (h >= 65 ? '#ffb733' : (h >= 40 ? '#ff8c24' : (hasInput ? '#38bdf8' : '#ff7a1a')));
+  const skId = (S && S.smith_skin) || 'classic';
+  applySmithSkin(skId);
+  const skPal = SMITH_SKIN_PALETTES[skId] || SMITH_SKIN_PALETTES.classic;
+  const runeCol = h >= 85 ? '#fff3a8' : (h >= 65 ? '#ffb733' : (h >= 40 ? '#ff8c24' : (hasInput ? '#38bdf8' : skPal.runeDefault)));
   if ($('smith-rune-l')) $('smith-rune-l').setAttribute('fill', runeCol);
   if ($('smith-rune-r')) $('smith-rune-r').setAttribute('fill', runeCol);
   if ($('smith-hammer-rune')) $('smith-hammer-rune').setAttribute('fill', runeCol);
@@ -10179,6 +10375,43 @@ function renderMenu() {
   `;
   $('prof-open-auth').onclick = () => openAuthModal(isAcctP ? 'login' : 'signup');
   if (document.activeElement !== $('profname')) $('profname').value = S.name || '';
+  const bestDailySt = Math.max(Number(dsP.count || 0), Number(dsP.best_count || 0));
+  if ($('prof-skin-streak')) {
+    $('prof-skin-streak').textContent = S.admin_mode ? 'ALL UNLOCKED (ADMIN)' : `${bestDailySt}-DAY BEST STREAK`;
+  }
+  const skinsEl = $('prof-skins');
+  if (skinsEl) {
+    const skList = Array.isArray(S.smith_skins) ? S.smith_skins : [];
+    const curSk = S.smith_skin || 'classic';
+    skinsEl.innerHTML = skList.map(sk => {
+      const eq = sk.id === curSk;
+      const locked = !sk.unlocked;
+      const req = Number(sk.min_streak || 0);
+      const badge = eq ? 'EQUIPPED' : (locked ? `&#128274; ${req}-DAY STREAK` : 'EQUIP');
+      return `
+        <button class="skin-card${eq ? ' equipped' : ''}${locked ? ' locked' : ' unlocked'}" data-skin="${esc(sk.id)}" title="${esc(sk.desc || sk.name)}">
+          <div class="skin-prev">${smithSkinPreviewSVG(sk.id)}</div>
+          <div class="skin-name">${esc(sk.name.toUpperCase())}</div>
+          <div class="skin-req">${badge}</div>
+        </button>
+      `;
+    }).join('');
+    skinsEl.querySelectorAll('.skin-card').forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.unlock();
+        if (btn.classList.contains('locked')) {
+          SoundFX.playEvent({ kind: 'invalid' });
+          return;
+        }
+        const sid = btn.dataset.skin;
+        if (S) S.smith_skin = sid;
+        applySmithSkin(sid);
+        SoundFX.playAnvilPing(82);
+        renderMenu();
+        send('set_smith_skin', { skin: sid });
+      };
+    });
+  }
   $('profstats').innerHTML = `
     <div class="stat-box"><div class="sb-v">${st.games_played || 0}</div><div class="sb-k">GAMES PLAYED</div></div>
     <div class="stat-box"><div class="sb-v">${st.words_forged || 0}</div><div class="sb-k">WORDS FORGED</div></div>
@@ -11463,6 +11696,8 @@ $('tog-ham').onclick = () => SoundFX.setHammer(!SoundFX.isHammerOn());
 // SETTINGS navigation & footer links
 $('st-profile').onclick = () => openModal('profile');
 $('st-to-menu').onclick = () => openModal('menu');
+if ($('st-to-skins')) $('st-to-skins').onclick = () => { SoundFX.unlock(); openModal('profile'); };
+if ($('home-skins-btn')) $('home-skins-btn').onclick = () => { SoundFX.unlock(); openModal('profile'); };
 $('st-to-faq').onclick = () => openModal('faq');
 $('st-to-lab').onclick = () => { closeAllModals(); send('lab'); };
 
@@ -12740,7 +12975,7 @@ function mtRenderLobby() {
           });
           // Detect ONLY the settings whose values actually changed so ONLY those glow!
           const changed = new Set();
-          ['start_hearts', 'max_extra_hearts', 'extra_heart_win', 'fuse_sec', 'temper_threshold', 'hints_mode'].forEach(k => {
+          ['start_hearts', 'max_extra_hearts', 'extra_heart_win', 'extra_heart_win_target', 'fuse_sec', 'temper_threshold', 'hints_mode'].forEach(k => {
             if (String(cfg[k]) !== String(nextSettings[k])) changed.add(k);
           });
           mtPresetChangedKeys = changed;
@@ -12783,7 +13018,7 @@ function mtRenderLobby() {
           <div class="mt-set-ctrl">
             <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="-1" ${Number(cfg.max_extra_hearts || 0) <= 0 ? 'disabled' : ''}>-</button>
             <span class="mt-set-val">+${Number(cfg.max_extra_hearts ?? 2)} <span style="color:#C084FC;text-shadow:0 0 8px rgba(192,132,252,.8)">&#9829;</span></span>
-            <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="1" ${Number(cfg.max_extra_hearts || 0) >= 3 ? 'disabled' : ''}>+</button>
+            <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="1" ${Number(cfg.max_extra_hearts || 0) >= 5 ? 'disabled' : ''}>+</button>
           </div>
         </div>
         <div class="mt-set-cell${glowFor('fuse_sec')}">
@@ -12810,10 +13045,17 @@ function mtRenderLobby() {
             <option value="off" ${curHints === 'off' ? 'selected' : ''}>OFF</option>
           </select>
         </div>
-        <div class="mt-set-cell mt-set-wide${glowFor('extra_heart_win')}">
+        <div class="mt-set-cell mt-set-wide${glowFor('extra_heart_win') || glowFor('extra_heart_win_target')}">
           <div class="mt-set-lbl-row">
-            <span class="mt-set-lbl">ALT WIN CONDITION &middot; 3 EXTRA <span style="color:#C084FC">&#9829;</span></span>
-            <button class="mt-win-tog${cfg.extra_heart_win ? ' on' : ''}" id="mt-tog-heart-win">${cfg.extra_heart_win ? 'ON &middot; 3 &#9829; WINS' : 'OFF'}</button>
+            <span class="mt-set-lbl">ALT WIN CONDITION &middot; EXTRA <span style="color:#C084FC">&#9829;</span> GOAL</span>
+            <div class="mt-win-ctrls">
+              <div class="mt-win-stepper${cfg.extra_heart_win ? '' : ' hide'}">
+                <button class="mt-step-btn" data-sk="extra_heart_win_target" data-sd="-1" ${Number(cfg.extra_heart_win_target || 3) <= 1 ? 'disabled' : ''}>-</button>
+                <span class="mt-set-val">${Number(cfg.extra_heart_win_target || 3)} <span style="color:#C084FC">&#9829;</span></span>
+                <button class="mt-step-btn" data-sk="extra_heart_win_target" data-sd="1" ${Number(cfg.extra_heart_win_target || 3) >= 5 ? 'disabled' : ''}>+</button>
+              </div>
+              <button class="mt-win-tog${cfg.extra_heart_win ? ' on' : ''}" id="mt-tog-heart-win">${cfg.extra_heart_win ? 'ON' : 'OFF'}</button>
+            </div>
           </div>
         </div>
       `;
@@ -12827,8 +13069,18 @@ function mtRenderLobby() {
           const nextV = curV + delta;
           const patch = { preset: k === 'max_seats' ? (cfg.preset || 'standard') : 'custom' };
           patch[k] = nextV;
-          if (k === 'max_extra_hearts' && nextV < 3 && cfg.extra_heart_win) {
-            patch.extra_heart_win = false;
+          if (k === 'extra_heart_win_target') {
+            const clampedGoal = clamp(nextV, 1, 5);
+            patch.extra_heart_win_target = clampedGoal;
+            if (cfg.extra_heart_win && Number(cfg.max_extra_hearts || 0) < clampedGoal) {
+              patch.max_extra_hearts = clampedGoal;
+            }
+          } else if (k === 'max_extra_hearts' && cfg.extra_heart_win) {
+            if (nextV <= 0) {
+              patch.extra_heart_win = false;
+            } else if (nextV < Number(cfg.extra_heart_win_target || 3)) {
+              patch.extra_heart_win_target = nextV;
+            }
           }
           mtPresetFlashUntil = 0;
           // Instant optimistic UI update!
@@ -12857,9 +13109,10 @@ function mtRenderLobby() {
         hwBtn.onclick = () => {
           SoundFX.unlock();
           const nextOn = !cfg.extra_heart_win;
-          const patch = { preset: 'custom', extra_heart_win: nextOn };
-          if (nextOn && Number(cfg.max_extra_hearts ?? 0) < 3) {
-            patch.max_extra_hearts = 3;
+          const curGoal = clamp(Number(cfg.extra_heart_win_target || 3), 1, 5);
+          const patch = { preset: 'custom', extra_heart_win: nextOn, extra_heart_win_target: curGoal };
+          if (nextOn && Number(cfg.max_extra_hearts ?? 0) < curGoal) {
+            patch.max_extra_hearts = curGoal;
           }
           mtPresetFlashUntil = 0;
           room.settings = Object.assign({}, cfg, patch);
@@ -13672,13 +13925,15 @@ function mtRenderArena() {
       }
     }
     const isHeartWin = gs.win_reason === 'hearts';
+    const winHGoal = Number(gs.win_heart_target || cfg.extra_heart_win_target || 3);
+    const winHLbl = winHGoal === 1 ? 'HEART' : 'HEARTS';
     if ($('mt-pod-kicker')) {
       $('mt-pod-kicker').innerHTML = isHeartWin
-        ? '<span style="color:#D8B4FE">&#9829; 3 EXTRA HEARTS VICTORY &#9829;</span>'
+        ? `<span style="color:#D8B4FE">&#9829; ${winHGoal} EXTRA ${winHLbl} VICTORY &#9829;</span>`
         : '&#9733; GRAND FORGE CHAMPION &#9733;';
     }
     $('mt-pod-sub').textContent = isHeartWin
-      ? `FORGED 3 PURPLE HEARTS · ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`
+      ? `FORGED ${winHGoal} PURPLE ${winHLbl} · ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`
       : `SURVIVED ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`;
     const ranked = [...players].sort((a, b) => {
       const aWin = champ && a.player_id === champ.player_id ? 1 : 0;
