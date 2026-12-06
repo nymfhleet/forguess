@@ -18,6 +18,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import forge_data
+import hint_library
 import auth_store
 import leaderboard_store
 import linalg_lab
@@ -1620,6 +1621,8 @@ def begin_round(keep_fx: bool = False) -> None:
         "hints": [],
         "auto_hint_used": False,
         "extra_hints_used": 0,
+        "staged_hints_used": 0,
+        "hint_attempts_spent": 0,
         "paid_hints": 0,
         "life_lost": False,
         "golden_lost": False,
@@ -1757,6 +1760,7 @@ def start_game(
         "daily": fixed_rounds,
         "is_real_daily": (mode in ("daily", "daily_word")),
         "no_clues": is_one_word,
+        "staged_hints": is_one_word,
         "untimed": is_one_word,
         "name": name,
         "lives_max": lives_max,
@@ -1994,6 +1998,8 @@ def finish_round(reason: str) -> None:
         "sword_tier": sword_tier,
         "elapsed": elapsed,
         "hints": len(r["hints"]),
+        "staged_hints_used": r.get("staged_hints_used", 0),
+        "hint_attempts_spent": r.get("hint_attempts_spent", 0),
         "paid_hints": r["paid_hints"],
         "points": pts,
         "speed_bonus": speed_pts,
@@ -2145,8 +2151,47 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
 
 
 def use_hint() -> None:
-    r, g = ss.round, ss.game
-    if ss.phase != "play" or g.get("no_clues"):
+    r, g, s = ss.round, ss.game, ss.settings
+    if ss.phase != "play" or not g or not r:
+        return
+
+    # 3-Stage Escalating Hint System for Daily Word & Quickplay One Word (costs 2 -> 4 -> 8 tries)
+    if g.get("staged_hints"):
+        next_stage = int(r.get("staged_hints_used", 0)) + 1
+        meta = hint_library.get_stage_meta(next_stage)
+        if not meta:
+            return
+        cost = int(meta["cost"])
+        attempts_left = int(s["attempts"]) - int(r["attempts_used"])
+        if attempts_left < cost + 1:
+            set_flash("warn", f"Need at least {cost + 1} tries left to unlock Stage {next_stage} hint (costs {cost}).")
+            trigger_sfx("invalid")
+            return
+        h = hint_library.get_staged_hint(
+            next_stage,
+            ss.ctx,
+            [x["word"] for x in r["guesses"]],
+            engine,
+            stems_fn=word_stems,
+            same_word_fn=same_word,
+        )
+        if not h:
+            return
+        r["hints"].append({
+            "text": h["text"],
+            "auto": False,
+            "stage": h["stage"],
+            "badge": h["badge"],
+            "cost": h["cost"],
+        })
+        r["staged_hints_used"] = next_stage
+        r["attempts_used"] += cost
+        r["hint_attempts_spent"] = int(r.get("hint_attempts_spent", 0)) + cost
+        set_flash("auto", f"Unlocked Hint {h['stage']}/3 ({h['badge']}) · -{cost} tries")
+        trigger_sfx("hint")
+        return
+
+    if g.get("no_clues"):
         return
     max_round = MAX_EXTRA_HINTS_DAILY if g["fixed_rounds"] else MAX_EXTRA_HINTS_UNLIMITED
     if r["extra_hints_used"] >= max_round:
@@ -2491,7 +2536,11 @@ def handle_admin_cmd(cmd: str) -> None:
             set_flash("auto", f"[ADMIN] Golden Hearts: {g['golden_lives']}/{MAX_GOLDEN_LIVES}")
             trigger_sfx("powerup_pick")
     elif cmd == "add_hints":
-        if g:
+        if g and g.get("staged_hints") and r:
+            r["attempts_used"] = max(0, int(r["attempts_used"]) - 5)
+            set_flash("auto", f"[ADMIN] Restored +5 tries ({int(s['attempts']) - int(r['attempts_used'])} left)")
+            trigger_sfx("hint")
+        elif g:
             g["hints_left"] = int(g.get("hints_left", 0)) + 3
             g["hints_total"] = max(int(g.get("hints_total", 0)), g["hints_left"])
             set_flash("auto", f"[ADMIN] Added +3 free hints ({g['hints_left']} left)")
@@ -2951,6 +3000,8 @@ def build_state() -> dict:
                 "solved": x["solved"],
                 "elapsed": x["elapsed"],
                 "attempts": x.get("attempts", 0),
+                "staged_hints_used": x.get("staged_hints_used", 0),
+                "hint_attempts_spent": x.get("hint_attempts_spent", 0),
                 "best_cos": x.get("best_cos", 0.0),
                 "avg_angle": x.get("avg_angle", 90.0),
                 "avg_dist": x.get("avg_dist", 1.414),
@@ -2974,6 +3025,7 @@ def build_state() -> dict:
             is_daily=g["fixed_rounds"],
             is_real_daily=g.get("is_real_daily", False),
             no_clues=bool(g.get("no_clues", False)),
+            staged_hints=bool(g.get("staged_hints", False)),
             untimed=bool(g.get("untimed", False)),
             name=g["name"],
             time_total=s["time"],
@@ -2996,8 +3048,25 @@ def build_state() -> dict:
             score_total += round_points(False, s["attempts"], r["attempts_used"], r["best_heat"], r["paid_hints"]) * float(g.get("diff_mult", 1.0))
         max_round = MAX_EXTRA_HINTS_DAILY if g["fixed_rounds"] else MAX_EXTRA_HINTS_UNLIMITED
         extra_left_round = max_round - r["extra_hints_used"]
-        has_unused = next_unused_hint(ss.ctx, r, engine) is not None if ss.ctx else False
-        can_use_hint = (not g.get("no_clues")) and has_unused and (extra_left_round > 0) and (g["hints_left"] > 0)
+        staged_used = int(r.get("staged_hints_used", 0))
+        staged_max = len(hint_library.ONE_WORD_HINT_STAGES)
+        next_staged_hint = None
+        if g.get("staged_hints"):
+            nm = hint_library.get_stage_meta(staged_used + 1)
+            if nm:
+                att_left = max(0, int(s["attempts"]) - int(r["attempts_used"]))
+                cost = int(nm["cost"])
+                next_staged_hint = {
+                    **nm,
+                    "attempts_left": att_left,
+                    "after_left": max(0, att_left - cost),
+                    "min_needed": cost + 1,
+                    "can_afford": att_left >= (cost + 1),
+                }
+            can_use_hint = bool(next_staged_hint and next_staged_hint["can_afford"])
+        else:
+            has_unused = next_unused_hint(ss.ctx, r, engine) is not None if ss.ctx else False
+            can_use_hint = (not g.get("no_clues")) and has_unused and (extra_left_round > 0) and (g["hints_left"] > 0)
         sec_trig, att_trig = auto_hint_thresholds()
         state.update(
             category=r["category"],
@@ -3007,6 +3076,10 @@ def build_state() -> dict:
             attempts_total=s["attempts"],
             attempts_used=r["attempts_used"],
             hints=r["hints"],
+            staged_hints_used=staged_used,
+            staged_hints_max=staged_max,
+            hint_attempts_spent=int(r.get("hint_attempts_spent", 0)),
+            next_staged_hint=next_staged_hint,
             auto_hint_used=r["auto_hint_used"],
             auto_hint_sec=sec_trig,
             auto_hint_att=att_trig,

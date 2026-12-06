@@ -2667,6 +2667,48 @@ body.compact-mode #setupbtn {width:100%; height:40px; font-size:10.5px;}
 @media (max-width: 600px) {
   .daily-card {min-height:0 !important; padding:13px 12px 11px !important; gap:7px !important;}
 }
+
+/* ============================================================================
+   v15.9: 3-STAGE ESCALATING HINT SYSTEM FOR DAILY WORD & QUICKPLAY ONE-WORD
+   (Stage 1 Riddle -2 | Stage 2 Traits -4 | Stage 3 Clue & Pattern -8)
+   ============================================================================ */
+#hintbar {
+  left:553px; top:866px; width:756px; min-height:52px; padding:10px 16px; z-index:46;
+  background-color:#1a1020;
+  background-image:linear-gradient(rgba(36, 16, 48, 0.56), rgba(16, 8, 22, 0.72)), url(assets/forge_plate.png);
+  background-size:64px 64px; image-rendering:pixelated;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  box-shadow:0 -3px 0 0 #C084FC, 0 3px 0 0 #C084FC, -3px 0 0 0 #C084FC, 3px 0 0 0 #C084FC, 8px 8px 0 0 rgba(0,0,0,.62);
+}
+#hintbar.stage-2 {
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 8px 8px 0 0 rgba(0,0,0,.62);
+}
+#hintbar.stage-heavy {
+  background-color:#260d12;
+  background-image:linear-gradient(rgba(68, 16, 22, 0.62), rgba(24, 7, 10, 0.76)), url(assets/forge_plate.png);
+  box-shadow:0 -3px 0 0 #FF4D6D, 0 3px 0 0 #FF4D6D, -3px 0 0 0 #FF4D6D, 3px 0 0 0 #FF4D6D, 0 0 18px rgba(255,77,109,.35), 8px 8px 0 0 rgba(0,0,0,.68);
+}
+#hintbar .hb-msg {font-size:10px; color:#F5EBFF; line-height:1.65;}
+#hintbar .hb-msg b {color:#FFD166;}
+#hintbar.stage-heavy .hb-msg b {color:#FF7A90;}
+#hintbar.stage-heavy .corr-btn.yes {
+  background:#b91c1c;
+  box-shadow:0 -2px 0 0 #FF4D6D, 0 2px 0 0 #FF4D6D, -2px 0 0 0 #FF4D6D, 2px 0 0 0 #FF4D6D;
+}
+body.compact-mode #hintbar {order:3; width:100%;}
+body.mobile-mode #hintbar {
+  order:3; width:100%; max-width:520px; flex-direction:column; align-items:stretch;
+  gap:8px; padding:8px 10px;
+}
+body.mobile-mode #hintbar .hb-msg {font-size:8px; text-align:center;}
+
+/* Stage-Specific Hint Badges inside Clue Card */
+.htag.stg1 {color:#D8B4FE; box-shadow:0 -2px 0 0 rgba(216,180,254,.55), 0 2px 0 0 rgba(216,180,254,.55);}
+.htag.stg2 {color:#7DD3FC; box-shadow:0 -2px 0 0 rgba(125,211,252,.55), 0 2px 0 0 rgba(125,211,252,.55);}
+.htag.stg3 {color:#FF7A90; box-shadow:0 -2px 0 0 rgba(255,122,144,.60), 0 2px 0 0 rgba(255,122,144,.60);}
+#card.has-staged-hints {overflow-y:auto;}
+#card.has-staged-hints #cardhints {font-size:10px; line-height:17px; gap:6px;}
+body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height:13.5px; gap:4px;}
 </style>
 </head>
 <body class="loading">
@@ -2878,6 +2920,7 @@ body.compact-mode #setupbtn {width:100%; height:40px; font-size:10.5px;}
           <div class="abs center" id="hintsub"></div>
         </div>
         <div class="abs hide" id="corrbar"></div>
+        <div class="abs hide" id="hintbar"></div>
         <div id="m-inputrow" class="desk-contents">
           <div id="m-timerbox" class="desk-contents">
             <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
@@ -3428,7 +3471,7 @@ body.compact-mode #setupbtn {width:100%; height:40px; font-size:10.5px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.8</span>
+    <span>v15.9</span>
   </div>
 </div></div>
 
@@ -3507,7 +3550,7 @@ body.compact-mode #setupbtn {width:100%; height:40px; font-size:10.5px;}
   </div>
   <div class="faq-item">
     <div class="faq-q">WHAT WORDS CAN I GUESS?</div>
-    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Daily Quickplay & Quickplay include 2 free hints total across all 7 rounds (plus auto-hints). Daily Word gives 30 attempts with zero clues — pure hot/cold deduction!</div>
+    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Daily Quickplay & Quickplay include 2 free hints total across all 7 rounds (plus auto-hints). Daily Word &amp; Quickplay One-Word give 30 attempts with zero clues — plus 3 optional escalating hints (Stage 1 Riddle: -2 tries, Stage 2 Category &amp; Traits: -4 tries, Stage 3 Clue &amp; Letter Pattern: -8 tries)!</div>
   </div>
   <div class="faq-item">
     <div class="faq-q">HOW DO STREAKS &amp; POWER-UPS WORK IN UNLIMITED?</div>
@@ -3582,7 +3625,7 @@ let sent = {reveal: 0, timeout: 0, autoHint: 0, revealAt: 0, timeoutAt: 0, autoH
 let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
 let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
 let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, sentProfileSync = false;
-let authModalOpen = false, authTab = 'guest', dailyModalOpen = false, qpModalOpen = false, adminDockOpen = false;
+let authModalOpen = false, authTab = 'guest', dailyModalOpen = false, qpModalOpen = false, adminDockOpen = false, hintConfirmOpen = false;
 const LS_GUEST_KEY = 'forguess_guest_v15';
 const LS_AUTH_KEY = 'forguess_auth_v15';
 let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isBlurEnabled = true, isColorblind = false, isMobile = false, isCompact = false;
@@ -4831,6 +4874,14 @@ const SmithTalk = (() => {
       "Use this hint wisely — no points lost!",
       "Let me shed some lantern light on this!",
     ],
+    hint_riddle: [
+      "Trading iron for a riddle, eh? Listen close!",
+      "Two tries spent — chew on that riddle, smith!",
+    ],
+    hint_staged_big: [
+      "BOLD gamble! Eight tries for the full pattern — make it count!",
+      "Heavy price paid! Strike true with that clue!",
+    ],
     hint_auto: [
       "Free auto-hint — on the house!",
       "Here's a nudge before the iron cools!",
@@ -5012,7 +5063,7 @@ const SmithTalk = (() => {
         const latestH = hs[hs.length - 1];
         lastHintCount = hs.length;
         markActive();
-        say(latestH && latestH.auto ? 'hint_auto' : 'hint_manual', 'hint', 3, 3000);
+        say(latestH && latestH.auto ? 'hint_auto' : (latestH && latestH.stage === 3 ? 'hint_staged_big' : (latestH && latestH.stage === 1 ? 'hint_riddle' : 'hint_manual')), latestH && latestH.stage === 3 ? 'warn' : 'hint', 3, 3200);
       }
       // Check newly submitted guess
       if (gs.length > lastGuessCount) {
@@ -5130,8 +5181,8 @@ SmithTalk.syncToggleUI();
 /* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
 (() => {
   const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .daily-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit, .adm-btn';
-  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'corr-no', 'menuquit', 'finalhome', 'wclosebtn']);
-  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
+  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
   document.addEventListener('pointerover', e => {
@@ -5514,6 +5565,7 @@ function render() {
   SmithTalk.onStateUpdate();
   if (typeof TutEngine !== 'undefined') TutEngine.onRender();
   if (lastPhase !== p) {
+    hintConfirmOpen = false;
     if (p === 'home' || p === 'play') isColdHammerMode = false;
     lastPhase = p;
     lastRevealSec = -1;
@@ -5637,8 +5689,8 @@ function renderDailyPicker() {
       <span class="dc-tag">${dwDone ? '&#10003; DONE' : 'WORD OF THE DAY'}</span>
       <div class="dc-name">DAILY WORD</div>
       <div class="dc-stats">
-        <div>1 WORD · <b>NO CLUES</b></div>
-        <div><b>30 TRIES</b> · UNTIMED</div>
+        <div>1 WORD · <b>30 TRIES</b> · UNTIMED</div>
+        <div>3 STAGED HINTS (<b>-2 / -4 / -8</b>)</div>
       </div>
       ${dwDoneLine}
       <div class="pu-key">[ PRESS 1 ]</div>
@@ -5673,8 +5725,8 @@ function renderQpPicker() {
       <span class="dc-tag">FREE DEDUCTION</span>
       <div class="dc-name">ONE WORD</div>
       <div class="dc-stats">
-        <div>1 RANDOM WORD · <b>NO CLUES</b></div>
-        <div><b>30 TRIES</b> · UNTIMED</div>
+        <div>1 WORD · <b>30 TRIES</b> · UNTIMED</div>
+        <div>3 STAGED HINTS (<b>-2 / -4 / -8</b>)</div>
       </div>
       <div class="pu-key">[ PRESS 1 ]</div>
     </button>
@@ -6081,8 +6133,13 @@ function renderGame() {
     $('cardhint').style.color = S.golden_lost ? '#FFD700' : (S.life_lost ? '#ff8a8a' : '#D8C8BC');
     $('cardhint').style.fontSize = '11px';
   } else {
+    const hints = S.hints || [];
+    $('card').classList.toggle('has-staged-hints', !!(S.staged_hints && hints.length > 0));
     if (S.no_clues) {
-      $('cardlabel').textContent = S.game_mode === 'quickplay_word' ? 'QUICKPLAY · ONE WORD' : 'DAILY WORD · NO CLUES';
+      const sUsed = S.staged_hints_used || 0;
+      const sMax = S.staged_hints_max || 3;
+      const baseLbl = S.game_mode === 'quickplay_word' ? 'QUICKPLAY · ONE WORD' : 'DAILY WORD';
+      $('cardlabel').textContent = sUsed > 0 ? `${baseLbl} · ${sUsed}/${sMax} HINTS` : `${baseLbl} · NO CLUES`;
       show('cardwc', false);
       if (last) {
         show('cardtemp', true);
@@ -6090,14 +6147,29 @@ function renderGame() {
       } else {
         show('cardtemp', false);
       }
-      $('cluetext').style.fontSize = '22px';
-      $('cluetext').style.lineHeight = '30px';
-      $('cluetext').textContent = S.game_mode === 'quickplay_word' ? 'RANDOM MYSTERY WORD' : 'MYSTERY WORD OF THE DAY';
-      $('cardhint').textContent = 'No clues — guess any word or trait to follow the heat meter!';
-      $('cardhint').style.color = '#93C5FD';
-      $('cardhint').style.fontSize = '11px';
-      $('cardhints').innerHTML = '';
+      if (hints.length > 0) {
+        $('cluetext').textContent = '';
+        $('cluetext').style.marginBottom = '0';
+        $('cardhint').textContent = '';
+        $('cardhint').style.marginBottom = '0';
+      } else {
+        $('cluetext').style.fontSize = '21px';
+        $('cluetext').style.lineHeight = '28px';
+        $('cluetext').style.marginBottom = '';
+        $('cluetext').textContent = S.game_mode === 'quickplay_word' ? 'RANDOM MYSTERY WORD' : 'MYSTERY WORD OF THE DAY';
+        $('cardhint').textContent = 'No clues — follow the heat meter, or trade tries for staged hints!';
+        $('cardhint').style.color = '#93C5FD';
+        $('cardhint').style.fontSize = '10.5px';
+        $('cardhint').style.marginBottom = '';
+      }
+      $('cardhints').innerHTML = hints.map(h => {
+        const stgCls = h.stage ? ` stg${h.stage}` : '';
+        const lbl = esc(h.badge || (h.auto ? 'AUTO' : 'HINT'));
+        return `<div class="hline"><span class="htag${stgCls}">${lbl}</span><span>${esc(h.text)}</span></div>`;
+      }).join('');
     } else {
+      $('cluetext').style.marginBottom = '';
+      $('cardhint').style.marginBottom = '';
       $('cardlabel').textContent = S.is_daily ? `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds}` : `ROUND ${S.idx + 1}`;
       if (last) {
         show('cardtemp', true);
@@ -6113,7 +6185,6 @@ function renderGame() {
       $('cardhint').style.color = '#C2B0A0';
       $('cardhint').style.fontSize = '12px';
 
-      const hints = S.hints || [];
       $('cardhints').innerHTML = hints.map(h => {
         const badge = h.auto ? '<span class="htag auto">AUTO</span>' : '<span class="htag">HINT</span>';
         return `<div class="hline">${badge}<span>${esc(h.text)}</span></div>`;
@@ -6168,16 +6239,48 @@ function renderGame() {
   }
 
   show('flash', !res);
-  const showHintsUI = !res && !S.no_clues;
+  const showHintsUI = !res && (!S.no_clues || !!S.staged_hints);
   ['hintbtn', 'hintsub', 'm-hintwrap'].forEach(id => show(id, showHintsUI));
   $('hintbtn').disabled = p !== 'play' || !S.can_use_hint;
   if (showHintsUI) {
-    const gLeft = S.game_hints_left || 0;
-    const gTot = S.game_hints_total || 0;
-    if (gLeft <= 0) $('hintsub').textContent = '0 hints left';
-    else if (!S.can_use_hint) $('hintsub').textContent = `max used (${gLeft} left)`;
-    else if (S.is_daily) $('hintsub').textContent = `${gLeft}/${gTot} free left`;
-    else $('hintsub').textContent = `${gLeft} free left`;
+    if (S.staged_hints) {
+      const nh = S.next_staged_hint;
+      const sMax = S.staged_hints_max || 3;
+      if (!nh) {
+        $('hintsub').textContent = `${sMax}/${sMax} used`;
+      } else if (!nh.can_afford) {
+        $('hintsub').textContent = `need ${nh.min_needed} tries`;
+      } else {
+        $('hintsub').textContent = `${nh.stage}/${sMax} · -${nh.cost} tries`;
+      }
+    } else {
+      const gLeft = S.game_hints_left || 0;
+      const gTot = S.game_hints_total || 0;
+      if (gLeft <= 0) $('hintsub').textContent = '0 hints left';
+      else if (!S.can_use_hint) $('hintsub').textContent = `max used (${gLeft} left)`;
+      else if (S.is_daily) $('hintsub').textContent = `${gLeft}/${gTot} free left`;
+      else $('hintsub').textContent = `${gLeft} free left`;
+    }
+  }
+  const hb = $('hintbar');
+  const nhConfirm = S.staged_hints && S.next_staged_hint;
+  if (hintConfirmOpen && p === 'play' && nhConfirm && nhConfirm.can_afford) {
+    hb.classList.toggle('stage-2', nhConfirm.stage === 2);
+    hb.classList.toggle('stage-heavy', nhConfirm.stage >= 3);
+    show('hintbar', true);
+    const heavyTag = nhConfirm.stage >= 3 ? ' &#9888; HIGH COST!' : '';
+    hb.innerHTML = `
+      <div class="hb-msg">HINT ${nhConfirm.stage}/${S.staged_hints_max || 3} · <b>${esc(nhConfirm.label)}</b>${heavyTag}<br>COSTS <b>${nhConfirm.cost} TRIES</b> (${nhConfirm.attempts_left} &rarr; ${nhConfirm.after_left} LEFT)</div>
+      <div class="corr-acts">
+        <button class="corr-btn yes" id="hb-yes">USE HINT (-${nhConfirm.cost})</button>
+        <button class="corr-btn no" id="hb-no">CANCEL</button>
+      </div>
+    `;
+    $('hb-yes').onclick = () => { hintConfirmOpen = false; show('hintbar', false); SoundFX.unlock(); send('hint'); $('guess').focus(); };
+    $('hb-no').onclick = () => { hintConfirmOpen = false; show('hintbar', false); $('guess').focus(); };
+  } else {
+    hintConfirmOpen = false;
+    show('hintbar', false);
   }
 
   if (S.flash && S.flash.id !== lastFlashId) {
@@ -6386,8 +6489,9 @@ function renderFinal() {
         ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · RANK #${f.rank} TODAY`
         : (S.is_daily ? `FORGED ${f.solved_count} / ${S.total_rounds || S.rounds} · ${S.mode_label || 'RUN COMPLETE'}`
           : (S.game_mode === 'pack_unlimited' ? `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · ${S.mode_label || 'CATEGORY UNLIMITED'}` : `FORGED ${f.solved_count} IN ${f.rounds_played} ROUNDS · RANK #${f.rank} ALL-TIME`))));
+  const dwHints = (res && res[0] && res[0].staged_hints_used) ? ` · ${res[0].staged_hints_used} HINT${res[0].staged_hints_used === 1 ? '' : 'S'}` : '';
   const accSpeedLine = isOneWord
-    ? `${isDW ? 'DAILY WORD' : 'ONE WORD'} · ${res && res[0] ? esc(res[0].target.toUpperCase()) : ''} (${dwAtt}/30 TRIES)`
+    ? `${isDW ? 'DAILY WORD' : 'ONE WORD'} · ${res && res[0] ? esc(res[0].target.toUpperCase()) : ''} (${dwAtt}/30 TRIES${dwHints})`
     : `ACCURACY ${Math.round(f.accuracy)} · SPEED +${Math.round(f.bonus)}`;
   $('fscore').innerHTML = `<div class="flabel">FINAL SCORE · ${esc(S.name)}</div><div class="fbig">${Math.round(f.final)}${denom}</div>`
     + `<div class="fline">${accSpeedLine}<br>${streakLine}${modeLine} · TIME ${fmtT(f.time)}</div>`;
@@ -7329,6 +7433,8 @@ function submitGuess() {
     }
     return;
   }
+  hintConfirmOpen = false;
+  show('hintbar', false);
   SoundFX.unlock();
   send('guess', {word: w});
   $('guess').value = '';
@@ -7338,6 +7444,7 @@ $('guess').addEventListener('focus', () => { if (isMobile) setTimeout(() => $('g
 $('guess').addEventListener('input', () => SmithTalk.markActive());
 $('guess').addEventListener('keydown', e => {
   if (e.key === 'Enter') submitGuess();
+  else if (e.key === 'Escape' && hintConfirmOpen) { hintConfirmOpen = false; show('hintbar', false); }
   else if (e.key === 'Escape' && S && S.pending_correction) send('dismiss_correction');
 });
 window.addEventListener('keydown', e => {
@@ -7381,7 +7488,17 @@ $('smith-grp').onclick = () => { SmithTalk.onSmithClick(); if (TutEngine.isDemoA
 $('bellows-grp').onclick = () => { toggleFanAuto(); SmithTalk.markActive(); SmithTalk.say(fanAutoOn ? 'bellows_on' : 'bellows_off', fanAutoOn ? 'hot' : 'normal', 3, 2800); if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy'); };
 $('hearth-fire').onclick = () => { fanFlames(true); SmithTalk.markActive(); SmithTalk.say('fire_click', 'hot', 3, 2600); if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy'); };
 $('strike').onclick = submitGuess;
-$('hintbtn').onclick = () => { SoundFX.unlock(); if (TutEngine.isDemoActive()) { TutEngine.demoUseHint(); return; } send('hint'); };
+$('hintbtn').onclick = () => {
+  SoundFX.unlock();
+  if (TutEngine.isDemoActive()) { TutEngine.demoUseHint(); return; }
+  if (S && S.staged_hints) {
+    if (!S.next_staged_hint || !S.next_staged_hint.can_afford) return;
+    hintConfirmOpen = !hintConfirmOpen;
+    renderGame();
+    return;
+  }
+  send('hint');
+};
 $('next').onclick = () => { SoundFX.unlock(); send('next'); };
 $('again').onclick = () => {
   SoundFX.unlock();
