@@ -8259,7 +8259,7 @@ body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !import
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.37</span>
+    <span>v15.38</span>
   </div>
 </div></div>
 
@@ -15453,7 +15453,10 @@ function mtRenderArena() {
   const prevPillHtml = (showNewCat && prevRev)
     ? `<span class="mt-prev-word-pill">LAST WORD: &ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</span>`
     : '';
-  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">${mtIsNarrowMobile() ? '&#9733; NEW' : '&#9733; NEW CATEGORY'}</span>' : ''}${prevPillHtml}`;
+  const newCatPillHtml = showNewCat
+    ? `<span class="mt-new-cat-pill">${mtIsNarrowMobile() ? '&#9733; NEW' : '&#9733; NEW CATEGORY'}</span>`
+    : '';
+  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${newCatPillHtml}${prevPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
   $('mt-pc-wave').textContent = maxTurns > 0 ? `TURN ${wTurns}/${maxTurns} · HIT ${wStrikes}/${sLimit}` : `STRIKES ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
