@@ -2606,6 +2606,67 @@ body.mobile-mode .adm-btn {font-size:6px; padding:6px 4px;}
 @media (max-width: 600px) {
   .adm-grid.settings-adm {grid-template-columns:repeat(2, minmax(0, 1fr));}
 }
+
+/* ============================================================================
+   v15.8: UNIFIED STACKED HOME MODE LAYOUT ON PC (Matches Mobile!)
+   + SLEEK CONCISE DAILY / QUICKPLAY PICKER CARDS
+   ============================================================================ */
+
+/* ---- FULL DESKTOP (1920x1080): DAILY -> UNLIMITED -> [QUICKPLAY | CATEGORIES] -> GAME-SETUP ---- */
+#smithy.home-mode {left:656px; top:246px; width:608px; height:292px;}
+
+#begin, #unl {
+  left:620px; width:680px; height:98px;
+  flex-direction:column; gap:8px; padding:12px 20px; z-index:20;
+}
+#begin {top:584px;}
+#unl   {top:702px;}
+#begin .mode-main, #unl .mode-main {font-size:22px;}
+#begin .mode-sub, #unl .mode-sub {font-size:9.5px;}
+
+#qpbtn, #catbtn {
+  top:820px; width:328px; height:84px;
+  flex-direction:column; gap:7px; padding:10px 14px; z-index:20;
+}
+#qpbtn  {left:620px;}
+#catbtn {left:972px;}
+#qpbtn .mode-main, #catbtn .mode-main {font-size:15px;}
+#qpbtn .mode-sub, #catbtn .mode-sub {font-size:8px;}
+
+#setupbtn {
+  left:620px; top:926px; width:680px; height:48px; font-size:12px;
+}
+
+/* ---- HALF-SCREEN / COMPACT PC (body.compact-mode): SAME CLEAN VERTICAL STACK ---- */
+body.compact-mode #m-home-modes {
+  order:6; display:flex; flex-direction:column; gap:12px;
+  width:min(480px, 86vw); margin-top:4px; flex-shrink:0;
+}
+body.compact-mode #begin, body.compact-mode #unl {
+  width:100%; height:auto; min-height:70px; padding:10px 14px; gap:5px;
+}
+body.compact-mode #m-home-minor {
+  order:7; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;
+  width:min(480px, 86vw); margin-top:4px; flex-shrink:0;
+}
+body.compact-mode #qpbtn, body.compact-mode #catbtn {
+  width:100%; height:auto; min-height:58px; padding:8px 10px; gap:4px;
+}
+body.compact-mode #m-home-sub {
+  order:8; display:flex; justify-content:center; width:min(480px, 86vw); margin-top:4px;
+}
+body.compact-mode #setupbtn {width:100%; height:40px; font-size:10.5px;}
+
+/* ---- CONCISE DAILY & QUICKPLAY PICKER CARDS ---- */
+.daily-card {
+  min-height:172px !important;
+  padding:18px 16px 16px !important;
+  gap:11px !important;
+}
+.daily-card .dc-stats {text-align:center; gap:5px;}
+@media (max-width: 600px) {
+  .daily-card {min-height:0 !important; padding:13px 12px 11px !important; gap:7px !important;}
+}
 </style>
 </head>
 <body class="loading">
@@ -3027,7 +3088,7 @@ body.mobile-mode .adm-btn {font-size:6px; padding:6px 4px;}
   <div class="pu-wrap" style="width:min(880px, 94vw)">
     <div class="pu-kicker">&#9733; TODAY'S FORGE CHALLENGES &#9733;</div>
     <div class="pu-title">DAILY MODE</div>
-    <div class="pu-sub">CHOOSE TODAY'S CHALLENGE — COMPLETE EITHER TO IGNITE YOUR DAILY FLAME</div>
+    <div class="pu-sub">PICK TODAY'S CHALLENGE</div>
     <div class="daily-grid" id="daily-grid"></div>
     <button class="k-cta" id="daily-cancel" style="max-width:280px;margin-top:4px">&larr; BACK TO MAIN MENU</button>
   </div>
@@ -3039,7 +3100,7 @@ body.mobile-mode .adm-btn {font-size:6px; padding:6px 4px;}
   <div class="pu-wrap" style="width:min(880px, 94vw)">
     <div class="pu-kicker">&#9874; PLAY ANYTIME · REPEATABLE &#9874;</div>
     <div class="pu-title">QUICKPLAY MODE</div>
-    <div class="pu-sub">CHOOSE SINGLE-WORD DEDUCTION OR THE CLASSIC 7-ROUND FORGE</div>
+    <div class="pu-sub">PICK A REPEATABLE MODE</div>
     <div class="daily-grid" id="qp-grid"></div>
     <button class="k-cta" id="qp-cancel" style="max-width:280px;margin-top:4px">&larr; BACK TO MAIN MENU</button>
   </div>
@@ -3367,7 +3428,7 @@ body.mobile-mode .adm-btn {font-size:6px; padding:6px 4px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.7</span>
+    <span>v15.8</span>
   </div>
 </div></div>
 
@@ -5564,38 +5625,32 @@ function openDailyPicker() {
 function renderDailyPicker() {
   const dwDone = !!S.daily_word_done;
   const dqDone = !!S.daily_done;
-  const dwStat = dwDone
-    ? (S.daily_word_solved ? `FORGED IN ${S.daily_word_attempts || 1}/30 TRIES · ${Math.round(S.daily_word_score)} PTS` : `ATTEMPTED · ${Math.round(S.daily_word_score)} PTS`)
-    : '1 SECRET WORD · 30 TRIES · NO CLUES';
-  const dqStat = dqDone
-    ? `COMPLETED · SCORE ${Math.round(S.daily_score)}`
-    : `${S.rounds} ROUNDS · ${S.daily_cfg.time}s EACH · 2 FREE HINTS TOTAL`;
+  const dwDoneLine = dwDone
+    ? `<div class="dc-tag" style="width:100%;text-align:center">${S.daily_word_solved ? `FORGED (${S.daily_word_attempts || 1}/30)` : 'ATTEMPTED'} · ${Math.round(S.daily_word_score)} PTS</div>`
+    : '';
+  const dqDoneLine = dqDone
+    ? `<div class="dc-tag" style="width:100%;text-align:center">SCORE ${Math.round(S.daily_score)}</div>`
+    : '';
 
   $('daily-grid').innerHTML = `
     <button class="daily-card${dwDone ? ' done' : ''}" id="pick-daily-word" style="--dc:#00E8FF" ${dwDone ? 'disabled' : ''}>
-      <span class="dc-tag">${dwDone ? '&#10003; DONE TODAY' : 'WORD OF THE DAY'}</span>
+      <span class="dc-tag">${dwDone ? '&#10003; DONE' : 'WORD OF THE DAY'}</span>
       <div class="dc-name">DAILY WORD</div>
-      <div class="dc-desc">Pure hot-or-cold deduction! Guess today's single mystery word with zero clues in 30 attempts.</div>
       <div class="dc-stats">
-        <div>TARGET: <b>1 MYSTERY WORD</b></div>
-        <div>CLUES: <b>NONE (PURE HEAT)</b></div>
-        <div>ATTEMPTS: <b>30 TRIES</b></div>
-        <div>TIMER: <b>UNTIMED</b></div>
+        <div>1 WORD · <b>NO CLUES</b></div>
+        <div><b>30 TRIES</b> · UNTIMED</div>
       </div>
-      <div class="dc-tag" style="width:100%;text-align:center">${dwStat}</div>
+      ${dwDoneLine}
       <div class="pu-key">[ PRESS 1 ]</div>
     </button>
     <button class="daily-card${dqDone ? ' done' : ''}" id="pick-daily-qp" style="--dc:#FF4D6D" ${dqDone ? 'disabled' : ''}>
-      <span class="dc-tag">${dqDone ? '&#10003; DONE TODAY' : '7-ROUND CHALLENGE'}</span>
+      <span class="dc-tag">${dqDone ? '&#10003; DONE' : '7-ROUND DAILY'}</span>
       <div class="dc-name">DAILY QUICKPLAY</div>
-      <div class="dc-desc">The classic 7 curated rounds of the day. Same words for every player, with 2 free hints for the whole run!</div>
       <div class="dc-stats">
-        <div>ROUNDS: <b>${S.rounds} CURATED WORDS</b></div>
-        <div>TIMER: <b>${S.daily_cfg.time}s / ROUND</b></div>
-        <div>FREE HINTS: <b>2 TOTAL (WHOLE RUN)</b></div>
-        <div>ATTEMPTS: <b>5 / WORD</b></div>
+        <div><b>${S.rounds} ROUNDS</b> · ${S.daily_cfg.time}s EACH</div>
+        <div>5 TRIES · <b>2 HINTS TOTAL</b></div>
       </div>
-      <div class="dc-tag" style="width:100%;text-align:center">${dqStat}</div>
+      ${dqDoneLine}
       <div class="pu-key">[ PRESS 2 ]</div>
     </button>
   `;
@@ -5604,7 +5659,6 @@ function renderDailyPicker() {
   const bq = $('pick-daily-qp');
   if (bq && !dqDone) bq.onclick = () => { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); };
 }
-
 
 function openQpPicker() {
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
@@ -5616,29 +5670,21 @@ function openQpPicker() {
 function renderQpPicker() {
   $('qp-grid').innerHTML = `
     <button class="daily-card" id="pick-qp-word" style="--dc:#00E8FF">
-      <span class="dc-tag">FREE DEDUCTION · REPEATABLE</span>
+      <span class="dc-tag">FREE DEDUCTION</span>
       <div class="dc-name">ONE WORD</div>
-      <div class="dc-desc">Pure hot-or-cold deduction! Guess a random single mystery word with zero clues in 30 attempts.</div>
       <div class="dc-stats">
-        <div>TARGET: <b>1 RANDOM WORD</b></div>
-        <div>CLUES: <b>NONE (PURE HEAT)</b></div>
-        <div>ATTEMPTS: <b>30 TRIES</b></div>
-        <div>TIMER: <b>UNTIMED</b></div>
+        <div>1 RANDOM WORD · <b>NO CLUES</b></div>
+        <div><b>30 TRIES</b> · UNTIMED</div>
       </div>
-      <div class="dc-tag" style="width:100%;text-align:center">PLAY AS MANY TIMES AS YOU LIKE</div>
       <div class="pu-key">[ PRESS 1 ]</div>
     </button>
     <button class="daily-card" id="pick-qp-7r" style="--dc:#10B981">
-      <span class="dc-tag">7-ROUND RUN · REPEATABLE</span>
+      <span class="dc-tag">7-ROUND RUN</span>
       <div class="dc-name">7-ROUND QUICKPLAY</div>
-      <div class="dc-desc">Play 7 fresh random rounds anytime! Same classic rules as Daily Quickplay with 2 free hints for the whole run.</div>
       <div class="dc-stats">
-        <div>ROUNDS: <b>${S.rounds} RANDOM WORDS</b></div>
-        <div>TIMER: <b>${S.daily_cfg.time}s / ROUND</b></div>
-        <div>FREE HINTS: <b>2 TOTAL (WHOLE RUN)</b></div>
-        <div>ATTEMPTS: <b>5 / WORD</b></div>
+        <div><b>${S.rounds} ROUNDS</b> · ${S.daily_cfg.time}s EACH</div>
+        <div>5 TRIES · <b>2 HINTS TOTAL</b></div>
       </div>
-      <div class="dc-tag" style="width:100%;text-align:center">FRESH WORDS EVERY RUN</div>
       <div class="pu-key">[ PRESS 2 ]</div>
     </button>
   `;
@@ -6099,8 +6145,7 @@ function renderGame() {
     const barCol = heatColor(shownHeat);
     const tIdx = S.best_tier !== undefined ? S.best_tier : (last ? last.tier : 0);
     $('tier').textContent = (S.tiers[tIdx].name).toUpperCase();
-    const roundTotalPts = (S.round_points || 0) + (S.speed_bonus || 0) + (S.strike_bonus || 0) + (S.streak_bonus || 0);
-    $('pts').innerHTML = `<span>${Math.round(roundTotalPts)} pts</span>`;
+    $('pts').innerHTML = `<span>${Math.round(shownHeat)}°</span>`;
     $('tipbar').textContent = S.round_streak_cue ? '' : (S.solved ? 'MASTERFULLY FORGED!' : 'Blade cooled in water — ready for the next forge!');
     $('tier').style.color = barCol;
   } else if (last) {

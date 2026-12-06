@@ -203,14 +203,15 @@ THEMED_PACKS = [
 ]
 PACK_BY_ID = {p["id"]: p for p in THEMED_PACKS}
 
-RANK_ANCHORS = [(1, 99), (10, 94), (50, 82), (250, 66), (1000, 48), (5000, 26)]
-CORE_HEAT = 88
-DESC_HEAT = 84
-DESC_SYN_HEAT = 76
-LOOSE_HEAT = 72
-PARTIAL_WORD_HEAT = 85
-SIBLING_CAP = 82
-CONTRAST_CAP = 24
+RANK_ANCHORS = [(1, 97), (5, 92), (20, 84), (75, 73), (250, 59), (800, 43), (2500, 26), (8000, 14)]
+CORE_HEAT = 78
+DESC_HEAT = 68
+DESC_GENERIC_HEAT = 54
+DESC_SYN_HEAT = 62
+LOOSE_HEAT = 52
+PARTIAL_WORD_HEAT = 80
+SIBLING_CAP = 79
+CONTRAST_CAP = 20
 FALLBACK_VEC_HEAT = 15
 MIN_TARGETS_PER_CLUE = 4
 
@@ -297,16 +298,48 @@ def phrase_vector(engine: dict, text: str):
 
 
 # ===========================================================================
-# 2. ADJECTIVE-AWARE SEMANTIC LOGIC & MULTI-WORD AUTO-CORRECTION
+# 2. SAFE LEMMATIZATION, WORDNET-DUMBBELL TRAIT ONTOLOGY & ANTONYM LOGIC
 # ===========================================================================
-SUFFIX_RULES = [
-    ("ies", "y"), ("ied", "y"), ("ier", "y"), ("iest", "y"), ("ily", "y"),
-    ("iness", "y"), ("ness", ""), ("ment", ""), ("tion", ""), ("sion", ""),
-    ("ical", ""), ("ically", ""), ("able", ""), ("ible", ""), ("less", ""),
-    ("ful", ""), ("ous", ""), ("ive", ""), ("ish", ""), ("ing", ""),
-    ("ed", ""), ("es", ""), ("er", ""), ("est", ""), ("ly", ""),
-    ("al", ""), ("ic", ""), ("en", ""), ("y", ""), ("s", ""),
+SAFE_INFLECTION_RULES = [
+    ("ies", "y"), ("ied", "y"), ("ier", "y"), ("iest", "y"),
+    ("ness", ""), ("ment", ""),
+    ("es", ""), ("s", ""), ("ed", ""), ("ing", ""), ("er", ""), ("est", ""),
 ]
+
+# Words that must NEVER be naively stripped (prevents false merges like lively/living/lives, hard/hardly)
+STEM_BLOCKLIST = {
+    "lively", "living", "lives", "live", "liver", "hardly", "barely", "nearly",
+    "rarely", "fairly", "likely", "shortly", "lately", "finally", "partly", "really",
+    "only", "early", "daily", "costly", "irony", "ironic", "butter", "butterfly",
+    "flower", "shower", "tower", "power", "singer", "finger", "number", "summer",
+    "winter", "bitter", "letter", "matter", "better", "water", "paper", "super",
+    "silver", "river", "corner", "border", "order", "wonder", "thunder", "tender",
+    "slender", "candle", "handle", "bundle", "little", "bottle", "battle", "cattle",
+    "rattle", "settle", "kettle", "metal", "petal", "medal", "pedal", "mental",
+    "dental", "brutal", "fatal", "vital", "total", "local", "vocal", "moral",
+    "coral", "rural", "mural", "plural", "natural", "central", "general", "mineral",
+    "spiral", "viral", "trial", "royal", "loyal", "final", "canal", "panel",
+    "tunnel", "funnel", "barrel", "travel", "gravel", "marvel", "shovel", "novel",
+    "level", "jewel", "towel", "vowel", "cruel", "fuel", "duel", "nothing",
+    "something", "morning", "evening", "spring", "string", "ring", "king", "wing",
+    "thing", "bring", "sing", "swing", "sting", "cling", "fling", "sling", "wring",
+    "boring", "during", "ceiling", "feeling", "meaning", "building", "painting",
+    "writing", "reading", "lightning", "frightening", "dazzling", "sparkling",
+    "shimmering", "glowing", "burning", "freezing", "boiling", "scorching",
+    "blazing", "sweltering", "sizzling", "towering", "piercing", "cutting",
+    "flying", "swimming", "floating", "drifting", "spinning", "climbing", "running",
+    "melting", "roasting", "baking", "frying", "tasty", "taste", "spicy", "spice",
+    "salty", "salt", "icy", "ice", "fiery", "fire", "spiky", "spike", "shiny",
+    "shine", "noisy", "noise", "rainy", "rain", "snowy", "snow", "windy", "wind",
+    "cloudy", "cloud", "stormy", "storm", "foggy", "fog", "misty", "mist",
+    "dusty", "dust", "rusty", "rust", "sandy", "sand", "muddy", "mud", "leafy",
+    "leaf", "juicy", "juice", "fruity", "fruit", "sugary", "sugar", "creamy",
+    "cream", "smoky", "smoke", "woody", "wooden", "wood", "silky", "silk",
+    "woolly", "woolen", "wool", "stony", "stone", "glassy", "glass", "golden",
+    "gold", "silvery", "thorny", "thorn", "prickly", "prickle", "flaky", "flake",
+    "crispy", "crisp", "crunchy", "crunch", "spotted", "striped", "winged",
+    "feathered", "armored", "curved", "pointed", "twisted", "woven", "knitted",
+}
 
 IRREGULAR_STEMS = {
     "icy": "ice", "fiery": "fire", "wooden": "wood", "metallic": "metal",
@@ -315,115 +348,181 @@ IRREGULAR_STEMS = {
     "spiky": "spike", "spiny": "spine", "thorny": "thorn", "prickly": "prickle",
     "flaky": "flake", "crispy": "crisp", "crunchy": "crunch", "juicy": "juice",
     "fruity": "fruit", "sugary": "sugar", "salty": "salt", "spicy": "spice",
-    "creamy": "cream", "buttery": "butter", "tasty": "taste", "smoky": "smoke",
+    "creamy": "cream", "buttery": "butter", "tasty": "tasty", "smoky": "smoke",
     "noisy": "noise", "cloudy": "cloud", "windy": "wind", "snowy": "snow",
     "rainy": "rain", "stormy": "storm", "foggy": "fog", "misty": "mist",
     "dusty": "dust", "rusty": "rust", "sandy": "sand", "muddy": "mud",
     "grassy": "grass", "leafy": "leaf", "watery": "water", "airy": "air",
     "wintry": "winter", "aquatic": "water", "marine": "ocean", "oceanic": "ocean",
-    "coastal": "coast", "tropical": "tropic", "polar": "arctic", "glacial": "ice",
+    "coastal": "coast", "polar": "arctic", "glacial": "ice",
     "lunar": "moon", "solar": "sun", "stellar": "star", "cosmic": "space",
     "floral": "flower", "herbal": "herb", "culinary": "kitchen", "musical": "music",
     "magical": "magic", "mythical": "myth", "historical": "history",
-    "protective": "protect", "defensive": "defense", "explosive": "explode",
     "venomous": "venom", "poisonous": "poison", "toxic": "poison",
     "spotted": "spot", "striped": "stripe", "winged": "wing", "feathered": "feather",
     "armored": "armor", "curved": "curve", "pointed": "point", "twisted": "twist",
-    "folded": "fold", "woven": "weave", "knitted": "knit", "braided": "braid",
-    "carved": "carve", "forged": "forge", "baked": "bake", "fried": "fry",
-    "boiled": "boil", "roasted": "roast", "frozen": "freeze", "melted": "melt",
-    "glowing": "glow", "burning": "burn", "spinning": "spin", "flying": "fly",
-    "swimming": "swim", "floating": "float", "drifting": "drift", "climbing": "climb",
-    "burrowing": "burrow", "nocturnal": "night", "edible": "eat",
-    "wearable": "wear", "tallest": "tall", "taller": "tall", "smallest": "small",
-    "smaller": "small", "largest": "large", "larger": "large", "fastest": "fast",
-    "faster": "fast", "heaviest": "heavy", "heavier": "heavy", "sharpest": "sharp",
-    "sharper": "sharp", "softest": "soft", "softer": "soft", "hardest": "hard",
-    "harder": "hard", "hotter": "hot", "hottest": "hot", "colder": "cold", "coldest": "cold",
+    "tallest": "tall", "taller": "tall", "smallest": "small", "smaller": "small",
+    "largest": "large", "larger": "large", "fastest": "fast", "faster": "fast",
+    "heaviest": "heavy", "heavier": "heavy", "sharpest": "sharp", "sharper": "sharp",
+    "softest": "soft", "softer": "soft", "hardest": "hard", "harder": "hard",
+    "hotter": "hot", "hottest": "hot", "colder": "cold", "coldest": "cold",
     "drier": "dry", "driest": "dry", "wetter": "wet", "wettest": "wet",
     "brighter": "bright", "brightest": "bright", "darker": "dark", "darkest": "dark",
-    "louder": "loud", "loudest": "loud", "quieter": "quiet", "thickest": "thick",
-    "thicker": "thick", "thinner": "thin", "reddish": "red", "greenish": "green",
-    "yellowish": "yellow", "whitish": "white", "brownish": "brown",
+    "louder": "loud", "loudest": "loud", "quieter": "quiet", "quietest": "quiet",
+    "thickest": "thick", "thicker": "thick", "thinner": "thin", "thinnest": "thin",
+    "reddish": "red", "greenish": "green", "yellowish": "yellow", "whitish": "white",
+    "brownish": "brown", "bluish": "blue", "purplish": "purple", "pinkish": "pink",
+    "vividly": "vivid", "brightly": "bright", "loudly": "loud", "quietly": "quiet",
+    "softly": "soft", "sweetly": "sweet", "sharply": "sharp", "swiftly": "swift",
+    "quickly": "quick", "slowly": "slow", "gently": "gentle", "fiercely": "fierce",
+    "boldly": "bold", "calmly": "calm", "warmly": "warm", "coldly": "cold",
+    "vibrantly": "vibrant", "vibrancy": "vibrant", "liveliness": "lively",
+    "brightness": "bright", "darkness": "dark", "sweetness": "sweet",
+    "bitterness": "bitter", "sourness": "sour", "saltiness": "salty",
+    "spiciness": "spicy", "softness": "soft", "hardness": "hard", "sharpness": "sharp",
+    "smoothness": "smooth", "roughness": "rough", "warmth": "warm", "coldness": "cold",
+    "dryness": "dry", "wetness": "wet", "loudness": "loud", "quietness": "quiet",
+    "sadness": "sad", "happiness": "happy", "kindness": "kind",
+    "bravery": "brave", "courageous": "brave", "fearful": "afraid",
+    "joyful": "happy", "cheerful": "happy", "colourful": "colorful",
+    "leaves": "leaf", "knives": "knife", "wolves": "wolf", "halves": "half",
+    "shelves": "shelf", "thieves": "thief", "loaves": "loaf", "geese": "goose",
+    "mice": "mouse", "teeth": "tooth", "feet": "foot", "children": "child",
 }
 
+# Clean WordNet-Dumbbell Trait Ontology (strictly disambiguated; zero cross-sense leaks!)
 TRAIT_GROUPS = {
-    "red": {"red", "crimson", "scarlet", "ruby", "reddish", "pink", "rosy", "burgundy", "maroon"},
-    "orange": {"orange", "amber", "tangerine", "peach", "coral"},
+    "red": {"red", "crimson", "scarlet", "ruby", "reddish", "maroon", "burgundy"},
+    "pink": {"pink", "rosy", "magenta", "fuchsia", "blush"},
+    "orange": {"orange", "amber", "tangerine", "apricot"},
     "yellow": {"yellow", "golden", "gold", "yellowish", "blond", "blonde"},
     "green": {"green", "emerald", "jade", "greenish", "leafy", "olive", "verdant", "lime"},
-    "blue": {"blue", "azure", "indigo", "sapphire", "navy", "turquoise", "teal", "cyan"},
-    "purple": {"purple", "violet", "lavender", "magenta", "plum"},
-    "white": {"white", "pale", "whitish", "ivory", "snowy"},
-    "black": {"black", "ebony", "charcoal", "jet"},
-    "brown": {"brown", "brownish", "tan", "beige", "earthy", "wooden", "rusty", "chestnut", "mahogany"},
+    "blue": {"blue", "azure", "indigo", "sapphire", "navy", "turquoise", "teal", "cyan", "cobalt"},
+    "purple": {"purple", "violet", "lavender", "plum", "lilac", "amethyst"},
+    "white": {"white", "whitish", "ivory", "snowy", "chalky", "alabaster"},
+    "black": {"black", "ebony", "charcoal", "jet", "obsidian", "inky"},
+    "brown": {"brown", "brownish", "tan", "beige", "chestnut", "mahogany", "umber", "sepia"},
     "gray": {"gray", "grey", "silver", "silvery", "ashy", "slate"},
-    "hot": {"hot", "warm", "fiery", "burning", "boiling", "molten", "scorching", "blazing", "steamy", "heated", "sweltering", "sizzling", "toasted", "thermal", "tropical", "sunny"},
-    "cold": {"cold", "icy", "frozen", "chilly", "frigid", "freezing", "frosty", "arctic", "polar", "glacial", "wintry", "snowy", "cool", "chilled"},
-    "sweet": {"sweet", "sugary", "honey", "syrup", "sweetened", "dessert", "candy"},
-    "sour": {"sour", "tart", "acidic", "tangy", "citrus", "zesty", "vinegar"},
+
+    # Luminance / Vividness Dumbbell
+    "bright_vivid": {
+        "bright", "vibrant", "vivid", "brilliant", "radiant", "luminous", "glowing",
+        "dazzling", "gleaming", "sparkling", "shimmering", "colorful", "colourful",
+        "neon", "lustrous", "incandescent", "resplendent", "chromatic", "vibrancy",
+    },
+    "dark_dull": {
+        "dark", "dim", "dull", "drab", "faded", "muted", "pale", "gloomy", "murky",
+        "shadowy", "bleak", "somber", "sombre", "monochrome", "dingy", "wan", "pallid",
+        "lackluster", "nocturnal",
+    },
+
+    # Energy / Vitality Dumbbell
+    "energetic": {
+        "energetic", "lively", "spirited", "dynamic", "vigorous", "exuberant",
+        "enthusiastic", "peppy", "bustling", "animated", "vivacious", "upbeat",
+        "buoyant", "thriving", "boisterous", "effervescent", "active", "liveliness",
+    },
+    "lethargic": {
+        "lethargic", "sluggish", "lazy", "dormant", "stagnant", "lifeless",
+        "listless", "passive", "weary", "drowsy", "sleepy", "sedate", "inert",
+        "motionless", "stationary", "static", "torpid", "idle",
+    },
+
+    # Temperature Dumbbell (clean thermal words — no 'tropical' or 'fresh')
+    "hot": {
+        "hot", "warm", "fiery", "burning", "boiling", "molten", "scorching",
+        "blazing", "steamy", "heated", "sweltering", "sizzling", "thermal", "searing", "torrid",
+    },
+    "cold": {
+        "cold", "icy", "frozen", "chilly", "frigid", "freezing", "frosty",
+        "arctic", "polar", "glacial", "wintry", "snowy", "chilled", "subzero",
+    },
+
+    # Culinary / Taste Groups (strictly gated on FOOD_CATEGORIES!)
+    "sweet": {"sweet", "sugary", "honeyed", "syrupy", "sweetened", "candied"},
+    "sour": {"sour", "tart", "acidic", "tangy", "citrus", "zesty"},
     "bitter": {"bitter", "acerbic", "astringent"},
-    "salty": {"salty", "salted", "savory", "briny", "brine"},
-    "spicy": {"spicy", "pungent", "peppery", "chili", "spiced"},
-    "edible": {"edible", "delicious", "tasty", "flavorful", "nutritious", "fresh", "raw", "cooked", "baked", "fried", "boiled", "roasted", "grilled", "crunchy", "creamy", "fruity", "ripe", "juicy"},
-    "tall": {"tall", "towering", "high", "lofty", "lanky", "elongated", "elevated", "upright"},
+    "salty": {"salty", "salted", "briny", "savory"},
+    "spicy": {"spicy", "pungent", "peppery", "spiced", "chili", "spice"},
+    "culinary": {
+        "edible", "delicious", "tasty", "taste", "flavor", "flavour", "flavorful",
+        "nutritious", "yummy", "appetizing", "delectable", "scrumptious", "palatable",
+        "baked", "fried", "boiled", "roasted", "grilled", "crunchy", "creamy", "fruity", "juicy",
+    },
+
+    # Scale / Dimension Dumbbells
+    "tall": {"tall", "towering", "lofty", "lanky", "elongated", "elevated", "soaring"},
     "long": {"long", "lengthy", "stretched", "extended"},
-    "huge": {"huge", "giant", "massive", "large", "big", "enormous", "colossal", "gigantic", "immense", "vast", "grand"},
-    "small": {"small", "tiny", "little", "short", "miniature", "petite", "compact", "minuscule"},
-    "narrow": {"narrow", "thin", "slim", "slender", "fine", "delicate", "skinny"},
-    "wide": {"wide", "broad", "thick", "bulky", "expansive"},
-    "heavy": {"heavy", "dense", "hefty", "weighty", "weighted"},
-    "light": {"light", "lightweight", "airy", "feathered", "buoyant"},
-    "hard": {"hard", "solid", "rigid", "stiff", "tough", "sturdy", "durable", "armored", "metallic", "iron", "steel", "stone", "rocky", "forged", "crystalline"},
-    "soft": {"soft", "fluffy", "plush", "velvet", "silky", "cozy", "fuzzy", "cushioned", "supple", "woolly", "woolen", "fleece", "padded", "tender"},
-    "gentle": {"gentle", "calm", "peaceful", "mild", "docile", "tame", "friendly", "harmless"},
-    "fierce": {"fierce", "ferocious", "predatory", "savage", "violent", "aggressive", "brutal", "deadly", "lethal", "dangerous", "venomous", "poisonous", "toxic"},
-    "sharp": {"sharp", "spiky", "prickly", "thorny", "spiny", "jagged", "barbed", "pointed", "bladed", "cutting", "piercing", "razor", "keen", "toothed"},
-    "smooth": {"smooth", "sleek", "polished", "glossy", "shiny", "satin", "blunt"},
-    "rough": {"rough", "coarse", "rugged", "bumpy", "grainy", "gritty", "crusty", "craggy"},
-    "dry": {"dry", "arid", "parched", "desert", "dusty", "barren", "sandy", "crumbly", "crisp", "crispy", "flaky"},
-    "wet": {"wet", "damp", "moist", "watery", "liquid", "fluid", "rainy", "humid", "soggy", "soaked", "slippery"},
+    "huge": {"huge", "giant", "massive", "large", "big", "enormous", "colossal", "gigantic", "immense", "vast", "monumental"},
+    "small": {"small", "tiny", "little", "short", "miniature", "petite", "compact", "minuscule", "microscopic", "diminutive"},
+    "narrow": {"narrow", "thin", "slim", "slender", "skinny", "lean"},
+    "wide": {"wide", "broad", "thick", "bulky", "expansive", "stout", "plump"},
+    "heavy": {"heavy", "dense", "hefty", "weighty", "ponderous"},
+    "lightweight": {"lightweight", "airy", "feathered", "buoyant", "weightless", "flimsy"},
+
+    # Tactile / Material Dumbbells
+    "hard": {"hard", "solid", "rigid", "stiff", "tough", "sturdy", "durable", "armored", "metallic", "crystalline"},
+    "soft": {"soft", "fluffy", "plush", "velvet", "velvety", "silky", "cozy", "fuzzy", "cushioned", "supple", "woolly", "woolen", "padded", "tender", "pillowy"},
+    "sharp": {"sharp", "spiky", "prickly", "thorny", "spiny", "jagged", "barbed", "pointed", "bladed", "razor", "keen", "serrated"},
+    "blunt": {"blunt", "rounded", "stubby"},
+    "smooth": {"smooth", "sleek", "polished", "glossy", "shiny", "satin", "silky", "glassy"},
+    "rough": {"rough", "coarse", "rugged", "bumpy", "grainy", "gritty", "crusty", "craggy", "textured"},
+    "dry": {"dry", "arid", "parched", "dusty", "barren", "desiccated", "crumbly"},
+    "wet": {"wet", "damp", "moist", "watery", "liquid", "fluid", "rainy", "humid", "soggy", "soaked", "slippery", "drenched"},
+
+    # Motion / Sound / Clarity Dumbbells
     "fast": {"fast", "quick", "swift", "rapid", "speedy", "nimble", "agile", "supersonic", "brisk"},
-    "slow": {"slow", "sluggish", "gradual", "patient", "stationary", "still", "motionless", "leisurely", "sedentary"},
-    "loud": {"loud", "noisy", "booming", "roaring", "thunderous", "blaring", "shrill", "resonant", "percussive", "ringing"},
-    "quiet": {"quiet", "silent", "muted", "whisper", "hushed", "tranquil", "serene"},
-    "clear": {"clear", "transparent", "translucent", "sheer", "glassy", "crystalline"},
-    "opaque": {"opaque", "murky", "cloudy", "foggy", "misty", "hazy"},
-    "bright": {"bright", "glowing", "luminous", "sparkling", "radiant", "shimmering", "vibrant", "colorful"},
-    "dark": {"dark", "dim", "shadowy", "gloomy", "nocturnal"},
-    "wild": {"wild", "untamed", "safari", "jungle", "savanna", "wilderness"},
-    "domestic": {"domestic", "tame", "farm", "indoor", "household", "home", "pet", "pastoral"},
-    "ancient": {"ancient", "old", "antique", "vintage", "historical", "medieval", "classic", "traditional", "prehistoric", "archaic", "retro", "aged", "ancestral"},
-    "modern": {"modern", "new", "digital", "electric", "electronic", "contemporary", "futuristic", "automated", "wireless"},
-    "protective": {"protective", "safe", "safety", "shielded", "armored", "defensive", "secure", "bulletproof", "waterproof"},
+    "slow": {"slow", "sluggish", "gradual", "leisurely", "unhurried", "plodding", "languid"},
+    "loud": {"loud", "noisy", "booming", "roaring", "thunderous", "blaring", "shrill", "resonant", "deafening", "raucous"},
+    "quiet": {"quiet", "silent", "hushed", "whispering", "noiseless", "inaudible", "tranquil", "serene"},
+    "clear": {"clear", "transparent", "translucent", "sheer", "glassy", "crystalline", "pellucid"},
+    "opaque": {"opaque", "murky", "cloudy", "foggy", "misty", "hazy", "turbid"},
+
+    # Temperament / Emotion Dumbbells
+    "gentle": {"gentle", "calm", "peaceful", "mild", "docile", "tame", "friendly", "harmless", "kind", "serene", "placid"},
+    "fierce": {"fierce", "ferocious", "predatory", "savage", "violent", "aggressive", "brutal", "deadly", "lethal", "dangerous", "venomous", "poisonous", "toxic", "vicious"},
+    "joyful": {"happy", "joyful", "cheerful", "merry", "glad", "delighted", "elated", "jubilant", "gleeful", "blissful", "ecstatic", "euphoric"},
+    "sorrowful": {"sad", "sorrowful", "mournful", "melancholy", "grief", "gloomy", "dejected", "heartbroken", "miserable", "despair", "woeful"},
+    "brave": {"brave", "courageous", "bold", "fearless", "heroic", "valiant", "daring", "gallant", "intrepid"},
+    "timid": {"timid", "cowardly", "fearful", "shy", "anxious", "nervous", "meek", "frightened", "scared"},
+
+    # Era / Habitat / Domain
+    "ancient": {"ancient", "antique", "vintage", "medieval", "prehistoric", "archaic", "retro", "ancestral", "aged"},
+    "modern": {"modern", "digital", "electric", "electronic", "contemporary", "futuristic", "automated", "wireless"},
+    "wild": {"wild", "untamed", "feral", "wilderness"},
+    "domestic": {"domestic", "tame", "household", "indoor", "pet"},
     "flying": {"flying", "aerial", "winged", "airborne", "soaring", "gliding", "hovering", "feathered"},
-    "aquatic": {"aquatic", "marine", "oceanic", "underwater", "swimming", "floating", "coastal", "tidal", "freshwater", "nautical"},
-    "terrestrial": {"terrestrial", "land", "ground", "forest", "woods", "mountain", "savanna", "farm", "pasture", "prairie", "underground"},
+    "aquatic": {"aquatic", "marine", "oceanic", "underwater", "swimming", "tidal", "freshwater", "nautical"},
+    "terrestrial": {"terrestrial", "savanna", "prairie", "forest", "mountain", "underground"},
     "space": {"space", "cosmic", "celestial", "planetary", "lunar", "solar", "stellar", "orbital", "galactic", "astronomical", "interstellar"},
-    "musical": {"musical", "melodic", "rhythmic", "harmonic", "acoustic", "orchestral", "classical", "operatic", "jazzy", "lyrical", "vocal"},
-    "wearable": {"wearable", "worn", "tailored", "knitted", "woven", "fitted", "fashionable", "stylish", "formal", "casual"},
-    "patterned": {"spotted", "striped", "checkered", "plaid", "speckled", "patterned", "mottled", "multicolored", "decorative", "ornate"},
-    "curved": {"curved", "round", "circular", "oval", "ringed", "spiral", "twisted", "arched", "crescent", "domed", "coiled", "bent", "cylindrical"},
-    "flat": {"flat", "straight", "level", "horizontal", "square", "rectangular", "planar"},
+    "musical": {"musical", "melodic", "rhythmic", "harmonic", "acoustic", "orchestral", "operatic", "jazzy", "lyrical", "symphonic"},
+    "wearable": {"wearable", "worn", "tailored", "knitted", "woven", "fashionable", "stylish", "garment"},
+    "patterned": {"spotted", "striped", "checkered", "plaid", "speckled", "patterned", "mottled", "ornate"},
+    "curved": {"curved", "round", "circular", "oval", "ringed", "spiral", "twisted", "arched", "crescent", "domed", "coiled", "cylindrical"},
+    "flat": {"flat", "straight", "horizontal", "square", "rectangular", "planar"},
     "magical": {"magical", "mythical", "mythic", "legendary", "fantasy", "mystical", "supernatural", "enchanted", "immortal"},
-    "scientific": {"scientific", "optical", "chemical", "biological", "medical", "surgical", "magnetic", "accurate", "measuring", "analytical"},
+    "scientific": {"scientific", "optical", "chemical", "biological", "medical", "surgical", "magnetic", "analytical"},
+    "protective": {"protective", "shielded", "armored", "defensive", "bulletproof", "waterproof"},
 }
 
 CONTRAST_AXES = [
+    ("bright_vivid", "dark_dull"),
+    ("energetic", "lethargic"),
     ("hot", "cold"),
     ("sweet", "sour"), ("sweet", "bitter"), ("sweet", "salty"), ("sweet", "spicy"),
     ("tall", "small"), ("huge", "small"), ("long", "small"),
     ("narrow", "wide"),
-    ("heavy", "light"),
+    ("heavy", "lightweight"),
     ("hard", "soft"),
     ("gentle", "fierce"),
-    ("sharp", "soft"), ("sharp", "smooth"),
+    ("joyful", "sorrowful"),
+    ("brave", "timid"),
+    ("sharp", "soft"), ("sharp", "blunt"),
     ("smooth", "rough"),
     ("dry", "wet"), ("dry", "aquatic"),
     ("fast", "slow"),
     ("loud", "quiet"),
     ("clear", "opaque"),
-    ("bright", "dark"),
     ("wild", "domestic"),
     ("ancient", "modern"),
     ("terrestrial", "aquatic"), ("terrestrial", "space"), ("aquatic", "space"),
@@ -434,11 +533,55 @@ CONTRAST_AXES = [
     ("white", "black"),
 ]
 
+# Explicit WordNet-style lexical antonym pairs (counteracts GloVe's tendency to put antonyms close together!)
+ANTONYM_PAIRS = [
+    ("vibrant", "dull"), ("vibrant", "drab"), ("vibrant", "faded"), ("vibrant", "muted"),
+    ("vibrant", "pale"), ("vibrant", "lifeless"), ("vibrant", "bleak"), ("vibrant", "gloomy"),
+    ("bright", "dark"), ("bright", "dim"), ("bright", "dull"), ("vivid", "faded"), ("vivid", "dull"),
+    ("lively", "lifeless"), ("lively", "sluggish"), ("lively", "boring"), ("lively", "dull"),
+    ("energetic", "lazy"), ("energetic", "tired"), ("energetic", "sluggish"), ("energetic", "lethargic"),
+    ("hot", "cold"), ("warm", "cool"), ("boiling", "freezing"), ("fiery", "icy"),
+    ("big", "small"), ("large", "small"), ("huge", "tiny"), ("giant", "tiny"),
+    ("tall", "short"), ("long", "short"), ("wide", "narrow"), ("thick", "thin"),
+    ("heavy", "light"), ("hard", "soft"), ("rough", "smooth"), ("sharp", "blunt"), ("sharp", "dull"),
+    ("wet", "dry"), ("clean", "dirty"), ("pure", "impure"), ("fresh", "stale"), ("fresh", "rotten"),
+    ("fast", "slow"), ("quick", "slow"), ("swift", "sluggish"), ("early", "late"),
+    ("loud", "quiet"), ("loud", "silent"), ("noisy", "silent"), ("noisy", "quiet"),
+    ("happy", "sad"), ("joy", "sorrow"), ("cheerful", "gloomy"), ("glad", "miserable"),
+    ("brave", "cowardly"), ("bold", "timid"), ("bold", "shy"), ("calm", "frantic"), ("calm", "anxious"),
+    ("gentle", "fierce"), ("kind", "cruel"), ("generous", "selfish"), ("humble", "arrogant"),
+    ("honest", "dishonest"), ("loyal", "disloyal"), ("clever", "foolish"), ("wise", "foolish"),
+    ("ancient", "modern"), ("old", "new"), ("old", "young"), ("rich", "poor"), ("wealthy", "poor"),
+    ("strong", "weak"), ("sturdy", "fragile"), ("tough", "fragile"), ("healthy", "sick"),
+    ("safe", "dangerous"), ("peace", "war"), ("love", "hate"), ("friend", "enemy"),
+    ("victory", "defeat"), ("win", "lose"), ("success", "failure"), ("alive", "dead"),
+    ("open", "close"), ("begin", "end"), ("start", "stop"), ("rise", "fall"), ("ascend", "descend"),
+    ("build", "destroy"), ("create", "destroy"), ("expand", "shrink"), ("grow", "shrink"),
+    ("push", "pull"), ("give", "take"), ("buy", "sell"), ("enter", "exit"), ("arrive", "depart"),
+    ("transparent", "opaque"), ("clear", "murky"), ("visible", "invisible"), ("real", "fake"),
+    ("true", "false"), ("right", "wrong"), ("full", "empty"), ("sweet", "sour"), ("sweet", "bitter"),
+]
+
 FOOD_CATEGORIES = {
     "A fruit", "A vegetable or herb", "A dessert or sweet",
     "A drink or beverage", "A bread, pastry, or dish", "A famous food or drink",
 }
-TASTE_GROUPS = {"sweet", "sour", "bitter", "salty", "spicy", "edible"}
+TASTE_GROUPS = {"sweet", "sour", "bitter", "salty", "spicy", "culinary"}
+GENERIC_GROUPS = {"red", "pink", "orange", "yellow", "green", "blue", "purple", "white", "black", "brown", "gray", "huge", "small", "tall", "long", "wide", "narrow"}
+GENERIC_TRAIT_WORDS = {
+    "red", "blue", "green", "yellow", "white", "black", "brown", "orange", "purple", "pink", "gray", "grey",
+    "big", "small", "tiny", "huge", "large", "tall", "short", "long", "fast", "slow", "hot", "cold", "warm",
+    "cool", "sweet", "soft", "hard", "old", "new", "dark", "light", "good", "bad", "round", "flat",
+    "high", "low", "wide", "deep", "fresh", "rich", "full", "great", "little", "strong", "heavy",
+}
+FUNCTION_FILLER_WORDS = {
+    "what", "where", "when", "which", "who", "whom", "whose", "why", "how",
+    "this", "that", "these", "those", "here", "there", "very", "just", "also",
+    "some", "many", "much", "more", "most", "such", "only", "really", "actually",
+    "thing", "things", "stuff", "word", "words", "item", "object", "something",
+    "anything", "nothing", "everything", "someone", "anyone", "everyone",
+    "adjective", "noun", "verb", "adverb", "pronoun", "grammar", "example",
+}
 
 
 def word_forms(w: str) -> set:
@@ -466,25 +609,33 @@ def same_word(a: str, b: str) -> bool:
         return tb[0] in word_forms(ta[0]) or ta[0] in word_forms(tb[0])
     if len(ta) == len(tb):
         return ta[:-1] == tb[:-1] and (tb[-1] in word_forms(ta[-1]) or ta[-1] in word_forms(tb[-1]))
-    # Compare space-collapsed pluralized forms too (e.g., "hotdogs" vs "hot dog")
     ca, cb = "".join(ta), "".join(tb)
     return cb in word_forms(ca) or ca in word_forms(cb)
 
 
 def word_stems(w: str) -> set:
+    """Meaning-preserving lemmatizer: blocks false-positive merges like lively/living/lives or hard/hardly."""
     stems = set()
     for tok in normalize_phrase(w).split():
         stems.add(tok)
         if tok in IRREGULAR_STEMS:
             stems.add(IRREGULAR_STEMS[tok])
-        for suf, rep in SUFFIX_RULES:
+            continue
+        if tok in STEM_BLOCKLIST:
+            continue
+        for suf, rep in SAFE_INFLECTION_RULES:
             if len(tok) > len(suf) + 2 and tok.endswith(suf):
+                if suf == "s" and tok.endswith(("ss", "us", "is")):
+                    continue
+                if suf == "es" and not tok.endswith(("ches", "shes", "xes", "zes", "sses", "oes")):
+                    continue
                 base = tok[:-len(suf)] + rep
-                stems.add(base)
-                if len(base) >= 3 and base[-1] == base[-2] and base[-1] not in "lsz":
-                    stems.add(base[:-1])
-                if suf in ("ed", "ing", "er", "est", "y") and not base.endswith("e"):
-                    stems.add(base + "e")
+                if len(base) >= 3:
+                    stems.add(base)
+                    if suf in ("ed", "ing", "er", "est"):
+                        if len(base) >= 4 and base[-1] == base[-2] and base[-1] not in "lsz":
+                            stems.add(base[:-1])
+                break
     return stems
 
 
@@ -523,7 +674,6 @@ def autocorrect_phrase(phrase: str, engine: dict, target: str = ""):
     clean = normalize_phrase(phrase)
     if not clean:
         return None
-    # Check close match against target phrase first (e.g. "eifel tower" or "icecream")
     if target:
         nt = normalize_phrase(target)
         if same_word(clean, nt):
@@ -554,6 +704,7 @@ def autocorrect_phrase(phrase: str, engine: dict, target: str = ""):
 STEM_TO_GROUPS = {}
 for _grp, _members in TRAIT_GROUPS.items():
     for _m in _members:
+        STEM_TO_GROUPS.setdefault(_m, set()).add(_grp)
         for _st in word_stems(_m):
             STEM_TO_GROUPS.setdefault(_st, set()).add(_grp)
 
@@ -562,12 +713,26 @@ for _a, _b in CONTRAST_AXES:
     OPPOSITE_GROUPS.setdefault(_a, set()).add(_b)
     OPPOSITE_GROUPS.setdefault(_b, set()).add(_a)
 
+DIRECT_ANTONYMS = {}
+for _a, _b in ANTONYM_PAIRS:
+    DIRECT_ANTONYMS.setdefault(_a, set()).add(_b)
+    DIRECT_ANTONYMS.setdefault(_b, set()).add(_a)
+
 
 def groups_of(word: str) -> set:
     out = set()
     for st_w in word_stems(word):
         out |= STEM_TO_GROUPS.get(st_w, set())
     return out
+
+
+def is_direct_antonym(guess_word: str, target_words: set) -> bool:
+    g_stems = word_stems(guess_word)
+    for gs in g_stems:
+        ants = DIRECT_ANTONYMS.get(gs)
+        if ants and (ants & target_words):
+            return True
+    return False
 
 
 def rank_of(sorted_ascending: np.ndarray, value: float) -> int:
@@ -579,6 +744,10 @@ def rank_to_heat(rank: int, n_vocab: int) -> float:
     xs = [math.log(r) for r, _ in anchors]
     ys = [h for _, h in anchors]
     return float(np.interp(math.log(max(rank, 1)), xs, ys))
+
+
+def zscore_to_heat(z: float) -> float:
+    return float(np.interp(z, [-1.0, 0.0, 1.0, 2.0, 3.0, 4.2, 5.5, 7.0], [0, 8, 22, 40, 58, 76, 90, 98]))
 
 
 def tier_index(heat: int) -> int:
@@ -631,17 +800,21 @@ def plain_tip(relation: str, vec_heat: float) -> str:
         return "Strongly tied to the target"
     if relation == "desc":
         return "Directly describes the target"
+    if relation == "desc_generic":
+        return "Broad trait of the target"
     if relation == "desc_syn":
-        return "Describes a key trait of the target"
+        return "Shares a key quality with the target"
     if relation == "loose":
-        return "Connected to the target"
+        return "Loosely connected to the target"
     if relation == "contrast":
-        return "Opposite or mismatched trait"
+        return "Opposite or mismatched domain"
     if relation == "sibling":
         return "Same category, different word"
-    if vec_heat >= 62:
+    if vec_heat >= 72:
         return "Very close in meaning"
-    if vec_heat >= 38:
+    if vec_heat >= 50:
+        return "Warm semantic neighborhood"
+    if vec_heat >= 30:
         return "A faint connection"
     return "No real connection"
 
@@ -897,10 +1070,22 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
 
     v_t, _, t_idxs = phrase_vector(engine, target)
     t_tokens = content_tokens(target)
-    t_groups = set()
+
+    # Strictly category-based food check (never let generic adjectives like 'fresh' turn non-foods into foods!)
+    is_food = cat_entry["category"] in FOOD_CATEGORIES
+
+    # Build target's clean WordNet trait profile from the target word itself + curated descriptors
+    t_groups = set(groups_of(target))
     for w in desc:
-        t_groups |= groups_of(w)
-    is_food = cat_entry["category"] in FOOD_CATEGORIES or "edible" in t_groups
+        wg = groups_of(w)
+        if not is_food:
+            wg = wg - TASTE_GROUPS
+        t_groups |= wg
+
+    # Target lexical stems for direct WordNet antonym detection
+    t_lex_stems = set(word_stems(target))
+    for w in desc:
+        t_lex_stems |= word_stems(w)
 
     opposing = set()
     for tg in t_groups:
@@ -920,31 +1105,43 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
         "loose": loose,
         "siblings": siblings,
         "t_groups": t_groups,
+        "t_lex_stems": t_lex_stems,
         "opposing": opposing,
         "is_food": is_food,
     }
     if engine["status"] == "glove" and v_t is not None:
-        v_c = 0.72 * v_t.astype(np.float64)
+        # Target-dominant centroid: keep 84% weight on the secret word and skip overly generic desc tokens
+        v_c = 0.84 * v_t.astype(np.float64)
         core_vecs = [V[w2i[w]] for w in core if w in w2i]
-        desc_vecs = [V[w2i[w]] for w in desc if w in w2i]
+        desc_vecs = [V[w2i[w]] for w in desc if w in w2i and w not in GENERIC_TRAIT_WORDS]
         if core_vecs:
             mc = np.mean(core_vecs, axis=0)
-            v_c += 0.16 * (mc / (np.linalg.norm(mc) + 1e-9))
+            v_c += 0.10 * (mc / (np.linalg.norm(mc) + 1e-9))
         if desc_vecs:
             md = np.mean(desc_vecs, axis=0)
-            v_c += 0.12 * (md / (np.linalg.norm(md) + 1e-9))
+            v_c += 0.06 * (md / (np.linalg.norm(md) + 1e-9))
         v_c = v_c / (np.linalg.norm(v_c) + 1e-9)
 
         raw_sims = (V @ v_c).astype(np.float64)
         adj_sims = raw_sims - 0.35 * engine["hub_bias"]
         if len(t_idxs) == 1:
             adj_sims[t_idxs[0]] = -np.inf
-        ctx.update(v_c=v_c, raw_sims=raw_sims, adj_sims=adj_sims, sorted_adj=np.sort(adj_sims))
+        finite_raw = raw_sims[np.isfinite(raw_sims)]
+        sim_mean = float(np.mean(finite_raw)) if len(finite_raw) else 0.0
+        sim_std = max(float(np.std(finite_raw)), 0.04) if len(finite_raw) else 0.12
+        ctx.update(
+            v_c=v_c,
+            raw_sims=raw_sims,
+            adj_sims=adj_sims,
+            sorted_adj=np.sort(adj_sims),
+            sim_mean=sim_mean,
+            sim_std=sim_std,
+        )
     return ctx
 
 
 def score_guess(engine: dict, ctx: dict, word: str) -> dict:
-    """5-layer adjective-aware semantic heat engine supporting single & multi-word phrases."""
+    """Calibrated 5-layer semantic heat engine (CSLS rank + empirical Z-score + WordNet dumbbell traits & antonyms)."""
     u, g_hb, _ = phrase_vector(engine, word)
     v = ctx["v_t"]
     cos = cosine_similarity(u, v)
@@ -959,52 +1156,79 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
         rank_t = rank_of(ctx["sorted_adj"], adj_c)
         out["rank_t"] = rank_t
         r_heat = rank_to_heat(rank_t, len(engine["V"]))
-        cos_heat = float(np.interp(raw_c, [-0.10, 0.10, 0.25, 0.42, 0.62, 0.80], [0, 18, 42, 68, 88, 99]))
-        vec_heat = 0.65 * r_heat + 0.35 * cos_heat
+        z_val = (raw_c - ctx.get("sim_mean", 0.0)) / max(ctx.get("sim_std", 0.12), 1e-6)
+        z_heat = zscore_to_heat(z_val)
+        vec_heat = 0.60 * r_heat + 0.40 * z_heat
     else:
         vec_heat = FALLBACK_VEC_HEAT
 
+    norm_w = normalize_phrase(word)
     g_stems = word_stems(word)
     g_tokens = content_tokens(word)
     t_tokens = ctx.get("t_tokens", content_tokens(ctx["target"]))
 
-    # Reward guessing one of the exact words inside a multi-word target!
+    # Reward guessing an exact word inside a multi-word target phrase
     partial_match = (len(t_tokens) >= 2) and any(any(same_word(gt, tt) for tt in t_tokens) for gt in g_tokens)
     desc_match = any(g_stems & word_stems(d) for d in ctx["desc"])
     core_match = any(g_stems & word_stems(c) for c in ctx["core"])
     loose_match = any(g_stems & word_stems(l) for l in ctx["loose"])
 
     g_groups = groups_of(word)
-    shared_trait = bool(g_groups & ctx["t_groups"])
-    is_contrast = bool(g_groups & ctx["opposing"]) and not shared_trait and not desc_match and not core_match and not partial_match
-    if not ctx["is_food"] and (g_groups & TASTE_GROUPS) and not desc_match and not core_match and not loose_match and not shared_trait and not partial_match:
+    effective_t_groups = ctx["t_groups"]
+    shared_groups = g_groups & effective_t_groups
+    if not ctx["is_food"]:
+        shared_groups = shared_groups - TASTE_GROUPS
+    shared_trait = bool(shared_groups)
+
+    direct_ant = is_direct_antonym(word, ctx.get("t_lex_stems", set()))
+    axis_contrast = bool(g_groups & ctx["opposing"]) and not shared_trait
+    is_contrast = (direct_ant or axis_contrast) and not desc_match and not core_match and not partial_match
+
+    # Non-food targets should cool culinary/taste words (e.g., 'taste', 'spice', 'tasty') cleanly
+    if (
+        not ctx["is_food"]
+        and (g_groups & TASTE_GROUPS)
+        and not desc_match and not core_match and not loose_match and not shared_trait and not partial_match
+    ):
         is_contrast = True
 
     is_sibling = any(same_word(word, s) for s in ctx["siblings"])
+    is_filler = (norm_w in FUNCTION_FILLER_WORDS) and not desc_match and not core_match and not loose_match and not partial_match
 
+    # Smooth vector-anchored blending (no blind 84-point teleports for weak matches!)
     heat = vec_heat
     rel = None
+
     if partial_match:
-        heat = max(heat, float(PARTIAL_WORD_HEAT))
+        heat = max(heat, min(91.0, max(vec_heat + 18.0, PARTIAL_WORD_HEAT + 0.14 * vec_heat)))
         rel = "partial"
     if core_match:
-        heat = max(heat, CORE_HEAT)
+        heat = max(heat, min(93.0, max(vec_heat + 18.0, CORE_HEAT + 0.18 * vec_heat)))
         rel = rel or "core"
     if desc_match:
-        bonus = max(0.0, min(8.0, (vec_heat - 45.0) * 0.18))
-        heat = max(heat, DESC_HEAT + bonus)
-        rel = rel or "desc"
+        is_gen = (norm_w in GENERIC_TRAIT_WORDS)
+        if is_gen:
+            heat = max(heat, min(74.0, max(vec_heat + 12.0, DESC_GENERIC_HEAT + 0.24 * vec_heat)))
+            rel = rel or "desc_generic"
+        else:
+            heat = max(heat, min(87.0, max(vec_heat + 16.0, DESC_HEAT + 0.22 * vec_heat)))
+            rel = rel or "desc"
     elif shared_trait and not is_contrast:
-        bonus = max(0.0, min(6.0, (vec_heat - 40.0) * 0.14))
-        heat = max(heat, DESC_SYN_HEAT + bonus)
-        rel = rel or "desc_syn"
+        if shared_groups <= GENERIC_GROUPS:
+            heat = max(heat, min(68.0, max(vec_heat + 8.0, 48.0 + 0.24 * vec_heat)))
+            rel = rel or "desc_generic"
+        else:
+            heat = max(heat, min(83.0, max(vec_heat + 14.0, DESC_SYN_HEAT + 0.22 * vec_heat)))
+            rel = rel or "desc_syn"
     elif loose_match and not is_contrast:
-        heat = max(heat, LOOSE_HEAT)
+        heat = max(heat, min(76.0, max(vec_heat + 10.0, LOOSE_HEAT + 0.24 * vec_heat)))
         rel = rel or "loose"
 
     if is_contrast:
-        heat = min(heat * 0.32, float(CONTRAST_CAP))
+        heat = min(heat * 0.28, float(CONTRAST_CAP))
         rel = "contrast"
+    elif is_filler:
+        heat = min(heat * 0.45, 22.0)
     elif is_sibling and not core_match and not desc_match and not partial_match:
         if heat > SIBLING_CAP:
             heat = float(SIBLING_CAP)
