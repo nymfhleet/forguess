@@ -19,6 +19,7 @@ import streamlit.components.v1 as components
 
 import forge_data
 import hint_library
+import word_expansion
 import uuid
 
 import auth_store
@@ -619,6 +620,18 @@ def same_word(a: str, b: str) -> bool:
     return cb in word_forms(ca) or ca in word_forms(cb)
 
 
+def is_correct_answer(guess: str, target: str) -> bool:
+    """
+    True if `guess` should be accepted as the correct answer for `target`:
+      - Exact, spacing/hyphen, plural, or regular inflection match
+      - British/American spelling variants & leading articles ("the bicycle")
+      - Curated shorthand & synonym equivalents ("bike" <-> "bicycle", "fridge" <-> "refrigerator")
+    """
+    return word_expansion.is_equivalent_answer(
+        guess, target, base_same_fn=same_word, stems_fn=word_stems
+    )
+
+
 def word_stems(w: str) -> set:
     """Meaning-preserving lemmatizer: blocks false-positive merges like lively/living/lives or hard/hardly."""
     stems = set()
@@ -682,10 +695,14 @@ def autocorrect_phrase(phrase: str, engine: dict, target: str = ""):
         return None
     if target:
         nt = normalize_phrase(target)
-        if same_word(clean, nt):
+        if is_correct_answer(clean, nt):
             return None
         if len(clean) >= 4 and difflib.SequenceMatcher(None, clean.replace(" ", ""), nt.replace(" ", "")).ratio() >= 0.86:
             return nt
+        if len(clean) >= 4:
+            for al in word_expansion.aliases_for(nt):
+                if len(al) >= 4 and difflib.SequenceMatcher(None, clean.replace(" ", ""), al.replace(" ", "")).ratio() >= 0.86:
+                    return nt
     toks = clean.split()
     if len(toks) > 4:
         return None
@@ -847,11 +864,19 @@ def load_engine() -> dict:
         if len(words) != len(V):
             raise ValueError("data/words.txt and data/vectors.npy do not match. Run setup_data.py again.")
     else:
-        targets = [t for c in forge_data.CLUES for t in c["targets"]]
-        words = sorted(forge_data.required_words())
+        all_source_clues = list(forge_data.CLUES) + list(word_expansion.EXTRA_CLUES)
+        targets = [t for c in all_source_clues for t in c["targets"]]
+        req_set = set(forge_data.required_words())
+        for ec in word_expansion.EXTRA_CLUES:
+            for t_str, info in ec["targets"].items():
+                req_set.update(content_tokens(t_str))
+                for grp in (info["desc"], info["core"], info["loose"]):
+                    for w in grp:
+                        req_set.update(content_tokens(w))
+        words = sorted(req_set)
         idx = {w: i for i, w in enumerate(words)}
         V = np.zeros((len(words), len(targets)), dtype=np.float32)
-        for j, (c, t) in enumerate([(c, t) for c in forge_data.CLUES for t in c["targets"]]):
+        for j, (c, t) in enumerate([(c, t) for c in all_source_clues for t in c["targets"]]):
             info = c["targets"][t]
             toks = list(content_tokens(t))
             for grp in (info["desc"], info["core"], info["loose"]):
@@ -874,15 +899,42 @@ def load_engine() -> dict:
         return bool(ct) and all(tok in w2i for tok in ct)
 
     clues = []
+    cat_to_idx = {}
     for c in forge_data.CLUES:
         present = [t for t in c["targets"] if _target_ok(t)]
         if len(present) >= MIN_TARGETS_PER_CLUE:
+            cat_to_idx[c["category"]] = len(clues)
             clues.append({
                 "category": c["category"],
                 "level": c["level"],
-                "targets": present,
+                "targets": list(present),
                 "rel": {t: c["targets"][t] for t in present},
             })
+
+    # Dynamically merge word_expansion.EXTRA_CLUES (zero meta.json invalidation!)
+    for ec in word_expansion.EXTRA_CLUES:
+        cat_name = ec["category"]
+        ec_targets = ec.get("targets") or {}
+        if cat_name in cat_to_idx:
+            entry = clues[cat_to_idx[cat_name]]
+            existing_norm = {normalize_phrase(x) for x in entry["targets"]}
+            for t, info in ec_targets.items():
+                if normalize_phrase(t) in existing_norm:
+                    continue
+                if _target_ok(t):
+                    entry["targets"].append(t)
+                    entry["rel"][t] = info
+                    existing_norm.add(normalize_phrase(t))
+        else:
+            present = [t for t in ec_targets if _target_ok(t)]
+            if len(present) >= MIN_TARGETS_PER_CLUE:
+                cat_to_idx[cat_name] = len(clues)
+                clues.append({
+                    "category": cat_name,
+                    "level": int(ec.get("level", 1)),
+                    "targets": list(present),
+                    "rel": {t: ec_targets[t] for t in present},
+                })
 
     hub_bias = np.zeros(len(words), dtype=np.float64)
     corpus_svd = None
@@ -968,56 +1020,186 @@ def make_daily_word_plan(engine: dict, day_str: str) -> list:
     return [rng.choice(pool)]
 
 
-def make_random_word_plan(engine: dict, exclude_target: str = "") -> list:
-    """Pick 1 random single-word target for repeatable Quickplay One-Word mode."""
+RECENT_WORDS_MAX = 120
+
+
+def _recent_words_history() -> list:
+    """Return ordered list of recently played non-Daily targets (oldest -> newest)."""
+    out = []
+    seen = set()
+    p_rec = ss.player.get("recent_words") if ("ss" in globals() and isinstance(ss.get("player"), dict)) else []
+    s_rec = ss.get("session_recent_words", []) if "ss" in globals() else []
+    for w in list(p_rec or []) + list(s_rec or []):
+        nw = normalize_phrase(str(w))
+        if nw and nw not in seen:
+            seen.add(nw)
+            out.append(nw)
+    return out[-RECENT_WORDS_MAX:]
+
+
+def record_recent_word(target: str, clue_idx: int = -1) -> None:
+    """Append a non-Daily target to the rolling anti-repeat shuffle-bag memory."""
+    nw = normalize_phrase(target)
+    if not nw or "ss" not in globals():
+        return
+    s_rec = [x for x in list(ss.get("session_recent_words", []) or []) if x != nw]
+    s_rec.append(nw)
+    ss.session_recent_words = s_rec[-RECENT_WORDS_MAX:]
+
+    if isinstance(ss.get("player"), dict):
+        p_rec = [x for x in list(ss.player.get("recent_words", []) or []) if x != nw]
+        p_rec.append(nw)
+        ss.player["recent_words"] = p_rec[-RECENT_WORDS_MAX:]
+
+    if clue_idx >= 0:
+        s_cats = [c for c in list(ss.get("session_recent_cats", []) or []) if c != int(clue_idx)]
+        s_cats.append(int(clue_idx))
+        ss.session_recent_cats = s_cats[-24:]
+
+
+def _pick_least_recent(candidates: list, recent_list: list, rng: random.Random):
+    """Pick uniformly among unseen candidates; if all were seen, prefer the oldest-seen third."""
+    if not candidates:
+        return None
+    recent_set = set(recent_list)
+    fresh = [item for item in candidates if normalize_phrase(item[1] if isinstance(item, tuple) else item) not in recent_set]
+    if fresh:
+        return rng.choice(fresh)
+    pos_map = {w: idx for idx, w in enumerate(recent_list)}
+    ranked = sorted(candidates, key=lambda item: pos_map.get(normalize_phrase(item[1] if isinstance(item, tuple) else item), -1))
+    top_slice = ranked[:max(1, min(len(ranked), max(3, len(ranked) // 3)))]
+    return rng.choice(top_slice)
+
+
+def make_quickplay_plan(engine: dict, rng: random.Random, recent_words: list | None = None) -> list:
+    """
+    Anti-repeat randomized 7-round Quickplay plan.
+    Uses balanced category variety across all levels while actively avoiding recently played words.
+    """
     clues = engine["clues"]
-    pool = [
-        (ci, t)
-        for ci, c in enumerate(clues)
-        if c["level"] in (1, 2)
-        for t in c["targets"]
-        if " " not in t and t != exclude_target
-    ]
-    if not pool:
-        pool = [
-            (ci, t)
-            for ci, c in enumerate(clues)
-            for t in c["targets"]
-            if " " not in t and t != exclude_target
-        ]
-    if not pool:
-        pool = [(ci, t) for ci, c in enumerate(clues) for t in c["targets"]]
-    return [random.choice(pool)]
+    recent_list = list(recent_words) if recent_words is not None else _recent_words_history()
+    recent_set = set(recent_list)
+    used_cats, used_targets, plan = set(), set(), []
+
+    def _pick_from_level_pool(pool_cis: list, need: int, fresh_only: bool = False) -> None:
+        nonlocal plan
+        if not pool_cis or need <= 0:
+            return
+        fresh_cis = [ci for ci in pool_cis if any(normalize_phrase(t) not in recent_set and t not in used_targets for t in clues[ci]["targets"])]
+        order = list(fresh_cis)
+        rng.shuffle(order)
+        if not fresh_only:
+            fallback_cis = [ci for ci in pool_cis if ci not in set(order)]
+            rng.shuffle(fallback_cis)
+            order.extend(fallback_cis)
+        picked = 0
+        for ci in order:
+            if picked >= need or len(plan) >= DAILY_ROUNDS:
+                break
+            cands = [t for t in clues[ci]["targets"] if t not in used_targets]
+            if fresh_only:
+                cands = [t for t in cands if normalize_phrase(t) not in recent_set]
+            if not cands:
+                continue
+            chosen_t = _pick_least_recent(cands, recent_list, rng)
+            used_cats.add(ci)
+            used_targets.add(chosen_t)
+            plan.append((ci, chosen_t))
+            picked += 1
+
+    # Pass 1: Pull fresh (non-recent) words following LEVEL_PLAN balance
+    for level, count in LEVEL_PLAN:
+        pool = [i for i, c in enumerate(clues) if c["level"] == level and i not in used_cats]
+        _pick_from_level_pool(pool, count, fresh_only=True)
+
+    # Pass 2: Fill remaining slots from any fresh categories before ever repeating a recent word
+    if len(plan) < DAILY_ROUNDS:
+        rest = [i for i in range(len(clues)) if i not in used_cats]
+        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=True)
+
+    # Pass 3: If entire library was cycled, draw oldest-seen words across unused categories
+    if len(plan) < DAILY_ROUNDS:
+        rest = [i for i in range(len(clues)) if i not in used_cats]
+        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=False)
+
+    rng.shuffle(plan)
+    return plan[:DAILY_ROUNDS]
 
 
-def make_pack_plan(engine: dict, pack_id: str, rng: random.Random) -> list:
+def make_random_word_plan(engine: dict, exclude_target: str = "", recent_words: list | None = None) -> list:
+    """Pick 1 random single-word target for Quickplay One-Word using category-balanced anti-repeat memory."""
+    clues = engine["clues"]
+    recent_list = list(recent_words) if recent_words is not None else _recent_words_history()
+    if exclude_target:
+        ne = normalize_phrase(exclude_target)
+        if ne and (not recent_list or recent_list[-1] != ne):
+            recent_list.append(ne)
+    recent_set = set(recent_list)
+    rng = random.Random()
+
+    cat_buckets = []
+    for ci, c in enumerate(clues):
+        single_ts = [t for t in c["targets"] if " " not in t and normalize_phrase(t) != normalize_phrase(exclude_target)]
+        if not single_ts:
+            continue
+        fresh_ts = [t for t in single_ts if normalize_phrase(t) not in recent_set]
+        cat_buckets.append((ci, single_ts, fresh_ts))
+
+    fresh_buckets = [(ci, fts) for ci, _, fts in cat_buckets if fts]
+    if fresh_buckets:
+        weights = [math.sqrt(len(fts)) for _, fts in fresh_buckets]
+        ci, fts = rng.choices(fresh_buckets, weights=weights, k=1)[0]
+        return [(ci, rng.choice(fts))]
+
+    all_cands = [(ci, t) for ci, sts, _ in cat_buckets for t in sts]
+    if not all_cands:
+        all_cands = [(ci, t) for ci, c in enumerate(clues) for t in c["targets"]]
+    return [_pick_least_recent(all_cands, recent_list, rng)]
+
+
+def make_pack_plan(engine: dict, pack_id: str, rng: random.Random, recent_words: list | None = None) -> list:
     pack = PACK_BY_ID.get(pack_id)
     if not pack:
-        return make_daily_plan(engine, rng)
+        return make_quickplay_plan(engine, rng, recent_words=recent_words)
     clues = engine["clues"]
     allowed_cis = [i for i, c in enumerate(clues) if c["category"] in pack["categories"]]
     if not allowed_cis:
-        return make_daily_plan(engine, rng)
+        return make_quickplay_plan(engine, rng, recent_words=recent_words)
+
+    recent_list = list(recent_words) if recent_words is not None else _recent_words_history()
     plan = []
     used_targets = set()
     order = list(allowed_cis)
     rng.shuffle(order)
     while len(plan) < DAILY_ROUNDS:
+        progressed = False
         for ci in order:
             if len(plan) >= DAILY_ROUNDS:
                 break
             t_pool = [t for t in clues[ci]["targets"] if t not in used_targets]
             if t_pool:
-                t = rng.choice(t_pool)
+                t = _pick_least_recent(t_pool, recent_list, rng)
                 used_targets.add(t)
                 plan.append((ci, t))
+                progressed = True
         rng.shuffle(order)
-        if not any(t not in used_targets for ci in allowed_cis for t in clues[ci]["targets"]):
+        if not progressed:
             break
     return plan[:DAILY_ROUNDS]
 
 
-def pick_endless_round(engine: dict, seen_targets: set, recent_cats: list, round_idx: int, difficulty: str = "normal", pack_id: str = "") -> tuple:
+def pick_endless_round(
+    engine: dict,
+    seen_targets: set,
+    recent_cats: list,
+    round_idx: int,
+    difficulty: str = "normal",
+    pack_id: str = "",
+    global_recent: list | None = None,
+) -> tuple:
+    """
+    Category-balanced, anti-repeat shuffle-bag selector for Unlimited, Category Packs & MoltenTrials.
+    """
     clues = engine["clues"]
     pack = PACK_BY_ID.get(pack_id) if pack_id else None
     pool = [(ci, c) for ci, c in enumerate(clues) if (not pack or c["category"] in pack["categories"])]
@@ -1025,44 +1207,59 @@ def pick_endless_round(engine: dict, seen_targets: set, recent_cats: list, round
         pool = list(enumerate(clues))
 
     if difficulty == "easy":
-        pref_levels = {1} if round_idx < 4 else ({1, 2} if round_idx < 8 else {1, 2, 3})
+        pref_levels = {1, 2} if round_idx < 3 else {1, 2, 3}
     elif difficulty == "hard":
-        pref_levels = {2} if round_idx < 2 else {2, 3}
+        pref_levels = {2, 3}
     else:
-        pref_levels = {1} if round_idx < 2 else ({1, 2} if round_idx < 5 else {1, 2, 3})
+        pref_levels = {1, 2} if round_idx < 2 else {1, 2, 3}
 
-    avoid_n = 2 if len(pool) <= 6 else 3
-    recent_set = set(recent_cats[-avoid_n:])
+    seen_norm = {normalize_phrase(x) for x in (seen_targets or set())}
+    g_recent_list = list(global_recent) if global_recent is not None else _recent_words_history()
+    g_recent_set = set(g_recent_list)
 
-    candidates = []
-    for ci, c in pool:
-        if c["level"] not in pref_levels or ci in recent_set:
-            continue
-        for t in c["targets"]:
-            if t not in seen_targets:
-                candidates.append((ci, t))
+    avoid_n = max(1, min(8, len(pool) - 1)) if len(pool) > 2 else 1
+    recent_cat_set = set(list(recent_cats or [])[-avoid_n:])
 
-    if not candidates:
+    def _collect_buckets(use_levels: bool, avoid_cats: bool, avoid_global: bool) -> list:
+        buckets = []
         for ci, c in pool:
-            if ci in recent_set and len(pool) > 2:
+            if use_levels and c["level"] not in pref_levels:
                 continue
+            if avoid_cats and ci in recent_cat_set:
+                continue
+            ts = []
             for t in c["targets"]:
-                if t not in seen_targets:
-                    candidates.append((ci, t))
+                nt = normalize_phrase(t)
+                if nt in seen_norm:
+                    continue
+                if avoid_global and nt in g_recent_set:
+                    continue
+                ts.append(t)
+            if ts:
+                buckets.append((ci, ts))
+        return buckets
 
-    if not candidates:
-        for ci, c in pool:
-            for t in c["targets"]:
-                if t not in seen_targets:
-                    candidates.append((ci, t))
+    tiers = [
+        (True, True, True),
+        (False, True, True),
+        (True, False, True),
+        (False, False, True),
+        (True, True, False),
+        (False, True, False),
+        (False, False, False),
+    ]
+    for ul, ac, ag in tiers:
+        buckets = _collect_buckets(ul, ac, ag)
+        if buckets:
+            weights = [math.sqrt(len(ts)) for _, ts in buckets]
+            ci, ts = random.choices(buckets, weights=weights, k=1)[0]
+            if not ag and g_recent_list:
+                return (ci, _pick_least_recent(ts, g_recent_list, random))
+            return (ci, random.choice(ts))
 
-    if not candidates:
-        seen_targets.clear()
-        for ci, c in pool:
-            for t in c["targets"]:
-                candidates.append((ci, t))
-
-    return random.choice(candidates)
+    seen_targets.clear()
+    all_cands = [(ci, t) for ci, c in pool for t in c["targets"]]
+    return _pick_least_recent(all_cands, g_recent_list, random)
 
 
 def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
@@ -1368,7 +1565,7 @@ def closest_words_for_ctx(ctx: dict, engine: dict, k: int = 3) -> list:
         w = words[int(ci)]
         if not w or len(w) < 3 or not w.isalpha():
             continue
-        if same_word(w, target) or w in t_toks or w in STOP_WORDS or w in FUNCTION_FILLER_WORDS:
+        if is_correct_answer(w, target) or w in t_toks or w in STOP_WORDS or w in FUNCTION_FILLER_WORDS:
             continue
         ws = word_stems(w)
         if ws & seen_stems:
@@ -1681,6 +1878,8 @@ for key, default in {
     "trials_feedback": None,
     "trials_fb_id": 0,
     "trials_sprite": "ember_red",
+    "session_recent_words": [],
+    "session_recent_cats": [],
 }.items():
     ss.setdefault(key, default)
 
@@ -1858,6 +2057,8 @@ def begin_round(keep_fx: bool = False) -> None:
         )
         g["seen_targets"].add(target)
         g["recent_cats"].append(clue_idx)
+    if not g.get("is_real_daily") and g.get("mode") != "archive":
+        record_recent_word(target, clue_idx)
     ss.ctx = build_ctx(engine, clue_idx, target)
     ss.round = {
         "category": ss.ctx["category"],
@@ -1970,7 +2171,7 @@ def start_game(
         mode_label = "QUICKPLAY · ONE WORD"
     elif mode == "quickplay":
         rng = random.Random()
-        plan = make_daily_plan(engine, rng)
+        plan = make_quickplay_plan(engine, rng)
         mode_label = "QUICKPLAY"
     elif mode == "archive":
         ad = archive_date or today()
@@ -2348,9 +2549,9 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
     autocorrected_from = None
     target = r["target"]
 
-    # Check if raw phrase already has a valid vector (or matches target)
+    # Check if raw phrase already has a valid vector (or is an accepted equivalent answer for target!)
     vec_u, _, _ = phrase_vector(engine, word)
-    if vec_u is None and not same_word(word, target):
+    if vec_u is None and not is_correct_answer(word, target):
         fixed = autocorrect_phrase(word, engine, target=target)
         if fixed:
             if is_preview_corrections() and not force_accept:
@@ -2370,9 +2571,11 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
         trigger_fx("invalid")
         return
 
-    if same_word(word, target):
+    if is_correct_answer(word, target):
         if autocorrected_from:
             set_flash("auto", f"Auto-corrected “{autocorrected_from}” → “{target}”")
+        elif not same_word(word, target):
+            set_flash("auto", f"Accepted “{word.upper()}” for “{target.upper()}”!")
         r["attempts_used"] += 1
         prev_heat = r["guesses"][-1]["heat"] if r["guesses"] else None
         r["best_heat"] = 100
@@ -2653,7 +2856,7 @@ ALLOWED_PROFILE_KEYS = {
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
     "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
     "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
-    "trials_sprite",
+    "trials_sprite", "recent_words",
     "admin_mode", "admin_unlocked",
 }
 IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked"}
@@ -2864,6 +3067,7 @@ def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, set
     diff = "easy"
     seen_set = set(seen_targets or [])
     clue_idx, target = pick_endless_round(engine, seen_set, list(recent_cats or []), int(round_idx), diff, pack_id)
+    record_recent_word(target, clue_idx)
     ctx = build_ctx(engine, clue_idx, target)
     return clue_idx, target, ctx
 
@@ -2872,6 +3076,31 @@ def _trials_push_feed(gs: dict, kind: str, text: str, ts_ms: int) -> None:
     feed = list(gs.get("feed") or [])
     feed.append({"kind": kind, "text": text, "ts": ts_ms})
     gs["feed"] = feed[-14:]
+
+
+
+def _trials_pick_free_hint(ctx: dict, gs: dict, badge: str) -> dict | None:
+    """Pick a fresh non-duplicate free hint for MoltenTrials (Compass -> Riddle -> Pattern)."""
+    target = str(ctx.get("target", "") or "")
+    already = {str(h.get("text", "") or "") for h in (gs.get("hints") or [])}
+
+    cw, ch = _pick_compass_word(ctx, gs.get("guesses", []), engine)
+    if cw:
+        cand = f"Compass: “{cw}” · {ch}°"
+        if cand not in already:
+            return {"text": cand, "badge": badge, "by": "FORGE", "free": True}
+
+    rid = hint_library.CURATED_RIDDLES.get(normalize_phrase(target))
+    if rid:
+        cand = f"Riddle: {rid}"
+        if cand not in already:
+            return {"text": cand, "badge": badge, "by": "FORGE", "free": True}
+
+    pat = letter_pattern_hint(target)
+    if pat and pat not in already:
+        return {"text": pat, "badge": badge, "by": "FORGE", "free": True}
+
+    return None
 
 
 def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = None) -> tuple:
@@ -2954,6 +3183,10 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
         "word_count": int(ctx.get("word_count", 1)),
         "pass_heat": pass_h,
         "word_passes": 0,
+        "word_rot_passers": [],
+        "high_heat_90_count": 0,
+        "free_hint_rot_given": False,
+        "free_hint_90_given": False,
         "word_strikes": 0,
         "strikes_to_rotate": strikes_limit,
         "siblings_used": 0,
@@ -3032,15 +3265,15 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         return snap, "Round context expired — syncing."
     ctx = build_ctx(engine, clue_idx, target)
 
-    # Check word vector or gentle autocorrect
+    # Check word vector, accepted answer equivalents, or gentle autocorrect
     word = clean
     vec_u, _, _ = phrase_vector(engine, word)
-    if vec_u is None and not same_word(word, target):
+    if vec_u is None and not is_correct_answer(word, target):
         fixed = autocorrect_phrase(word, engine, target=target)
         if fixed:
             word = fixed
             vec_u, _, _ = phrase_vector(engine, word)
-    if vec_u is None and not same_word(word, target):
+    if vec_u is None and not is_correct_answer(word, target):
         return snap, f"“{clean}” isn't in the forge dictionary!"
 
     guesses = list(gs.get("guesses") or [])
@@ -3051,7 +3284,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     now_ms = int(time.time() * 1000)
     pass_h = int(gs.get("pass_heat", 46))
     prev_heat = int(guesses[-1]["heat"]) if guesses else None
-    is_exact = same_word(word, target)
+    is_exact = is_correct_answer(word, target)
 
     badges = []
     if is_exact:
@@ -3125,6 +3358,46 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     gs["last_word_text"] = word
     gs["last_word_by"] = actor["name"]
 
+    # Track 90°+ guesses & full-rotation passers for automatic Free Hint reveals!
+    free_hints_granted = []
+    if not is_exact:
+        if heat >= 90:
+            gs["high_heat_90_count"] = int(gs.get("high_heat_90_count", 0) or 0) + 1
+        if passed:
+            rot_passers = list(gs.get("word_rot_passers") or [])
+            if actor_id not in rot_passers:
+                rot_passers.append(actor_id)
+            gs["word_rot_passers"] = rot_passers
+
+        # Trigger 1: Word completed 1 full successful rotation around all alive apprentices!
+        alive_ids_now = [p["player_id"] for p in players if p.get("alive")]
+        if (
+            passed
+            and not gs.get("free_hint_rot_given")
+            and len(alive_ids_now) >= 2
+            and all(pid in (gs.get("word_rot_passers") or []) for pid in alive_ids_now)
+        ):
+            fh = _trials_pick_free_hint(ctx, gs, "FREE · ROTATION")
+            if fh:
+                hints_cur = list(gs.get("hints") or [])
+                hints_cur.append(fh)
+                gs["hints"] = hints_cur
+                gs["free_hint_rot_given"] = True
+                free_hints_granted.append("FULL ROTATION")
+
+        # Trigger 2: >= 3 guesses scoring 90°+ entered on this word!
+        if (
+            not gs.get("free_hint_90_given")
+            and int(gs.get("high_heat_90_count", 0) or 0) >= 3
+        ):
+            fh2 = _trials_pick_free_hint(ctx, gs, "FREE · 3x 90°+")
+            if fh2:
+                hints_cur = list(gs.get("hints") or [])
+                hints_cur.append(fh2)
+                gs["hints"] = hints_cur
+                gs["free_hint_90_given"] = True
+                free_hints_granted.append("3× 90°+")
+
     p_patch = {
         **t_patch,
         "last_guess": {
@@ -3188,6 +3461,10 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["level"] = int(nctx.get("level", 1))
             gs["word_count"] = int(nctx.get("word_count", 1))
             gs["word_passes"] = 0
+            gs["word_rot_passers"] = []
+            gs["high_heat_90_count"] = 0
+            gs["free_hint_rot_given"] = False
+            gs["free_hint_90_given"] = False
             gs["word_strikes"] = 0
             gs["strikes_to_rotate"] = 2 if alive_cnt <= 2 else 3
             gs["siblings_used"] = 0
@@ -3203,7 +3480,8 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["seen_targets"] = seen[-60:]
             gs["recent_cats"] = rcats[-20:]
             ev_kind = "exact"
-            ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}” ({gain_lbl})!"
+            via_txt = f" (via “{word.upper()}”)" if not same_word(word, prev_target) else ""
+            ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl})!"
         else:
             prev_target = ""
             # Same word stays active! Gently climb pass_heat (+3° up to 64°)
@@ -3214,6 +3492,8 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
 
         if repl_msg:
             ev_txt += f" · {repl_msg}"
+        if free_hints_granted:
+            ev_txt += f" · FREE HINT ({', '.join(free_hints_granted)})!"
         gs["last_event"] = {
             "id": ev_id,
             "kind": ev_kind,
@@ -3226,10 +3506,13 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             "badges": badges,
             "closest_words": [],
             "prev_target": prev_target,
+            "free_hint": (", ".join(free_hints_granted) if free_hints_granted else ""),
             "ts": now_ms,
         }
     else:
         ev_txt = f"{actor['name']} struck “{word}” ({heat}°, need {pass_h}°+)"
+        if free_hints_granted:
+            ev_txt += f" · FREE HINT ({', '.join(free_hints_granted)})!"
         gs["last_event"] = {
             "id": ev_id,
             "kind": "guess",
@@ -3242,6 +3525,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             "badges": badges,
             "closest_words": [],
             "prev_target": "",
+            "free_hint": (", ".join(free_hints_granted) if free_hints_granted else ""),
             "ts": now_ms,
         }
 
@@ -3487,6 +3771,10 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             gs["level"] = int(nctx.get("level", 1))
             gs["word_count"] = int(nctx.get("word_count", 1))
             gs["word_passes"] = 0
+            gs["word_rot_passers"] = []
+            gs["high_heat_90_count"] = 0
+            gs["free_hint_rot_given"] = False
+            gs["free_hint_90_given"] = False
             gs["word_strikes"] = 0
             gs["strikes_to_rotate"] = 2 if len(alive_after) <= 2 else 3
             gs["siblings_used"] = 0
@@ -3522,6 +3810,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             "badges": [],
             "closest_words": [],
             "prev_target": prev_tgt,
+            "rotated_by_strikes": bool(should_rotate),
             "dmg_short": dmg_short,
             "quenched": not still_alive,
             "ts": now_ms,

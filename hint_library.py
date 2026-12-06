@@ -478,3 +478,11 @@ def get_staged_hint(stage: int, ctx: dict, tried_words: list, engine: dict, stem
         "cost": meta["cost"],
         "text": text,
     }
+
+# Merge riddles for expanded word library cleanly (never overwrites existing riddles)
+try:
+    import word_expansion as _we
+    for _k, _v in getattr(_we, "EXTRA_RIDDLES", {}).items():
+        CURATED_RIDDLES.setdefault(_k, _v)
+except Exception:
+    pass

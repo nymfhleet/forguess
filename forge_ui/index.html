@@ -4930,6 +4930,127 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   #mt-wl-list {flex-direction:column !important; flex-wrap:nowrap !important; padding:6px !important;}
   .mt-wl-row {padding:5px 7px !important; font-size:7.2px !important;}
 }
+
+/* ============================================================================
+   v15.23-c2: RISING MOLTEN LAVA PUNISH + FREE HINT REVEAL + STRIKE REVEAL BANNER
+   ============================================================================ */
+
+/* Free Hint Reveal Row inside Prompt Card */
+@keyframes mtFreeHintGlow {
+  0%   {background:rgba(255, 196, 52, 0.34); border-color:#FFE066; transform:translateY(-6px); opacity:0;}
+  40%  {background:rgba(255, 178, 42, 0.24); border-color:#FFB733; transform:translateY(0); opacity:1;}
+  100% {background:rgba(56, 32, 12, 0.78);   border-color:rgba(255, 196, 64, 0.65); opacity:1;}
+}
+#trials-arena .mt-pc-hline.free-hint {
+  background:rgba(56, 32, 12, 0.78) !important;
+  border-color:rgba(255, 196, 64, 0.65) !important;
+  color:#FFF3C4 !important;
+  animation:mtFreeHintGlow 0.9s ease-out 1;
+}
+#trials-arena .mt-pc-hline.free-hint .mt-pc-htag {
+  background:#B45309 !important; color:#FFF7D6 !important;
+}
+
+/* Word Revealed Banner (on 2-3 Strike Category Rotation — sits cleanly below Prompt Card!) */
+@keyframes mtRevealBannerPop {
+  0%   {opacity:0; transform:translateY(-10px) scale(0.95);}
+  15%  {opacity:1; transform:translateY(0) scale(1.02);}
+  85%  {opacity:1; transform:translateY(0) scale(1);}
+  100% {opacity:0; transform:translateY(-6px) scale(0.98);}
+}
+#mt-reveal-banner {
+  position:relative; z-index:9; flex-shrink:0;
+  width:min(540px, 90vw); margin:5px auto 0;
+  padding:7px 14px; text-align:center;
+  background:linear-gradient(180deg, rgba(64, 22, 14, 0.96), rgba(34, 12, 10, 0.96));
+  border:2px solid #FFB733;
+  box-shadow:0 0 22px rgba(255, 120, 36, 0.45);
+  font-size:9px; letter-spacing:1px; color:#FFF3CC;
+  animation:mtRevealBannerPop 3.6s ease-out forwards;
+}
+#mt-reveal-banner b {color:#FFE066;}
+#mt-reveal-banner.hide {display:none !important;}
+
+/* ---- RISING MOLTEN LAVA PUNISHMENT ERUPTION (ENGULFS VICTIM FROM BELOW!) ---- */
+@keyframes mtAnvilShockwave {
+  0%   {opacity:0.95; transform:translate(-50%, -50%) scale(0.25); border-width:6px;}
+  100% {opacity:0;    transform:translate(-50%, -50%) scale(2.8);  border-width:1px;}
+}
+.mt-anvil-shock {
+  position:absolute; left:50%; top:50%;
+  width:150px; height:84px; border-radius:50%;
+  border:5px solid #FF8C24;
+  box-shadow:0 0 24px #FF5A1F, inset 0 0 18px rgba(255, 224, 102, 0.65);
+  pointer-events:none;
+  animation:mtAnvilShockwave 0.72s ease-out forwards;
+}
+
+.mt-lava-victim-fx {
+  position:absolute; transform:translate(-50%, -50%);
+  width:156px; height:176px;
+  pointer-events:none; overflow:visible;
+}
+
+/* Glowing Volcanic Fissure Tearing Open Beneath the Pedestal */
+@keyframes mtFissureOpen {
+  0%   {opacity:0; transform:translateX(-50%) scaleX(0.2) scaleY(0.3);}
+  20%  {opacity:1; transform:translateX(-50%) scaleX(1.12) scaleY(1.05);}
+  78%  {opacity:1; transform:translateX(-50%) scaleX(1) scaleY(1);}
+  100% {opacity:0; transform:translateX(-50%) scaleX(0.75) scaleY(0.4);}
+}
+.mt-lava-fissure {
+  position:absolute; left:50%; bottom:20px; width:136px; height:42px;
+  pointer-events:none; z-index:1;
+  filter:drop-shadow(0 0 14px #FF5A1F) drop-shadow(0 0 26px rgba(255, 183, 51, 0.7));
+  animation:mtFissureOpen 1.32s ease-out forwards;
+}
+
+/* Molten Lava Plume Surging Upward from Below to Engulf the Punished Apprentice! */
+@keyframes mtLavaEngulfRise {
+  0%   {opacity:0;    transform:translateX(-50%) translateY(34px) scaleY(0.12) scaleX(0.72);}
+  22%  {opacity:1;    transform:translateX(-50%) translateY(0px)  scaleY(1.08) scaleX(1.05);}
+  52%  {opacity:0.98; transform:translateX(-50%) translateY(-8px) scaleY(1.16) scaleX(1.10);}
+  78%  {opacity:0.90; transform:translateX(-50%) translateY(-4px) scaleY(0.95) scaleX(1.02);}
+  100% {opacity:0;    transform:translateX(-50%) translateY(18px) scaleY(0.28) scaleX(0.84);}
+}
+.mt-lava-plume {
+  position:absolute; left:50%; bottom:26px; width:124px; height:132px;
+  transform-origin:center bottom;
+  pointer-events:none; z-index:3;
+  filter:drop-shadow(0 0 16px rgba(255, 90, 24, 0.95)) drop-shadow(0 0 8px rgba(255, 224, 102, 0.7));
+  animation:mtLavaEngulfRise 1.28s cubic-bezier(0.18, 0.88, 0.28, 1) forwards;
+}
+
+/* Flying Pixel Lava Droplets & Rising Sparks */
+@keyframes mtLavaDropL {
+  0%   {opacity:0; transform:translate(0, 12px) scale(0.7);}
+  20%  {opacity:1;}
+  100% {opacity:0; transform:translate(-42px, -68px) scale(1.15);}
+}
+@keyframes mtLavaDropR {
+  0%   {opacity:0; transform:translate(0, 12px) scale(0.7);}
+  20%  {opacity:1;}
+  100% {opacity:0; transform:translate(44px, -74px) scale(1.15);}
+}
+@keyframes mtLavaDropC {
+  0%   {opacity:0; transform:translate(0, 8px) scale(0.8);}
+  25%  {opacity:1;}
+  100% {opacity:0; transform:translate(4px, -92px) scale(1.25);}
+}
+.mt-ldrop {position:absolute; left:50%; bottom:64px; z-index:4; pointer-events:none;}
+.mt-ldrop.d1 {width:10px; height:10px; background:#FFE066; box-shadow:0 0 10px #FF6A2B; animation:mtLavaDropL 0.95s ease-out 0.10s forwards;}
+.mt-ldrop.d2 {width:12px; height:12px; background:#FF6A2B; box-shadow:0 0 10px #FF3B1F; animation:mtLavaDropR 1.00s ease-out 0.14s forwards;}
+.mt-ldrop.d3 {width:8px;  height:8px;  background:#FFF3A8; box-shadow:0 0 12px #FFB733; animation:mtLavaDropC 0.92s ease-out 0.08s forwards;}
+.mt-ldrop.d4 {width:9px;  height:9px;  background:#FF8C24; box-shadow:0 0 10px #FF5A1F; animation:mtLavaDropL 1.08s ease-out 0.22s forwards; margin-left:-12px;}
+.mt-ldrop.d5 {width:9px;  height:9px;  background:#FFE066; box-shadow:0 0 10px #FF7A1A; animation:mtLavaDropR 1.06s ease-out 0.24s forwards; margin-left:10px;}
+
+/* Victim Seat Engulfed Glow */
+.mt-seat.struck .mt-pedestal-svg {
+  filter:drop-shadow(0 0 22px #FF4500) drop-shadow(0 0 36px #FFB733) !important;
+}
+.mt-seat.struck .mt-app-svg {
+  filter:brightness(1.45) sepia(0.6) saturate(2.8) drop-shadow(0 0 16px #FF5A1F) !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -5185,37 +5306,109 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   <div id="mt-backdrop">
     <svg id="mt-backdrop-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
       <defs>
+        <radialGradient id="mtArenaFloorGlow" cx="50%" cy="50%" r="54%">
+          <stop offset="0%" stop-color="#3B201C"/>
+          <stop offset="32%" stop-color="#29181A"/>
+          <stop offset="68%" stop-color="#1B1013"/>
+          <stop offset="100%" stop-color="#0E0709"/>
+        </radialGradient>
         <radialGradient id="mtLavaPit" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#FFF099"/>
-          <stop offset="42%" stop-color="#FF7A1A"/>
-          <stop offset="82%" stop-color="#B91C1C"/>
-          <stop offset="100%" stop-color="#450A0A"/>
+          <stop offset="0%" stop-color="#FFF4A8"/>
+          <stop offset="36%" stop-color="#FF8C24"/>
+          <stop offset="76%" stop-color="#C82814"/>
+          <stop offset="100%" stop-color="#4A0C0A"/>
+        </radialGradient>
+        <radialGradient id="mtCornerLava" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FF7A1A" stop-opacity="0.65"/>
+          <stop offset="55%" stop-color="#B91C1C" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#450A0A" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="mtBrazierLight" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FF9436" stop-opacity="0.28"/>
+          <stop offset="60%" stop-color="#C2410C" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#C2410C" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <!-- Outer Volcanic Lava Corner Fissures -->
-      <path class="mt-lava-glow" d="M0,0 L260,0 L180,90 L90,150 L0,240 Z" fill="#C2410C" opacity="0.45"/>
-      <path class="mt-lava-glow" d="M1600,0 L1340,0 L1420,90 L1510,150 L1600,240 Z" fill="#C2410C" opacity="0.45"/>
-      <path class="mt-lava-glow" d="M0,900 L260,900 L180,810 L90,750 L0,660 Z" fill="#C2410C" opacity="0.45"/>
-      <path class="mt-lava-glow" d="M1600,900 L1340,900 L1420,810 L1510,750 L1600,660 Z" fill="#C2410C" opacity="0.45"/>
-      <!-- Carved Concentric Basalt Arena Floor Rings -->
-      <ellipse cx="800" cy="450" rx="560" ry="310" fill="#231618" stroke="#12090A" stroke-width="10"/>
-      <ellipse cx="800" cy="450" rx="534" ry="292" fill="none" stroke="#392426" stroke-width="4" stroke-dasharray="28 14"/>
-      <ellipse cx="800" cy="450" rx="430" ry="230" fill="#281A1C" stroke="#160C0D" stroke-width="6"/>
-      <ellipse cx="800" cy="450" rx="300" ry="158" fill="#2C1D1F" stroke="#3D2627" stroke-width="4"/>
-      <!-- Iron Chains Anchoring the Arena -->
-      <line x1="80" y1="80" x2="360" y2="235" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
-      <line x1="1520" y1="80" x2="1240" y2="235" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
-      <line x1="80" y1="820" x2="360" y2="655" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
-      <line x1="1520" y1="820" x2="1240" y2="655" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
-      <!-- Glowing Braziers at Perimeter -->
-      <g class="mt-lava-glow">
-        <rect x="430" y="138" width="28" height="20" fill="#3B2524"/><rect x="434" y="122" width="20" height="16" fill="#FF7A1A"/><rect x="440" y="114" width="8" height="10" fill="#FFE066"/>
-        <rect x="1142" y="138" width="28" height="20" fill="#3B2524"/><rect x="1146" y="122" width="20" height="16" fill="#FF7A1A"/><rect x="1152" y="114" width="8" height="10" fill="#FFE066"/>
-        <rect x="210" y="432" width="28" height="20" fill="#3B2524"/><rect x="214" y="416" width="20" height="16" fill="#FF7A1A"/><rect x="220" y="408" width="8" height="10" fill="#FFE066"/>
-        <rect x="1362" y="432" width="28" height="20" fill="#3B2524"/><rect x="1366" y="416" width="20" height="16" fill="#FF7A1A"/><rect x="1372" y="408" width="8" height="10" fill="#FFE066"/>
+
+      <!-- Deep Obsidian Cavern Floor Base -->
+      <rect x="0" y="0" width="1600" height="900" fill="url(#mtArenaFloorGlow)"/>
+
+      <!-- Soft Volcanic Corner Glows & Branching Magma Veins (Not Flat Triangles!) -->
+      <circle class="mt-lava-glow" cx="60" cy="50" r="240" fill="url(#mtCornerLava)"/>
+      <circle class="mt-lava-glow" cx="1540" cy="50" r="240" fill="url(#mtCornerLava)"/>
+      <circle class="mt-lava-glow" cx="60" cy="850" r="240" fill="url(#mtCornerLava)"/>
+      <circle class="mt-lava-glow" cx="1540" cy="850" r="240" fill="url(#mtCornerLava)"/>
+      <g class="mt-lava-glow" fill="none" stroke-linecap="square" opacity="0.58">
+        <polyline points="0,36 72,70 116,134 198,170 250,218" stroke="#D9480F" stroke-width="5"/>
+        <polyline points="0,36 72,70 116,134 198,170" stroke="#FF922B" stroke-width="2"/>
+        <polyline points="1600,36 1528,70 1484,134 1402,170 1350,218" stroke="#D9480F" stroke-width="5"/>
+        <polyline points="1600,36 1528,70 1484,134 1402,170" stroke="#FF922B" stroke-width="2"/>
+        <polyline points="0,864 72,830 116,766 198,730 250,682" stroke="#D9480F" stroke-width="5"/>
+        <polyline points="0,864 72,830 116,766 198,730" stroke="#FF922B" stroke-width="2"/>
+        <polyline points="1600,864 1528,830 1484,766 1402,730 1350,682" stroke="#D9480F" stroke-width="5"/>
+        <polyline points="1600,864 1528,830 1484,766 1402,730" stroke="#FF922B" stroke-width="2"/>
       </g>
-      <!-- Central Crucible Lava Glow -->
-      <ellipse class="mt-lava-glow" cx="800" cy="450" rx="115" ry="64" fill="url(#mtLavaPit)" stroke="#14090A" stroke-width="8"/>
+
+      <!-- Carved Stepped Basalt Arena Platform & Subtle Radial Stone Masonry -->
+      <ellipse cx="800" cy="450" rx="596" ry="334" fill="#180E10" stroke="#0C0607" stroke-width="10"/>
+      <ellipse cx="800" cy="450" rx="568" ry="316" fill="#221518" stroke="#342024" stroke-width="3"/>
+      <ellipse cx="800" cy="450" rx="544" ry="300" fill="none" stroke="#3E282B" stroke-width="3" stroke-dasharray="32 14"/>
+
+      <!-- Subtle Carved Stone Slab Spokes (Low-Contrast Depth, Zero Visual Clutter) -->
+      <g stroke="#160C0E" stroke-width="3" opacity="0.65">
+        <line x1="800" y1="136" x2="800" y2="378"/>
+        <line x1="800" y1="522" x2="800" y2="764"/>
+        <line x1="234" y1="450" x2="670" y2="450"/>
+        <line x1="930" y1="450" x2="1366" y2="450"/>
+        <line x1="402" y1="228" x2="704" y2="398"/>
+        <line x1="1198" y1="228" x2="896" y2="398"/>
+        <line x1="402" y1="672" x2="704" y2="502"/>
+        <line x1="1198" y1="672" x2="896" y2="502"/>
+      </g>
+
+      <!-- Inner Forged Iron Concentric Rings & Beveled Stone Terraces -->
+      <ellipse cx="800" cy="450" rx="442" ry="240" fill="#27181B" stroke="#140B0C" stroke-width="6"/>
+      <ellipse cx="800" cy="450" rx="436" ry="236" fill="none" stroke="#3D2729" stroke-width="2"/>
+      <ellipse cx="800" cy="450" rx="308" ry="166" fill="#2D1C1F" stroke="#170C0E" stroke-width="5"/>
+      <ellipse cx="800" cy="450" rx="302" ry="162" fill="none" stroke="#4A2D2B" stroke-width="2"/>
+
+      <!-- Subtle Iron Forge Rivet Studs on Outer Rim -->
+      <g fill="#4A3437">
+        <rect x="796" y="142" width="8" height="8"/><rect x="796" y="750" width="8" height="8"/>
+        <rect x="242" y="446" width="8" height="8"/><rect x="1350" y="446" width="8" height="8"/>
+        <rect x="424" y="232" width="8" height="8"/><rect x="1168" y="232" width="8" height="8"/>
+        <rect x="424" y="660" width="8" height="8"/><rect x="1168" y="660" width="8" height="8"/>
+      </g>
+
+      <!-- Heavy Iron Anchor Chains -->
+      <g stroke="#170F11" stroke-width="11" stroke-dasharray="18 10">
+        <line x1="88" y1="88" x2="352" y2="232"/>
+        <line x1="1512" y1="88" x2="1248" y2="232"/>
+        <line x1="88" y1="812" x2="352" y2="668"/>
+        <line x1="1512" y1="812" x2="1248" y2="668"/>
+      </g>
+      <g stroke="#3A282B" stroke-width="3" stroke-dasharray="14 14">
+        <line x1="88" y1="86" x2="352" y2="230"/>
+        <line x1="1512" y1="86" x2="1248" y2="230"/>
+        <line x1="88" y1="810" x2="352" y2="666"/>
+        <line x1="1512" y1="810" x2="1248" y2="666"/>
+      </g>
+
+      <!-- Warm Brazier Floor Light Pools & Layered 8-Bit Perimeter Braziers -->
+      <circle cx="444" cy="146" r="88" fill="url(#mtBrazierLight)"/>
+      <circle cx="1156" cy="146" r="88" fill="url(#mtBrazierLight)"/>
+      <circle cx="224" cy="446" r="88" fill="url(#mtBrazierLight)"/>
+      <circle cx="1376" cy="446" r="88" fill="url(#mtBrazierLight)"/>
+      <g class="mt-lava-glow">
+        <rect x="426" y="144" width="36" height="10" fill="#180E10"/><rect x="430" y="138" width="28" height="14" fill="#462D2C"/><rect x="434" y="122" width="20" height="16" fill="#FF6B24"/><rect x="438" y="114" width="12" height="12" fill="#FFB733"/><rect x="441" y="110" width="6" height="8" fill="#FFF3A8"/>
+        <rect x="1138" y="144" width="36" height="10" fill="#180E10"/><rect x="1142" y="138" width="28" height="14" fill="#462D2C"/><rect x="1146" y="122" width="20" height="16" fill="#FF6B24"/><rect x="1150" y="114" width="12" height="12" fill="#FFB733"/><rect x="1153" y="110" width="6" height="8" fill="#FFF3A8"/>
+        <rect x="206" y="444" width="36" height="10" fill="#180E10"/><rect x="210" y="438" width="28" height="14" fill="#462D2C"/><rect x="214" y="422" width="20" height="16" fill="#FF6B24"/><rect x="218" y="414" width="12" height="12" fill="#FFB733"/><rect x="221" y="410" width="6" height="8" fill="#FFF3A8"/>
+        <rect x="1358" y="444" width="36" height="10" fill="#180E10"/><rect x="1362" y="438" width="28" height="14" fill="#462D2C"/><rect x="1366" y="422" width="20" height="16" fill="#FF6B24"/><rect x="1370" y="414" width="12" height="12" fill="#FFB733"/><rect x="1373" y="410" width="6" height="8" fill="#FFF3A8"/>
+      </g>
+
+      <!-- Central Molten Crucible Ring with Beveled Obsidian Rim -->
+      <ellipse cx="800" cy="450" rx="134" ry="76" fill="#160B0C" stroke="#3D2220" stroke-width="3"/>
+      <ellipse class="mt-lava-glow" cx="800" cy="450" rx="116" ry="64" fill="url(#mtLavaPit)" stroke="#14090A" stroke-width="7"/>
     </svg>
   </div>
 
@@ -5377,6 +5570,8 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
         <div class="mt-pc-hints" id="mt-pc-hints"></div>
       </div>
     </div>
+
+    <div id="mt-reveal-banner" class="hide"></div>
 
     <!-- UNIVERSAL LAST-WORD FORGE HEAT METER -->
     <div id="mt-univ-meter">
@@ -5999,7 +6194,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.22</span>
+    <span>v15.23-c2</span>
   </div>
 </div></div>
 
@@ -7334,6 +7529,47 @@ const SoundFX = (() => {
       } else {
         fire();
       }
+    },
+    playStrikeSwing: () => {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const fire = () => {
+        tone(210, 0.055, 'triangle', 0.065, 0, 120);
+        noiseBurst(0.028, 0.045, 0, 1800);
+      };
+      if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
+      else fire();
+    },
+    playFreeHint: () => {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const fire = () => {
+        [659.25, 880.0, 1174.66, 1567.98].forEach((f, i) => {
+          tone(f, 0.13, 'triangle', 0.085, i * 0.055, f * 1.03);
+        });
+      };
+      if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
+      else fire();
+    },
+    playLavaPunish: () => {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const fire = () => {
+        // 1) Heavy anvil slam impact
+        tone(145, 0.20, 'sawtooth', 0.14, 0, 44);
+        noiseBurst(0.11, 0.11, 0, 1400);
+        // 2) Rising molten lava sub-bass eruption rumble
+        tone(92, 0.42, 'triangle', 0.16, 0.05, 38);
+        tone(68, 0.48, 'sine', 0.15, 0.08, 30);
+        // 3) Blazing magma splash & steam sizzle
+        noiseBurst(0.38, 0.13, 0.09, 620);
+        noiseBurst(0.30, 0.08, 0.22, 2200);
+      };
+      if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
+      else fire();
     }
   };
 })();
@@ -7937,7 +8173,9 @@ window.addEventListener('message', e => {
     render();
     if (S.sfx && S.sfx.id && S.sfx.id !== lastSfxId) {
       lastSfxId = S.sfx.id;
-      SoundFX.playEvent(S.sfx);
+      if (!['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase)) {
+        SoundFX.playEvent(S.sfx);
+      }
     }
     if (S.fx && S.fx.id && S.fx.id !== lastFxId) {
       lastFxId = S.fx.id;
@@ -10872,6 +11110,10 @@ const TrialsRT = (() => {
     return broadcast('state_bump', { reason });
   }
 
+  function sendSfx(kind, heat = 0, intensity = 1, evId = 0) {
+    return broadcast('sfx', { kind: String(kind || ''), heat: Number(heat || 0), intensity: Number(intensity || 1), evId: Number(evId || 0) });
+  }
+
   function onEvent(fn) {
     if (typeof fn === 'function') listeners.add(fn);
     return () => listeners.delete(fn);
@@ -10985,7 +11227,7 @@ const TrialsRT = (() => {
     }
   }
   return {
-    connect, disconnect, cancelSync, broadcast, sendTyping, sendHammer, sendStateBump,
+    connect, disconnect, cancelSync, broadcast, sendTyping, sendHammer, sendStateBump, sendSfx,
     onEvent, getStatus, testRealtime,
     setKnownVersion, resetKnownVersion, markLocalWrite,
     checkRoomVersionRemote, fetchPublicRoomsDirect,
@@ -11069,92 +11311,192 @@ const TrialsArt = (() => {
     </svg>`;
   }
 
-  function master(pose = 'idle') {
+  function master(pose = 'idle', dir = 'down') {
     const p = pose || 'idle';
+    const d = dir || 'down';
     const isSlam = p === 'slam';
     const isFurious = p === 'furious';
     const isHeated = p === 'heated';
-    const runeCol = isSlam || isFurious ? '#FFF07C' : (isHeated ? '#FF942E' : '#FF7A1A');
-    const eyeCol = isFurious || isSlam ? '#FFE066' : '#120C0C';
-    const browY = isFurious || isSlam ? 7 : 7;
+    const isUp = d === 'up';
+    const isUpSide = d === 'up-left' || d === 'up-right';
+    const isRight = d === 'down-right' || d === 'up-right';
+    const isLeft = d === 'down-left' || d === 'up-left';
+
+    const skinMain = isFurious ? '#F29D72' : '#E8AE82';
+    const skinHi = isFurious ? '#FFBE96' : '#F8CAA4';
+    const skinShade = '#C98A5E';
+    const runeCol = (isSlam || isFurious) ? '#FFF3A8' : (isHeated ? '#FFA94D' : '#FF7A1A');
+    const eyeCol = (isFurious || isSlam) ? '#FFE066' : '#120C0C';
+    const headY = isFurious ? 2 : 0;
+
+    // Directional face/head detail (faces the exact apprentice on trial!)
+    let faceG = '';
+    if (isUp) {
+      // Back view facing directly UP toward the top Apprentice!
+      faceG = `
+        <rect x="9" y="${5 + headY}" width="10" height="7" fill="${skinMain}"/>
+        <rect x="10" y="${5 + headY}" width="8" height="2" fill="${skinHi}"/>
+        <rect x="9" y="${10 + headY}" width="10" height="2" fill="${skinShade}"/>
+        <!-- Side ears & dark nape hair trim -->
+        <rect x="8" y="${7 + headY}" width="1" height="3" fill="${skinShade}"/>
+        <rect x="19" y="${7 + headY}" width="1" height="3" fill="${skinShade}"/>
+        <rect x="9" y="${11 + headY}" width="10" height="2" fill="#2A2628"/>
+      `;
+    } else if (isUpSide) {
+      // 3/4 rear-side profile glancing UP-LEFT (mirrored cleanly when up-right!)
+      faceG = `
+        <rect x="9" y="${5 + headY}" width="10" height="6" fill="${skinMain}"/>
+        <rect x="11" y="${5 + headY}" width="6" height="2" fill="${skinHi}"/>
+        <!-- Side-glancing stern brow & eye facing upper-left -->
+        <rect x="9" y="${7 + headY}" width="3" height="1" fill="#120C0C"/>
+        <rect x="9" y="${8 + headY}" width="2" height="2" fill="${eyeCol}"/>
+        <!-- Ear on rear side -->
+        <rect x="17" y="${8 + headY}" width="2" height="2" fill="${skinShade}"/>
+        <!-- Side-angled heavy beard -->
+        <rect x="8" y="${10 + headY}" width="8" height="5" fill="#262225"/>
+        <rect x="9" y="${11 + headY}" width="5" height="3" fill="#3B353A"/>
+        <rect x="10" y="${14 + headY}" width="2" height="1" fill="#9CA3AF"/>
+      `;
+    } else if (isLeft || isRight) {
+      // 3/4 front-side face turned cleanly toward LEFT (mirrored cleanly for RIGHT!)
+      faceG = `
+        <rect x="9" y="${5 + headY}" width="10" height="6" fill="${skinMain}"/>
+        <rect x="10" y="${5 + headY}" width="7" height="2" fill="${skinHi}"/>
+        <rect x="17" y="${7 + headY}" width="2" height="3" fill="${skinShade}"/>
+        <!-- Shifted stern eyebrows & eyes looking left -->
+        <rect x="9" y="${7 + headY}" width="3" height="1" fill="#120C0C"/>
+        <rect x="13" y="${7 + headY}" width="3" height="1" fill="#120C0C"/>
+        <rect x="9" y="${8 + headY}" width="1" height="2" fill="${eyeCol}"/>
+        <rect x="14" y="${8 + headY}" width="1" height="2" fill="${eyeCol}"/>
+        <!-- Sculpted nose bridge -->
+        <rect x="11" y="${9 + headY}" width="2" height="1" fill="${skinShade}"/>
+        <!-- Layered dark beard with iron clasp -->
+        <rect x="8" y="${10 + headY}" width="11" height="6" fill="#262225"/>
+        <rect x="9" y="${11 + headY}" width="8" height="4" fill="#3A3439"/>
+        <rect x="10" y="${12 + headY}" width="4" height="1" fill="#120C0C"/>
+        <rect x="11" y="${14 + headY}" width="3" height="1" fill="#9CA3AF"/>
+      `;
+    } else {
+      // Front-facing ('down'): looking straight at bottom Apprentice!
+      faceG = `
+        <rect x="9" y="${5 + headY}" width="10" height="6" fill="${skinMain}"/>
+        <rect x="11" y="${5 + headY}" width="6" height="2" fill="${skinHi}"/>
+        <rect x="8" y="${8 + headY}" width="1" height="2" fill="${skinShade}"/>
+        <rect x="19" y="${8 + headY}" width="1" height="2" fill="${skinShade}"/>
+        <!-- Furrowed brows & stern eyes -->
+        <rect x="10" y="${7 + headY}" width="3" height="1" fill="#120C0C"/>
+        <rect x="15" y="${7 + headY}" width="3" height="1" fill="#120C0C"/>
+        <rect x="11" y="${8 + headY}" width="1" height="2" fill="${eyeCol}"/>
+        <rect x="16" y="${8 + headY}" width="1" height="2" fill="${eyeCol}"/>
+        <rect x="13" y="${9 + headY}" width="2" height="1" fill="${skinShade}"/>
+        <!-- Full sculpted beard + gleaming steel clasp -->
+        <rect x="8" y="${10 + headY}" width="12" height="6" fill="#262225"/>
+        <rect x="10" y="${11 + headY}" width="8" height="4" fill="#3A3439"/>
+        <rect x="12" y="${12 + headY}" width="4" height="1" fill="#120C0C"/>
+        <rect x="13" y="${14 + headY}" width="2" height="2" fill="#9CA3AF"/>
+      `;
+    }
+
+    // Back-plate armor vs front strapped leather smithing apron
+    const torsoG = isUp
+      ? `
+        <rect x="9" y="14" width="10" height="9" fill="#5E351A"/>
+        <rect x="10" y="15" width="8" height="4" fill="#464A52"/>
+        <rect x="11" y="16" width="6" height="2" fill="#5D636E"/>
+        <rect x="13" y="16" width="2" height="2" fill="${runeCol}"/>
+        <rect x="9" y="19" width="10" height="2" fill="#2F1C10"/>
+        <rect x="13" y="19" width="2" height="2" fill="#D4A024"/>
+      `
+      : `
+        <rect x="9" y="15" width="10" height="8" fill="#7D4522"/>
+        <rect x="10" y="16" width="8" height="6" fill="#633418"/>
+        <!-- Crossed leather apron straps & brass rivets -->
+        <rect x="9" y="14" width="2" height="4" fill="#4A2712"/>
+        <rect x="17" y="14" width="2" height="4" fill="#4A2712"/>
+        <rect x="10" y="16" width="1" height="1" fill="#D4A024"/>
+        <rect x="17" y="16" width="1" height="1" fill="#D4A024"/>
+        <!-- Forged belt + brass buckle + side pouch -->
+        <rect x="9" y="19" width="10" height="2" fill="#2B1A12"/>
+        <rect x="13" y="19" width="2" height="2" fill="#E6B422"/>
+        <rect x="11" y="21" width="6" height="2" fill="#522B14"/>
+      `;
+
     const extraSparks = isFurious
-      ? `<rect x="2" y="1" width="2" height="2" fill="#FFE066"/><rect x="19" y="1" width="2" height="2" fill="#FF6A2B"/><rect x="22" y="5" width="2" height="2" fill="#FFE066"/><rect x="1" y="6" width="2" height="1" fill="#FF6A2B"/>`
-      : (isHeated ? `<rect x="2" y="8" width="1" height="1" fill="#FF942E"/><rect x="21" y="9" width="1" height="1" fill="#FFE066"/>` : '');
+      ? `<rect x="2" y="1" width="2" height="2" fill="#FFE066"/><rect x="23" y="2" width="2" height="2" fill="#FF6A2B"/><rect x="25" y="7" width="2" height="2" fill="#FFE066"/><rect x="1" y="8" width="2" height="1" fill="#FF6A2B"/>`
+      : (isHeated ? `<rect x="3" y="9" width="1" height="1" fill="#FFA94D"/><rect x="24" y="10" width="1" height="1" fill="#FFE066"/>` : '');
 
     let hammer = '';
     if (isSlam) {
       hammer = `<g>
-        <rect x="2" y="14" width="9" height="7" fill="#120C0C"/>
-        <rect x="3" y="15" width="7" height="5" fill="#6B7280"/>
-        <rect x="4" y="16" width="5" height="2" fill="#E5E7EB"/>
-        <rect x="1" y="19" width="2" height="2" fill="#FF6A2B"/>
-        <rect x="4" y="21" width="4" height="2" fill="#FFE066"/>
-        <rect x="9" y="20" width="2" height="2" fill="#FF6A2B"/>
-        <rect x="0" y="15" width="2" height="2" fill="#FFE066"/>
+        <rect x="2" y="16" width="10" height="8" fill="#120C0C"/>
+        <rect x="3" y="17" width="8" height="6" fill="#6B7280"/>
+        <rect x="4" y="18" width="6" height="2" fill="#E5E7EB"/>
+        <rect x="4" y="21" width="6" height="1" fill="#FF7A1A"/>
+        <rect x="1" y="22" width="2" height="2" fill="#FF6A2B"/>
+        <rect x="4" y="24" width="5" height="2" fill="#FFE066"/>
+        <rect x="10" y="23" width="2" height="2" fill="#FF6A2B"/>
+        <rect x="0" y="18" width="2" height="2" fill="#FFE066"/>
       </g>`;
     } else if (isFurious) {
-      // Massive hammer hoisted HIGH overhead crackling with molten sparks!
       hammer = `<g>
-        <rect x="11" y="7" width="3" height="6" fill="#6E4427"/>
-        <rect x="6" y="0" width="13" height="7" fill="#120C0C"/>
-        <rect x="7" y="1" width="11" height="5" fill="#7B8490"/>
-        <rect x="8" y="1" width="9" height="2" fill="#D1D5DB"/>
-        <rect x="8" y="4" width="9" height="1" fill="#FF7A1A"/>
+        <rect x="13" y="8" width="2" height="6" fill="#6E4427"/>
+        <rect x="7" y="0" width="14" height="8" fill="#120C0C"/>
+        <rect x="8" y="1" width="12" height="6" fill="#7B8490"/>
+        <rect x="9" y="1" width="10" height="2" fill="#E5E7EB"/>
+        <rect x="9" y="5" width="10" height="1" fill="#FF7A1A"/>
       </g>`;
     } else if (isHeated) {
-      // Hammer lowered forward in both hands, ready to judge!
       hammer = `<g>
-        <rect x="5" y="15" width="12" height="2" fill="#6E4427"/>
-        <rect x="1" y="11" width="8" height="7" fill="#120C0C"/>
-        <rect x="2" y="12" width="6" height="5" fill="#6B7280"/>
-        <rect x="3" y="13" width="4" height="2" fill="#9CA3AF"/>
-        <rect x="2" y="16" width="5" height="1" fill="#FF7A1A"/>
+        <rect x="6" y="17" width="14" height="2" fill="#6E4427"/>
+        <rect x="1" y="13" width="9" height="8" fill="#120C0C"/>
+        <rect x="2" y="14" width="7" height="6" fill="#6B7280"/>
+        <rect x="3" y="15" width="5" height="2" fill="#CBD5E1"/>
+        <rect x="3" y="18" width="5" height="1" fill="#FF7A1A"/>
       </g>`;
     } else {
-      // Calm watching pose: hammer resting on shoulder
       hammer = `<g>
-        <rect x="1" y="3" width="8" height="7" fill="#120C0C"/>
-        <rect x="2" y="4" width="6" height="5" fill="#6B7280"/>
-        <rect x="3" y="5" width="4" height="2" fill="#9CA3AF"/>
-        <rect x="6" y="10" width="2" height="6" fill="#6E4427"/>
+        <rect x="1" y="4" width="9" height="8" fill="#120C0C"/>
+        <rect x="2" y="5" width="7" height="6" fill="#6B7280"/>
+        <rect x="3" y="6" width="5" height="2" fill="#CBD5E1"/>
+        <rect x="3" y="9" width="5" height="1" fill="#FF7A1A"/>
+        <rect x="6" y="12" width="2" height="7" fill="#6E4427"/>
       </g>`;
     }
 
-    const headShiftY = isFurious ? 2 : 0;
-    return `<svg viewBox="1 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-      <!-- Stout Chibi Master Silhouette -->
-      <rect x="8" y="${4 + headShiftY}" width="10" height="1" fill="#120C0C"/>
-      <rect x="7" y="${5 + headShiftY}" width="12" height="8" fill="#120C0C"/>
-      <rect x="5" y="11" width="16" height="10" fill="#120C0C"/>
-      <rect x="7" y="21" width="4" height="2" fill="#120C0C"/>
-      <rect x="15" y="21" width="4" height="2" fill="#120C0C"/>
-      <!-- Bald Crown & Expressive Brows -->
-      <rect x="8" y="${5 + headShiftY}" width="10" height="5" fill="${isFurious ? '#F29F74' : '#E8AE82'}"/>
-      <rect x="9" y="${5 + headShiftY}" width="6" height="1" fill="#F8CAA4"/>
-      <rect x="9" y="${browY + headShiftY}" width="3" height="1" fill="#120C0C"/>
-      <rect x="14" y="${browY + headShiftY}" width="3" height="1" fill="#120C0C"/>
-      <rect x="10" y="${8 + headShiftY}" width="1" height="2" fill="${eyeCol}"/>
-      <rect x="15" y="${8 + headShiftY}" width="1" height="2" fill="${eyeCol}"/>
-      <!-- Heavy Blocky Dark Beard -->
-      <rect x="7" y="${10 + headShiftY}" width="12" height="5" fill="#2A2628"/>
-      <rect x="9" y="${11 + headShiftY}" width="8" height="3" fill="#3B3639"/>
-      <rect x="11" y="${12 + headShiftY}" width="4" height="1" fill="#120C0C"/>
-      <!-- Iron Ember-Rune Pauldrons -->
-      <rect x="5" y="12" width="3" height="3" fill="#464A52"/>
-      <rect x="18" y="12" width="3" height="3" fill="#464A52"/>
-      <rect x="6" y="13" width="1" height="1" fill="${runeCol}"/>
-      <rect x="19" y="13" width="1" height="1" fill="${runeCol}"/>
-      <!-- Arms & Brown Leather Smith Apron -->
-      <rect x="6" y="15" width="2" height="4" fill="#E8AE82"/>
-      <rect x="18" y="15" width="2" height="4" fill="#E8AE82"/>
-      <rect x="8" y="15" width="10" height="6" fill="#784220"/>
-      <rect x="10" y="17" width="6" height="3" fill="#5A2F15"/>
-      <!-- Boots -->
-      <rect x="8" y="21" width="2" height="1" fill="#3D2618"/>
-      <rect x="16" y="21" width="2" height="1" fill="#3D2618"/>
+    const inner = `
+      <!-- Outer Chunky Pixel Silhouette -->
+      <rect x="9" y="${4 + headY}" width="10" height="1" fill="#120C0C"/>
+      <rect x="8" y="${5 + headY}" width="12" height="9" fill="#120C0C"/>
+      <rect x="5" y="12" width="18" height="12" fill="#120C0C"/>
+      <rect x="8" y="24" width="4" height="3" fill="#120C0C"/>
+      <rect x="16" y="24" width="4" height="3" fill="#120C0C"/>
+      ${faceG}
+      <!-- Riveted Ember-Rune Iron Pauldrons -->
+      <rect x="5" y="13" width="4" height="4" fill="#464A52"/>
+      <rect x="6" y="13" width="3" height="1" fill="#6B7280"/>
+      <rect x="19" y="13" width="4" height="4" fill="#464A52"/>
+      <rect x="19" y="13" width="3" height="1" fill="#6B7280"/>
+      <rect x="6" y="15" width="2" height="1" fill="${runeCol}"/>
+      <rect x="20" y="15" width="2" height="1" fill="${runeCol}"/>
+      <!-- Forearms & Gloved Fists -->
+      <rect x="6" y="17" width="3" height="4" fill="${skinMain}"/>
+      <rect x="6" y="20" width="3" height="2" fill="#3A2820"/>
+      <rect x="19" y="17" width="3" height="4" fill="${skinMain}"/>
+      <rect x="19" y="20" width="3" height="2" fill="#3A2820"/>
+      ${torsoG}
+      <!-- Heavy Forge Boots -->
+      <rect x="9" y="24" width="2" height="2" fill="#3D2618"/>
+      <rect x="17" y="24" width="2" height="2" fill="#3D2618"/>
       ${hammer}
       ${extraSparks}
-    </svg>`;
+    `;
+
+    // Mirror horizontally ONLY for right-facing profiles so the eyes/beard/hammer point cleanly right!
+    const wrapped = isRight
+      ? `<g transform="translate(28, 0) scale(-1, 1)">${inner}</g>`
+      : inner;
+
+    return `<svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${wrapped}</svg>`;
   }
 
   function pedestal(state = 'idle') {
@@ -11254,7 +11596,51 @@ const TrialsArt = (() => {
     </svg>`;
   }
 
-  return { apprentice, master, pedestal, masterPlatform, impactBurst };
+  function lavaFissure() {
+    return `<svg viewBox="0 0 48 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <ellipse cx="24" cy="11" rx="22" ry="6" fill="#5A0E0A" opacity="0.85"/>
+      <ellipse cx="24" cy="11" rx="18" ry="4.5" fill="#D93814"/>
+      <ellipse cx="24" cy="11" rx="13" ry="3" fill="#FF8C24"/>
+      <ellipse cx="24" cy="11" rx="7" ry="1.8" fill="#FFF3A8"/>
+      <!-- Jagged Stone Cracks Radiating Out -->
+      <rect x="4" y="10" width="6" height="2" fill="#FF6A2B"/>
+      <rect x="38" y="10" width="6" height="2" fill="#FF6A2B"/>
+      <rect x="10" y="7" width="4" height="2" fill="#FFB733"/>
+      <rect x="34" y="7" width="4" height="2" fill="#FFB733"/>
+      <rect x="16" y="14" width="5" height="2" fill="#FF6A2B"/>
+      <rect x="28" y="14" width="5" height="2" fill="#FF6A2B"/>
+    </svg>`;
+  }
+
+  function lavaEruption() {
+    return `<svg viewBox="0 0 40 44" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <!-- Outer Crimson-Orange Magma Column Engulfing Victim from Below -->
+      <rect x="6" y="34" width="28" height="10" fill="#B91C1C"/>
+      <rect x="4" y="26" width="32" height="10" fill="#D93814"/>
+      <rect x="7" y="16" width="26" height="14" fill="#EA580C"/>
+      <rect x="10" y="9" width="20" height="12" fill="#FF6B1A"/>
+      <!-- Jagged Surging Lava Tongues at Top -->
+      <rect x="6" y="12" width="4" height="8" fill="#EA580C"/>
+      <rect x="30" y="13" width="4" height="8" fill="#EA580C"/>
+      <rect x="11" y="4" width="5" height="7" fill="#FF7A1A"/>
+      <rect x="23" y="5" width="5" height="7" fill="#FF7A1A"/>
+      <rect x="17" y="1" width="6" height="9" fill="#FFB733"/>
+      <!-- Bright Molten Orange Inner Core -->
+      <rect x="10" y="28" width="20" height="14" fill="#FF8C24"/>
+      <rect x="12" y="18" width="16" height="14" fill="#FFB733"/>
+      <rect x="14" y="11" width="12" height="10" fill="#FFD43B"/>
+      <!-- White-Hot Center Surge -->
+      <rect x="15" y="24" width="10" height="14" fill="#FFE066"/>
+      <rect x="17" y="16" width="6" height="16" fill="#FFF7C2"/>
+      <!-- Splashing Magma Pixels -->
+      <rect x="3" y="20" width="3" height="3" fill="#FFB733"/>
+      <rect x="34" y="19" width="3" height="3" fill="#FFE066"/>
+      <rect x="8" y="6" width="2" height="3" fill="#FFE066"/>
+      <rect x="29" y="7" width="2" height="3" fill="#FFB733"/>
+    </svg>`;
+  }
+
+  return { apprentice, master, pedestal, masterPlatform, impactBurst, lavaFissure, lavaEruption };
 })();
 
 // Chunk 3 MoltenTrials Client State
@@ -11937,6 +12323,9 @@ function mtResetMatchTracking(newMatchId) {
   mtTurnAnchorKey = '';
   mtTurnLocalDeadline = 0;
   mtGuessLockUntil = 0;
+  mtLastUrgentTickKey = '';
+  mtPlayedSfxEvIds = new Set();
+  if ($('mt-reveal-banner')) $('mt-reveal-banner').classList.add('hide');
   mtClearBotTimers();
   if ($('mt-guess-inp')) $('mt-guess-inp').value = '';
 }
@@ -12006,31 +12395,61 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
   }
 }
 
+let mtLastUrgentTickKey = '';
+let mtPlayedSfxEvIds = new Set();
+
+function mtMasterDirFromCoords(xPct, yPct) {
+  const dx = Number(xPct) - 50;
+  const dy = Number(yPct) - 50;
+  if (Math.abs(dx) < 11) {
+    return dy < 0 ? 'up' : 'down';
+  }
+  if (dy < -10) {
+    return dx < 0 ? 'up-left' : 'up-right';
+  }
+  return dx < 0 ? 'down-left' : 'down-right';
+}
+
+function mtShowRevealBanner(word, reason) {
+  const el = $('mt-reveal-banner');
+  if (!el || !word) return;
+  const prefix = reason === 'exact' ? 'FORGED' : 'WORD REVEALED';
+  el.innerHTML = `${prefix}: <b>&ldquo;${esc(String(word).toUpperCase())}&rdquo;</b> &middot; NEW CATEGORY!`;
+  el.classList.remove('hide');
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  setTimeout(() => { if (el) el.classList.add('hide'); }, 3650);
+}
+
 function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId) {
   const layer = $('mt-fx-layer');
   if (!layer) return;
   const fxWrap = document.createElement('div');
   fxWrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
   fxWrap.innerHTML = `
-    <svg id="mt-punish-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <line class="mt-beam-line" x1="50" y1="50" x2="${xPct.toFixed(1)}" y2="${yPct.toFixed(1)}"/>
-      <line class="mt-beam-core" x1="50" y1="50" x2="${xPct.toFixed(1)}" y2="${yPct.toFixed(1)}"/>
-    </svg>
-    <div class="mt-fx-burst-wrap" style="left:${xPct.toFixed(1)}%;top:${yPct.toFixed(1)}%">
-      <div class="mt-impact-burst">${TrialsArt.impactBurst()}</div>
-      <div class="mt-dmg-pop">${esc(dmgShort || '-1 ♥')}${quenched ? ' QUENCHED!' : ' STRUCK!'}</div>
+    <div class="mt-anvil-shock"></div>
+    <div class="mt-lava-victim-fx" style="left:${xPct.toFixed(1)}%;top:${yPct.toFixed(1)}%">
+      <div class="mt-lava-fissure">${TrialsArt.lavaFissure()}</div>
+      <div class="mt-lava-plume">${TrialsArt.lavaEruption()}</div>
+      <div class="mt-ldrop d1"></div>
+      <div class="mt-ldrop d2"></div>
+      <div class="mt-ldrop d3"></div>
+      <div class="mt-ldrop d4"></div>
+      <div class="mt-ldrop d5"></div>
+      <div class="mt-dmg-pop">${esc(dmgShort || '-1 ♥')}${quenched ? ' QUENCHED!' : ' ENGULFED!'}</div>
     </div>
   `;
   layer.appendChild(fxWrap);
-  setTimeout(() => { if (fxWrap && fxWrap.parentNode) fxWrap.remove(); }, 1220);
+  setTimeout(() => { if (fxWrap && fxWrap.parentNode) fxWrap.remove(); }, 1380);
 
-  // Trigger one-shot recoil shake on victim seat cleanly (without re-triggering on re-renders)
+  // Trigger one-shot recoil shake & fiery engulf glow on victim seat
   const vEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${victimId}"]`) : null;
   if (vEl) {
     vEl.classList.remove('struck');
     void vEl.offsetWidth;
     vEl.classList.add('struck');
-    setTimeout(() => { if (vEl) vEl.classList.remove('struck'); }, 600);
+    setTimeout(() => { if (vEl) vEl.classList.remove('struck'); }, 1100);
   }
 }
 
@@ -12068,15 +12487,15 @@ function mtUpdateArenaTypingDOM() {
   }
 }
 
-function mtApplyMasterTensionDOM(nextTension, faceRight) {
+function mtApplyMasterTensionDOM(nextTension, dir) {
   const sp = $('mt-arena-ring') ? $('mt-arena-ring').querySelector('#mt-arena-master-sprite') : null;
   if (!sp) return;
-  const curKey = `${nextTension}:${faceRight ? 1 : 0}`;
+  const curKey = `${nextTension}:${dir}`;
   if (mtMasterTension === curKey) return;
   mtMasterTension = curKey;
   const pose = (nextTension === 'calm') ? 'idle' : nextTension;
   sp.className = `mt-master-sprite mt-master-${nextTension}`;
-  sp.innerHTML = `<span class="${faceRight ? 'mt-master-flip' : 'mt-master-noflip'}">${TrialsArt.master(pose)}</span>`;
+  sp.innerHTML = TrialsArt.master(pose, dir);
 }
 
 function mtTickArenaFuse() {
@@ -12101,19 +12520,31 @@ function mtTickArenaFuse() {
     fb.classList.toggle('urgent', isUrgent);
   }
 
+  // Instant client-side 3-2-1 urgency ticks (zero network latency!)
+  const tSeq = Number(gs.turn_seq || 0);
+  const secCeil = Math.ceil(rem);
+  if (rem > 0 && secCeil <= 3 && secCeil >= 1) {
+    const tickK = `${Number(gs.match_id || 0)}:${tSeq}:${secCeil}`;
+    if (mtLastUrgentTickKey !== tickK) {
+      mtLastUrgentTickKey = tickK;
+      SoundFX.tickTimer(secCeil);
+    }
+  }
+
   const maxSeats = Math.max(2, Number(gs.active_seats || room.max_seats || (tr.players || []).length || 2));
   const activePunish = !!(mtPunishAnim && nowLocal < mtPunishAnim.until);
   const activeCoords = mtSeatCoords(Number(gs.active_seat_idx || 0), maxSeats);
-  const faceRight = activePunish ? (mtPunishAnim.xPct > 52) : (activeCoords.left > 52);
+  const masterDir = activePunish
+    ? mtMasterDirFromCoords(mtPunishAnim.xPct, mtPunishAnim.yPct)
+    : mtMasterDirFromCoords(activeCoords.left, activeCoords.top);
   const desiredTension = (nowLocal < mtMasterSlamUntil)
     ? 'slam'
     : (isUrgent ? 'furious' : (isHeated ? 'heated' : 'calm'));
-  mtApplyMasterTensionDOM(desiredTension, faceRight);
+  mtApplyMasterTensionDOM(desiredTension, masterDir);
 
   // Never fire timeout while a human guess submission is actively in flight!
   if (nowLocal < mtGuessLockUntil) return;
 
-  const tSeq = Number(gs.turn_seq || 0);
   const tKey = `${Number(gs.match_id || 0)}:${tSeq}`;
   if (rem <= -0.15 && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 2200)) {
     mtTimeoutKey = tKey;
@@ -12263,6 +12694,13 @@ function mtRenderArena() {
   if (le && le.id && le.id !== mtLastEventId) {
     mtLastEventId = le.id;
     if (le.player_id) delete mtLiveTyping[le.player_id];
+    const sfxTag = `${incomingMatchId}:${le.id}`;
+    const playOnce = fn => {
+      if (!mtPlayedSfxEvIds.has(sfxTag)) {
+        mtPlayedSfxEvIds.add(sfxTag);
+        fn();
+      }
+    };
     if (le.kind === 'punish' || le.kind === 'win') {
       const vPl = players.find(p => p.player_id === le.player_id);
       const vSeat = vPl ? Number(vPl.seat_idx) : Number(le.seat_idx || 0);
@@ -12273,26 +12711,42 @@ function mtRenderArena() {
         victimId: le.player_id || '',
         dmgShort: le.dmg_short || '-1 ♥',
         quenched: !!le.quenched,
-        until: Date.now() + 1150,
+        until: Date.now() + 1320,
         xPct: sc.left,
         yPct: sc.top,
       };
-      mtMasterSlamUntil = Date.now() + 980;
-      SoundFX.playEvent({ kind: 'quench', heat: 10, intensity: 2 });
+      mtMasterSlamUntil = Date.now() + 1050;
+      playOnce(() => SoundFX.playLavaPunish());
+      TrialsRT.sendSfx('lava_punish', 10, 2, le.id);
       const arenaEl = $('trials-arena');
       if (arenaEl) {
         arenaEl.classList.remove('hit-flash');
         void arenaEl.offsetWidth;
         arenaEl.classList.add('hit-flash');
       }
-      // Spawn beam + impact burst strictly ONCE in dedicated #mt-fx-layer (never replays on re-renders!)
+      if (le.rotated_by_strikes && le.prev_target) {
+        mtShowRevealBanner(le.prev_target, 'strikes');
+      }
       requestAnimationFrame(() => mtSpawnPunishFX(sc.left, sc.top, mtPunishAnim.dmgShort, mtPunishAnim.quenched, mtPunishAnim.victimId));
     } else if (le.kind === 'exact') {
-      SoundFX.playEvent({ kind: 'crit_strike', heat: 100, intensity: 3 });
+      playOnce(() => SoundFX.playEvent({ kind: 'crit_strike', heat: 100, intensity: 3 }));
+      TrialsRT.sendSfx('crit_strike', 100, 3, le.id);
+      if (le.prev_target) mtShowRevealBanner(le.prev_target, 'exact');
     } else if (le.kind === 'pass' || le.kind === 'rotate') {
-      SoundFX.playEvent({ kind: 'hint', heat: Number(le.heat || 60), intensity: 1 });
-    } else if (le.kind === 'guess' && le.player_id !== myId) {
-      SoundFX.playEvent({ kind: 'guess', heat: Number(le.heat || 30), intensity: 1 });
+      playOnce(() => {
+        SoundFX.playEvent({ kind: 'guess', heat: Number(le.heat || 72), intensity: 1 });
+        if (le.free_hint) setTimeout(() => SoundFX.playFreeHint(), 140);
+      });
+      TrialsRT.sendSfx(le.free_hint ? 'free_hint' : 'guess', Number(le.heat || 72), 1, le.id);
+    } else if (le.kind === 'guess') {
+      playOnce(() => {
+        SoundFX.playEvent({ kind: 'guess', heat: Number(le.heat || 30), intensity: 1 });
+        if (le.free_hint) setTimeout(() => SoundFX.playFreeHint(), 140);
+      });
+      TrialsRT.sendSfx(le.free_hint ? 'free_hint' : 'guess', Number(le.heat || 30), 1, le.id);
+    } else if (le.kind === 'hint') {
+      playOnce(() => SoundFX.playEvent({ kind: 'hint', heat: 70, intensity: 1 }));
+      TrialsRT.sendSfx('hint', 70, 1, le.id);
     }
   }
 
@@ -12320,7 +12774,7 @@ function mtRenderArena() {
   $('mt-pc-clue').textContent = gs.clue ? `${gs.clue}` : '';
   const hints = Array.isArray(gs.hints) ? gs.hints : [];
   $('mt-pc-hints').innerHTML = hints.map(h =>
-    `<div class="mt-pc-hline"><span class="mt-pc-htag">${esc(h.badge || 'CLUE')}</span><span>${esc(h.text || '')}</span></div>`
+    `<div class="mt-pc-hline${h.free ? ' free-hint' : ''}"><span class="mt-pc-htag">${esc(h.badge || 'CLUE')}</span><span>${esc(h.text || '')}</span></div>`
   ).join('');
 
   // Universal Last-Word Forge Heat Meter
@@ -12385,7 +12839,9 @@ function mtRenderArena() {
   const now = Date.now();
   const activePunish = !!(mtPunishAnim && now < mtPunishAnim.until);
   const activeCoords = mtSeatCoords(activeSeat, maxSeats);
-  const faceRight = activePunish ? (mtPunishAnim.xPct > 52) : (activeCoords.left > 52);
+  const masterDir = activePunish
+    ? mtMasterDirFromCoords(mtPunishAnim.xPct, mtPunishAnim.yPct)
+    : mtMasterDirFromCoords(activeCoords.left, activeCoords.top);
 
   const fuseTotal = Math.max(1, Number(gs.fuse_sec || 16));
   const remInit = mtTurnLocalDeadline ? (mtTurnLocalDeadline - now) / 1000 : fuseTotal;
@@ -12393,13 +12849,13 @@ function mtRenderArena() {
   const initTension = (now < mtMasterSlamUntil)
     ? 'slam'
     : ((fracInit <= 0.30 || remInit <= 3.8) ? 'furious' : (fracInit <= 0.62 ? 'heated' : 'calm'));
-  mtMasterTension = `${initTension}:${faceRight ? 1 : 0}`;
+  mtMasterTension = `${initTension}:${masterDir}`;
   const masterPose = (initTension === 'calm') ? 'idle' : initTension;
 
   let ringHtml = `
     <div class="mt-ring-center">
       <div class="mt-master-sprite mt-master-${initTension}" id="mt-arena-master-sprite">
-        <span class="${faceRight ? 'mt-master-flip' : 'mt-master-noflip'}">${TrialsArt.master(masterPose)}</span>
+        ${TrialsArt.master(masterPose, masterDir)}
       </div>
       <div class="mt-master-rock-svg">${TrialsArt.masterPlatform()}</div>
     </div>
@@ -12641,6 +13097,18 @@ TrialsRT.onEvent((evType, payload) => {
     } else if (S && S.phase === 'trials_play') {
       mtSwingPlayerInArena(payload.player_id, true);
     }
+  } else if (evType === 'sfx' && payload && payload.kind && S && S.phase === 'trials_play') {
+    const mId = (S.trials && S.trials.room && S.trials.room.game_state && S.trials.room.game_state.match_id) || mtMatchId || 0;
+    const tag = payload.evId ? `${mId}:${payload.evId}` : '';
+    if (tag && mtPlayedSfxEvIds.has(tag)) return;
+    if (tag) mtPlayedSfxEvIds.add(tag);
+    if (payload.kind === 'lava_punish') SoundFX.playLavaPunish();
+    else if (payload.kind === 'free_hint') {
+      SoundFX.playEvent({ kind: 'guess', heat: Number(payload.heat || 75), intensity: 1 });
+      setTimeout(() => SoundFX.playFreeHint(), 120);
+    } else {
+      SoundFX.playEvent({ kind: payload.kind, heat: Number(payload.heat || 0), intensity: Number(payload.intensity || 1) });
+    }
   }
 });
 
@@ -12806,6 +13274,7 @@ function mtSubmitArenaGuess() {
   }
   if (Date.now() < mtGuessLockUntil) return; // Prevent double-submit while striking
   SoundFX.unlock();
+  SoundFX.playStrikeSwing();
   mtLastSubmittedWord = word;
   inp.value = '';
   if ($('mt-strike-btn')) { $('mt-strike-btn').disabled = true; $('mt-strike-btn').textContent = '...'; }
@@ -12833,6 +13302,7 @@ $('mt-guess-inp').onkeydown = e => {
 $('mt-strike-btn').onclick = mtSubmitArenaGuess;
 $('mt-bellows-btn').onclick = () => {
   SoundFX.unlock();
+  SoundFX.playFanFlames(78);
   send('trials_bellows');
   setTimeout(() => TrialsRT.sendStateBump('bellows'), 250);
 };
