@@ -1689,9 +1689,31 @@ forge_ui = components.declare_component("forge_ui", path=os.path.join(HERE, "for
 FULLSCREEN_CSS = """
 <style>
 header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stSidebar"],
-[data-testid="collapsedControl"], footer, #MainMenu {display:none !important;}
-html, body, .stApp {background:#000; overflow:hidden; height:100%; touch-action:manipulation;}
-.block-container {padding:0 !important; max-width:100% !important;}
+[data-testid="collapsedControl"], [data-testid="stStatusWidget"], .stStatusWidget, footer, #MainMenu {display:none !important;}
+html, body, .stApp {background:#0e0708; overflow:hidden; height:100%; touch-action:manipulation;}
+.block-container, [data-testid="stMainBlockContainer"] {padding:0 !important; max-width:100% !important;}
+
+/* Permanently disable Streamlit's stale-rerun opacity fade-to-black */
+[data-stale="true"],
+[data-stale="true"] *,
+.stApp [data-stale="true"],
+.stApp [data-stale="true"] *,
+.element-container,
+.element-container[data-stale="true"],
+[data-testid="stElementContainer"],
+[data-testid="stElementContainer"][data-stale="true"],
+[data-testid="stCustomComponentV1"],
+[data-testid="stCustomComponentV1"][data-stale="true"],
+[data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stAppViewContainer"],
+iframe[title*="forge_ui"],
+iframe[src*="forge_ui"] {
+  opacity: 1 !important;
+  transition: none !important;
+  filter: none !important;
+}
+
 iframe[title*="forge_ui"], iframe[src*="forge_ui"] {
   position:fixed !important; top:0; left:0;
   width:100vw !important; width:100dvw !important;
@@ -2744,7 +2766,7 @@ TRIALS_BELLOWS_TIME_COST = 2.0
 TRIALS_MAX_BELLOWS = 2
 
 
-def _trials_pass_heat(level: int, difficulty: str = "normal", word_passes: int = 0) -> int:
+def _trials_pass_heat(level: int, difficulty: str = "easy", word_passes: int = 0) -> int:
     lvl = int(level or 1)
     diff = str(difficulty or "normal").lower()
     if diff == "easy":
@@ -2831,10 +2853,15 @@ def _trials_next_alive(players: list, cur_pid: str) -> dict | None:
 
 
 def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, settings: dict) -> tuple:
-    pack_id = str((settings or {}).get("category_pack", "all") or "all")
-    if pack_id == "all":
-        pack_id = ""
-    diff = str((settings or {}).get("difficulty", "normal") or "normal")
+    cfg = settings if isinstance(settings, dict) else {}
+    raw_packs = cfg.get("category_packs")
+    if isinstance(raw_packs, list) and raw_packs and "all" not in raw_packs:
+        valid_ids = [pid for pid in raw_packs if pid in PACK_BY_ID]
+        pack_id = random.choice(valid_ids) if valid_ids else ""
+    else:
+        cp = str(cfg.get("category_pack", "all") or "all")
+        pack_id = "" if cp == "all" else (cp if cp in PACK_BY_ID else "")
+    diff = "easy"
     seen_set = set(seen_targets or [])
     clue_idx, target = pick_endless_round(engine, seen_set, list(recent_cats or []), int(round_idx), diff, pack_id)
     ctx = build_ctx(engine, clue_idx, target)
@@ -2867,15 +2894,17 @@ def _trials_start_match(code: str, actor_id: str) -> tuple:
     if not ok_rst:
         return None, rst_err
 
-    ordered = sorted(players, key=lambda p: int(p.get("seat_idx", 0)))
+    ordered = trials_store.compact_seats_for_match(code, players)
+    active_seats = max(2, len(ordered))
     starter = random.choice(ordered)
     clue_idx, target, ctx = _trials_pick_word([], [], 0, settings)
     now_ms = int(time.time() * 1000)
     fuse_sec = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), 0)
-    pass_h = _trials_pass_heat(int(ctx.get("level", 1)), settings.get("difficulty", "normal"), 0)
+    pass_h = _trials_pass_heat(int(ctx.get("level", 1)), "easy", 0)
 
     gs = {
         "match_id": now_ms,
+        "active_seats": active_seats,
         "round_idx": 1,
         "turn_seq": 1,
         "wave": 0,
@@ -2899,7 +2928,7 @@ def _trials_start_match(code: str, actor_id: str) -> tuple:
         "active_name": starter["name"],
         "fuse_sec": fuse_sec,
         "turn_started_ms": now_ms,
-        "turn_deadline_ms": now_ms + int(fuse_sec * 1000),
+        "turn_deadline_ms": now_ms + int(fuse_sec * 1000) + 500,
         "seen_targets": [target],
         "recent_cats": [int(clue_idx)],
         "last_event": {
@@ -2922,15 +2951,18 @@ def _trials_start_match(code: str, actor_id: str) -> tuple:
         "winner_id": "",
         "winner_name": "",
     }
-    _, u_err, _ = trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
+    _, u_err, _ = trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs, max_seats=active_seats)
     if u_err:
         return trials_store.get_room_state(code)
     return trials_store.get_room_state(code)
 
 
-def _trials_resolve_guess(code: str, actor_id: str, raw_word: str) -> tuple:
+def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_snap: dict | None = None) -> tuple:
     """Authoritative MoltenTrials guess scorer (used for both Humans and AI Bots)."""
-    snap, err = trials_store.get_room_state(code)
+    if prefetched_snap and isinstance(prefetched_snap, dict):
+        snap, err = prefetched_snap, ""
+    else:
+        snap, err = trials_store.get_room_state(code)
     if err or not snap:
         return None, err or "Room not found."
     room = snap["room"]
@@ -3076,7 +3108,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str) -> tuple:
         next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), gs["wave"])
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000)
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 500
 
         prev_target = target if need_new_word else ""
         if need_new_word:
@@ -3099,7 +3131,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str) -> tuple:
             gs["hints"] = []
             gs["guesses"] = []
             gs["rising_streak"] = 0
-            gs["pass_heat"] = _trials_pass_heat(gs["level"], settings.get("difficulty", "normal"), 0)
+            gs["pass_heat"] = _trials_pass_heat(gs["level"], "easy", 0)
             gs["seen_targets"] = seen[-60:]
             gs["recent_cats"] = rcats[-20:]
             ev_kind = "exact" if is_exact else "rotate"
@@ -3109,7 +3141,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str) -> tuple:
                 else f"{actor['name']} passed “{word}” ({heat}°) · 3-PASS ROTATE (was “{prev_target.upper()}”)! {nxt['name']}'s turn!"
             )
         else:
-            gs["pass_heat"] = _trials_pass_heat(int(gs.get("level", 1)), settings.get("difficulty", "normal"), gs["word_passes"])
+            gs["pass_heat"] = _trials_pass_heat(int(gs.get("level", 1)), "easy", gs["word_passes"])
             ev_kind = "pass"
             ev_txt = f"{actor['name']} hammered “{word}” ({heat}°) · PASSED to {nxt['name']} (need {gs['pass_heat']}°+)"
 
@@ -3148,8 +3180,11 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str) -> tuple:
         }
         _trials_push_feed(gs, "guess", ev_txt, now_ms)
 
-    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
-    return trials_store.get_room_state(code)
+    upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
+    if conflict or not upd_room:
+        return trials_store.get_room_state(code)
+    actor.update(p_patch)
+    return {"room": upd_room, "players": players}, ""
 
 
 def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
@@ -3254,8 +3289,12 @@ def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
         "ts": now_ms,
     }
     _trials_push_feed(gs, "hint", ev_txt, now_ms)
-    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
-    return trials_store.get_room_state(code)
+    upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="playing", game_state=gs)
+    if conflict or not upd_room:
+        return trials_store.get_room_state(code)
+    if cost_kind == "temper":
+        actor["temper"] = round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)
+    return {"room": upd_room, "players": players}, ""
 
 
 def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
@@ -3273,7 +3312,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         return snap, ""
 
     now_ms = int(time.time() * 1000)
-    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 350:
+    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 150:
         return snap, ""
 
     victim_id = str(gs.get("active_player_id", "") or "")
@@ -3294,9 +3333,11 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
     if golden > 0:
         golden -= 1
         dmg_txt = "-1 GOLDEN HEART"
+        dmg_short = "-1 ★"
     else:
         lives_left = max(0, lives_left - 1)
         dmg_txt = "-1 HEART"
+        dmg_short = "-1 ♥"
     still_alive = (lives_left > 0) or (golden > 0)
 
     # Update local copy so we know who remains alive
@@ -3329,6 +3370,8 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             "badges": [],
             "closest_words": closest,
             "prev_target": target,
+            "dmg_short": dmg_short,
+            "quenched": not still_alive,
             "ts": now_ms,
         }
         _trials_push_feed(gs, "win", ev_txt, now_ms)
@@ -3357,13 +3400,13 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         gs["hints"] = []
         gs["guesses"] = []
         gs["rising_streak"] = 0
-        gs["pass_heat"] = _trials_pass_heat(gs["level"], settings.get("difficulty", "normal"), 0)
+        gs["pass_heat"] = _trials_pass_heat(gs["level"], "easy", 0)
         gs["active_player_id"] = nxt["player_id"]
         gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
         gs["active_name"] = nxt["name"]
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000)
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 500
         gs["seen_targets"] = seen[-60:]
         gs["recent_cats"] = rcats[-20:]
         quench_tag = " · QUENCHED!" if not still_alive else ""
@@ -3380,31 +3423,31 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             "badges": [],
             "closest_words": closest,
             "prev_target": target,
+            "dmg_short": dmg_short,
+            "quenched": not still_alive,
             "ts": now_ms,
         }
         _trials_push_feed(gs, "punish", ev_txt, now_ms)
 
-    _, u_err, conflict = trials_store.update_room_game_state_atomic(
+    upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status=new_status, game_state=gs
     )
-    if conflict:
+    if conflict or not upd_room:
         return trials_store.get_room_state(code)
     if u_err:
         return None, u_err
 
     # Commit victim's heart loss now that we won the atomic version lock
-    trials_store.update_player_game_state(
-        code,
-        victim_id,
-        {
-            "lives_left": lives_left,
-            "golden_lives": golden,
-            "alive": still_alive,
-            "explosions": expl,
-            "last_guess": {"word": "PUNISHED!", "heat": 0, "tier": 0, "passed": False, "punished": True, "ts": now_ms},
-        },
-    )
-    return trials_store.get_room_state(code)
+    v_patch = {
+        "lives_left": lives_left,
+        "golden_lives": golden,
+        "alive": still_alive,
+        "explosions": expl,
+        "last_guess": {"word": "PUNISHED!", "heat": 0, "tier": 0, "passed": False, "punished": True, "ts": now_ms},
+    }
+    trials_store.update_player_game_state(code, victim_id, v_patch)
+    victim.update(v_patch)
+    return {"room": upd_room, "players": players}, ""
 
 
 def _trials_run_bot_turn(code: str, expected_turn_seq: int) -> tuple:
@@ -3430,30 +3473,59 @@ def _trials_run_bot_turn(code: str, expected_turn_seq: int) -> tuple:
     if clue_idx >= len(engine["clues"]) or target not in engine["clues"][clue_idx]["rel"]:
         return snap, ""
     ctx = build_ctx(engine, clue_idx, target)
-    tried = [g.get("word", "") for g in (gs.get("guesses") or [])]
+    guesses = list(gs.get("guesses") or [])
+    tried = [g.get("word", "") for g in guesses]
+    bot_tries_this_word = sum(1 for g in guesses if g.get("player_id") == bot_id and not g.get("passed"))
+    pass_h = int(gs.get("pass_heat", 46))
 
     def _ok(w: str) -> bool:
-        return bool(w) and w in engine["w2i"] and not any(same_word(w, x) for x in tried)
+        if not w or any(same_word(w, x) for x in tried):
+            return False
+        u, _, _ = phrase_vector(engine, w)
+        return u is not None or same_word(w, target)
+
+    # Build strong passing candidates from core/desc/loose + closest GloVe neighbors
+    raw_pool = []
+    for w in list(ctx.get("core", [])) + list(ctx.get("desc", [])) + list(ctx.get("loose", [])):
+        if _ok(w) and w not in raw_pool:
+            raw_pool.append(w)
+    if len(raw_pool) < 4:
+        for cw in closest_words_for_ctx(ctx, engine, k=6):
+            w = cw.get("word", "")
+            if _ok(w) and w not in raw_pool:
+                raw_pool.append(w)
+
+    # Separate verified passing words vs warm/cold words
+    pass_pool = []
+    for w in raw_pool[:14]:
+        try:
+            if int(score_guess(engine, ctx, w)["heat"]) >= pass_h:
+                pass_pool.append(w)
+        except Exception:
+            pass
 
     roll = random.random()
     chosen = ""
-    if roll < 0.08 and int(gs.get("word_passes", 0)) >= 1:
+    # On 2nd+ try this turn, strongly prefer a passing hit so bots don't endlessly stall
+    pass_chance = 0.88 if bot_tries_this_word >= 1 else 0.72
+    if roll < 0.09 and int(gs.get("word_passes", 0)) >= 1 and _ok(target):
         chosen = target
-    elif roll < 0.84:
-        pool = [w for w in (ctx.get("core", []) + ctx.get("desc", []) + ctx.get("loose", [])) if _ok(w)]
-        if pool:
-            chosen = random.choice(pool[:10])
+    elif roll < pass_chance and pass_pool:
+        chosen = random.choice(pass_pool[:8])
+    elif roll < pass_chance and raw_pool:
+        chosen = random.choice(raw_pool[:8])
+
     if not chosen:
-        # Cold / off-mark stumble so bots feel human and can lose hearts!
+        # Realistic miss/warm-up guess so bots occasionally take 2 tries or get punished!
         sibs = [w for w in list(ctx.get("siblings", set())) if _ok(w)]
-        if sibs and random.random() < 0.5:
+        if sibs and random.random() < 0.45:
             chosen = random.choice(sibs)
         else:
-            fallback_words = ["stone", "cloud", "river", "glass", "wheel", "lantern", "shadow", "forest", "copper", "bridge"]
+            fallback_words = ["stone", "cloud", "river", "glass", "wheel", "lantern", "shadow", "forest", "copper", "bridge", "ember", "silver"]
             cands = [w for w in fallback_words if _ok(w)]
-            chosen = random.choice(cands) if cands else target
+            chosen = random.choice(cands) if cands else (pass_pool[0] if pass_pool else target)
 
-    return _trials_resolve_guess(code, bot_id, chosen)
+    return _trials_resolve_guess(code, bot_id, chosen, prefetched_snap=snap)
 
 
 def _trials_rematch(code: str, actor_id: str) -> tuple:
@@ -3468,7 +3540,8 @@ def _trials_rematch(code: str, actor_id: str) -> tuple:
     trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=False)
     now_ms = int(time.time() * 1000)
     gs = {"round_idx": 0, "feed": [{"kind": "ignite", "text": "Returned to Waiting Room for a Rematch!", "ts": now_ms}]}
-    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="waiting", game_state=gs)
+    restore_seats = max(2, len(snap.get("players") or []), int(settings.get("max_seats", 6)))
+    trials_store.update_room_game_state_atomic(code, int(room.get("version", 1)), status="waiting", game_state=gs, max_seats=restore_seats)
     return trials_store.get_room_state(code)
 
 
@@ -4046,7 +4119,7 @@ def handle_event(ev: dict) -> None:
         ss.phase = "trials_hub"
         rooms, _ = trials_store.list_public_rooms()
         ss.trials_public_rooms = rooms
-        set_trials_feedback("info", "Returned to MoltenTrials Hub.")
+        ss.trials_feedback = None
         trigger_sfx("ready")
     elif a == "trials_sync":
         if ss.trials_code:
@@ -4382,7 +4455,12 @@ def build_state() -> dict:
             "sprite": ss.trials_sprite,
             "sprites": trials_store.unlocked_sprites_for_player(ss.player, is_admin=is_admin_active()),
             "presets": trials_store.TRIAL_PRESETS,
-            "packs": [{"id": "all", "name": "ALL REALMS"}] + [{"id": pk["id"], "name": pk["name"]} for pk in THEMED_PACKS],
+            "packs": [
+                {"id": "all", "name": "ALL REALMS", "desc": "Every Forge category combined", "color": "#FF9452"},
+            ] + [
+                {"id": pk["id"], "name": pk["name"], "desc": pk.get("desc", ""), "color": pk.get("color", "#FFB733")}
+                for pk in THEMED_PACKS
+            ],
             "code": ss.trials_code,
             "room": _sanitize_trials_room_for_client(ss.trials_room),
             "players": ss.trials_players,

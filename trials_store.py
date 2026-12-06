@@ -63,9 +63,9 @@ TRIAL_PRESETS = {
         "temper_threshold": 150,
         "hints_mode": "bellows",
         "category_pack": "all",
-        "difficulty": "normal",
+        "category_packs": ["all"],
+        "difficulty": "easy",
         "auto_start": False,
-        "allow_bots": True,
     },
     "blitz": {
         "preset": "blitz",
@@ -76,9 +76,9 @@ TRIAL_PRESETS = {
         "temper_threshold": 120,
         "hints_mode": "bellows",
         "category_pack": "all",
-        "difficulty": "normal",
+        "category_packs": ["all"],
+        "difficulty": "easy",
         "auto_start": False,
-        "allow_bots": True,
     },
     "hardcore": {
         "preset": "hardcore",
@@ -89,9 +89,9 @@ TRIAL_PRESETS = {
         "temper_threshold": 180,
         "hints_mode": "off",
         "category_pack": "all",
-        "difficulty": "hard",
+        "category_packs": ["all"],
+        "difficulty": "easy",
         "auto_start": False,
-        "allow_bots": False,
     },
 }
 
@@ -226,10 +226,21 @@ def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
     hints_mode = str(merged.get("hints_mode", "bellows") or "bellows").strip().lower()
     if hints_mode not in VALID_HINTS_MODES:
         hints_mode = "bellows"
-    diff = str(merged.get("difficulty", "normal") or "normal").strip().lower()
-    if diff not in VALID_DIFFICULTIES:
-        diff = "normal"
-    cat_pack = str(merged.get("category_pack", "all") or "all").strip().lower()[:32] or "all"
+    diff = "easy"
+
+    raw_packs = merged.get("category_packs")
+    if isinstance(raw_packs, list) and raw_packs:
+        clean_packs = []
+        for x in raw_packs:
+            sx = str(x or "").strip().lower()[:32]
+            if sx and sx not in clean_packs:
+                clean_packs.append(sx)
+        if not clean_packs or "all" in clean_packs:
+            clean_packs = ["all"]
+    else:
+        cp_legacy = str(merged.get("category_pack", "all") or "all").strip().lower()[:32] or "all"
+        clean_packs = ["all"] if cp_legacy == "all" else [cp_legacy]
+    cat_pack = "all" if ("all" in clean_packs or len(clean_packs) != 1) else clean_packs[0]
 
     out = {
         "preset": preset_key if preset_key in TRIAL_PRESETS else "custom",
@@ -240,9 +251,9 @@ def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
         "temper_threshold": _clamp_int(merged.get("temper_threshold"), 100, 200, 150),
         "hints_mode": hints_mode,
         "category_pack": cat_pack,
+        "category_packs": clean_packs,
         "difficulty": diff,
         "auto_start": bool(True if is_public else merged.get("auto_start", False)),
-        "allow_bots": bool(False if is_public else merged.get("allow_bots", True)),
     }
     return out
 
@@ -641,9 +652,6 @@ def add_bot(code: str, host_id: str) -> tuple:
         return None, "Only the Host can add bots."
     if room.get("is_public"):
         return None, "Bots are only available in Private lobbies."
-    st_cfg = room.get("settings") if isinstance(room.get("settings"), dict) else {}
-    if not st_cfg.get("allow_bots", True):
-        return None, "Enable 'Allow Bots' in room settings first."
 
     existing_names = {str(p.get("name", "")) for p in snap["players"]}
     bot_name = next((bn for bn in BOT_NAMES if bn not in existing_names), f"BOT-{random.randint(10, 99)}")
@@ -725,7 +733,33 @@ def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool 
     return True, ""
 
 
-def update_room_game_state_atomic(code: str, expected_version: int, status: str | None = None, game_state: dict | None = None) -> tuple:
+def compact_seats_for_match(code: str, players: list) -> list:
+    """
+    Auto-adjust unfilled seats when a trial starts:
+    Re-indexes players' seat_idx to 0..N-1 in ascending order (strictly collision-free
+    with unique(room_code, seat_idx) because new_idx <= old_idx for every row).
+    Returns the updated ordered list of player dicts.
+    """
+    url, key = _creds()
+    c = normalize_code(code)
+    ordered = sorted(list(players or []), key=lambda p: int(p.get("seat_idx", 0)))
+    for new_idx, pl in enumerate(ordered):
+        old_idx = int(pl.get("seat_idx", new_idx))
+        if old_idx != new_idx:
+            if url and key and pl.get("id"):
+                q_id = urllib.parse.quote(str(pl["id"]), safe="")
+                _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key, payload={"seat_idx": new_idx})
+            pl["seat_idx"] = new_idx
+    return ordered
+
+
+def update_room_game_state_atomic(
+    code: str,
+    expected_version: int,
+    status: str | None = None,
+    game_state: dict | None = None,
+    max_seats: int | None = None,
+) -> tuple:
     """
     Optimistic-concurrency update on trial_rooms using `version=eq.{expected_version}`.
     Returns (updated_room_or_None, err_str, conflict_bool).
@@ -744,6 +778,8 @@ def update_room_game_state_atomic(code: str, expected_version: int, status: str 
         body["status"] = str(status)
     if game_state is not None:
         body["game_state"] = game_state
+    if max_seats is not None:
+        body["max_seats"] = max(2, min(8, int(max_seats)))
 
     ok, data, _ = _http(
         "PATCH",

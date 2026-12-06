@@ -3519,6 +3519,793 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   #mt-guess-inp {height:36px; font-size:11px; padding:0 9px;}
   #mt-arena-dock {padding:7px 8px; margin-bottom:5px;}
 }
+
+/* ============================================================================
+   v15.19-f2: HUB REDESIGN ("OUTSIDE THE LOBBY") — CLEAN, SOFT, AIRY LAYOUT
+   ============================================================================ */
+
+/* Soften overall MoltenTrials backdrop so UI is easy on the eye */
+#mt-backdrop {
+  background:
+    radial-gradient(ellipse 34% 22% at 50% 52%, rgba(255, 118, 52, 0.14) 0%, rgba(130, 38, 18, 0.06) 52%, transparent 76%),
+    radial-gradient(ellipse 80% 68% at 50% 50%, #1d1417 0%, #140d10 56%, #0c0709 100%);
+}
+#mt-backdrop-svg {opacity:0.68;}
+
+/* Hub Hero Header (NO horizontal top bar!) */
+#trials-view.is-hub .mt-topbar {
+  background:transparent;
+  border-bottom:none;
+  padding:14px 20px 2px;
+  align-items:flex-start;
+}
+#trials-view.is-hub .mt-tb-left {position:absolute; left:18px; top:14px; z-index:8;}
+#trials-view.is-hub .mt-tb-right {display:none !important;}
+#trials-view.is-hub .mt-tb-center {
+  width:100%; max-width:640px; margin:0 auto; gap:5px; padding-top:4px;
+}
+.mt-hub-logo {
+  display:none;
+  font-size:28px; color:#FFF4EC; letter-spacing:5px;
+  text-shadow:3px 3px 0 #1A0A0C, -2px 0 0 rgba(255,96,48,0.65), 2px 0 0 rgba(56,189,248,0.45);
+}
+#trials-view.is-hub .mt-hub-logo {display:block;}
+#trials-view.is-hub .mt-brand {
+  font-size:10.5px; color:#FF9B66; letter-spacing:3.5px;
+  text-shadow:2px 2px 0 rgba(0,0,0,0.85);
+}
+#trials-view.is-hub .mt-subline {display:none;}
+.mt-hero-blurb {
+  display:none;
+  max-width:560px; margin-top:4px;
+  font-size:7.6px; line-height:1.75; color:#B7A8A0; letter-spacing:.35px;
+  text-shadow:1px 1px 0 rgba(0,0,0,0.8);
+}
+.mt-hero-blurb b {color:#F4D3B6; font-weight:normal;}
+#trials-view.is-hub .mt-hero-blurb {display:block;}
+
+/* Minimal top-left menu button in Hub */
+#trials-view.is-hub #mt-back-btn {
+  padding:7px 11px; font-size:7.5px; letter-spacing:.8px;
+  background:rgba(16, 11, 14, 0.72);
+  border:1.5px solid rgba(255, 154, 102, 0.25);
+  color:#D8C9C0; box-shadow:none;
+}
+#trials-view.is-hub #mt-back-btn:hover {
+  border-color:rgba(255, 154, 102, 0.6); color:#FFF; background:rgba(32, 18, 20, 0.88);
+}
+
+/* Convert feedback bar into a sleek non-intrusive floating toast pill (no clunky top strip) */
+.mt-feedback-bar {
+  position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:40;
+  max-width:min(540px, 90vw);
+  padding:8px 16px; font-size:7.5px; letter-spacing:.5px;
+  background:rgba(17, 11, 14, 0.94);
+  border:1.5px solid rgba(255, 183, 51, 0.45);
+  box-shadow:0 8px 24px rgba(0,0,0,0.65);
+  color:#FDE68A; pointer-events:none;
+}
+.mt-feedback-bar.ok {color:#86EFAC; border-color:rgba(34, 197, 94, 0.55);}
+.mt-feedback-bar.error {color:#FCA5A5; border-color:rgba(239, 68, 68, 0.6);}
+
+/* Three-Column Hub Container (Centered & Spaced Like Reference 4) */
+#trials-hub {
+  width:min(1080px, 94vw);
+  margin:0 auto;
+  grid-template-columns:minmax(275px, 325px) minmax(190px, 1fr) minmax(275px, 335px);
+  gap:22px;
+  padding:14px 12px 24px;
+  align-items:start;
+}
+
+/* Soft, Easy-on-the-Eye Translucent Cards */
+#trials-hub .mt-card {
+  background:rgba(15, 10, 14, 0.80);
+  border:1.5px solid rgba(255, 148, 96, 0.20);
+  box-shadow:0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding:12px 14px;
+  gap:10px;
+}
+#trials-hub .mt-card-h {
+  font-size:7.2px; color:#A8968D; letter-spacing:1.4px;
+  border-bottom:1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom:6px;
+}
+#trials-hub .mt-col-left {gap:12px;}
+#trials-hub .mt-col-right {height:100%;}
+#trials-hub .mt-col-right .mt-card {
+  height:100%; max-height:calc(100vh - 185px); min-height:360px;
+}
+
+/* Compact Apprentice Card (WHO'S PLAYING style) */
+#trials-hub .mt-avatar-row {
+  padding:7px 9px; gap:10px;
+  background:rgba(9, 6, 9, 0.65);
+  border:1px solid rgba(255, 255, 255, 0.08);
+}
+#trials-hub .mt-avatar-stage {
+  width:46px; height:46px;
+  background:radial-gradient(circle, rgba(255,130,68,0.16), rgba(10,7,10,0.8));
+  border:1.5px solid rgba(255, 148, 96, 0.30);
+}
+#trials-hub .mt-avatar-stage svg {width:36px; height:36px;}
+#trials-hub .mt-avatar-name {font-size:10px; color:#F5ECE6; letter-spacing:.6px;}
+#trials-hub .mt-avatar-sp {font-size:6.8px; color:#E8A87C; letter-spacing:.6px;}
+#trials-hub .mt-sprite-grid {gap:6px;}
+#trials-hub .mt-sp-btn {
+  padding:5px 3px; gap:3px;
+  background:rgba(11, 7, 10, 0.72);
+  border:1.5px solid rgba(255, 255, 255, 0.08);
+  color:#9D8D85;
+}
+#trials-hub .mt-sp-btn:hover:not(.locked) {
+  border-color:rgba(255, 152, 92, 0.55); background:rgba(32, 16, 18, 0.8);
+}
+#trials-hub .mt-sp-btn.selected {
+  border-color:#FF9452; background:rgba(52, 22, 18, 0.85); color:#FFF1E6;
+  box-shadow:0 0 10px rgba(255, 130, 68, 0.24);
+}
+#trials-hub .mt-sp-btn svg {width:30px; height:30px;}
+#trials-hub .mt-sp-lbl {font-size:5.3px; letter-spacing:.2px;}
+
+/* Highlighted CREATE A LOBBY + Single PUBLIC/PRIVATE Toggle Below */
+.mt-create-highlight {
+  width:100%; padding:13px 10px; font-family:inherit; font-size:9.5px; letter-spacing:1.2px;
+  cursor:pointer; color:#FFF7F0;
+  background:linear-gradient(180deg, rgba(212, 74, 34, 0.92), rgba(148, 42, 20, 0.95));
+  border:1.5px solid #FF9A62;
+  box-shadow:0 4px 16px rgba(235, 86, 36, 0.30), inset 0 1px 0 rgba(255, 232, 204, 0.25);
+  transition:transform .12s, box-shadow .12s, filter .12s;
+}
+.mt-create-highlight:hover {
+  transform:translateY(-2px); filter:brightness(1.08);
+  box-shadow:0 6px 22px rgba(255, 114, 52, 0.45), inset 0 1px 0 rgba(255, 232, 204, 0.35);
+}
+.mt-vis-toggle-btn {
+  width:100%; padding:8px 10px; font-family:inherit; font-size:7.8px; letter-spacing:1.2px;
+  cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+  background:rgba(10, 7, 10, 0.72);
+  border:1.5px solid rgba(255, 255, 255, 0.12);
+  color:#D8C9C0;
+  transition:border-color .12s, background .12s;
+}
+.mt-vis-toggle-btn:hover {border-color:rgba(255, 152, 92, 0.5); background:rgba(28, 16, 18, 0.82);}
+.mt-vis-pill-ind {
+  display:inline-flex; align-items:center; gap:6px;
+}
+.mt-vis-dot {width:7px; height:7px; display:inline-block;}
+.mt-vis-dot.pub {background:#4ADE80; box-shadow:0 0 6px rgba(74, 222, 128, 0.7);}
+.mt-vis-dot.priv {background:#FBBF24; box-shadow:0 0 6px rgba(251, 191, 36, 0.7);}
+.mt-vis-swap {font-size:6.2px; color:#8A7A73; letter-spacing:.8px;}
+
+/* Join by Code (* * * *) */
+#trials-hub .mt-code-inp {
+  padding:9px 10px; font-size:12px; letter-spacing:5px;
+  background:rgba(10, 7, 10, 0.78); color:#7DD3FC;
+  border:1.5px solid rgba(255, 255, 255, 0.12);
+}
+#trials-hub .mt-code-inp::placeholder {color:#6D5F5A; letter-spacing:4px;}
+#trials-hub .mt-code-inp:focus {border-color:rgba(125, 211, 252, 0.6);}
+#trials-hub #mt-join-btn {
+  padding:0 16px; font-size:8px; letter-spacing:1px;
+  background:rgba(180, 56, 48, 0.85); border:1.5px solid rgba(252, 165, 165, 0.35);
+  color:#FFF1F0; box-shadow:none;
+}
+#trials-hub #mt-join-btn:hover {background:rgba(210, 68, 56, 0.95); border-color:#FCA5A5;}
+
+/* Centered Master Blacksmith on Rock Platform + Anvil in Hub */
+#trials-hub .mt-hub-center {
+  align-self:center; justify-content:center; align-items:center;
+  padding:12px 0; min-height:260px;
+}
+.mt-master-stage-rock {
+  position:relative; width:180px; height:172px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; margin:0 auto;
+}
+.mt-master-rock-svg {
+  position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+  width:168px; height:96px; pointer-events:none; z-index:1;
+}
+.mt-master-stage-rock .mt-master-sprite {
+  position:relative; z-index:2; width:108px; height:108px;
+  margin-bottom:28px; display:flex; align-items:center; justify-content:center;
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,0.65));
+}
+.mt-master-stage-rock .mt-master-sprite svg {width:100%; height:100%; display:block;}
+
+/* Slim Public Lobbies Directory Rows (Matching Reference 4) */
+#trials-hub .mt-room-list {gap:0; padding-right:2px;}
+#trials-hub .mt-room-row {
+  padding:9px 6px; gap:10px;
+  background:transparent; border:none;
+  border-bottom:1px solid rgba(255, 255, 255, 0.06);
+  transition:background .12s;
+}
+#trials-hub .mt-room-row:hover {background:rgba(255, 130, 68, 0.07);}
+#trials-hub .mt-rr-code {font-size:11px; color:#5EEAD4; letter-spacing:1.8px; min-width:52px;}
+#trials-hub .mt-rr-host {font-size:8px; color:#F2E8E2;}
+#trials-hub .mt-rr-meta {font-size:6.3px; color:#8E7D76; gap:6px;}
+.mt-rr-join {
+  font-family:inherit; font-size:7px; letter-spacing:.8px;
+  padding:5px 8px; cursor:pointer; background:transparent; border:none;
+  color:#FB7185;
+}
+.mt-rr-join:hover:not(:disabled) {color:#FDA4AF; text-decoration:underline;}
+.mt-rr-join:disabled {color:#5F5452; cursor:default;}
+#trials-hub #mt-refresh-pub {
+  padding:3px 7px; font-size:6.5px; letter-spacing:.6px;
+  background:transparent; border:1px solid rgba(255,255,255,0.12);
+  color:#A8968D; box-shadow:none;
+}
+#trials-hub #mt-refresh-pub:hover {border-color:rgba(255,148,96,0.5); color:#FFF;}
+
+@media (max-width: 960px) {
+  #trials-hub {grid-template-columns:1fr; gap:14px; padding:10px 14px 24px;}
+  #trials-hub .mt-col-right .mt-card {max-height:360px; min-height:220px;}
+  #trials-hub .mt-hub-center {min-height:175px; padding:4px 0;}
+  .mt-hub-logo {font-size:21px; letter-spacing:3px;}
+  #trials-view.is-hub .mt-tb-left {position:static; margin-bottom:4px;}
+  #trials-view.is-hub .mt-topbar {flex-direction:column; align-items:center;}
+}
+
+/* ============================================================================
+   v15.19-f3: INSIDE THE LOBBY REDESIGN (MATCHING REF 2 — CLEAN, COMPACT, HOST-ONLY SETTINGS)
+   ============================================================================ */
+
+/* Clean Floating Top Bar in Lobby & Play (No heavy dark top bar, no WS LIVE!) */
+#trials-view.is-lobby .mt-topbar {
+  background:transparent;
+  border-bottom:none;
+  padding:12px 18px 4px;
+  align-items:flex-start;
+}
+#trials-view.is-lobby .mt-tb-left {gap:8px;}
+#trials-view.is-lobby .mt-tb-center {gap:3px; padding-top:2px;}
+.mt-lobby-kicker {
+  display:none;
+  font-size:6.5px; color:#9E8D85; letter-spacing:2.4px;
+}
+#trials-view.is-lobby .mt-lobby-kicker {display:block;}
+#trials-view.is-lobby .mt-hub-logo {
+  display:block; font-size:24px; letter-spacing:4px;
+}
+#trials-view.is-lobby .mt-brand {
+  font-size:9px; color:#FF9B66; letter-spacing:3px; text-shadow:2px 2px 0 rgba(0,0,0,0.8);
+}
+#trials-view.is-lobby .mt-subline {display:none;}
+
+/* Sleek Floating Top-Left Code Box & Top-Right Seat Counter (Ref 2 style) */
+#trials-view.is-lobby .mt-code-box {
+  padding:5px 9px; gap:7px;
+  background:rgba(14, 9, 13, 0.80);
+  border:1.5px solid rgba(255, 148, 96, 0.28);
+  box-shadow:none;
+}
+#trials-view.is-lobby .mt-code-k {font-size:5.5px; color:#9D8D85; letter-spacing:1.2px;}
+#trials-view.is-lobby .mt-code-v {font-size:12px; color:#5EEAD4; letter-spacing:2.2px;}
+#trials-view.is-lobby .mt-vis-tag {font-size:6px; padding:2px 5px;}
+#trials-view.is-lobby #mt-copy-code {
+  padding:4px 6px; font-size:6px; background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.14); color:#D8C9C0; box-shadow:none;
+}
+#trials-view.is-lobby #mt-copy-code:hover {border-color:#FF9452; color:#FFF;}
+#trials-view.is-lobby #mt-ready-chip {
+  padding:5px 10px; font-size:8px; letter-spacing:1px;
+  background:rgba(14, 9, 13, 0.80);
+  border:1.5px solid rgba(255, 148, 96, 0.25); color:#F6E8DE;
+}
+#trials-view.is-lobby #mt-leave-btn {
+  padding:6px 9px; font-size:6.8px; letter-spacing:.8px;
+  background:rgba(40, 14, 18, 0.82); border:1.5px solid rgba(239, 68, 68, 0.42);
+  color:#FCA5A5; box-shadow:none;
+}
+#trials-view.is-lobby #mt-leave-btn:hover {background:rgba(64, 18, 22, 0.92); border-color:#EF4444;}
+
+/* Centered Master Blacksmith on Basalt Rock Dais + Anvil in Lobby Ring */
+#trials-lobby .mt-ring-center {
+  left:50%; top:49%; transform:translate(-50%, -50%);
+  width:154px; height:148px;
+  justify-content:center; align-items:center;
+}
+#trials-lobby .mt-ring-center .mt-master-rock-svg {
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  width:146px; height:84px; pointer-events:none; z-index:1;
+}
+#trials-lobby .mt-ring-center .mt-master-sprite {
+  position:relative; z-index:2; width:94px; height:94px; margin-bottom:26px;
+  display:flex; align-items:center; justify-content:center;
+}
+#trials-lobby .mt-ring-center .mt-master-sprite svg {width:100%; height:100%; display:block;}
+#trials-lobby .mt-countdown-pill {
+  position:absolute; bottom:-18px; left:50%; transform:translateX(-50%);
+  white-space:nowrap; margin-top:0; padding:4px 9px; font-size:6.8px;
+  background:rgba(28, 12, 12, 0.90); border:1.5px solid rgba(255, 183, 51, 0.55);
+  color:#FDE68A; box-shadow:0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* Bigger Hearts & Cleaner Seat Labels in Lobby */
+#trials-lobby .mt-seat-label {
+  padding:2px 7px; font-size:7px;
+  background:rgba(14, 8, 11, 0.78);
+  border:1px solid rgba(255, 255, 255, 0.12);
+}
+#trials-lobby .mt-seat.me .mt-seat-label {border-color:rgba(94, 234, 212, 0.55); color:#CCFBF1;}
+.mt-seat-hearts {
+  color:#FF4F79; letter-spacing:2px; font-size:12px; line-height:1;
+  text-shadow:0 0 6px rgba(255, 79, 121, 0.45), 1px 1px 0 #000;
+}
+#trials-lobby .mt-seat-sub {gap:5px; margin-top:3px;}
+#trials-lobby .mt-tag-host {font-size:6.2px; color:#FBBF24;}
+#trials-lobby .mt-tag-bot  {font-size:6.2px; color:#C4B5FD;}
+
+/* Bottom Action Dock (Big BEGIN TRIALS button above compact strip — Ref 2!) */
+#mt-lobby-dock {
+  position:relative; z-index:10; flex-shrink:0;
+  width:min(580px, 94vw); margin:0 auto 14px;
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+}
+.mt-begin-big {
+  width:100%; max-width:440px; padding:13px 18px;
+  font-family:inherit; font-size:11px; letter-spacing:2px;
+  cursor:pointer; color:#FFF7F0;
+  background:linear-gradient(180deg, rgba(212, 74, 34, 0.92), rgba(140, 38, 18, 0.95));
+  border:1.5px solid #FF9A62;
+  box-shadow:0 6px 22px rgba(220, 74, 28, 0.34), inset 0 1px 0 rgba(255, 234, 208, 0.25);
+  transition:transform .12s, filter .12s, box-shadow .12s;
+}
+.mt-begin-big:hover:not(:disabled) {
+  transform:translateY(-2px); filter:brightness(1.08);
+  box-shadow:0 8px 26px rgba(255, 114, 52, 0.48);
+}
+.mt-begin-big:disabled {
+  opacity:.46; cursor:not-allowed;
+  background:rgba(28, 16, 18, 0.85); border-color:rgba(255, 148, 96, 0.25);
+  color:#A8968D; box-shadow:none;
+}
+.mt-guest-wait-bar {
+  width:100%; max-width:440px; padding:10px 14px; text-align:center;
+  background:rgba(14, 9, 13, 0.80); border:1.5px solid rgba(255, 148, 96, 0.20);
+  font-size:7.5px; letter-spacing:1.2px; color:#CBBAB0;
+}
+
+/* Compact Utility Row Below BEGIN TRIALS */
+.mt-util-row {
+  display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;
+  width:100%;
+}
+.mt-util-btn {
+  font-family:inherit; font-size:6.8px; letter-spacing:.8px;
+  padding:6px 9px; cursor:pointer;
+  background:rgba(14, 9, 13, 0.82); color:#D4C4BA;
+  border:1.5px solid rgba(255, 255, 255, 0.12);
+  transition:border-color .12s, background .12s, color .12s;
+}
+.mt-util-btn:hover:not(:disabled) {border-color:rgba(255, 154, 102, 0.58); color:#FFF; background:rgba(32, 17, 19, 0.9);}
+.mt-util-btn.active {border-color:#FF9452; color:#FFE6D4; background:rgba(56, 22, 18, 0.9);}
+.mt-util-btn:disabled {opacity:.4; cursor:not-allowed;}
+
+/* Host-Only Compact GAME SETTINGS Panel (Hidden on Entry!) */
+#mt-lobby-panel {
+  position:absolute; left:50%; bottom:100%; transform:translateX(-50%);
+  margin:0 0 8px 0;
+  width:min(660px, 94vw);
+  background:rgba(15, 9, 13, 0.96);
+  border:1.5px solid rgba(255, 148, 96, 0.35);
+  box-shadow:0 14px 36px rgba(0,0,0,0.78);
+  padding:10px 12px;
+  display:flex; flex-direction:column; gap:8px;
+  z-index:18;
+}
+#mt-lobby-panel.hide {display:none !important;}
+
+.mt-gs-head {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  border-bottom:1px solid rgba(255, 255, 255, 0.08); padding-bottom:6px;
+}
+.mt-gs-title {font-size:8px; color:#F6E5D8; letter-spacing:1.4px;}
+.mt-gs-tabs {display:flex; gap:5px;}
+.mt-gs-tab {
+  font-family:inherit; font-size:6.8px; letter-spacing:.8px;
+  padding:5px 9px; cursor:pointer;
+  background:rgba(255,255,255,0.03); color:#9E8D85;
+  border:1px solid rgba(255,255,255,0.10);
+}
+.mt-gs-tab.on {
+  background:rgba(62, 24, 18, 0.92); color:#FFE4CC;
+  border-color:#FF9452;
+}
+.mt-gs-close {
+  font-family:inherit; font-size:7px; padding:4px 7px; cursor:pointer;
+  background:transparent; color:#A8968D; border:1px solid rgba(255,255,255,0.12);
+}
+.mt-gs-close:hover {color:#FFF; border-color:#FF9452;}
+
+/* Separated Presets Block (Visually Linked to Preset-Affected Settings Below) */
+.mt-presets-box {
+  display:flex; flex-direction:column; gap:5px;
+  padding:7px 9px;
+  background:rgba(255, 132, 66, 0.06);
+  border:1px solid rgba(255, 148, 96, 0.24);
+}
+.mt-presets-hdr {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:6px; color:#E8A87C; letter-spacing:.9px;
+}
+.mt-presets-note {color:#9E8D85; font-size:5.6px; letter-spacing:.4px;}
+.mt-presets-bar {
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;
+}
+.mt-pcard {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:6px 5px; font-family:inherit; cursor:pointer;
+  background:rgba(12, 7, 10, 0.85); color:#CBBAB0;
+  border:1.5px solid rgba(255, 255, 255, 0.10);
+  transition:border-color .12s, background .12s;
+}
+.mt-pcard:hover {border-color:rgba(255, 168, 96, 0.55);}
+.mt-pcard.on {
+  background:rgba(64, 24, 16, 0.92); border-color:#FFB733; color:#FFF3CC;
+  box-shadow:0 0 10px rgba(255, 183, 51, 0.22);
+}
+.mt-pcard-n {font-size:7px; letter-spacing:.9px;}
+.mt-pcard-s {font-size:5.4px; color:#A8968D; letter-spacing:.2px;}
+.mt-pcard.on .mt-pcard-s {color:#FDE68A;}
+
+/* Compact Rules Settings Grid */
+#mt-lobby-panel .mt-settings-grid {
+  grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;
+}
+#mt-lobby-panel .mt-set-cell {
+  padding:6px 7px; gap:4px;
+  background:rgba(10, 6, 9, 0.82);
+  border:1px solid rgba(255, 255, 255, 0.08);
+  transition:border-color .25s, box-shadow .25s;
+}
+#mt-lobby-panel .mt-set-cell.preset-linked {
+  border-color:rgba(255, 152, 92, 0.22);
+}
+@keyframes mtPresetFlash {
+  0%   {border-color:#FFB733; box-shadow:0 0 12px rgba(255,183,51,0.45);}
+  100% {border-color:rgba(255,152,92,0.22); box-shadow:none;}
+}
+#mt-lobby-panel .mt-set-cell.preset-flash {animation:mtPresetFlash 0.75s ease-out 1;}
+.mt-set-lbl-row {display:flex; align-items:center; justify-content:space-between; gap:4px;}
+#mt-lobby-panel .mt-set-lbl {font-size:5.8px; color:#A39289; letter-spacing:.6px;}
+.mt-preset-dot {
+  font-size:5px; padding:1px 4px; color:#FBBF24;
+  background:rgba(251, 191, 36, 0.10); border:1px solid rgba(251, 191, 36, 0.30);
+}
+#mt-lobby-panel .mt-set-val {font-size:8px; color:#F8EFE8;}
+#mt-lobby-panel .mt-step-btn {
+  width:20px; height:19px; font-size:9px;
+  background:rgba(255,255,255,0.05); color:#F3D8C6;
+  border:1px solid rgba(255, 148, 96, 0.30);
+}
+#mt-lobby-panel .mt-step-btn:hover:not(:disabled) {border-color:#FF9452; background:rgba(255,130,68,0.18);}
+#mt-lobby-panel .mt-set-sel {
+  font-size:6.8px; padding:3px 4px;
+  background:rgba(16, 10, 13, 0.95); color:#F8EFE8;
+  border:1px solid rgba(255, 148, 96, 0.30);
+}
+.mt-auto-seat-note {
+  font-size:5.3px; color:#8E7D76; text-align:center; letter-spacing:.3px;
+}
+
+/* Dedicated Categories Tab Grid */
+#mt-cat-tab-body {
+  display:flex; flex-direction:column; gap:7px;
+}
+#mt-cat-tab-body.hide {display:none !important;}
+#mt-rules-tab-body.hide {display:none !important;}
+.mt-cat-all-btn {
+  width:100%; padding:7px 10px; font-family:inherit; font-size:7px; letter-spacing:1px;
+  cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+  background:rgba(12, 7, 10, 0.85); color:#CBBAB0;
+  border:1.5px solid rgba(255,255,255,0.12);
+}
+.mt-cat-all-btn.on {
+  background:rgba(58, 22, 16, 0.92); border-color:#FF9452; color:#FFF2E6;
+}
+.mt-cat-grid {
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;
+}
+.mt-cat-chip {
+  display:flex; flex-direction:column; gap:3px; padding:7px 8px;
+  text-align:left; font-family:inherit; cursor:pointer;
+  background:rgba(11, 7, 10, 0.82); color:#A8968D;
+  border:1.5px solid rgba(255,255,255,0.09);
+  transition:border-color .12s, background .12s;
+}
+.mt-cat-chip:hover {border-color:rgba(255, 154, 102, 0.45);}
+.mt-cat-chip.on {
+  background:rgba(36, 18, 20, 0.92); border-color:#FF9452; color:#FFF4EC;
+}
+.mt-cat-chip-n {font-size:6.8px; letter-spacing:.5px; display:flex; align-items:center; justify-content:space-between; gap:4px;}
+.mt-cat-chip-d {font-size:5.4px; color:#8E7D76; line-height:1.45;}
+.mt-cat-chip.on .mt-cat-chip-d {color:#CBBAB0;}
+
+@media (max-width: 680px) {
+  #mt-lobby-panel .mt-settings-grid {grid-template-columns:repeat(2, minmax(0, 1fr));}
+  .mt-cat-grid {grid-template-columns:1fr;}
+  #trials-lobby .mt-ring-center {width:112px; height:106px;}
+  #trials-lobby .mt-ring-center .mt-master-rock-svg {width:108px; height:62px;}
+  #trials-lobby .mt-ring-center .mt-master-sprite {width:68px; height:68px; margin-bottom:18px;}
+  .mt-seat-hearts {font-size:10px;}
+  .mt-begin-big {padding:10px 14px; font-size:9.5px;}
+}
+
+/* ============================================================================
+   v15.19-f4: ACTIVE IN-GAME ARENA OVERHAUL (REF 3 CLEANLINESS, GLOWING PEDESTAL,
+              CENTERED MASTER ON ROCK DAIS, TENSION POSES, IMPACT FX, PRE-WRITING)
+   ============================================================================ */
+
+/* Clean Floating In-Game Header (No heavy dark top bar!) */
+#trials-view.is-play .mt-topbar {
+  background:transparent; border-bottom:none;
+  padding:10px 18px 2px; align-items:flex-start;
+}
+#trials-view.is-play .mt-hub-logo,
+#trials-view.is-play .mt-lobby-kicker,
+#trials-view.is-play .mt-hero-blurb,
+#trials-view.is-play .mt-subline {display:none !important;}
+#trials-view.is-play .mt-brand {
+  font-size:8px; color:#9E8D85; letter-spacing:2.4px; text-shadow:none; padding-top:4px;
+}
+#trials-view.is-play .mt-code-box {
+  padding:4px 9px; gap:6px;
+  background:rgba(14, 9, 13, 0.78);
+  border:1.5px solid rgba(255, 148, 96, 0.22); box-shadow:none;
+}
+#trials-view.is-play .mt-code-k {font-size:5.5px; color:#9E8D85;}
+#trials-view.is-play .mt-code-v {font-size:11.5px; color:#5EEAD4; letter-spacing:2px;}
+#trials-view.is-play #mt-copy-code,
+#trials-view.is-play .mt-vis-tag {display:none;}
+#trials-view.is-play #mt-ready-chip {
+  padding:5px 9px; font-size:8px; letter-spacing:.8px;
+  background:rgba(14, 9, 13, 0.78);
+  border:1.5px solid rgba(255, 148, 96, 0.22); color:#F8ECE4;
+}
+#trials-view.is-play #mt-leave-btn {
+  padding:5px 8px; font-size:6.5px;
+  background:rgba(34, 13, 17, 0.78); border:1.5px solid rgba(239, 68, 68, 0.36);
+  color:#FCA5A5; box-shadow:none;
+}
+
+/* Soft Floating Prompt Banner (Ref 3 style — zero harsh borders!) */
+#trials-arena #mt-prompt-card {
+  width:min(620px, 92vw); margin:4px auto 0; padding:11px 18px 10px;
+  background:rgba(14, 9, 13, 0.86);
+  border:1.5px solid rgba(255, 148, 96, 0.24);
+  box-shadow:0 10px 28px rgba(0,0,0,0.5);
+  gap:5px;
+}
+#trials-arena .mt-pc-top {font-size:6.5px; color:#C49D8A; letter-spacing:1.2px;}
+#trials-arena .mt-pass-pill {
+  padding:2px 7px; font-size:6.8px;
+  background:rgba(255, 106, 43, 0.14); border:1px solid rgba(255, 132, 66, 0.42); color:#FFD6BA;
+}
+#trials-arena .mt-wave-pill {
+  padding:2px 7px; font-size:6.5px;
+  background:rgba(255, 255, 255, 0.04); border:1px solid rgba(255, 255, 255, 0.12); color:#B8A89E;
+}
+#trials-arena .mt-pc-cat {font-size:15.5px; color:#FFF7F0; letter-spacing:.4px;}
+#trials-arena .mt-pc-clue {font-size:8.5px; color:#C2B2A8;}
+#trials-arena .mt-pc-hline {
+  font-size:7.2px; padding:3px 8px;
+  background:rgba(14, 32, 46, 0.65); border:1px solid rgba(56, 189, 248, 0.35); color:#BAE6FD;
+}
+
+/* Dead-Centered Master Blacksmith on Basalt Rock Platform + Anvil */
+#trials-arena .mt-arena-stage {min-height:260px;}
+#trials-arena #mt-arena-ring {width:min(900px, 96vw); height:min(460px, 100%);}
+#trials-arena .mt-ring-center {
+  left:50%; top:50%; transform:translate(-50%, -50%);
+  width:156px; height:146px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+#trials-arena .mt-ring-center .mt-master-rock-svg {
+  position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+  width:152px; height:88px; pointer-events:none; z-index:1;
+}
+#trials-arena .mt-ring-center .mt-master-sprite {
+  position:relative; z-index:2; width:96px; height:96px; margin-bottom:28px;
+  display:flex; align-items:center; justify-content:center;
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,0.68));
+}
+#trials-arena .mt-ring-center .mt-master-sprite svg {width:100%; height:100%; display:block;}
+
+/* Escalating Master Blacksmith Timer-Tension Animations */
+@keyframes mtMasterTense {
+  0%, 100% {transform:translateY(0) scale(1);}
+  50%      {transform:translateY(-3px) scale(1.03);}
+}
+@keyframes mtMasterFurious {
+  0%   {transform:translate(-2px, -3px) scale(1.06);}
+  25%  {transform:translate(2px, -5px) scale(1.08);}
+  50%  {transform:translate(-2px, -2px) scale(1.06);}
+  75%  {transform:translate(2px, -4px) scale(1.09);}
+  100% {transform:translate(-2px, -3px) scale(1.06);}
+}
+@keyframes mtMasterSlamHit {
+  0%   {transform:translateY(-10px) scale(1.14);}
+  40%  {transform:translateY(6px) scale(1.18);}
+  100% {transform:translateY(0) scale(1);}
+}
+.mt-master-calm {animation:mtChibiBob 2.0s steps(2, end) infinite;}
+.mt-master-heated {
+  animation:mtMasterTense 0.9s steps(2, end) infinite;
+  filter:drop-shadow(0 0 10px rgba(255, 130, 42, 0.48)) drop-shadow(0 6px 5px rgba(0,0,0,0.68)) !important;
+}
+.mt-master-furious {
+  animation:mtMasterFurious 0.24s steps(2, end) infinite;
+  filter:drop-shadow(0 0 18px rgba(255, 82, 32, 0.85)) drop-shadow(0 0 6px rgba(255, 224, 102, 0.7)) !important;
+}
+.mt-master-slam {
+  animation:mtMasterSlamHit 0.55s ease-out 1;
+  filter:drop-shadow(0 0 22px rgba(255, 110, 32, 0.95)) !important;
+}
+.mt-master-flip {display:inline-flex; width:100%; height:100%; transform:scaleX(-1);}
+.mt-master-noflip {display:inline-flex; width:100%; height:100%;}
+
+/* UNMISTAKABLE ACTIVE ON-TRIAL PEDESTAL GLOW */
+@keyframes mtMoltenAura {
+  0%, 100% {opacity:0.72; transform:translateX(-50%) scale(0.96);}
+  50%      {opacity:1;    transform:translateX(-50%) scale(1.10);}
+}
+.mt-ped-aura {
+  position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+  width:132px; height:64px; border-radius:50%; pointer-events:none; z-index:0;
+  background:radial-gradient(ellipse, rgba(255, 152, 46, 0.70) 0%, rgba(255, 76, 20, 0.34) 52%, transparent 76%);
+  animation:mtMoltenAura 1.1s ease-in-out infinite;
+}
+#trials-arena .mt-seat.on-trial .mt-pedestal-svg {
+  filter:drop-shadow(0 0 12px rgba(255, 112, 34, 0.92)) drop-shadow(0 0 24px rgba(255, 180, 52, 0.45));
+}
+#trials-arena .mt-seat.on-trial .mt-seat-label {
+  border-color:rgba(255, 148, 76, 0.85);
+  background:rgba(52, 20, 14, 0.90); color:#FFF5E6;
+  box-shadow:0 0 14px rgba(255, 106, 43, 0.42);
+}
+
+/* PUNISHMENT STRIKE IMPACT FX ON STRUCK PLAYER */
+@keyframes mtStruckShake {
+  0%   {transform:translate(-50%, -50%) translate(0, 0);}
+  15%  {transform:translate(-50%, -50%) translate(-9px, 4px);}
+  30%  {transform:translate(-50%, -50%) translate(9px, -4px);}
+  45%  {transform:translate(-50%, -50%) translate(-7px, -2px);}
+  60%  {transform:translate(-50%, -50%) translate(6px, 3px);}
+  80%  {transform:translate(-50%, -50%) translate(-3px, 0);}
+  100% {transform:translate(-50%, -50%) translate(0, 0);}
+}
+@keyframes mtBurstPop {
+  0%   {opacity:1; transform:translate(-50%, -50%) scale(0.5);}
+  35%  {opacity:1; transform:translate(-50%, -50%) scale(1.35);}
+  100% {opacity:0; transform:translate(-50%, -50%) scale(1.65);}
+}
+@keyframes mtDmgFloat {
+  0%   {opacity:0; transform:translate(-50%, 6px) scale(0.85);}
+  18%  {opacity:1; transform:translate(-50%, -6px) scale(1.12);}
+  80%  {opacity:1; transform:translate(-50%, -26px) scale(1);}
+  100% {opacity:0; transform:translate(-50%, -40px) scale(0.95);}
+}
+.mt-seat.struck {animation:mtStruckShake 0.55s ease-out 1; z-index:15 !important;}
+.mt-impact-burst {
+  position:absolute; left:50%; top:42%; width:92px; height:92px;
+  pointer-events:none; z-index:16;
+  animation:mtBurstPop 0.85s ease-out forwards;
+}
+.mt-dmg-pop {
+  position:absolute; left:50%; top:-16px; z-index:18;
+  padding:4px 9px; font-size:9.5px; letter-spacing:.8px; white-space:nowrap;
+  background:rgba(68, 12, 16, 0.96); border:1.5px solid #FF6B6B; color:#FFE4E6;
+  box-shadow:0 0 16px rgba(239, 68, 68, 0.65);
+  pointer-events:none;
+  animation:mtDmgFloat 1.25s ease-out forwards;
+}
+@keyframes mtArenaFlash {
+  0%   {box-shadow:inset 0 0 90px rgba(255, 72, 24, 0.42);}
+  100% {box-shadow:inset 0 0 0 rgba(255, 72, 24, 0);}
+}
+#trials-arena.hit-flash {animation:mtArenaFlash 0.6s ease-out 1;}
+
+/* Softer Seat Labels, Bigger Hearts & Subtle Temper Meter */
+#trials-arena .mt-seat-label {
+  padding:2px 7px; font-size:7px;
+  background:rgba(14, 9, 13, 0.78); border:1px solid rgba(255, 255, 255, 0.12);
+}
+#trials-arena .mt-seat.me .mt-seat-label {border-color:rgba(94, 234, 212, 0.55); color:#CCFBF1;}
+#trials-arena .mt-seat-temper {
+  width:98px; margin-top:3px; padding:2px 4px;
+  background:rgba(12, 7, 10, 0.72); border:1px solid rgba(255, 148, 96, 0.18);
+}
+#trials-arena .mt-st-bar {height:4.5px; background:rgba(255, 255, 255, 0.08);}
+#trials-arena .mt-st-txt {font-size:5.2px; color:#9E8D85;}
+
+/* Clean Minimal Floating Bottom Input Dock (Ref 3 Style — Always Typeable for Pre-Writing!) */
+#trials-arena #mt-arena-dock {
+  width:min(590px, 94vw); margin:0 auto 14px;
+  padding:0; background:transparent; border:none; box-shadow:none;
+  gap:6px; align-items:center;
+}
+.mt-turn-hint {
+  font-size:7.2px; letter-spacing:.9px; color:#A89890;
+  text-shadow:1px 1px 0 rgba(0,0,0,0.85);
+}
+.mt-turn-hint.mine {color:#FFB984;}
+.mt-input-shell {
+  width:100%; display:flex; align-items:stretch; gap:8px;
+}
+.mt-input-shell.hide {display:none !important;}
+.mt-my-hearts-orb {
+  min-width:52px; padding:0 10px;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  background:rgba(14, 9, 13, 0.86);
+  border:1.5px solid rgba(255, 148, 96, 0.24);
+  font-size:9.5px; color:#FF5C82; flex-shrink:0;
+}
+.mt-my-hearts-orb .gold {color:#FFD700; font-size:8.5px;}
+.mt-inp-col {
+  flex:1; min-width:0; display:flex; flex-direction:column;
+  background:rgba(14, 9, 13, 0.88);
+  border:1.5px solid rgba(255, 255, 255, 0.16);
+  transition:border-color .18s, box-shadow .18s;
+}
+.mt-inp-col.mine {
+  border-color:rgba(255, 148, 82, 0.72);
+  box-shadow:0 0 18px rgba(255, 114, 48, 0.22);
+}
+#trials-arena #mt-guess-inp {
+  width:100%; box-sizing:border-box; height:40px; padding:0 12px;
+  background:transparent; border:none; box-shadow:none;
+  font-size:12px; color:#FFF7F0;
+}
+#trials-arena #mt-guess-inp::placeholder {color:#7D6E68; font-size:8.5px;}
+#trials-arena .mt-fuse-bar-wrap {
+  width:100%; height:4px; background:rgba(255, 255, 255, 0.06); border:none;
+}
+#trials-arena #mt-fuse-bar {
+  background:linear-gradient(90deg, #5EEAD4 0%, #FFB733 100%);
+}
+#trials-arena #mt-fuse-bar.heated {background:linear-gradient(90deg, #FF8C24 0%, #FFB733 100%);}
+#trials-arena #mt-fuse-bar.urgent {background:#EF4444;}
+
+.mt-dock-btn {
+  height:46px; padding:0 14px; font-family:inherit; font-size:8px; letter-spacing:1px;
+  cursor:pointer; flex-shrink:0;
+  background:rgba(182, 56, 46, 0.88); color:#FFF5F2;
+  border:1.5px solid rgba(252, 165, 165, 0.35);
+  transition:background .12s, border-color .12s, opacity .12s;
+}
+.mt-dock-btn:hover:not(:disabled) {background:rgba(216, 68, 52, 0.96); border-color:#FCA5A5;}
+.mt-dock-btn:disabled {
+  opacity:.42; cursor:not-allowed;
+  background:rgba(22, 14, 18, 0.78); border-color:rgba(255, 255, 255, 0.10); color:#9E8D85;
+}
+.mt-dock-btn.bellows {
+  padding:0 10px; font-size:7px;
+  background:rgba(18, 28, 38, 0.85); color:#BAE6FD;
+  border-color:rgba(56, 189, 248, 0.32);
+}
+.mt-dock-btn.bellows:hover:not(:disabled) {background:rgba(24, 44, 62, 0.95); border-color:#7DD3FC;}
+
+.mt-spec-pill {
+  padding:9px 16px; font-size:7.5px; letter-spacing:1px; color:#B8A89E;
+  background:rgba(14, 9, 13, 0.82); border:1.5px solid rgba(255, 255, 255, 0.12);
+}
+.mt-spec-pill.hide {display:none !important;}
+
+@media (max-width: 640px) {
+  #trials-arena #mt-prompt-card {padding:8px 10px;}
+  #trials-arena .mt-pc-cat {font-size:12px;}
+  #trials-arena .mt-ring-center {width:112px; height:106px;}
+  #trials-arena .mt-ring-center .mt-master-rock-svg {width:108px; height:62px;}
+  #trials-arena .mt-ring-center .mt-master-sprite {width:68px; height:68px; margin-bottom:20px;}
+  #trials-arena #mt-guess-inp {height:36px; font-size:10.5px;}
+  .mt-dock-btn {height:42px; padding:0 10px; font-size:7px;}
+  .mt-my-hearts-orb {min-width:42px; padding:0 6px; font-size:8.5px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -3822,11 +4609,13 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       </div>
     </div>
     <div class="mt-tb-center">
+      <div class="mt-lobby-kicker">LOBBY</div>
+      <div class="mt-hub-logo">FORGUESS</div>
       <div class="mt-brand" id="mt-title">MOLTENTRIALS</div>
       <div class="mt-subline" id="mt-subtitle">GRAND FORGE MULTIPLAYER ARENA</div>
+      <div class="mt-hero-blurb">Surround the <b>Master Blacksmith</b> in the Grand Forge Arena. Hammer a passable word before the fuse burns out—or suffer the Master's strike! Fill your <b>Temper Meter</b> with accurate words to replenish or forge extra hearts.</div>
     </div>
     <div class="mt-tb-right">
-      <div class="mt-status-chip" id="mt-rt-chip"><span class="mt-dot" id="mt-rt-dot"></span><span id="mt-rt-txt">OFFLINE</span></div>
       <div class="mt-status-chip hide" id="mt-ready-chip"><span id="mt-ready-txt">0/6 READY</span></div>
       <button class="mt-pill-btn bad hide" id="mt-leave-btn">LEAVE</button>
     </div>
@@ -3838,59 +4627,47 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   <div id="trials-hub" class="hide">
     <div class="mt-col-left">
       <div class="mt-card">
-        <div class="mt-card-h"><span>APPRENTICE SPRITE</span><span style="color:#A89488;font-size:6.8px" id="mt-sp-count">6/8 UNLOCKED</span></div>
+        <div class="mt-card-h"><span>WHO'S FORGING</span><span style="color:#8F7E76;font-size:6.5px" id="mt-sp-count">6/8</span></div>
         <div class="mt-avatar-row">
           <div class="mt-avatar-stage" id="mt-avatar-preview" title="Click to swing hammer!"></div>
           <div class="mt-avatar-meta">
             <div class="mt-avatar-name" id="mt-hub-name">SMITH</div>
             <div class="mt-avatar-sp" id="mt-hub-sp-name">EMBER RED</div>
-            <div class="mt-avatar-tip">Click sprite to test hammer swing</div>
           </div>
         </div>
         <div class="mt-sprite-grid" id="mt-hub-sprites"></div>
       </div>
 
       <div class="mt-card">
-        <div class="mt-card-h"><span>CREATE FORGE HALL</span><span style="color:#4ADE80;font-size:6.8px">HOST</span></div>
-        <div class="mt-seg-toggle">
-          <button class="mt-seg-btn on" id="mt-vis-pub">PUBLIC<br><span style="font-size:6px;opacity:.78">LISTED + AUTO-START</span></button>
-          <button class="mt-seg-btn" id="mt-vis-priv">PRIVATE<br><span style="font-size:6px;opacity:.78">CODE + CUSTOM RULES</span></button>
-        </div>
-        <div id="mt-priv-preset-wrap" class="hide">
-          <div style="font-size:6.5px;color:#C4B0A4;margin-bottom:5px">QUICK PRESET (EDITABLE INSIDE LOBBY):</div>
-          <div class="mt-preset-row" id="mt-hub-presets">
-            <button class="mt-preset-btn on" data-preset="standard">STANDARD</button>
-            <button class="mt-preset-btn" data-preset="blitz">BLITZ</button>
-            <button class="mt-preset-btn" data-preset="hardcore">HARDCORE</button>
-          </div>
-        </div>
-        <button class="mt-pill-btn hot" id="mt-create-btn" style="width:100%;padding:11px">+ CREATE LOBBY &gt;</button>
+        <div class="mt-card-h"><span>HOST</span></div>
+        <button class="mt-create-highlight" id="mt-create-btn">&#9660; CREATE A LOBBY &#9660;</button>
+        <button class="mt-vis-toggle-btn" id="mt-vis-toggle" title="Click to toggle Public or Private lobby">
+          <span class="mt-vis-pill-ind"><span class="mt-vis-dot pub" id="mt-vis-dot"></span><span id="mt-vis-lbl">PUBLIC</span></span>
+          <span class="mt-vis-swap">SWITCH &#8644;</span>
+        </button>
       </div>
 
       <div class="mt-card">
-        <div class="mt-card-h"><span>JOIN BY PARTY CODE</span><span style="color:#38BDF8;font-size:6.8px">4 CHARS</span></div>
+        <div class="mt-card-h"><span>JOIN BY CODE</span></div>
         <div class="mt-join-row">
-          <input class="mt-code-inp" id="mt-join-code" maxlength="4" placeholder="FRGE" autocomplete="off" spellcheck="false">
+          <input class="mt-code-inp" id="mt-join-code" maxlength="4" placeholder="* * * *" autocomplete="off" spellcheck="false">
           <button class="mt-pill-btn hot" id="mt-join-btn">JOIN</button>
         </div>
       </div>
     </div>
 
     <div class="mt-hub-center">
-      <div class="mt-master-stage" id="mt-hub-master" title="Click the Master Blacksmith!">
-        <div class="mt-crucible-ring mt-lava-glow"></div>
+      <div class="mt-master-stage-rock" id="mt-hub-master" title="Master Blacksmith">
         <div class="mt-master-sprite mt-bob" id="mt-hub-master-svg"></div>
-      </div>
-      <div class="mt-hub-blurb">
-        Surround the <b>Master Blacksmith</b> in the Grand Forge Arena. When your station ignites, hammer a passable word before the fuse burns out—or suffer the Master's strike! Fill your <b>Temper Meter</b> with accurate words to replenish or forge extra hearts.
+        <div class="mt-master-rock-svg" id="mt-hub-master-rock"></div>
       </div>
     </div>
 
     <div class="mt-col-right">
       <div class="mt-card">
         <div class="mt-card-h">
-          <span>PUBLIC LOBBIES <span id="mt-pub-count" style="color:#38BDF8">(0)</span></span>
-          <button class="mt-pill-btn" id="mt-refresh-pub" style="padding:4px 8px;font-size:7px">REFRESH</button>
+          <span>PUBLIC LOBBIES <span id="mt-pub-count" style="color:#5EEAD4">(0)</span></span>
+          <button class="mt-pill-btn" id="mt-refresh-pub">REFRESH</button>
         </div>
         <div class="mt-room-list" id="mt-pub-list"></div>
       </div>
@@ -3903,54 +4680,72 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <div id="mt-ring"></div>
       <div id="mt-lobby-sp-pop" class="hide">
         <div class="mt-card-h">
-          <span>SWITCH APPRENTICE SPRITE</span>
+          <span>SWITCH APPRENTICE</span>
           <button class="mt-pill-btn" id="mt-sp-pop-close" style="padding:4px 8px;font-size:7px">X</button>
         </div>
         <div class="mt-sprite-grid" id="mt-lobby-sprites"></div>
       </div>
     </div>
 
-    <!-- UNIFIED SINGLE-INTERFACE LOBBY SETTINGS & ACTIONS -->
-    <div id="mt-lobby-panel">
-      <div class="mt-lp-head">
-        <div class="mt-lp-title" id="mt-lp-role">TRIAL RULESET</div>
-        <div class="mt-lp-presets" id="mt-lp-presets">
-          <button class="mt-preset-btn" data-lpreset="standard">STANDARD</button>
-          <button class="mt-preset-btn" data-lpreset="blitz">BLITZ</button>
-          <button class="mt-preset-btn" data-lpreset="hardcore">HARDCORE</button>
-          <button class="mt-pill-btn" id="mt-toggle-vis" style="padding:5px 8px;font-size:7px">PUBLIC</button>
-          <button class="mt-pill-btn" id="mt-ping-hammer" style="padding:5px 8px;font-size:7px">&#9874; HAMMER PING</button>
+    <!-- BOTTOM ACTION DOCK: BIG BEGIN TRIALS BUTTON + COMPACT UTILITY STRIP + COLLAPSIBLE HOST GAME SETTINGS -->
+    <div id="mt-lobby-dock">
+      <!-- HOST-ONLY GAME SETTINGS (HIDDEN BY DEFAULT ON ENTRY!) -->
+      <div id="mt-lobby-panel" class="hide">
+        <div class="mt-gs-head">
+          <div class="mt-gs-title">GAME SETTINGS</div>
+          <div class="mt-gs-tabs">
+            <button class="mt-gs-tab on" id="mt-tab-rules">RULES</button>
+            <button class="mt-gs-tab" id="mt-tab-cats">CATEGORIES</button>
+          </div>
+          <button class="mt-gs-close" id="mt-gs-close" title="Close Game Settings">X</button>
         </div>
+
+        <!-- TAB 1: RULES (SEPARATED PRESETS + COMPACT SETTINGS GRID) -->
+        <div id="mt-rules-tab-body">
+          <div class="mt-presets-box">
+            <div class="mt-presets-hdr">
+              <span>PRESETS</span>
+              <span class="mt-presets-note">AUTO-SETS HEARTS, EXTRA HEARTS, FUSE, TEMPER &amp; HINTS BELOW</span>
+            </div>
+            <div class="mt-presets-bar" id="mt-lp-presets">
+              <button class="mt-pcard" data-lpreset="standard"><span class="mt-pcard-n">STANDARD</span><span class="mt-pcard-s">3&#9829; &middot; +2&#9733; &middot; 16s &middot; 150T</span></button>
+              <button class="mt-pcard" data-lpreset="blitz"><span class="mt-pcard-n">BLITZ</span><span class="mt-pcard-s">2&#9829; &middot; +1&#9733; &middot; 10s &middot; 120T</span></button>
+              <button class="mt-pcard" data-lpreset="hardcore"><span class="mt-pcard-n">HARDCORE</span><span class="mt-pcard-s">2&#9829; &middot; +0&#9733; &middot; 11s &middot; NO HINTS</span></button>
+            </div>
+          </div>
+          <div class="mt-settings-grid" id="mt-settings-grid"></div>
+        </div>
+
+        <!-- TAB 2: CATEGORIES -->
+        <div id="mt-cat-tab-body" class="hide"></div>
       </div>
 
-      <div class="mt-settings-grid" id="mt-settings-grid"></div>
+      <!-- BIG BEGIN TRIALS BUTTON ABOVE COMPACT CONTROLS -->
+      <button class="mt-begin-big hide" id="mt-start-btn">&#9660; BEGIN TRIALS &#9660;</button>
+      <div class="mt-guest-wait-bar hide" id="mt-guest-wait">WAITING FOR HOST TO BEGIN TRIALS...</div>
 
-      <div class="mt-lp-foot">
-        <div class="mt-lp-foot-l">
-          <button class="mt-pill-btn hide" id="mt-add-bot">+ ADD BOT</button>
-          <button class="mt-pill-btn" id="mt-change-sprite">CHANGE SPRITE</button>
-        </div>
-        <div class="mt-lp-foot-r">
-          <button class="mt-pill-btn good hide" id="mt-ready-btn">READY UP</button>
-          <button class="mt-pill-btn hot hide" id="mt-start-btn">IGNITE TRIAL &gt;</button>
-        </div>
+      <!-- COMPACT UTILITY STRIP (SEPARATE FROM PRESETS) -->
+      <div class="mt-util-row">
+        <button class="mt-util-btn hide" id="mt-open-settings">&#9881; GAME SETTINGS</button>
+        <button class="mt-util-btn hide" id="mt-add-bot">+ ADD BOT</button>
+        <button class="mt-util-btn hide" id="mt-toggle-vis">PUBLIC</button>
+        <button class="mt-util-btn" id="mt-ping-hammer">&#9874; HAMMER PING</button>
       </div>
     </div>
   </div>
-
 
   <!-- VIEW C: ACTIVE TRIAL ARENA (INSIDE THE GAME) -->
   <div id="trials-arena" class="hide">
     <div id="mt-prompt-card">
       <div class="mt-pc-top">
-        <span id="mt-pc-round">ROUND 1 · TRIAL ACTIVE</span>
+        <span id="mt-pc-round">ROUND 1</span>
         <div class="mt-pc-pills">
-          <span class="mt-pass-pill" id="mt-pc-pass">PASS AT 52&deg;+</span>
+          <span class="mt-pass-pill" id="mt-pc-pass">PASS 46&deg;+</span>
           <span class="mt-wave-pill" id="mt-pc-wave">WAVE 1/3</span>
         </div>
       </div>
       <div class="mt-pc-cat" id="mt-pc-cat">CATEGORY</div>
-      <div class="mt-pc-clue" id="mt-pc-clue">Clue appears here...</div>
+      <div class="mt-pc-clue" id="mt-pc-clue"></div>
       <div class="mt-pc-hints" id="mt-pc-hints"></div>
     </div>
 
@@ -3964,28 +4759,25 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
           <div style="font-size:7.5px;color:#C8B3A6" id="mt-pod-sub">LAST APPRENTICE STANDING</div>
           <div class="mt-pod-table" id="mt-pod-table"></div>
           <div class="mt-pod-acts">
-            <button class="mt-pill-btn hot hide" id="mt-rematch-btn">BACK TO LOBBY (REMATCH)</button>
-            <button class="mt-pill-btn bad" id="mt-pod-leave-btn">LEAVE ARENA</button>
+            <button class="mt-pill-btn hot hide" id="mt-rematch-btn">BACK TO LOBBY</button>
+            <button class="mt-pill-btn bad" id="mt-pod-leave-btn">LEAVE</button>
           </div>
         </div>
       </div>
     </div>
 
     <div id="mt-arena-dock">
-      <div class="mt-fuse-bar-wrap"><div id="mt-fuse-bar"></div></div>
-      <div id="mt-turn-controls" class="hide">
-        <input id="mt-guess-inp" maxlength="32" placeholder="YOUR TURN! TYPE A WORD OR TRAIT..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
-        <button class="mt-pill-btn hot" id="mt-strike-btn" style="height:44px;padding:0 16px">STRIKE</button>
-        <button class="mt-pill-btn" id="mt-bellows-btn" style="height:44px;padding:0 12px">BELLOWS</button>
+      <div class="mt-turn-hint" id="mt-turn-hint">&#9656; waiting for turn...</div>
+      <div class="mt-input-shell" id="mt-turn-controls">
+        <div class="mt-my-hearts-orb" id="mt-my-hearts">&#9829;3</div>
+        <div class="mt-inp-col" id="mt-inp-col">
+          <input id="mt-guess-inp" maxlength="32" placeholder="pre-write your answer..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <div class="mt-fuse-bar-wrap"><div id="mt-fuse-bar"></div></div>
+        </div>
+        <button class="mt-dock-btn" id="mt-strike-btn">STRIKE</button>
+        <button class="mt-dock-btn bellows hide" id="mt-bellows-btn">CLUE</button>
       </div>
-      <div id="mt-watch-banner" class="hide">
-        <span id="mt-watch-txt">WATCHING APPRENTICE ON TRIAL...</span>
-        <span class="mt-watch-live" id="mt-watch-live"></span>
-      </div>
-      <div id="mt-feed-bar">
-        <div class="mt-word-chips" id="mt-word-chips"></div>
-        <div class="mt-feed-latest" id="mt-feed-latest"></div>
-      </div>
+      <div class="mt-spec-pill hide" id="mt-watch-banner">SPECTATING...</div>
     </div>
   </div>
 </div>
@@ -4552,7 +5344,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.18-c4</span>
+    <span>v15.19-f4</span>
   </div>
 </div></div>
 
@@ -6372,7 +7164,12 @@ SmithTalk.syncToggleUI();
 
 /* ---------- Streamlit component protocol ---------- */
 function post(type, data) { window.parent.postMessage(Object.assign({isStreamlitMessage: true, type}, data || {}), '*'); }
-function send(action, extra) { post('streamlit:setComponentValue', {value: Object.assign({action, t: Date.now(), n: ++evN}, extra || {}), dataType: 'json'}); }
+function send(action, extra) {
+  if (typeof TrialsRT !== 'undefined' && typeof action === 'string' && action.startsWith('trials_') && action !== 'trials_sync' && action !== 'trials_list') {
+    TrialsRT.markLocalWrite(1500);
+  }
+  post('streamlit:setComponentValue', {value: Object.assign({action, t: Date.now(), n: ++evN}, extra || {}), dataType: 'json'});
+}
 let readyTimer = null;
 function announceReady() {
   post('streamlit:componentReady', {apiVersion: 1});
@@ -6690,8 +7487,14 @@ function render() {
   $('vig-cold').style.display = onStart ? 'none' : ''; $('vig-hot').style.display = onStart ? 'none' : '';
 
   if (S.trials && S.trials.code && S.trials_rt && S.trials_rt.enabled) {
+    if (TrialsRT.getStatus().code !== S.trials.code) {
+      TrialsRT.resetKnownVersion(S.trials.room ? S.trials.room.version : 0);
+    } else if (S.trials.room && S.trials.room.version) {
+      TrialsRT.setKnownVersion(S.trials.room.version);
+    }
     TrialsRT.connect(S.trials.code, S.trials.player_id, S.name || 'SMITH', S.trials_rt);
   } else if (TrialsRT.getStatus().code) {
+    TrialsRT.resetKnownVersion(0);
     TrialsRT.disconnect();
   }
   isLowPower = !!S.low_power;
@@ -9174,6 +9977,8 @@ const TrialsRT = (() => {
   let connected = false;
   let joined = false;
   let intentionalClose = false;
+  let knownVersion = 0;
+  let localWriteUntil = 0;
 
   const listeners = new Set();
 
@@ -9284,8 +10089,17 @@ const TrialsRT = (() => {
         emit(bEv || 'broadcast', bData);
         if (bEv === 'state_bump') scheduleSync();
       } else if (msg.event === 'postgres_changes') {
-        emit('db_change', msg.payload || {});
-        scheduleSync();
+        const pl = msg.payload || {};
+        emit('db_change', pl);
+        const rec = (pl.data && pl.data.record) || pl.record || null;
+        const tbl = (pl.data && pl.data.table) || pl.table || '';
+        if (tbl === 'trial_rooms' && rec && typeof rec.version === 'number') {
+          if (rec.version <= knownVersion) return;
+          knownVersion = rec.version;
+          scheduleSync();
+        } else if (Date.now() > localWriteUntil) {
+          scheduleSync();
+        }
       }
     };
 
@@ -9407,7 +10221,80 @@ const TrialsRT = (() => {
     });
   }
 
-  return { connect, disconnect, broadcast, sendTyping, sendHammer, sendStateBump, onEvent, getStatus, testRealtime };
+  function setKnownVersion(v) {
+    const n = Number(v || 0);
+    if (n > knownVersion) knownVersion = n;
+  }
+  function resetKnownVersion(v) {
+    knownVersion = Number(v || 0);
+  }
+  function markLocalWrite(ms = 1400) {
+    localWriteUntil = Math.max(localWriteUntil, Date.now() + ms);
+  }
+  async function checkRoomVersionRemote(code, rtCfg) {
+    const cfg = rtCfg || curCfg || (S && S.trials_rt);
+    if (!cfg || !cfg.enabled || !cfg.rest_url || !cfg.anon_key || !code) return null;
+    try {
+      const r = await fetch(`${cfg.rest_url}/trial_rooms?code=eq.${encodeURIComponent(code)}&select=version,status`, {
+        headers: { apikey: cfg.anon_key, Authorization: `Bearer ${cfg.anon_key}`, Accept: 'application/json' },
+      });
+      if (!r.ok) return null;
+      const rows = await r.json();
+      return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  async function fetchPublicRoomsDirect(rtCfg) {
+    const cfg = rtCfg || curCfg || (S && S.trials_rt);
+    if (!cfg || !cfg.enabled || !cfg.rest_url || !cfg.anon_key) return null;
+    try {
+      const h = { apikey: cfg.anon_key, Authorization: `Bearer ${cfg.anon_key}`, Accept: 'application/json' };
+      const cutoff = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+      const r1 = await fetch(
+        `${cfg.rest_url}/trial_rooms?is_public=eq.true&status=in.(waiting,starting,playing)&updated_at=gte.${encodeURIComponent(cutoff)}&order=updated_at.desc&limit=24&select=code,host_name,status,max_seats,settings,updated_at`,
+        { headers: h }
+      );
+      if (!r1.ok) return null;
+      const rooms = await r1.json();
+      if (!Array.isArray(rooms) || !rooms.length) return [];
+      const codes = rooms.map(x => x.code).filter(Boolean);
+      const counts = {};
+      codes.forEach(c => { counts[c] = 0; });
+      const r2 = await fetch(
+        `${cfg.rest_url}/trial_players?room_code=in.(${codes.join(',')})&select=room_code`,
+        { headers: h }
+      );
+      if (r2.ok) {
+        const prows = await r2.json();
+        if (Array.isArray(prows)) prows.forEach(p => { if (p.room_code in counts) counts[p.room_code] += 1; });
+      }
+      return rooms.map(rm => {
+        const occ = counts[rm.code] || 0;
+        const sc = (rm.settings && typeof rm.settings === 'object') ? rm.settings : {};
+        return {
+          code: rm.code,
+          host_name: rm.host_name || 'SMITH',
+          status: rm.status || 'waiting',
+          players_count: occ,
+          max_seats: Number(rm.max_seats || 6),
+          full: occ >= Number(rm.max_seats || 6),
+          category_pack: sc.category_pack || 'all',
+          difficulty: sc.difficulty || 'normal',
+          start_hearts: Number(sc.start_hearts || 3),
+          fuse_sec: Number(sc.fuse_sec || 16),
+        };
+      }).filter(rm => rm.players_count > 0);
+    } catch (_) {
+      return null;
+    }
+  }
+  return {
+    connect, disconnect, broadcast, sendTyping, sendHammer, sendStateBump,
+    onEvent, getStatus, testRealtime,
+    setKnownVersion, resetKnownVersion, markLocalWrite,
+    checkRoomVersionRemote, fetchPublicRoomsDirect,
+  };
 })();
 window.TrialsRT = TrialsRT;
 
@@ -9488,46 +10375,80 @@ const TrialsArt = (() => {
   }
 
   function master(pose = 'idle') {
-    const isSlam = pose === 'slam';
-    const hammer = isSlam
-      ? `<g>
-          <rect x="2" y="14" width="9" height="7" fill="#120C0C"/>
-          <rect x="3" y="15" width="7" height="5" fill="#6B7280"/>
-          <rect x="4" y="16" width="5" height="2" fill="#9CA3AF"/>
-          <rect x="1" y="19" width="2" height="2" fill="#FF6A2B"/>
-          <rect x="4" y="21" width="3" height="2" fill="#FFE066"/>
-          <rect x="9" y="20" width="2" height="2" fill="#FF6A2B"/>
-          <rect x="0" y="16" width="2" height="1" fill="#FFE066"/>
-        </g>`
-      : `<g>
-          <rect x="1" y="3" width="8" height="7" fill="#120C0C"/>
-          <rect x="2" y="4" width="6" height="5" fill="#6B7280"/>
-          <rect x="3" y="5" width="4" height="2" fill="#9CA3AF"/>
-          <rect x="6" y="10" width="2" height="6" fill="#6E4427"/>
-        </g>`;
-    return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    const p = pose || 'idle';
+    const isSlam = p === 'slam';
+    const isFurious = p === 'furious';
+    const isHeated = p === 'heated';
+    const runeCol = isSlam || isFurious ? '#FFF07C' : (isHeated ? '#FF942E' : '#FF7A1A');
+    const eyeCol = isFurious || isSlam ? '#FFE066' : '#120C0C';
+    const browY = isFurious || isSlam ? 7 : 7;
+    const extraSparks = isFurious
+      ? `<rect x="2" y="1" width="2" height="2" fill="#FFE066"/><rect x="19" y="1" width="2" height="2" fill="#FF6A2B"/><rect x="22" y="5" width="2" height="2" fill="#FFE066"/><rect x="1" y="6" width="2" height="1" fill="#FF6A2B"/>`
+      : (isHeated ? `<rect x="2" y="8" width="1" height="1" fill="#FF942E"/><rect x="21" y="9" width="1" height="1" fill="#FFE066"/>` : '');
+
+    let hammer = '';
+    if (isSlam) {
+      hammer = `<g>
+        <rect x="2" y="14" width="9" height="7" fill="#120C0C"/>
+        <rect x="3" y="15" width="7" height="5" fill="#6B7280"/>
+        <rect x="4" y="16" width="5" height="2" fill="#E5E7EB"/>
+        <rect x="1" y="19" width="2" height="2" fill="#FF6A2B"/>
+        <rect x="4" y="21" width="4" height="2" fill="#FFE066"/>
+        <rect x="9" y="20" width="2" height="2" fill="#FF6A2B"/>
+        <rect x="0" y="15" width="2" height="2" fill="#FFE066"/>
+      </g>`;
+    } else if (isFurious) {
+      // Massive hammer hoisted HIGH overhead crackling with molten sparks!
+      hammer = `<g>
+        <rect x="11" y="7" width="3" height="6" fill="#6E4427"/>
+        <rect x="6" y="0" width="13" height="7" fill="#120C0C"/>
+        <rect x="7" y="1" width="11" height="5" fill="#7B8490"/>
+        <rect x="8" y="1" width="9" height="2" fill="#D1D5DB"/>
+        <rect x="8" y="4" width="9" height="1" fill="#FF7A1A"/>
+      </g>`;
+    } else if (isHeated) {
+      // Hammer lowered forward in both hands, ready to judge!
+      hammer = `<g>
+        <rect x="5" y="15" width="12" height="2" fill="#6E4427"/>
+        <rect x="1" y="11" width="8" height="7" fill="#120C0C"/>
+        <rect x="2" y="12" width="6" height="5" fill="#6B7280"/>
+        <rect x="3" y="13" width="4" height="2" fill="#9CA3AF"/>
+        <rect x="2" y="16" width="5" height="1" fill="#FF7A1A"/>
+      </g>`;
+    } else {
+      // Calm watching pose: hammer resting on shoulder
+      hammer = `<g>
+        <rect x="1" y="3" width="8" height="7" fill="#120C0C"/>
+        <rect x="2" y="4" width="6" height="5" fill="#6B7280"/>
+        <rect x="3" y="5" width="4" height="2" fill="#9CA3AF"/>
+        <rect x="6" y="10" width="2" height="6" fill="#6E4427"/>
+      </g>`;
+    }
+
+    const headShiftY = isFurious ? 2 : 0;
+    return `<svg viewBox="1 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
       <!-- Stout Chibi Master Silhouette -->
-      <rect x="8" y="4" width="10" height="1" fill="#120C0C"/>
-      <rect x="7" y="5" width="12" height="8" fill="#120C0C"/>
+      <rect x="8" y="${4 + headShiftY}" width="10" height="1" fill="#120C0C"/>
+      <rect x="7" y="${5 + headShiftY}" width="12" height="8" fill="#120C0C"/>
       <rect x="5" y="11" width="16" height="10" fill="#120C0C"/>
       <rect x="7" y="21" width="4" height="2" fill="#120C0C"/>
       <rect x="15" y="21" width="4" height="2" fill="#120C0C"/>
-      <!-- Bald Crown & Stern Brows -->
-      <rect x="8" y="5" width="10" height="5" fill="#E8AE82"/>
-      <rect x="9" y="5" width="6" height="1" fill="#F8CAA4"/>
-      <rect x="9" y="7" width="3" height="1" fill="#120C0C"/>
-      <rect x="14" y="7" width="3" height="1" fill="#120C0C"/>
-      <rect x="10" y="8" width="1" height="2" fill="#120C0C"/>
-      <rect x="15" y="8" width="1" height="2" fill="#120C0C"/>
+      <!-- Bald Crown & Expressive Brows -->
+      <rect x="8" y="${5 + headShiftY}" width="10" height="5" fill="${isFurious ? '#F29F74' : '#E8AE82'}"/>
+      <rect x="9" y="${5 + headShiftY}" width="6" height="1" fill="#F8CAA4"/>
+      <rect x="9" y="${browY + headShiftY}" width="3" height="1" fill="#120C0C"/>
+      <rect x="14" y="${browY + headShiftY}" width="3" height="1" fill="#120C0C"/>
+      <rect x="10" y="${8 + headShiftY}" width="1" height="2" fill="${eyeCol}"/>
+      <rect x="15" y="${8 + headShiftY}" width="1" height="2" fill="${eyeCol}"/>
       <!-- Heavy Blocky Dark Beard -->
-      <rect x="7" y="10" width="12" height="5" fill="#2A2628"/>
-      <rect x="9" y="11" width="8" height="3" fill="#3B3639"/>
-      <rect x="11" y="12" width="4" height="1" fill="#120C0C"/>
+      <rect x="7" y="${10 + headShiftY}" width="12" height="5" fill="#2A2628"/>
+      <rect x="9" y="${11 + headShiftY}" width="8" height="3" fill="#3B3639"/>
+      <rect x="11" y="${12 + headShiftY}" width="4" height="1" fill="#120C0C"/>
       <!-- Iron Ember-Rune Pauldrons -->
       <rect x="5" y="12" width="3" height="3" fill="#464A52"/>
       <rect x="18" y="12" width="3" height="3" fill="#464A52"/>
-      <rect x="6" y="13" width="1" height="1" fill="#FF7A1A"/>
-      <rect x="19" y="13" width="1" height="1" fill="#FF7A1A"/>
+      <rect x="6" y="13" width="1" height="1" fill="${runeCol}"/>
+      <rect x="19" y="13" width="1" height="1" fill="${runeCol}"/>
       <!-- Arms & Brown Leather Smith Apron -->
       <rect x="6" y="15" width="2" height="4" fill="#E8AE82"/>
       <rect x="18" y="15" width="2" height="4" fill="#E8AE82"/>
@@ -9537,52 +10458,118 @@ const TrialsArt = (() => {
       <rect x="8" y="21" width="2" height="1" fill="#3D2618"/>
       <rect x="16" y="21" width="2" height="1" fill="#3D2618"/>
       ${hammer}
+      ${extraSparks}
     </svg>`;
   }
 
   function pedestal(state = 'idle') {
     const isMolten = state === 'molten';
     const isQuenched = state === 'quenched';
-    const topFill = isQuenched ? '#333840' : '#58565C';
-    const sideFill = isQuenched ? '#22262C' : '#3C3A40';
-    const ringCol = isMolten ? '#FF7A1A' : (isQuenched ? '#1B1E23' : '#454349');
-    const fireG = isMolten
-      ? `<rect x="26" y="9" width="4" height="3" fill="#FF6A2B"/><rect x="27" y="8" width="2" height="2" fill="#FFE066"/><rect x="20" y="6" width="4" height="2" fill="#FFE066"/>`
+    const topFill = isMolten ? '#6B3624' : (isQuenched ? '#31363E' : '#525056');
+    const sideFill = isMolten ? '#4A2116' : (isQuenched ? '#20242A' : '#39373D');
+    const seamCol = isMolten ? '#FF7A1A' : '#1C191D';
+    const lavaGlow = isMolten
+      ? `<!-- Blazing Molten Outer Halo & Lava Cracks -->
+         <ellipse cx="18" cy="14" rx="17" ry="8" fill="#FF6A2B" opacity="0.34"/>
+         <rect x="5" y="9" width="26" height="4" fill="none" stroke="#FF8C24" stroke-width="1.6"/>
+         <rect x="8" y="7" width="20" height="8" fill="none" stroke="#FFE066" stroke-width="1.2"/>
+         <rect x="11" y="14" width="1" height="4" fill="#FF7A1A"/>
+         <rect x="18" y="14" width="1" height="5" fill="#FFE066"/>
+         <rect x="25" y="14" width="1" height="4" fill="#FF7A1A"/>
+         <!-- Roaring Hearth Fire & White-Hot Ingot -->
+         <rect x="25" y="8" width="6" height="4" fill="#FF5A1F"/>
+         <rect x="26" y="7" width="4" height="3" fill="#FFB733"/>
+         <rect x="27" y="6" width="2" height="2" fill="#FFF3A8"/>
+         <rect x="20" y="6" width="4" height="2" fill="#FFF3A8"/>`
       : '';
     return `<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
       <!-- Shadow & Base -->
-      <ellipse cx="18" cy="18" rx="16" ry="5" fill="#0B0607" opacity="0.65"/>
+      <ellipse cx="18" cy="18" rx="16" ry="5" fill="${isMolten ? '#FF5A1F' : '#0B0607'}" opacity="${isMolten ? '0.50' : '0.62'}"/>
       <rect x="4" y="12" width="28" height="6" fill="#120C0C"/>
       <rect x="6" y="18" width="24" height="2" fill="#120C0C"/>
       <rect x="5" y="12" width="26" height="5" fill="${sideFill}"/>
       <rect x="8" y="17" width="20" height="2" fill="${sideFill}"/>
       <!-- Stone Brick Seams -->
-      <rect x="11" y="14" width="1" height="4" fill="#1C191D"/>
-      <rect x="18" y="14" width="1" height="5" fill="#1C191D"/>
-      <rect x="25" y="14" width="1" height="4" fill="#1C191D"/>
+      <rect x="11" y="14" width="1" height="4" fill="${seamCol}"/>
+      <rect x="18" y="14" width="1" height="5" fill="${seamCol}"/>
+      <rect x="25" y="14" width="1" height="4" fill="${seamCol}"/>
       <!-- Top Circular Stone Slab -->
       <rect x="5" y="8" width="26" height="6" fill="#120C0C"/>
       <rect x="8" y="6" width="20" height="10" fill="#120C0C"/>
       <rect x="6" y="9" width="24" height="4" fill="${topFill}"/>
       <rect x="9" y="7" width="18" height="8" fill="${topFill}"/>
-      <!-- Inner Carved / Molten Ring -->
-      <rect x="9" y="9" width="18" height="4" fill="none" stroke="${ringCol}" stroke-width="1.5"/>
+      <!-- Inner Carved Groove -->
+      <rect x="9" y="9" width="18" height="4" fill="none" stroke="${isMolten ? '#FFB733' : (isQuenched ? '#1B1E23' : '#413F45')}" stroke-width="1.4"/>
       <!-- Blocky Anvil + Coal Box -->
       <rect x="19" y="6" width="6" height="4" fill="#120C0C"/>
-      <rect x="20" y="7" width="4" height="2" fill="#7D8590"/>
+      <rect x="20" y="7" width="4" height="2" fill="${isMolten ? '#D1D5DB' : '#7D8590'}"/>
       <rect x="25" y="10" width="6" height="4" fill="#120C0C"/>
       <rect x="26" y="11" width="4" height="2" fill="${isQuenched ? '#4B5563' : '#262123'}"/>
-      ${fireG}
+      ${lavaGlow}
     </svg>`;
   }
 
-  return { apprentice, master, pedestal };
+  function impactBurst() {
+    return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="14" y="2" width="4" height="7" fill="#FFE066"/>
+      <rect x="14" y="23" width="4" height="7" fill="#FF6A2B"/>
+      <rect x="2" y="14" width="7" height="4" fill="#FF6A2B"/>
+      <rect x="23" y="14" width="7" height="4" fill="#FFE066"/>
+      <rect x="6" y="6" width="5" height="5" fill="#FF8C24"/>
+      <rect x="21" y="6" width="5" height="5" fill="#FF6A2B"/>
+      <rect x="6" y="21" width="5" height="5" fill="#FFE066"/>
+      <rect x="21" y="21" width="5" height="5" fill="#FF8C24"/>
+      <rect x="10" y="10" width="12" height="12" fill="#FF5A1F"/>
+      <rect x="12" y="12" width="8" height="8" fill="#FFF3A8"/>
+    </svg>`;
+  }
+
+  function masterPlatform() {
+    return `<svg viewBox="0 0 48 28" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <!-- Ground Shadow -->
+      <ellipse cx="24" cy="22" rx="22" ry="6" fill="#090506" opacity="0.72"/>
+      <!-- Stepped Basalt Rock Base -->
+      <rect x="6" y="14" width="36" height="8" fill="#120C0C"/>
+      <rect x="9" y="21" width="30" height="3" fill="#120C0C"/>
+      <rect x="7" y="15" width="34" height="6" fill="#353136"/>
+      <rect x="10" y="20" width="28" height="3" fill="#2A262B"/>
+      <!-- Rock Brick Cracks & Highlights -->
+      <rect x="14" y="16" width="1" height="5" fill="#1C181C"/>
+      <rect x="24" y="16" width="1" height="6" fill="#1C181C"/>
+      <rect x="34" y="16" width="1" height="5" fill="#1C181C"/>
+      <!-- Top Flat Stone Dais -->
+      <rect x="6" y="9" width="36" height="7" fill="#120C0C"/>
+      <rect x="10" y="7" width="28" height="11" fill="#120C0C"/>
+      <rect x="7" y="10" width="34" height="5" fill="#524D54"/>
+      <rect x="11" y="8" width="26" height="9" fill="#5E5860"/>
+      <rect x="12" y="9" width="24" height="1" fill="#736C76"/>
+      <!-- Subtle Warm Ember Seam -->
+      <rect x="12" y="15" width="24" height="1" fill="#FF7A1A" opacity="0.65"/>
+      <!-- Heavy Master Anvil on Right Rim -->
+      <rect x="33" y="6" width="10" height="2" fill="#120C0C"/>
+      <rect x="34" y="8" width="8" height="3" fill="#120C0C"/>
+      <rect x="35" y="11" width="6" height="3" fill="#120C0C"/>
+      <rect x="33" y="13" width="10" height="2" fill="#120C0C"/>
+      <rect x="34" y="7" width="8" height="2" fill="#8B949E"/>
+      <rect x="35" y="9" width="6" height="2" fill="#6E7681"/>
+      <rect x="36" y="11" width="4" height="2" fill="#484F58"/>
+      <rect x="34" y="13" width="8" height="1" fill="#586069"/>
+      <!-- Glowing Ingot on Anvil -->
+      <rect x="36" y="6" width="4" height="1" fill="#FFE066"/>
+    </svg>`;
+  }
+
+  return { apprentice, master, pedestal, masterPlatform, impactBurst };
 })();
 
 // Chunk 3 MoltenTrials Client State
 let mtCreatePublic = true;
 let mtCreatePreset = 'standard';
 let mtSpritePopOpen = false;
+let mtSettingsOpen = false;
+let mtSettingsTab = 'rules';
+let mtSettingsRoomCode = '';
+let mtPresetFlashUntil = 0;
 let mtPubPollTimer = null;
 let mtAutoStartSec = 0;
 let mtAutoStartTimer = null;
@@ -9597,35 +10584,18 @@ function mtGetSpriteName(id) {
   return found ? found.name.toUpperCase() : 'EMBER RED';
 }
 
+let mtFbTimer = null;
 function mtShowFeedback(kind, text) {
   const bar = $('mt-feedback');
   if (!bar) return;
+  if (mtFbTimer) { clearTimeout(mtFbTimer); mtFbTimer = null; }
   if (!text) { show('mt-feedback', false); return; }
   bar.textContent = text;
   bar.className = 'mt-feedback-bar ' + (kind || '');
+  mtFbTimer = setTimeout(() => { show('mt-feedback', false); }, 3400);
 }
 
-function mtUpdateRtChip() {
-  const st = TrialsRT.getStatus();
-  const cloudOk = !!(S && S.trials && S.trials.cloud_ready);
-  const dot = $('mt-rt-dot'), txt = $('mt-rt-txt');
-  if (!dot || !txt) return;
-  if (S && (S.phase === 'trials_lobby' || S.phase === 'trials_play')) {
-    if (st.joined) {
-      dot.className = 'mt-dot live';
-      txt.textContent = 'WS LIVE';
-    } else if (st.connected) {
-      dot.className = 'mt-dot warn';
-      txt.textContent = 'JOINING WS...';
-    } else {
-      dot.className = 'mt-dot warn';
-      txt.textContent = 'SYNCING...';
-    }
-  } else {
-    dot.className = cloudOk ? 'mt-dot live' : 'mt-dot warn';
-    txt.textContent = cloudOk ? 'CLOUD READY' : 'CLOUD OFFLINE';
-  }
-}
+function mtUpdateRtChip() {}
 
 function mtRenderSpriteGrid(containerId, currentId, onPick) {
   const box = $(containerId);
@@ -9670,39 +10640,35 @@ function mtRenderHub() {
   const unlockedCnt = sprites.filter(s => s.unlocked).length;
 
   $('mt-title').textContent = 'MOLTENTRIALS';
-  $('mt-subtitle').textContent = 'GRAND FORGE MULTIPLAYER ARENA';
   show('mt-code-box', false);
   show('mt-ready-chip', false);
   show('mt-leave-btn', false);
   show('mt-back-btn', true);
-  $('mt-sp-count').textContent = `${unlockedCnt}/${sprites.length || 8} UNLOCKED`;
+  $('mt-sp-count').textContent = `${unlockedCnt}/${sprites.length || 8}`;
   $('mt-hub-name').textContent = (S.name || 'SMITH').toUpperCase();
   $('mt-hub-sp-name').textContent = mtGetSpriteName(mySprite);
   $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(mySprite, 'idle');
 
   const mPose = Date.now() < mtMasterSlamUntil ? 'slam' : 'idle';
   $('mt-hub-master-svg').innerHTML = TrialsArt.master(mPose);
+  if ($('mt-hub-master-rock')) $('mt-hub-master-rock').innerHTML = TrialsArt.masterPlatform();
 
   mtRenderSpriteGrid('mt-hub-sprites', mySprite, spId => {
     send('trials_sprite', { sprite: spId });
   });
 
-  $('mt-vis-pub').classList.toggle('on', mtCreatePublic);
-  $('mt-vis-priv').classList.toggle('on', !mtCreatePublic);
-  show('mt-priv-preset-wrap', !mtCreatePublic);
-  $('mt-hub-presets').querySelectorAll('.mt-preset-btn').forEach(b => {
-    b.classList.toggle('on', b.dataset.preset === mtCreatePreset);
-  });
+  if ($('mt-vis-lbl')) $('mt-vis-lbl').textContent = mtCreatePublic ? 'PUBLIC' : 'PRIVATE';
+  if ($('mt-vis-dot')) $('mt-vis-dot').className = 'mt-vis-dot ' + (mtCreatePublic ? 'pub' : 'priv');
 
   const pubs = Array.isArray(tr.public_rooms) ? tr.public_rooms : [];
   $('mt-pub-count').textContent = `(${pubs.length})`;
   const listEl = $('mt-pub-list');
   if (!pubs.length) {
-    listEl.innerHTML = `<div class="empty" style="padding:26px 8px;line-height:1.8">NO OPEN PUBLIC HALLS YET.<br>CREATE ONE ON THE LEFT TO START!</div>`;
+    listEl.innerHTML = `<div class="empty" style="padding:32px 10px;line-height:1.9;color:#8E7D76">NO PUBLIC LOBBIES OPEN.<br>CREATE ONE ON THE LEFT TO BEGIN.</div>`;
   } else {
     listEl.innerHTML = pubs.map(r => {
       const canJoin = !r.full && (r.status === 'waiting' || r.status === 'starting');
-      const stTxt = r.status === 'playing' ? 'IN TRIAL' : (r.full ? 'FULL' : 'WAITING');
+      const stTxt = r.status === 'playing' ? 'PLAYING' : (r.full ? 'FULL' : 'IN THE LOBBY');
       const stCls = canJoin ? 'occ' : 'busy';
       return `
         <div class="mt-room-row">
@@ -9711,10 +10677,9 @@ function mtRenderHub() {
             <div class="mt-rr-host">${esc(r.host_name)}</div>
             <div class="mt-rr-meta">
               <span class="${stCls}">${r.players_count}/${r.max_seats} · ${stTxt}</span>
-              <span>&#9829;${r.start_hearts} · ${r.fuse_sec}s · ${esc((r.difficulty || 'normal').toUpperCase())}</span>
             </div>
           </div>
-          <button class="mt-pill-btn${canJoin ? ' hot' : ''}" data-jcode="${esc(r.code)}" ${canJoin ? '' : 'disabled'} style="padding:6px 9px;font-size:7.5px">${canJoin ? 'JOIN &gt;' : stTxt}</button>
+          <button class="mt-rr-join" data-jcode="${esc(r.code)}" ${canJoin ? '' : 'disabled'}>${canJoin ? 'JOIN &rarr;' : (r.full ? 'FULL' : 'BUSY')}</button>
         </div>
       `;
     }).join('');
@@ -9726,11 +10691,16 @@ function mtRenderHub() {
     });
   }
 
-  // Keep Public directory fresh every 8s while viewing Hub
+  // Keep Public directory fresh every 10s directly via REST (ZERO Streamlit reruns!)
   if (!mtPubPollTimer) {
-    mtPubPollTimer = setInterval(() => {
-      if (S && S.phase === 'trials_hub') send('trials_list');
-    }, 8000);
+    mtPubPollTimer = setInterval(async () => {
+      if (!S || S.phase !== 'trials_hub') return;
+      const fresh = await TrialsRT.fetchPublicRoomsDirect(S.trials_rt);
+      if (Array.isArray(fresh) && S && S.phase === 'trials_hub' && S.trials) {
+        S.trials.public_rooms = fresh;
+        mtRenderHub();
+      }
+    }, 10000);
   }
 }
 
@@ -9744,17 +10714,24 @@ function mtRenderLobby() {
     return;
   }
 
+  // Always hide Game Settings when first entering a new room!
+  if (mtSettingsRoomCode !== (room.code || '')) {
+    mtSettingsRoomCode = room.code || '';
+    mtSettingsOpen = false;
+    mtSettingsTab = 'rules';
+  }
+
   const myId = tr.player_id || '';
   const isHost = room.host_id === myId;
   const isPublic = !!room.is_public;
   const cfg = room.settings || {};
-  const maxSeats = Number(room.max_seats || cfg.max_seats || 6);
+  const maxSeats = Math.max(2, Number(gs.active_seats || room.max_seats || players.length || 2));
   const startHearts = Number(cfg.start_hearts || 3);
-  const readyCnt = players.filter(p => p.is_ready || p.is_host || p.is_bot).length;
-  const meRow = players.find(p => p.player_id === myId);
 
-  $('mt-title').textContent = 'PARTY WAITING ROOM';
-  $('mt-subtitle').textContent = isPublic ? 'PUBLIC FORGE HALL · AUTO-STARTS WITH 2+ PLAYERS' : 'PRIVATE FORGE HALL · HOST CUSTOMIZES RULES';
+  // If non-host, force settings panel closed
+  if (!isHost) mtSettingsOpen = false;
+
+  $('mt-title').textContent = 'MOLTENTRIALS';
   show('mt-back-btn', false);
   show('mt-code-box', true);
   show('mt-ready-chip', true);
@@ -9762,7 +10739,7 @@ function mtRenderLobby() {
   $('mt-code-val').textContent = room.code || '----';
   $('mt-vis-tag').textContent = isPublic ? 'PUBLIC' : 'PRIVATE';
   $('mt-vis-tag').className = 'mt-vis-tag ' + (isPublic ? 'pub' : 'priv');
-  $('mt-ready-txt').textContent = `${readyCnt}/${maxSeats} READY`;
+  $('mt-ready-txt').textContent = `${players.length}/${maxSeats}`;
 
   // Public Lobby Auto-Start Countdown (12s once 2+ players are seated)
   const autoKey = `${room.code}:${isPublic ? 1 : 0}:${players.length >= 2 ? 1 : 0}`;
@@ -9775,7 +10752,7 @@ function mtRenderLobby() {
         if (!S || S.phase !== 'trials_lobby') { mtStopTimers(); return; }
         mtAutoStartSec = Math.max(0, mtAutoStartSec - 1);
         const cd = $('mt-ring') ? $('mt-ring').querySelector('.mt-countdown-pill') : null;
-        if (cd) cd.textContent = mtAutoStartSec > 0 ? `STARTING IN ${mtAutoStartSec}s · MORE CAN JOIN` : 'IGNITING TRIAL...';
+        if (cd) cd.textContent = mtAutoStartSec > 0 ? `STARTING IN ${mtAutoStartSec}s · MORE CAN JOIN` : 'BEGINNING TRIALS...';
         if (mtAutoStartSec <= 0) {
           clearInterval(mtAutoStartTimer);
           mtAutoStartTimer = null;
@@ -9789,19 +10766,19 @@ function mtRenderLobby() {
     mtAutoStartKey = '';
   }
 
-  // Render Circular Arena Ring: Master Blacksmith in center + 2..8 Pedestal Seats around him
+  // Render Circular Arena Ring: Master Blacksmith centered on Rock Dais + Anvil, 2..8 Pedestal Seats
   const bySeat = {};
   players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
   const now = Date.now();
   const mPose = now < mtMasterSlamUntil ? 'slam' : 'idle';
   const cdHtml = (isPublic && players.length >= 2 && mtAutoStartSec > 0)
     ? `<div class="mt-countdown-pill">STARTING IN ${mtAutoStartSec}s · MORE CAN JOIN</div>`
-    : (players.length < 2 ? `<div class="mt-countdown-pill" style="border-color:#6E3932;color:#C8B3A6">WAITING FOR APPRENTICES...</div>` : '');
+    : '';
 
   let ringHtml = `
-    <div class="mt-ring-center" id="mt-lobby-master" title="Master Blacksmith (click to preview slam!)">
+    <div class="mt-ring-center" id="mt-lobby-master" title="Master Blacksmith">
       <div class="mt-master-sprite ${mPose === 'slam' ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.master(mPose)}</div>
-      <div class="mt-crucible-ring mt-lava-glow"></div>
+      <div class="mt-master-rock-svg">${TrialsArt.masterPlatform()}</div>
       ${cdHtml}
     </div>
   `;
@@ -9811,7 +10788,7 @@ function mtRenderLobby() {
   for (let i = 0; i < maxSeats; i++) {
     const angle = (Math.PI / 2) + (i * 2 * Math.PI / maxSeats);
     const leftPct = (50 + rx * Math.cos(angle)).toFixed(2);
-    const topPct = (48 + ry * Math.sin(angle)).toFixed(2);
+    const topPct = (49 + ry * Math.sin(angle)).toFixed(2);
     const pl = bySeat[i];
     if (pl) {
       const isMe = pl.player_id === myId;
@@ -9820,20 +10797,20 @@ function mtRenderLobby() {
       const pedState = isHammering ? 'molten' : 'idle';
       const appPose = isHammering ? 'hammer' : 'idle';
       const roleTag = pl.is_host
-        ? '<span class="mt-tag-host">&#9733; HOST</span>'
-        : (pl.is_bot ? '<span class="mt-tag-bot">BOT</span>' : (pl.is_ready ? '<span class="mt-tag-rdy">&#10003; READY</span>' : '<span class="mt-tag-wait">WAITING</span>'));
+        ? '<span class="mt-tag-host">&#9733;</span>'
+        : (pl.is_bot ? '<span class="mt-tag-bot">BOT</span>' : '');
       const heartsStr = '&#9829;'.repeat(Math.max(1, Math.min(5, Number(pl.lives_left || startHearts))));
       const botDel = (isHost && pl.is_bot) ? `<button class="mt-bot-x" data-delbot="${esc(pl.player_id)}" title="Remove Bot">X</button>` : '';
       const bubble = isHammering && hInfo.text ? `<div class="mt-seat-bubble">${esc(hInfo.text)}</div>` : '';
       ringHtml += `
-        <div class="mt-seat${isMe ? ' me' : ''}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${isMe ? 'Click to switch Apprentice sprite!' : esc(pl.name)}">
+        <div class="mt-seat${isMe ? ' me' : ''}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${isMe ? 'Tap your Apprentice to change sprite!' : esc(pl.name)}">
           ${botDel}
           <div class="mt-seat-visual">
             ${bubble}
             <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
             <div class="mt-app-svg ${isHammering ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', appPose)}</div>
           </div>
-          <div class="mt-seat-label">${esc(pl.name)}${isMe ? ' (YOU)' : ''}</div>
+          <div class="mt-seat-label">${esc(pl.name)}</div>
           <div class="mt-seat-sub">${roleTag}<span class="mt-seat-hearts">${heartsStr}</span></div>
         </div>
       `;
@@ -9843,7 +10820,6 @@ function mtRenderLobby() {
           <div class="mt-seat-visual">
             <div class="mt-pedestal-svg">${TrialsArt.pedestal('empty')}</div>
           </div>
-          <div class="mt-seat-label">OPEN SEAT ${i + 1}</div>
         </div>
       `;
     }
@@ -9883,149 +10859,212 @@ function mtRenderLobby() {
     };
   });
 
-  // Render Unified Settings Panel (Editable for Host, clean read-only for Guests)
-  $('mt-lp-role').textContent = isHost ? 'HOST TRIAL SETTINGS (SINGLE PANEL)' : `TRIAL SETTINGS · HOSTED BY ${(room.host_name || 'SMITH').toUpperCase()}`;
-  const activePreset = String(cfg.preset || 'standard');
-  $('mt-lp-presets').querySelectorAll('.mt-preset-btn').forEach(btn => {
-    btn.classList.toggle('on', btn.dataset.lpreset === activePreset);
-    btn.disabled = !isHost;
-    btn.onclick = () => {
-      if (!isHost) return;
-      const pMap = (tr.presets && tr.presets[btn.dataset.lpreset]) || {};
-      send('trials_settings', { settings: Object.assign({}, pMap, { preset: btn.dataset.lpreset }) });
-      TrialsRT.sendStateBump('settings');
-    };
-  });
+  // Big BEGIN TRIALS Button (Host) vs Guest Waiting Strip
+  show('mt-start-btn', isHost);
+  show('mt-guest-wait', !isHost);
+  if (isHost) {
+    const canStart = players.length >= 2;
+    $('mt-start-btn').disabled = !canStart;
+    $('mt-start-btn').innerHTML = canStart ? `&#9660; BEGIN TRIALS (${players.length}P) &#9660;` : 'NEED 2+ PLAYERS TO BEGIN';
+  } else {
+    $('mt-guest-wait').textContent = (isPublic && players.length >= 2 && mtAutoStartSec > 0)
+      ? `STARTING IN ${mtAutoStartSec}s · TAP YOUR CHARACTER TO CHANGE SPRITE`
+      : `WAITING FOR ${(room.host_name || 'HOST').toUpperCase()} TO BEGIN TRIALS...`;
+  }
 
-  const tv = $('mt-toggle-vis');
-  if (tv) {
-    tv.textContent = isPublic ? 'VIS: PUBLIC' : 'VIS: PRIVATE';
-    tv.disabled = !isHost;
-    tv.onclick = () => {
-      if (!isHost) return;
+  // Compact Utility Bar (Host-only controls cleanly separated from Presets!)
+  show('mt-open-settings', isHost);
+  if ($('mt-open-settings')) $('mt-open-settings').classList.toggle('active', mtSettingsOpen);
+  const canBot = isHost && !isPublic && players.length < maxSeats;
+  show('mt-add-bot', canBot);
+  show('mt-toggle-vis', isHost);
+  if (isHost && $('mt-toggle-vis')) {
+    $('mt-toggle-vis').textContent = isPublic ? 'MODE: PUBLIC' : 'MODE: PRIVATE';
+    $('mt-toggle-vis').onclick = () => {
+      SoundFX.unlock();
       send('trials_settings', { is_public: !isPublic });
       TrialsRT.sendStateBump('visibility');
     };
   }
 
-  const packs = Array.isArray(tr.packs) ? tr.packs : [{ id: 'all', name: 'ALL REALMS' }];
-  const dis = isHost ? '' : 'disabled';
-  const curCat = String(cfg.category_pack || 'all');
-  const curHints = String(cfg.hints_mode || 'bellows');
-  const curDiff = String(cfg.difficulty || 'normal');
-  const minSeats = Math.max(2, players.length);
+  // Host-Only Collapsible GAME SETTINGS Panel
+  show('mt-lobby-panel', isHost && mtSettingsOpen);
+  if (isHost && mtSettingsOpen) {
+    const onRules = mtSettingsTab !== 'cats';
+    $('mt-tab-rules').classList.toggle('on', onRules);
+    $('mt-tab-cats').classList.toggle('on', !onRules);
+    show('mt-rules-tab-body', onRules);
+    show('mt-cat-tab-body', !onRules);
 
-  $('mt-settings-grid').innerHTML = `
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">SEATS (2&ndash;8)</div>
-      <div class="mt-set-ctrl">
-        <button class="mt-step-btn" data-sk="max_seats" data-sd="-1" ${(!isHost || maxSeats <= minSeats) ? 'disabled' : ''}>-</button>
-        <span class="mt-set-val">${maxSeats}</span>
-        <button class="mt-step-btn" data-sk="max_seats" data-sd="1" ${(!isHost || maxSeats >= 8) ? 'disabled' : ''}>+</button>
-      </div>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">START HEARTS</div>
-      <div class="mt-set-ctrl">
-        <button class="mt-step-btn" data-sk="start_hearts" data-sd="-1" ${(!isHost || startHearts <= 1) ? 'disabled' : ''}>-</button>
-        <span class="mt-set-val">${startHearts} &#9829;</span>
-        <button class="mt-step-btn" data-sk="start_hearts" data-sd="1" ${(!isHost || startHearts >= 5) ? 'disabled' : ''}>+</button>
-      </div>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">MAX EXTRA HEARTS</div>
-      <div class="mt-set-ctrl">
-        <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="-1" ${(!isHost || Number(cfg.max_extra_hearts || 0) <= 0) ? 'disabled' : ''}>-</button>
-        <span class="mt-set-val">+${Number(cfg.max_extra_hearts ?? 2)} &#9733;</span>
-        <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="1" ${(!isHost || Number(cfg.max_extra_hearts || 0) >= 3) ? 'disabled' : ''}>+</button>
-      </div>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">FUSE TIMER</div>
-      <div class="mt-set-ctrl">
-        <button class="mt-step-btn" data-sk="fuse_sec" data-sd="-1" ${(!isHost || Number(cfg.fuse_sec || 16) <= 8) ? 'disabled' : ''}>-</button>
-        <span class="mt-set-val">${Number(cfg.fuse_sec || 16)}s</span>
-        <button class="mt-step-btn" data-sk="fuse_sec" data-sd="1" ${(!isHost || Number(cfg.fuse_sec || 16) >= 25) ? 'disabled' : ''}>+</button>
-      </div>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">TEMPER THRESHOLD</div>
-      <div class="mt-set-ctrl">
-        <button class="mt-step-btn" data-sk="temper_threshold" data-sd="-10" ${(!isHost || Number(cfg.temper_threshold || 150) <= 100) ? 'disabled' : ''}>-</button>
-        <span class="mt-set-val">${Number(cfg.temper_threshold || 150)}</span>
-        <button class="mt-step-btn" data-sk="temper_threshold" data-sd="10" ${(!isHost || Number(cfg.temper_threshold || 150) >= 200) ? 'disabled' : ''}>+</button>
-      </div>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">HINTS MODE</div>
-      <select class="mt-set-sel" id="mt-sel-hints" ${dis}>
-        <option value="bellows" ${curHints === 'bellows' ? 'selected' : ''}>BELLOWS (-25T / -2s)</option>
-        <option value="free" ${curHints === 'free' ? 'selected' : ''}>FREE CLUES</option>
-        <option value="off" ${curHints === 'off' ? 'selected' : ''}>HINTS OFF</option>
-      </select>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">CATEGORY REALM</div>
-      <select class="mt-set-sel" id="mt-sel-cat" ${dis}>
-        ${packs.map(pk => `<option value="${esc(pk.id)}" ${curCat === pk.id ? 'selected' : ''}>${esc(pk.name)}</option>`).join('')}
-      </select>
-    </div>
-    <div class="mt-set-cell">
-      <div class="mt-set-lbl">DIFFICULTY</div>
-      <select class="mt-set-sel" id="mt-sel-diff" ${dis}>
-        <option value="easy" ${curDiff === 'easy' ? 'selected' : ''}>EASY (44&deg; BASE)</option>
-        <option value="normal" ${curDiff === 'normal' ? 'selected' : ''}>NORMAL (48&deg;-52&deg;)</option>
-        <option value="hard" ${curDiff === 'hard' ? 'selected' : ''}>HARD (56&deg;+)</option>
-      </select>
-    </div>
-  `;
+    const packs = Array.isArray(tr.packs) ? tr.packs : [{ id: 'all', name: 'ALL REALMS', desc: '' }];
+    const selPacks = (Array.isArray(cfg.category_packs) && cfg.category_packs.length)
+      ? cfg.category_packs
+      : [String(cfg.category_pack || 'all')];
+    const isAllCats = selPacks.includes('all') || !selPacks.length;
+    $('mt-tab-cats').textContent = isAllCats ? 'CATEGORIES (ALL)' : `CATEGORIES (${selPacks.length})`;
 
-  if (isHost) {
-    $('mt-settings-grid').querySelectorAll('.mt-step-btn').forEach(btn => {
-      btn.onclick = () => {
-        const k = btn.dataset.sk;
-        const delta = Number(btn.dataset.sd || 0);
-        const curV = Number(cfg[k] !== undefined ? cfg[k] : (k === 'max_seats' ? maxSeats : 0));
-        const patch = { preset: 'custom' };
-        patch[k] = curV + delta;
-        send('trials_settings', { settings: patch });
-        TrialsRT.sendStateBump('settings');
-      };
-    });
-    const sh = $('mt-sel-hints'), sc = $('mt-sel-cat'), sd = $('mt-sel-diff');
-    if (sh) sh.onchange = () => { send('trials_settings', { settings: { preset: 'custom', hints_mode: sh.value } }); TrialsRT.sendStateBump('settings'); };
-    if (sc) sc.onchange = () => { send('trials_settings', { settings: { preset: 'custom', category_pack: sc.value } }); TrialsRT.sendStateBump('settings'); };
-    if (sd) sd.onchange = () => { send('trials_settings', { settings: { preset: 'custom', difficulty: sd.value } }); TrialsRT.sendStateBump('settings'); };
-  }
+    if (onRules) {
+      const activePreset = String(cfg.preset || 'standard');
+      const flashCls = (Date.now() < mtPresetFlashUntil) ? ' preset-flash' : '';
+      $('mt-lp-presets').querySelectorAll('.mt-pcard').forEach(btn => {
+        btn.classList.toggle('on', btn.dataset.lpreset === activePreset);
+        btn.onclick = () => {
+          SoundFX.unlock();
+          mtPresetFlashUntil = Date.now() + 800;
+          const pMap = (tr.presets && tr.presets[btn.dataset.lpreset]) || {};
+          // Preserve host's current max_seats & category selection when switching presets!
+          const nextSettings = Object.assign({}, pMap, {
+            preset: btn.dataset.lpreset,
+            max_seats: maxSeats,
+            category_pack: cfg.category_pack || 'all',
+            category_packs: selPacks,
+          });
+          send('trials_settings', { settings: nextSettings });
+          TrialsRT.sendStateBump('settings');
+        };
+      });
 
-  // Bottom Actions
-  const canBot = isHost && !isPublic && players.length < maxSeats;
-  show('mt-add-bot', canBot);
-  show('mt-ready-btn', !isHost && !!meRow);
-  show('mt-start-btn', isHost);
+      const curHints = String(cfg.hints_mode || 'bellows');
+      const minSeats = Math.max(2, players.length);
+      $('mt-settings-grid').innerHTML = `
+        <div class="mt-set-cell">
+          <div class="mt-set-lbl-row"><span class="mt-set-lbl">MAX SEATS</span></div>
+          <div class="mt-set-ctrl">
+            <button class="mt-step-btn" data-sk="max_seats" data-sd="-1" ${maxSeats <= minSeats ? 'disabled' : ''}>-</button>
+            <span class="mt-set-val">${maxSeats}</span>
+            <button class="mt-step-btn" data-sk="max_seats" data-sd="1" ${maxSeats >= 8 ? 'disabled' : ''}>+</button>
+          </div>
+          <div class="mt-auto-seat-note">AUTO-FITS ON START</div>
+        </div>
+        <div class="mt-set-cell preset-linked${flashCls}">
+          <div class="mt-set-lbl-row"><span class="mt-set-lbl">HEARTS</span><span class="mt-preset-dot">PRESET</span></div>
+          <div class="mt-set-ctrl">
+            <button class="mt-step-btn" data-sk="start_hearts" data-sd="-1" ${startHearts <= 1 ? 'disabled' : ''}>-</button>
+            <span class="mt-set-val">${startHearts} &#9829;</span>
+            <button class="mt-step-btn" data-sk="start_hearts" data-sd="1" ${startHearts >= 5 ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+        <div class="mt-set-cell preset-linked${flashCls}">
+          <div class="mt-set-lbl-row"><span class="mt-set-lbl">EXTRA HEARTS</span><span class="mt-preset-dot">PRESET</span></div>
+          <div class="mt-set-ctrl">
+            <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="-1" ${Number(cfg.max_extra_hearts || 0) <= 0 ? 'disabled' : ''}>-</button>
+            <span class="mt-set-val">+${Number(cfg.max_extra_hearts ?? 2)} &#9733;</span>
+            <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="1" ${Number(cfg.max_extra_hearts || 0) >= 3 ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+        <div class="mt-set-cell preset-linked${flashCls}">
+          <div class="mt-set-lbl-row"><span class="mt-set-lbl">FUSE TIMER</span><span class="mt-preset-dot">PRESET</span></div>
+          <div class="mt-set-ctrl">
+            <button class="mt-step-btn" data-sk="fuse_sec" data-sd="-1" ${Number(cfg.fuse_sec || 16) <= 8 ? 'disabled' : ''}>-</button>
+            <span class="mt-set-val">${Number(cfg.fuse_sec || 16)}s</span>
+            <button class="mt-step-btn" data-sk="fuse_sec" data-sd="1" ${Number(cfg.fuse_sec || 16) >= 25 ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+        <div class="mt-set-cell preset-linked${flashCls}">
+          <div class="mt-set-lbl-row"><span class="mt-set-lbl">TEMPER GOAL</span><span class="mt-preset-dot">PRESET</span></div>
+          <div class="mt-set-ctrl">
+            <button class="mt-step-btn" data-sk="temper_threshold" data-sd="-10" ${Number(cfg.temper_threshold || 150) <= 100 ? 'disabled' : ''}>-</button>
+            <span class="mt-set-val">${Number(cfg.temper_threshold || 150)}</span>
+            <button class="mt-step-btn" data-sk="temper_threshold" data-sd="10" ${Number(cfg.temper_threshold || 150) >= 200 ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+        <div class="mt-set-cell preset-linked${flashCls}">
+          <div class="mt-set-lbl-row"><span class="mt-set-lbl">HINTS</span><span class="mt-preset-dot">PRESET</span></div>
+          <select class="mt-set-sel" id="mt-sel-hints">
+            <option value="bellows" ${curHints === 'bellows' ? 'selected' : ''}>BELLOWS (-25T/-2s)</option>
+            <option value="free" ${curHints === 'free' ? 'selected' : ''}>FREE CLUES</option>
+            <option value="off" ${curHints === 'off' ? 'selected' : ''}>OFF</option>
+          </select>
+        </div>
+      `;
 
-  if (!isHost && meRow) {
-    const rdy = !!meRow.is_ready;
-    $('mt-ready-btn').textContent = rdy ? 'READY ✓ (CLICK TO UNREADY)' : 'READY UP';
-    $('mt-ready-btn').className = 'mt-pill-btn ' + (rdy ? 'good' : 'hot');
-  }
-  if (isHost) {
-    const canStart = players.length >= 2;
-    $('mt-start-btn').disabled = !canStart;
-    $('mt-start-btn').textContent = canStart ? `IGNITE TRIAL (${players.length}P) >` : 'NEED 2+ PLAYERS (OR ADD BOT)';
+      $('mt-settings-grid').querySelectorAll('.mt-step-btn').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.unlock();
+          const k = btn.dataset.sk;
+          const delta = Number(btn.dataset.sd || 0);
+          const curV = Number(cfg[k] !== undefined ? cfg[k] : (k === 'max_seats' ? maxSeats : 0));
+          const patch = { preset: k === 'max_seats' ? (cfg.preset || 'standard') : 'custom' };
+          patch[k] = curV + delta;
+          send('trials_settings', { settings: patch });
+          TrialsRT.sendStateBump('settings');
+        };
+      });
+      const sh = $('mt-sel-hints');
+      if (sh) {
+        sh.onchange = () => {
+          SoundFX.unlock();
+          send('trials_settings', { settings: { preset: 'custom', hints_mode: sh.value } });
+          TrialsRT.sendStateBump('settings');
+        };
+      }
+    } else {
+      // Dedicated CATEGORIES Tab
+      const subPacks = packs.filter(pk => pk.id !== 'all');
+      $('mt-cat-tab-body').innerHTML = `
+        <button class="mt-cat-all-btn${isAllCats ? ' on' : ''}" id="mt-cat-all-btn">
+          <span>ALL REALMS (EVERY CATEGORY)</span>
+          <span>${isAllCats ? '&#10003; ACTIVE' : 'SELECT ALL'}</span>
+        </button>
+        <div class="mt-cat-grid">
+          ${subPacks.map(pk => {
+            const active = !isAllCats && selPacks.includes(pk.id);
+            return `
+              <button class="mt-cat-chip${active ? ' on' : ''}" data-catid="${esc(pk.id)}">
+                <div class="mt-cat-chip-n">
+                  <span style="color:${esc(pk.color || '#FFB733')}">${esc(pk.name)}</span>
+                  <span>${active ? '&#10003;' : ''}</span>
+                </div>
+                <div class="mt-cat-chip-d">${esc(pk.desc || '')}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      const allBtn = $('mt-cat-all-btn');
+      if (allBtn) {
+        allBtn.onclick = () => {
+          SoundFX.unlock();
+          send('trials_settings', { settings: { category_pack: 'all', category_packs: ['all'] } });
+          TrialsRT.sendStateBump('settings');
+        };
+      }
+      $('mt-cat-tab-body').querySelectorAll('.mt-cat-chip').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.unlock();
+          const cid = btn.dataset.catid;
+          let nextList = isAllCats ? [cid] : selPacks.filter(x => x !== 'all');
+          if (!isAllCats) {
+            if (nextList.includes(cid)) nextList = nextList.filter(x => x !== cid);
+            else nextList.push(cid);
+          }
+          if (!nextList.length || nextList.length >= subPacks.length) {
+            nextList = ['all'];
+          }
+          const single = nextList.length === 1 ? nextList[0] : 'all';
+          send('trials_settings', { settings: { category_pack: single, category_packs: nextList } });
+          TrialsRT.sendStateBump('settings');
+        };
+      });
+    }
   }
 }
 
-// Chunk 4 Active Arena Runtime State
+// Chunk 4 Active Arena Runtime State (v15.19-f4)
 let mtLiveTyping = {};     // player_id -> { text, ts }
+let mtMatchId = 0;
 let mtLastEventId = 0;
-let mtPunishAnim = null;   // { seatIdx, until, xPct, yPct }
+let mtPunishAnim = null;   // { seatIdx, victimId, dmgShort, until, xPct, yPct }
 let mtFuseTickTimer = null;
-let mtTimeoutSentSeq = 0;
-let mtBotSchedSeq = 0;
+let mtTimeoutKey = '';
+let mtTimeoutSentAt = 0;
+let mtBotKey = '';
 let mtBotTimers = [];
 let mtFallbackPollTimer = null;
 let mtLastActiveTurnSeq = 0;
+let mtLastRoundIdx = 0;
+let mtMasterTension = 'calm'; // 'calm' | 'heated' | 'furious' | 'slam'
+let mtLastSubmittedWord = '';
 
 function mtClearBotTimers() {
   mtBotTimers.forEach(t => clearTimeout(t));
@@ -10038,13 +11077,29 @@ function mtStopArenaTimers() {
   mtClearBotTimers();
 }
 
+function mtResetMatchTracking(newMatchId) {
+  mtMatchId = Number(newMatchId || 0);
+  mtLiveTyping = {};
+  mtLastEventId = 0;
+  mtPunishAnim = null;
+  mtTimeoutKey = '';
+  mtTimeoutSentAt = 0;
+  mtBotKey = '';
+  mtLastActiveTurnSeq = 0;
+  mtLastRoundIdx = 0;
+  mtMasterTension = 'calm';
+  mtLastSubmittedWord = '';
+  mtClearBotTimers();
+  if ($('mt-guess-inp')) $('mt-guess-inp').value = '';
+}
+
 function mtSeatCoords(seatIdx, maxSeats) {
-  const rx = maxSeats >= 7 ? 42 : 39;
+  const rx = maxSeats >= 7 ? 42 : 38;
   const ry = maxSeats >= 7 ? 38 : 35;
   const angle = (Math.PI / 2) + (seatIdx * 2 * Math.PI / maxSeats);
   return {
     left: 50 + rx * Math.cos(angle),
-    top: 48 + ry * Math.sin(angle),
+    top: 50 + ry * Math.sin(angle),
   };
 }
 
@@ -10058,13 +11113,15 @@ function mtUpdateArenaTypingDOM() {
   const lt = mtLiveTyping[activeId];
   const hasLive = !!(lt && lt.text && (now - lt.ts) < 6000);
 
-  const bEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${activeId}"] .mt-typing-bubble`) : null;
+  const seatEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${activeId}"]`) : null;
+  if (!seatEl) return;
+  const bEl = seatEl.querySelector('.mt-typing-bubble');
   if (bEl && hasLive) {
     bEl.className = 'mt-typing-bubble';
     bEl.innerHTML = `${esc(lt.text.toUpperCase())}<span class="mt-caret">_</span>`;
     bEl.style.display = '';
   }
-  const appEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${activeId}"] .mt-app-svg`) : null;
+  const appEl = seatEl.querySelector('.mt-app-svg');
   if (appEl && hasLive) {
     const pl = (tr.players || []).find(p => p.player_id === activeId);
     if (pl) {
@@ -10072,10 +11129,16 @@ function mtUpdateArenaTypingDOM() {
       appEl.classList.add('mt-hammer-anim');
     }
   }
-  const wl = $('mt-watch-live');
-  if (wl) {
-    wl.textContent = hasLive ? `TYPING: “${lt.text.toUpperCase()}”` : '';
-  }
+}
+
+function mtApplyMasterTensionDOM(nextTension, faceRight) {
+  if (mtMasterTension === nextTension) return;
+  mtMasterTension = nextTension;
+  const sp = $('mt-arena-ring') ? $('mt-arena-ring').querySelector('#mt-arena-master-sprite') : null;
+  if (!sp) return;
+  const pose = (nextTension === 'calm') ? 'idle' : nextTension;
+  sp.className = `mt-master-sprite mt-master-${nextTension}`;
+  sp.innerHTML = `<span class="${faceRight ? 'mt-master-flip' : 'mt-master-noflip'}">${TrialsArt.master(pose)}</span>`;
 }
 
 function mtTickArenaFuse() {
@@ -10088,61 +11151,100 @@ function mtTickArenaFuse() {
   const fuseTotal = Math.max(1, Number(gs.fuse_sec || 16));
   if (!deadline) return;
 
-  const now = Date.now() + offset;
-  const rem = Math.max(0, (deadline - now) / 1000);
+  const nowServer = Date.now() + offset;
+  const rem = (deadline - nowServer) / 1000;
   const frac = clamp(rem / fuseTotal, 0, 1);
-  const urgent = rem <= 4.0;
+  const isUrgent = frac <= 0.30 || rem <= 3.8;
+  const isHeated = !isUrgent && frac <= 0.62;
 
-  const fp = $('mt-arena-ring') ? $('mt-arena-ring').querySelector('#mt-fuse-pill') : null;
-  if (fp) {
-    fp.textContent = `${rem.toFixed(1)}s`;
-    fp.classList.toggle('urgent', urgent);
-  }
+  // Update sleek bottom fuse progress bar
   const fb = $('mt-fuse-bar');
   if (fb) {
     fb.style.transform = `scaleX(${frac.toFixed(3)})`;
-    fb.classList.toggle('urgent', urgent);
+    fb.classList.toggle('heated', isHeated);
+    fb.classList.toggle('urgent', isUrgent);
   }
 
+  // Update Master Blacksmith escalating animation state in-place (zero flicker!)
+  const maxSeats = Math.max(2, Number(gs.active_seats || room.max_seats || (tr.players || []).length || 2));
+  const activeCoords = mtSeatCoords(Number(gs.active_seat_idx || 0), maxSeats);
+  const faceRight = activeCoords.left > 52;
+  const desiredTension = (Date.now() < mtMasterSlamUntil)
+    ? 'slam'
+    : (isUrgent ? 'furious' : (isHeated ? 'heated' : 'calm'));
+  mtApplyMasterTensionDOM(desiredTension, faceRight);
+
+  // Fire timeout ONLY once fuse truly expires (-0.15s grace for last-moment answers!)
+  // Keyed on match_id:turn_seq with safe 2.2s retry if server hasn't advanced yet
   const tSeq = Number(gs.turn_seq || 0);
-  if (rem <= 0.05 && tSeq > 0 && mtTimeoutSentSeq !== tSeq) {
-    mtTimeoutSentSeq = tSeq;
+  const tKey = `${Number(gs.match_id || 0)}:${tSeq}`;
+  const nowLocal = Date.now();
+  if (rem <= -0.15 && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 2200)) {
+    mtTimeoutKey = tKey;
+    mtTimeoutSentAt = nowLocal;
     send('trials_timeout', { turn_seq: tSeq });
     TrialsRT.sendStateBump('timeout');
   }
 }
 
 function mtScheduleBotIfNeeded(room, players, myId) {
-  if (!room || room.status !== 'playing') { mtClearBotTimers(); return; }
+  if (!room || room.status !== 'playing') { mtClearBotTimers(); mtBotKey = ''; return; }
   const gs = room.game_state || {};
   const tSeq = Number(gs.turn_seq || 0);
+  const matchId = Number(gs.match_id || 0);
+  const guessCnt = Array.isArray(gs.guesses) ? gs.guesses.length : 0;
   const activeId = gs.active_player_id || '';
   const activePl = (players || []).find(p => p.player_id === activeId);
   const isHost = room.host_id === myId;
-  if (!isHost || !activePl || !activePl.is_bot || !activePl.alive) return;
-  if (mtBotSchedSeq === tSeq) return;
-  mtBotSchedSeq = tSeq;
+
+  // Immediately cancel any stale bot timers if it's now a human's turn
+  if (!isHost || !activePl || !activePl.is_bot || !activePl.alive) {
+    mtClearBotTimers();
+    mtBotKey = '';
+    return;
+  }
+
+  // Keyed on matchId + turn_seq + guessCount so bots retry cleanly if their 1st guess was cold!
+  const nextKey = `${matchId}:${tSeq}:${guessCnt}`;
+  if (mtBotKey === nextKey) return;
+  mtBotKey = nextKey;
   mtClearBotTimers();
 
-  // Simulate realistic bot hammering & live typing before submitting!
-  const fakeSteps = ['...', 'FORG...', 'STRIK...'];
+  const steps = ['···', 'FORG···', 'STRIK···'];
   mtBotTimers.push(setTimeout(() => {
-    mtLiveTyping[activeId] = { text: fakeSteps[0], ts: Date.now() };
-    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: fakeSteps[0] });
+    if (!S || S.phase !== 'trials_play') return;
+    mtLiveTyping[activeId] = { text: steps[0], ts: Date.now() };
+    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: steps[0] });
     mtUpdateArenaTypingDOM();
-  }, 750));
+  }, 550));
   mtBotTimers.push(setTimeout(() => {
-    mtLiveTyping[activeId] = { text: fakeSteps[1], ts: Date.now() };
-    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: fakeSteps[1] });
+    if (!S || S.phase !== 'trials_play') return;
+    mtLiveTyping[activeId] = { text: steps[1], ts: Date.now() };
+    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: steps[1] });
     mtUpdateArenaTypingDOM();
-  }, 1500));
+  }, 1150));
+  mtBotTimers.push(setTimeout(() => {
+    if (!S || S.phase !== 'trials_play') return;
+    mtLiveTyping[activeId] = { text: steps[2], ts: Date.now() };
+    TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: steps[2] });
+    mtUpdateArenaTypingDOM();
+  }, 1650));
   mtBotTimers.push(setTimeout(() => {
     delete mtLiveTyping[activeId];
     if (S && S.phase === 'trials_play') {
       send('trials_bot_turn', { turn_seq: tSeq });
       TrialsRT.sendStateBump('bot_turn');
     }
-  }, 2400));
+  }, 2100));
+  // Safety watchdog: if Streamlit coalesced the rerun, retry bot strike once 2.6s later
+  mtBotTimers.push(setTimeout(() => {
+    if (!S || S.phase !== 'trials_play') return;
+    const curGs = (S.trials && S.trials.room && S.trials.room.game_state) || {};
+    const curKey = `${Number(curGs.match_id || 0)}:${Number(curGs.turn_seq || 0)}:${Array.isArray(curGs.guesses) ? curGs.guesses.length : 0}`;
+    if (curKey === nextKey && curGs.active_player_id === activeId) {
+      send('trials_bot_turn', { turn_seq: tSeq });
+    }
+  }, 4700));
 }
 
 function mtRenderArena() {
@@ -10158,18 +11260,32 @@ function mtRenderArena() {
   }
 
   const gs = room.game_state || {};
+  const incomingMatchId = Number(gs.match_id || 0);
+  if (incomingMatchId && incomingMatchId !== mtMatchId) {
+    mtResetMatchTracking(incomingMatchId);
+  }
+
   const cfg = room.settings || {};
   const myId = tr.player_id || '';
   const isHost = room.host_id === myId;
   const isFinished = room.status === 'finished';
-  const maxSeats = Number(room.max_seats || cfg.max_seats || 6);
+  const maxSeats = Math.max(2, Number(gs.active_seats || room.max_seats || players.length || 2));
   const temperMax = Math.max(80, Number(cfg.temper_threshold || 150));
   const activeId = gs.active_player_id || '';
   const activeSeat = Number(gs.active_seat_idx || 0);
   const tSeq = Number(gs.turn_seq || 0);
+  const rIdx = Number(gs.round_idx || 1);
   const alivePlayers = players.filter(p => p.alive);
   const meRow = players.find(p => p.player_id === myId);
-  const isMyTurn = !isFinished && (activeId === myId) && !!(meRow && meRow.alive);
+  const amAlive = !!(meRow && meRow.alive);
+  const isMyTurn = !isFinished && (activeId === myId) && amAlive;
+
+  // Clear pre-written draft ONLY when the prompt word rotates to a brand-new round!
+  if (rIdx !== mtLastRoundIdx) {
+    mtLastRoundIdx = rIdx;
+    mtLastSubmittedWord = '';
+    if ($('mt-guess-inp')) $('mt-guess-inp').value = '';
+  }
 
   // Detect fresh room events (punishment slam, exact forge, pass) for animations & SFX
   const le = gs.last_event || null;
@@ -10177,11 +11293,26 @@ function mtRenderArena() {
     mtLastEventId = le.id;
     delete mtLiveTyping[le.player_id || ''];
     if (le.kind === 'punish' || le.kind === 'win') {
-      const sc = mtSeatCoords(Number(le.seat_idx || 0), maxSeats);
-      mtPunishAnim = { seatIdx: Number(le.seat_idx || 0), until: Date.now() + 1000, xPct: sc.left, yPct: sc.top };
-      mtMasterSlamUntil = Date.now() + 950;
+      const vSeat = Number(le.seat_idx || 0);
+      const sc = mtSeatCoords(vSeat, maxSeats);
+      mtPunishAnim = {
+        seatIdx: vSeat,
+        victimId: le.player_id || '',
+        dmgShort: le.dmg_short || '-1 ♥',
+        quenched: !!le.quenched,
+        until: Date.now() + 1200,
+        xPct: sc.left,
+        yPct: sc.top,
+      };
+      mtMasterSlamUntil = Date.now() + 980;
       SoundFX.play('quench', 10);
-      setTimeout(() => { if (S && S.phase === 'trials_play') mtRenderArena(); }, 1050);
+      const arenaEl = $('trials-arena');
+      if (arenaEl) {
+        arenaEl.classList.remove('hit-flash');
+        void arenaEl.offsetWidth;
+        arenaEl.classList.add('hit-flash');
+      }
+      setTimeout(() => { if (S && S.phase === 'trials_play') mtRenderArena(); }, 1250);
     } else if (le.kind === 'exact') {
       SoundFX.play('crit_strike', 100, 3);
     } else if (le.kind === 'pass' || le.kind === 'rotate') {
@@ -10191,113 +11322,112 @@ function mtRenderArena() {
     }
   }
 
-  // Top Bar
-  $('mt-title').textContent = 'MOLTENTRIALS';
-  $('mt-subtitle').textContent = isFinished
-    ? `TRIAL COMPLETE · CHAMPION: ${(gs.winner_name || 'SMITH').toUpperCase()}`
-    : `ROUND ${Number(gs.round_idx || 1)} · ${String(gs.active_name || 'APPRENTICE').toUpperCase()} ON TRIAL`;
+  // Clean Floating Top Header (Ref 3)
+  $('mt-title').textContent = isFinished ? 'TRIAL COMPLETE' : `ROUND ${rIdx}`;
   show('mt-back-btn', false);
   show('mt-code-box', true);
   show('mt-ready-chip', true);
   show('mt-leave-btn', true);
   $('mt-code-val').textContent = room.code || '----';
-  $('mt-vis-tag').textContent = room.is_public ? 'PUBLIC' : 'PRIVATE';
-  $('mt-vis-tag').className = 'mt-vis-tag ' + (room.is_public ? 'pub' : 'priv');
-  $('mt-ready-txt').textContent = `ALIVE ${alivePlayers.length}/${players.length}`;
+  $('mt-ready-txt').textContent = `${alivePlayers.length}/${players.length}`;
 
-  // Upper-Center Prompt Card
-  $('mt-pc-round').textContent = `ROUND ${Number(gs.round_idx || 1)} · LVL ${Number(gs.level || 1)}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}`;
-  $('mt-pc-pass').innerHTML = `PASS AT ${Number(gs.pass_heat || 52)}&deg;+`;
+  // Soft Floating Prompt Card
+  $('mt-pc-round').textContent = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}`;
+  $('mt-pc-pass').innerHTML = `PASS ${Number(gs.pass_heat || 46)}&deg;+`;
   $('mt-pc-wave').textContent = `WAVE ${Math.min(Number(gs.max_passes_per_word || 3), Number(gs.word_passes || 0) + 1)}/${Number(gs.max_passes_per_word || 3)}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
-  $('mt-pc-clue').textContent = gs.clue ? `Clue: ${gs.clue}` : '';
+  $('mt-pc-clue').textContent = gs.clue ? `${gs.clue}` : '';
   const hints = Array.isArray(gs.hints) ? gs.hints : [];
   $('mt-pc-hints').innerHTML = hints.map(h =>
     `<div class="mt-pc-hline"><span class="mt-pc-htag">${esc(h.badge || 'CLUE')}</span><span>${esc(h.text || '')}</span></div>`
   ).join('');
 
-  // Render Circular Arena Ring with Master Blacksmith + Punishment Beam + Apprentice Stations
+  // Render Circular Arena Ring: Master Blacksmith dead-centered on Rock Platform + Anvil
   const bySeat = {};
   players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
   const now = Date.now();
   const activeCoords = mtSeatCoords(activeSeat, maxSeats);
   const faceRight = activeCoords.left > 52;
-  const masterSlamming = now < mtMasterSlamUntil;
-  const masterPose = masterSlamming ? 'slam' : 'idle';
+
+  // Initial tension tier for this render
+  const deadline = Number(gs.turn_deadline_ms || 0);
+  const fuseTotal = Math.max(1, Number(gs.fuse_sec || 16));
+  const remInit = deadline ? (deadline - (Date.now() + offset)) / 1000 : fuseTotal;
+  const fracInit = clamp(remInit / fuseTotal, 0, 1);
+  const initTension = (now < mtMasterSlamUntil)
+    ? 'slam'
+    : ((fracInit <= 0.30 || remInit <= 3.8) ? 'furious' : (fracInit <= 0.62 ? 'heated' : 'calm'));
+  mtMasterTension = initTension;
+  const masterPose = (initTension === 'calm') ? 'idle' : initTension;
 
   let beamSvg = '';
-  if (mtPunishAnim && now < mtPunishAnim.until) {
+  const activePunish = !!(mtPunishAnim && now < mtPunishAnim.until);
+  if (activePunish) {
     beamSvg = `
       <svg id="mt-punish-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <line class="mt-beam-line" x1="50" y1="47" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
-        <line class="mt-beam-core" x1="50" y1="47" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
+        <line class="mt-beam-line" x1="50" y1="50" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
+        <line class="mt-beam-core" x1="50" y1="50" x2="${mtPunishAnim.xPct.toFixed(1)}" y2="${mtPunishAnim.yPct.toFixed(1)}"/>
       </svg>
     `;
   }
 
-  const deadline = Number(gs.turn_deadline_ms || 0);
-  const remInit = deadline ? Math.max(0, (deadline - (Date.now() + offset)) / 1000) : Number(gs.fuse_sec || 16);
-
   let ringHtml = beamSvg + `
     <div class="mt-ring-center">
-      <div class="mt-master-sprite ${masterSlamming ? 'mt-hammer-anim' : 'mt-bob'} ${faceRight ? 'mt-master-facing-r' : ''}">${TrialsArt.master(masterPose)}</div>
-      <div class="mt-crucible-ring mt-lava-glow"></div>
-      ${isFinished ? '' : `<div class="mt-fuse-pill${remInit <= 4 ? ' urgent' : ''}" id="mt-fuse-pill">${remInit.toFixed(1)}s</div>`}
+      <div class="mt-master-sprite mt-master-${initTension}" id="mt-arena-master-sprite">
+        <span class="${faceRight ? 'mt-master-flip' : 'mt-master-noflip'}">${TrialsArt.master(masterPose)}</span>
+      </div>
+      <div class="mt-master-rock-svg">${TrialsArt.masterPlatform()}</div>
     </div>
   `;
 
   for (let i = 0; i < maxSeats; i++) {
     const pos = mtSeatCoords(i, maxSeats);
     const pl = bySeat[i];
-    if (!pl) {
-      ringHtml += `
-        <div class="mt-seat empty" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%">
-          <div class="mt-seat-visual"><div class="mt-pedestal-svg">${TrialsArt.pedestal('empty')}</div></div>
-        </div>
-      `;
-      continue;
-    }
+    if (!pl) continue;
 
     const isMe = pl.player_id === myId;
     const isOnTrial = !isFinished && pl.alive && (pl.player_id === activeId);
     const isQuenched = !pl.alive;
+    const isStruck = activePunish && (pl.player_id === mtPunishAnim.victimId);
     const pedState = isQuenched ? 'quenched' : (isOnTrial ? 'molten' : 'idle');
 
-    // Determine live typing bubble or recent strike bubble
+    // Live typing bubble or recent strike bubble right above the player's station
     const lt = mtLiveTyping[pl.player_id];
     const hasLive = isOnTrial && !!(lt && lt.text && (now - lt.ts) < 6000);
     const lg = (pl.last_guess && typeof pl.last_guess === 'object') ? pl.last_guess : null;
-    const hasRecentGuess = !!(lg && lg.word && lg.ts && (now - Number(lg.ts)) < 5500);
+    const hasRecentGuess = !!(lg && lg.word && lg.ts && (now - Number(lg.ts)) < 5000);
 
     let bubbleHtml = '';
     let spritePose = 'idle';
     if (hasLive) {
       spritePose = 'hammer';
       bubbleHtml = `<div class="mt-typing-bubble">${esc(lt.text.toUpperCase())}<span class="mt-caret">_</span></div>`;
-    } else if (hasRecentGuess) {
-      const bCls = lg.punished ? 'punish' : (lg.exact ? 'exact' : (lg.passed ? 'passed' : 'cold'));
-      if (!lg.punished && (now - Number(lg.ts)) < 1400) spritePose = 'hammer';
-      const bTxt = lg.punished
-        ? 'PUNISHED!'
-        : `${esc(String(lg.word).toUpperCase())} · ${Number(lg.heat || 0)}°${lg.exact ? ' ★' : (lg.passed ? ' ✓' : '')}`;
+    } else if (hasRecentGuess && !lg.punished) {
+      const bCls = lg.exact ? 'exact' : (lg.passed ? 'passed' : 'cold');
+      if ((now - Number(lg.ts)) < 1300) spritePose = 'hammer';
+      const bTxt = `${esc(String(lg.word).toUpperCase())} · ${Number(lg.heat || 0)}°${lg.exact ? ' ★' : (lg.passed ? ' ✓' : '')}`;
       bubbleHtml = `<div class="mt-typing-bubble ${bCls}">${bTxt}</div>`;
-    } else if (isOnTrial) {
-      bubbleHtml = `<div class="mt-typing-bubble" style="border-color:#FF7B3D;color:#FFD8B8">ON TRIAL...</div>`;
     }
 
-    const heartsStr = isQuenched ? '<span style="color:#64748B">QUENCHED</span>' : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
+    const impactHtml = isStruck
+      ? `<div class="mt-impact-burst">${TrialsArt.impactBurst()}</div><div class="mt-dmg-pop">${esc(mtPunishAnim.dmgShort)}${mtPunishAnim.quenched ? ' QUENCHED!' : ' STRUCK!'}</div>`
+      : '';
+
+    const heartsStr = isQuenched ? '<span style="color:#64748B;font-size:6.5px">QUENCHED</span>' : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
     const goldStr = (!isQuenched && Number(pl.golden_lives || 0) > 0) ? `<span class="mt-seat-gold">${'&#9733;'.repeat(Number(pl.golden_lives))}</span>` : '';
     const tCur = Math.max(0, Number(pl.temper || 0));
     const tPct = clamp((tCur / temperMax) * 100, 0, 100).toFixed(1);
 
     ringHtml += `
-      <div class="mt-seat${isMe ? ' me' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%">
+      <div class="mt-seat${isMe ? ' me' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}${isStruck ? ' struck' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%">
         <div class="mt-seat-visual">
           ${bubbleHtml}
+          ${impactHtml}
+          ${isOnTrial ? '<div class="mt-ped-aura"></div>' : ''}
           <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
           ${isQuenched ? '' : `<div class="mt-app-svg ${spritePose === 'hammer' ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', spritePose)}</div>`}
         </div>
-        <div class="mt-seat-label">${esc(pl.name)}${isMe ? ' (YOU)' : ''}</div>
+        <div class="mt-seat-label">${esc(pl.name)}</div>
         <div class="mt-seat-sub"><span class="mt-seat-hearts">${heartsStr}</span>${goldStr}</div>
         ${isQuenched ? '' : `
           <div class="mt-seat-temper">
@@ -10310,53 +11440,58 @@ function mtRenderArena() {
   }
   $('mt-arena-ring').innerHTML = ringHtml;
 
-  // Bottom Control Dock: Your Turn Input vs Watching Banner
-  show('mt-turn-controls', isMyTurn);
-  show('mt-watch-banner', !isMyTurn && !isFinished);
-  if (isMyTurn) {
+  // Clean Bottom Input Dock — Always Visible & Editable While Alive (Pre-Writing Supported!)
+  const showInputDock = !isFinished && amAlive;
+  show('mt-turn-controls', showInputDock);
+  show('mt-watch-banner', !isFinished && !amAlive);
+  show('mt-turn-hint', !isFinished);
+
+  if (showInputDock) {
+    const myLives = Number((meRow && meRow.lives_left) || 0);
+    const myGold = Number((meRow && meRow.golden_lives) || 0);
+    $('mt-my-hearts').innerHTML = `&#9829;${myLives}${myGold > 0 ? `<span class="gold">+${myGold}&#9733;</span>` : ''}`;
+    $('mt-inp-col').classList.toggle('mine', isMyTurn);
+
+    const th = $('mt-turn-hint');
+    th.classList.toggle('mine', isMyTurn);
+    th.innerHTML = isMyTurn
+      ? '&#9656; your anvil is lit &mdash; type &amp; strike!'
+      : `&#9656; ${esc(String(gs.active_name || 'apprentice').toLowerCase())} is hammering &middot; pre-write your answer`;
+
+    const inp = $('mt-guess-inp');
+    inp.placeholder = isMyTurn ? 'your turn — strike a word!' : 'pre-write your answer...';
+
+    const sBtn = $('mt-strike-btn');
+    sBtn.disabled = !isMyTurn;
+    sBtn.textContent = isMyTurn ? 'STRIKE' : 'WAIT';
+
+    // Bellows Clue button (visible on your turn when hints aren't off)
     const hMode = String(cfg.hints_mode || 'bellows');
     const bUsed = Number(gs.bellows_used || 0);
     const bMax = Number(gs.bellows_max || 2);
-    const showBel = hMode !== 'off';
+    const showBel = isMyTurn && hMode !== 'off';
     show('mt-bellows-btn', showBel);
     if (showBel) {
       const myT = Number((meRow && meRow.temper) || 0);
       const costLbl = hMode === 'free' ? 'FREE' : (myT >= 25 ? '-25T' : '-2s');
       $('mt-bellows-btn').disabled = bUsed >= bMax;
-      $('mt-bellows-btn').textContent = bUsed >= bMax ? `CLUES ${bMax}/${bMax}` : `BELLOWS (${costLbl})`;
+      $('mt-bellows-btn').textContent = bUsed >= bMax ? `${bMax}/${bMax}` : `CLUE (${costLbl})`;
     }
-    if (mtLastActiveTurnSeq !== tSeq) {
+
+    // When your turn just started: KEEP any pre-written answer, broadcast it live & focus!
+    if (isMyTurn && mtLastActiveTurnSeq !== tSeq) {
       mtLastActiveTurnSeq = tSeq;
-      $('mt-guess-inp').value = '';
-      if (!isMobile) setTimeout(() => { if ($('mt-guess-inp')) $('mt-guess-inp').focus(); }, 40);
+      const prewritten = (inp.value || '').trim();
+      if (prewritten) {
+        mtLiveTyping[myId] = { text: prewritten, ts: Date.now() };
+        TrialsRT.sendTyping(prewritten, true);
+        mtUpdateArenaTypingDOM();
+      }
+      if (!isMobile) setTimeout(() => { if ($('mt-guess-inp')) $('mt-guess-inp').focus(); }, 35);
     }
   } else if (!isFinished) {
-    const spectating = !!(meRow && !meRow.alive);
-    $('mt-watch-txt').textContent = spectating
-      ? `SPECTATING (QUENCHED) · ${String(gs.active_name || 'APPRENTICE').toUpperCase()} IS ON TRIAL`
-      : `WATCHING ${String(gs.active_name || 'APPRENTICE').toUpperCase()} HAMMER AT THE ANVIL...`;
-    const ltA = mtLiveTyping[activeId];
-    $('mt-watch-live').textContent = (ltA && ltA.text && (now - ltA.ts) < 6000) ? `TYPING: “${ltA.text.toUpperCase()}”` : '';
-  }
-
-  // Shared Guesses & Event Feed Bar
-  const gList = Array.isArray(gs.guesses) ? gs.guesses : [];
-  if (gList.length) {
-    $('mt-word-chips').innerHTML = gList.slice(-6).reverse().map(g => {
-      const col = heatColor(Number(g.heat || 0));
-      const b0 = (Array.isArray(g.badges) && g.badges.length) ? ` · ${esc(g.badges[0].text.split(' ')[0])}` : '';
-      return `<span class="mt-wchip" style="border-left-color:${col}">${esc(g.word)}<b style="color:${col}">${g.heat}&deg;</b>${b0}</span>`;
-    }).join('');
-  } else if (le && Array.isArray(le.closest_words) && le.closest_words.length) {
-    $('mt-word-chips').innerHTML = `<span style="font-size:6.8px;color:#B8A89E">CLOSEST TO “${esc((le.prev_target || '').toUpperCase())}”:</span>` +
-      le.closest_words.map(c => `<span class="mt-wchip" style="border-left-color:#FFB733">${esc(c.word)}<b style="color:#FFB733">${c.heat}&deg;</b></span>`).join('');
-  } else {
-    $('mt-word-chips').innerHTML = `<span style="font-size:7px;color:#8E7B73">NO STRIKES ON THIS PROMPT YET...</span>`;
-  }
-  const fl = $('mt-feed-latest');
-  if (fl) {
-    fl.textContent = (le && le.text) ? le.text : '';
-    fl.className = 'mt-feed-latest ' + ((le && le.kind) || '');
+    $('mt-turn-hint').textContent = '';
+    $('mt-watch-banner').textContent = `SPECTATING · ${String(gs.active_name || 'APPRENTICE').toUpperCase()} IS ON TRIAL`;
   }
 
   // Champion Podium Overlay
@@ -10365,7 +11500,7 @@ function mtRenderArena() {
     const champ = players.find(p => p.player_id === gs.winner_id) || alivePlayers[0] || players[0];
     $('mt-pod-winner').textContent = String((champ && champ.name) || gs.winner_name || 'CHAMPION').toUpperCase();
     $('mt-pod-sprite').innerHTML = TrialsArt.apprentice((champ && champ.sprite) || 'ember_red', 'hammer');
-    $('mt-pod-sub').textContent = `SURVIVED ${Number(gs.wave || 0)} WAVES · ${Number(gs.round_idx || 1)} PROMPTS`;
+    $('mt-pod-sub').textContent = `SURVIVED ${Number(gs.wave || 0)} WAVES · ${rIdx} PROMPTS`;
     const ranked = [...players].sort((a, b) => (Number(!!b.alive) - Number(!!a.alive)) || (Number(b.passes || 0) - Number(a.passes || 0)));
     $('mt-pod-table').innerHTML = ranked.map((pl, idx) => {
       const isCh = champ && pl.player_id === champ.player_id;
@@ -10379,7 +11514,7 @@ function mtRenderArena() {
     show('mt-rematch-btn', isHost);
   }
 
-  // Start smooth 100ms fuse timer + bot orchestration + fallback sync guard
+  // Start smooth 100ms fuse & Master tension ticker + bot orchestration
   if (!isFinished && !mtFuseTickTimer) {
     mtFuseTickTimer = setInterval(mtTickArenaFuse, 100);
   } else if (isFinished && mtFuseTickTimer) {
@@ -10396,25 +11531,45 @@ function renderTrials() {
   if (fb && fb.id && fb.id !== mtLastFbId) {
     mtLastFbId = fb.id;
     mtShowFeedback(fb.kind, fb.text);
+    // If a submitted guess was rejected (error), restore it into the input box so player can edit fast!
+    if (fb.kind === 'error' && S.phase === 'trials_play' && mtLastSubmittedWord && $('mt-guess-inp') && !$('mt-guess-inp').value) {
+      $('mt-guess-inp').value = mtLastSubmittedWord;
+      mtLastSubmittedWord = '';
+      if (!isMobile) setTimeout(() => { if ($('mt-guess-inp')) { $('mt-guess-inp').focus(); $('mt-guess-inp').select(); } }, 25);
+    }
   }
   const isHub = S.phase === 'trials_hub';
   const isLobby = S.phase === 'trials_lobby';
   const isPlay = S.phase === 'trials_play';
+  if ($('trials-view')) {
+    $('trials-view').classList.toggle('is-hub', isHub);
+    $('trials-view').classList.toggle('is-lobby', isLobby);
+    $('trials-view').classList.toggle('is-play', isPlay);
+  }
   show('trials-hub', isHub);
   show('trials-lobby', isLobby);
   show('trials-arena', isPlay);
   if (!isLobby) {
     mtSpritePopOpen = false;
+    mtSettingsOpen = false;
     show('mt-lobby-sp-pop', false);
+    show('mt-lobby-panel', false);
   }
   if (!isPlay) {
     mtStopArenaTimers();
   } else if (!mtFallbackPollTimer) {
-    mtFallbackPollTimer = setInterval(() => {
-      if (S && (S.phase === 'trials_play' || S.phase === 'trials_lobby') && !TrialsRT.getStatus().joined) {
+    mtFallbackPollTimer = setInterval(async () => {
+      if (!S || (S.phase !== 'trials_play' && S.phase !== 'trials_lobby')) return;
+      if (TrialsRT.getStatus().joined) return;
+      const tr2 = S.trials || {};
+      if (!tr2.code) return;
+      const remote = await TrialsRT.checkRoomVersionRemote(tr2.code, S.trials_rt);
+      const localV = Number((tr2.room && tr2.room.version) || 0);
+      if (remote && Number(remote.version || 0) > localV) {
+        TrialsRT.setKnownVersion(remote.version);
         send('trials_sync');
       }
-    }, 3500);
+    }, 3000);
   }
   mtUpdateRtChip();
   if (isHub) mtRenderHub();
@@ -10441,23 +11596,31 @@ TrialsRT.onEvent((evType, payload) => {
 // Wire MoltenTrials static button listeners
 $('mt-back-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); send('close_trials'); };
 $('mt-leave-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); TrialsRT.sendStateBump('leave'); send('trials_leave'); };
-$('mt-refresh-pub').onclick = () => { SoundFX.unlock(); send('trials_list'); };
+$('mt-refresh-pub').onclick = async () => {
+  SoundFX.unlock();
+  const fresh = await TrialsRT.fetchPublicRoomsDirect(S && S.trials_rt);
+  if (Array.isArray(fresh) && S && S.trials) {
+    S.trials.public_rooms = fresh;
+    if (S.phase === 'trials_hub') mtRenderHub();
+  } else {
+    send('trials_list');
+  }
+};
 
-$('mt-vis-pub').onclick = () => { mtCreatePublic = true; if (S && S.phase === 'trials_hub') mtRenderHub(); };
-$('mt-vis-priv').onclick = () => { mtCreatePublic = false; if (S && S.phase === 'trials_hub') mtRenderHub(); };
-$('mt-hub-presets').querySelectorAll('.mt-preset-btn').forEach(btn => {
-  btn.onclick = () => { mtCreatePreset = btn.dataset.preset || 'standard'; if (S && S.phase === 'trials_hub') mtRenderHub(); };
-});
+$('mt-vis-toggle').onclick = () => {
+  SoundFX.unlock();
+  mtCreatePublic = !mtCreatePublic;
+  if (S && S.phase === 'trials_hub') mtRenderHub();
+};
 
 $('mt-create-btn').onclick = () => {
   SoundFX.unlock();
   const tr = (S && S.trials) || {};
-  const presetObj = (!mtCreatePublic && tr.presets && tr.presets[mtCreatePreset]) ? tr.presets[mtCreatePreset] : null;
   send('trials_create', {
     name: getPlayerName(),
     sprite: tr.sprite || 'ember_red',
     is_public: mtCreatePublic,
-    settings: presetObj,
+    settings: null,
   });
 };
 
@@ -10471,7 +11634,7 @@ $('mt-join-btn').onclick = () => {
   SoundFX.unlock();
   const code = ($('mt-join-code').value || '').trim().toUpperCase();
   if (code.length !== 4) {
-    mtShowFeedback('error', 'Enter a 4-character party code (e.g., FRGE).');
+    mtShowFeedback('error', 'Enter a valid party code.');
     SoundFX.play('invalid');
     return;
   }
@@ -10508,33 +11671,32 @@ $('mt-hub-master').onclick = () => {
   setTimeout(() => { if (S && S.phase === 'trials_hub') mtRenderHub(); }, 580);
 };
 
-$('mt-change-sprite').onclick = () => {
-  const tr = (S && S.trials) || {};
-  mtSpritePopOpen = !mtSpritePopOpen;
-  show('mt-lobby-sp-pop', mtSpritePopOpen);
-  if (mtSpritePopOpen) {
-    mtRenderSpriteGrid('mt-lobby-sprites', tr.sprite || 'ember_red', spId => {
-      mtSpritePopOpen = false;
-      show('mt-lobby-sp-pop', false);
-      send('trials_sprite', { sprite: spId });
-      TrialsRT.sendStateBump('sprite');
-    });
-  }
-};
 $('mt-sp-pop-close').onclick = () => { mtSpritePopOpen = false; show('mt-lobby-sp-pop', false); };
+
+$('mt-open-settings').onclick = () => {
+  SoundFX.unlock();
+  mtSettingsOpen = !mtSettingsOpen;
+  if (S && S.phase === 'trials_lobby') mtRenderLobby();
+};
+$('mt-gs-close').onclick = () => {
+  mtSettingsOpen = false;
+  if (S && S.phase === 'trials_lobby') mtRenderLobby();
+};
+$('mt-tab-rules').onclick = () => {
+  SoundFX.unlock();
+  mtSettingsTab = 'rules';
+  if (S && S.phase === 'trials_lobby') mtRenderLobby();
+};
+$('mt-tab-cats').onclick = () => {
+  SoundFX.unlock();
+  mtSettingsTab = 'cats';
+  if (S && S.phase === 'trials_lobby') mtRenderLobby();
+};
 
 $('mt-add-bot').onclick = () => {
   SoundFX.unlock();
   send('trials_add_bot');
   TrialsRT.sendStateBump('bot');
-};
-
-$('mt-ready-btn').onclick = () => {
-  SoundFX.unlock();
-  const tr = (S && S.trials) || {};
-  const me = (tr.players || []).find(p => p.player_id === tr.player_id);
-  send('trials_ready', { ready: !(me && me.is_ready) });
-  TrialsRT.sendStateBump('ready');
 };
 
 $('mt-start-btn').onclick = () => {
@@ -10543,12 +11705,27 @@ $('mt-start-btn').onclick = () => {
   setTimeout(() => TrialsRT.sendStateBump('start'), 350);
 };
 
+function mtIsMyTurnNow() {
+  if (!S || S.phase !== 'trials_play' || !S.trials || !S.trials.room) return false;
+  const room = S.trials.room;
+  if (room.status !== 'playing') return false;
+  const gs = room.game_state || {};
+  const myId = S.trials.player_id || '';
+  const me = (S.trials.players || []).find(p => p.player_id === myId);
+  return !!(me && me.alive && gs.active_player_id === myId);
+}
+
 function mtSubmitArenaGuess() {
   const inp = $('mt-guess-inp');
   if (!inp) return;
   const word = (inp.value || '').trim();
   if (!word) return;
+  if (!mtIsMyTurnNow()) {
+    mtShowFeedback('info', 'Answer pre-written! Hit Enter once your station ignites.');
+    return;
+  }
   SoundFX.unlock();
+  mtLastSubmittedWord = word;
   inp.value = '';
   TrialsRT.sendTyping('', true);
   send('trials_guess', { word });
@@ -10556,6 +11733,7 @@ function mtSubmitArenaGuess() {
 }
 
 $('mt-guess-inp').oninput = () => {
+  if (!mtIsMyTurnNow()) return; // Keep pre-written text private until it's your turn!
   const val = $('mt-guess-inp').value || '';
   const myId = (S && S.trials && S.trials.player_id) || '';
   if (myId) {
