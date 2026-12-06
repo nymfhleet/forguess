@@ -2833,6 +2833,26 @@ body.mobile-mode #m-resultrow #res-fastbtn.on {
 }
 body.mobile-mode .rf-lbl {font-size:6.5px;}
 body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
+
+/* ============================================================================
+   v16.0: HYBRID GEMINI-2 HEAT ENGINE BADGE & KEEP-RAW TYPO ACTION
+   ============================================================================ */
+.corr-btn.keep {
+  background:#122434; border:2px solid #38BDF8; color:#BAE6FD;
+}
+.corr-btn.keep:hover {background:#19354d; color:#fff;}
+.eng-status-row {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:9px 12px; margin-top:12px;
+  background:rgba(16, 10, 14, 0.85); border:2px solid #4c2d2a;
+}
+.eng-st-lbl {font-size:7.5px; color:#A88D84; letter-spacing:.5px;}
+.eng-st-pill {
+  font-size:7.5px; padding:4px 8px; letter-spacing:.4px;
+  border:2px solid #475569; background:#141a24; color:#CBD5E1;
+}
+.eng-st-pill.hybrid {border-color:#0EA5E9; background:#0b2333; color:#7DD3FC;}
+.eng-st-pill.err {border-color:#F43F5E; background:#2e0f17; color:#FDA4AF;}
 </style>
 </head>
 <body class="loading">
@@ -3188,6 +3208,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <button class="adm-btn" data-afx="quench">QUENCH FX</button>
       <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
       <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+      <button class="adm-btn go" data-acmd="test_gemini">TEST GEMINI</button>
       <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
       <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
     </div>
@@ -3616,6 +3637,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
         <button class="adm-btn" data-afx="quench">QUENCH FX</button>
         <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
         <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+        <button class="adm-btn go" data-acmd="test_gemini">TEST GEMINI</button>
         <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
         <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
       </div>
@@ -3634,6 +3656,11 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
     </div>
   </div>
 
+  <div class="eng-status-row" id="st-engine-row">
+    <span class="eng-st-lbl">HEAT ENGINE</span>
+    <span class="eng-st-pill" id="st-engine-badge">LOCAL GLOVE (100D)</span>
+  </div>
+
   <hr class="k-hr">
   <div class="k-foot">
     <div class="k-links">
@@ -3641,7 +3668,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.14</span>
+    <span>v16.0</span>
   </div>
 </div></div>
 
@@ -5391,7 +5418,7 @@ SmithTalk.syncToggleUI();
 (() => {
   const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .daily-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit, .adm-btn';
   const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'dataclose', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
-  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'corr-keep', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
   document.addEventListener('pointerover', e => {
@@ -5641,6 +5668,15 @@ function syncWordsDrawerUI() {
   tBtn.classList.toggle('active', visible);
   tBtn.classList.toggle('pinned', wordsPinned);
   if (sRow) sRow.classList.toggle('in-game-row', inGamePhase);
+  if (!inGamePhase) {
+    wordsOpen = false;
+    const wl = $('wlist');
+    if (wl) wl.innerHTML = '<div class="empty">NO WORDS YET</div>';
+    const wla = $('wlast');
+    if (wla) { wla.innerHTML = ''; show('wlast', false); }
+    const wtl = $('wtlbl');
+    if (wtl) wtl.textContent = 'WORDS (0)';
+  }
   if (pBtn) {
     pBtn.textContent = wordsPinned ? 'PINNED' : 'PIN';
     pBtn.classList.toggle('on', wordsPinned);
@@ -6552,18 +6588,25 @@ function renderGame() {
     $('attdock').innerHTML = `<div class="att-pill"><span class="att-tag">TRIES ${left}/${S.attempts_total}</span><div class="att-pips">${pips}</div></div>`;
   }
 
-  // Answer Corrections Preview Bar
+  // Answer Corrections Preview Bar (supports KEEP MY WORD when Gemini Zero-OOV is active!)
   const pc = S.pending_correction;
   if (p === 'play' && pc && pc.suggested) {
     show('corrbar', true);
+    const keepBtnHtml = pc.can_keep_raw
+      ? `<button class="corr-btn keep" id="corr-keep">KEEP &ldquo;${esc(pc.raw.toUpperCase())}&rdquo;</button>`
+      : '';
     $('corrbar').innerHTML = `
       <div class="corr-msg">DID YOU MEAN <b>${esc(pc.suggested.toUpperCase())}</b>? <span style="color:#7c90b2">(typed &ldquo;${esc(pc.raw)}&rdquo;)</span></div>
       <div class="corr-acts">
         <button class="corr-btn yes" id="corr-yes">USE IT [ENTER]</button>
+        ${keepBtnHtml}
         <button class="corr-btn no" id="corr-no">CANCEL</button>
       </div>
     `;
     $('corr-yes').onclick = () => { SoundFX.unlock(); send('accept_correction'); $('guess').value = ''; $('guess').focus(); };
+    if (pc.can_keep_raw && $('corr-keep')) {
+      $('corr-keep').onclick = () => { SoundFX.unlock(); send('keep_raw_correction'); $('guess').value = ''; $('guess').focus(); };
+    }
     $('corr-no').onclick = () => { send('dismiss_correction'); $('guess').focus(); };
   } else {
     show('corrbar', false);
@@ -6820,6 +6863,12 @@ function renderMenu() {
   const st = S.stats || {};
   $('mt-arch-sub').textContent = `${st.archive_completed || 0} / 14 DONE`;
   $('enginenote').textContent = S.engine_note || '';
+  const es = S.embed_status || {};
+  const eb = $('st-engine-badge');
+  if (eb) {
+    eb.textContent = es.label || 'LOCAL GLOVE (100D)';
+    eb.className = 'eng-st-pill' + (es.last_err ? ' err' : (es.gemini_ready ? ' hybrid' : ''));
+  }
 
   // 2. SETTINGS modal toggles & sliders
   setToggleUI('tog-lowpower', 'row-lowpower', !!S.low_power);
@@ -8005,7 +8054,7 @@ function buildExportPayload() {
   delete rawBlob.admin_unlocked;
   return {
     forguess_backup: 1,
-    version: '15.11',
+    version: '16.0',
     exported_at: new Date().toISOString(),
     profile: rawBlob,
   };
