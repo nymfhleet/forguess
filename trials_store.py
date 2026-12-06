@@ -429,41 +429,53 @@ def create_room(
     return {"room": room_row, "players": p_data if isinstance(p_data, list) else []}, ""
 
 
-def _bump_room(code: str, patch: dict | None = None) -> tuple:
+def _bump_room(code: str, patch: dict | None = None, cur_version: int | None = None) -> tuple:
+    """Fast single-PATCH room version bump when cur_version is already known."""
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured."
     c = normalize_code(code)
-    snap, err = get_room_state(c)
-    if err or not snap:
-        return None, err or "Room not found."
-    cur_v = int(snap["room"].get("version", 1))
+    if cur_version is None:
+        snap, err = get_room_state(c)
+        if err or not snap:
+            return None, err or "Room not found."
+        cur_version = int(snap["room"].get("version", 1))
     body = dict(patch or {})
-    body["version"] = cur_v + 1
+    body["version"] = int(cur_version) + 1
     body["updated_at"] = _iso_now()
     q = urllib.parse.quote(c, safe="")
     ok, data, _ = _http("PATCH", f"{url}/rest/v1/trial_rooms?code=eq.{q}", key, payload=body, prefer="return=representation")
     if not ok:
         return None, data.get("error", "Update failed") if isinstance(data, dict) else "Update failed"
-    return (data[0] if isinstance(data, list) and data else snap["room"]), ""
+    return (data[0] if isinstance(data, list) and data else None), ""
 
 
-def join_room(code: str, player_id: str, name: str, sprite: str = "ember_red", is_bot: bool = False) -> tuple:
-    """Seat a player (or bot) into the lowest available seat_idx in the room."""
+def join_room(
+    code: str,
+    player_id: str,
+    name: str,
+    sprite: str = "ember_red",
+    is_bot: bool = False,
+    prefetched_snap: dict | None = None,
+) -> tuple:
+    """Seat a player (or bot) into the lowest available seat_idx in 2-3 HTTP calls."""
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured."
     c = normalize_code(code)
     pid = str(player_id or "").strip()[:48]
     if len(c) != 4 or not pid:
-        return None, "Enter a valid 4-character party code."
+        return None, "Enter a valid party code."
 
-    snap, err = get_room_state(c)
+    if prefetched_snap and isinstance(prefetched_snap, dict) and prefetched_snap.get("room"):
+        snap, err = prefetched_snap, ""
+    else:
+        snap, err = get_room_state(c)
     if err or not snap:
         return None, err or "Room not found."
 
     room = snap["room"]
-    players = snap["players"]
+    players = list(snap.get("players") or [])
     pname = sanitize_name(name, "SMITH")
     sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
 
@@ -477,7 +489,9 @@ def join_room(code: str, player_id: str, name: str, sprite: str = "ember_red", i
             key,
             payload={"name": pname, "sprite": sp, "last_seen": _iso_now()},
         )
-        return get_room_state(c)
+        existing["name"] = pname
+        existing["sprite"] = sp
+        return {"room": room, "players": players}, ""
 
     if room.get("status") not in ("waiting", "starting"):
         return None, f"Room “{c}” is already in a trial."
@@ -499,7 +513,7 @@ def join_room(code: str, player_id: str, name: str, sprite: str = "ember_red", i
         "seat_idx": open_seat,
         "is_host": False,
         "is_bot": bool(is_bot),
-        "is_ready": bool(is_bot),
+        "is_ready": True,
         "alive": True,
         "lives_left": hearts,
         "lives_max": hearts,
@@ -511,8 +525,11 @@ def join_room(code: str, player_id: str, name: str, sprite: str = "ember_red", i
     if not ok_ins:
         return None, f"Could not join room: {res_ins.get('error', 'seat conflict')}"
 
-    _bump_room(c)
-    return get_room_state(c)
+    new_row = res_ins[0] if isinstance(res_ins, list) and res_ins else p_payload
+    players.append(new_row)
+    players.sort(key=lambda p: int(p.get("seat_idx", 0)))
+    bumped, _ = _bump_room(c, cur_version=int(room.get("version", 1)))
+    return {"room": bumped or room, "players": players}, ""
 
 
 def leave_room(code: str, player_id: str) -> tuple:
@@ -543,65 +560,82 @@ def leave_room(code: str, player_id: str) -> tuple:
         _http("DELETE", f"{url}/rest/v1/trial_rooms?code=eq.{q_c}", key)
         return True, ""
 
-    # Handoff host if host left
+    cur_v = int(room.get("version", 1))
     if room.get("host_id") == pid:
         new_host = humans[0]
         q_nh = urllib.parse.quote(new_host["id"], safe="")
         _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_nh}", key, payload={"is_host": True, "is_ready": True})
-        _bump_room(c, {"host_id": new_host["player_id"], "host_name": new_host["name"]})
+        _bump_room(c, {"host_id": new_host["player_id"], "host_name": new_host["name"]}, cur_version=cur_v)
     else:
-        _bump_room(c)
+        _bump_room(c, cur_version=cur_v)
     return True, ""
 
 
-def update_room_settings(code: str, host_id: str, is_public=None, settings: dict | None = None) -> tuple:
-    """Host-only update for room visibility and unified lobby settings."""
+def update_room_settings(
+    code: str,
+    host_id: str,
+    is_public=None,
+    settings: dict | None = None,
+    cached_snap: dict | None = None,
+) -> tuple:
+    """Fast Host-only settings update (1 HTTP PATCH when hearts unchanged, 2 when hearts change)."""
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured."
     c = normalize_code(code)
-    snap, err = get_room_state(c)
+    if cached_snap and isinstance(cached_snap, dict) and cached_snap.get("room") and cached_snap["room"].get("code") == c:
+        snap, err = cached_snap, ""
+    else:
+        snap, err = get_room_state(c)
     if err or not snap:
         return None, err or "Room not found."
 
     room = snap["room"]
+    players = list(snap.get("players") or [])
     if room.get("host_id") != str(host_id or ""):
         return None, "Only the room Host can modify settings."
     if room.get("status") not in ("waiting", "starting"):
         return None, "Cannot change settings while a trial is active."
 
+    old_cfg = room.get("settings") if isinstance(room.get("settings"), dict) else {}
+    old_hearts = int(old_cfg.get("start_hearts", 3))
     next_public = bool(room.get("is_public", True)) if is_public is None else bool(is_public)
-    merged_raw = dict(room.get("settings") or {})
+    merged_raw = dict(old_cfg)
     if isinstance(settings, dict):
         merged_raw.update(settings)
     clean_cfg = sanitize_settings(merged_raw, is_public=next_public)
 
-    # Ensure max_seats isn't smaller than current highest occupied seat + 1
-    players = snap["players"]
     min_seats_needed = max([2] + [int(p.get("seat_idx", 0)) + 1 for p in players])
     clean_cfg["max_seats"] = max(clean_cfg["max_seats"], min_seats_needed)
 
-    _, b_err = _bump_room(
+    bumped, b_err = _bump_room(
         c,
         {
             "is_public": next_public,
             "max_seats": int(clean_cfg["max_seats"]),
             "settings": clean_cfg,
         },
+        cur_version=int(room.get("version", 1)),
     )
     if b_err:
         return None, b_err
 
-    # Sync starting hearts to seated players in waiting room
-    hearts = int(clean_cfg["start_hearts"])
-    q_c = urllib.parse.quote(c, safe="")
-    _http(
-        "PATCH",
-        f"{url}/rest/v1/trial_players?room_code=eq.{q_c}",
-        key,
-        payload={"lives_left": hearts, "lives_max": hearts, "golden_lives": 0, "temper": 0.0},
-    )
-    return get_room_state(c)
+    new_hearts = int(clean_cfg["start_hearts"])
+    if new_hearts != old_hearts:
+        q_c = urllib.parse.quote(c, safe="")
+        _http(
+            "PATCH",
+            f"{url}/rest/v1/trial_players?room_code=eq.{q_c}",
+            key,
+            payload={"lives_left": new_hearts, "lives_max": new_hearts, "golden_lives": 0, "temper": 0.0},
+        )
+        for pl in players:
+            pl["lives_left"] = new_hearts
+            pl["lives_max"] = new_hearts
+            pl["golden_lives"] = 0
+            pl["temper"] = 0.0
+
+    return {"room": bumped or {**room, "is_public": next_public, "max_seats": int(clean_cfg["max_seats"]), "settings": clean_cfg}, "players": players}, ""
 
 
 def set_player_ready(code: str, player_id: str, ready: bool) -> tuple:
@@ -622,7 +656,8 @@ def set_player_ready(code: str, player_id: str, ready: bool) -> tuple:
     return get_room_state(c)
 
 
-def set_player_sprite(code: str, player_id: str, sprite: str) -> tuple:
+def set_player_sprite(code: str, player_id: str, sprite: str, cached_snap: dict | None = None) -> tuple:
+    """Fast 2-HTTP-call sprite update (no redundant room re-fetch!)."""
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured."
@@ -637,14 +672,25 @@ def set_player_sprite(code: str, player_id: str, sprite: str) -> tuple:
     )
     if not ok:
         return None, res.get("error", "Sprite update failed") if isinstance(res, dict) else "Sprite update failed"
+    if cached_snap and isinstance(cached_snap, dict) and cached_snap.get("room") and cached_snap["room"].get("code") == c:
+        room = cached_snap["room"]
+        players = list(cached_snap.get("players") or [])
+        for pl in players:
+            if pl.get("player_id") == player_id:
+                pl["sprite"] = sp
+        bumped, _ = _bump_room(c, cur_version=int(room.get("version", 1)))
+        return {"room": bumped or room, "players": players}, ""
     _bump_room(c)
     return get_room_state(c)
 
 
-def add_bot(code: str, host_id: str) -> tuple:
-    """Host-only: seat an AI Apprentice bot in an open seat (Private lobbies with allow_bots)."""
+def add_bot(code: str, host_id: str, cached_snap: dict | None = None) -> tuple:
+    """Fast Host-only bot seating (2-3 HTTP calls instead of 10!)."""
     c = normalize_code(code)
-    snap, err = get_room_state(c)
+    if cached_snap and isinstance(cached_snap, dict) and cached_snap.get("room") and cached_snap["room"].get("code") == c:
+        snap, err = cached_snap, ""
+    else:
+        snap, err = get_room_state(c)
     if err or not snap:
         return None, err or "Room not found."
     room = snap["room"]
@@ -653,34 +699,40 @@ def add_bot(code: str, host_id: str) -> tuple:
     if room.get("is_public"):
         return None, "Bots are only available in Private lobbies."
 
-    existing_names = {str(p.get("name", "")) for p in snap["players"]}
+    existing_names = {str(p.get("name", "")) for p in (snap.get("players") or [])}
     bot_name = next((bn for bn in BOT_NAMES if bn not in existing_names), f"BOT-{random.randint(10, 99)}")
     bot_id = f"bot_{int(time.time() * 1000) % 100000}_{random.randint(10, 99)}"
     starter_sprites = [s["id"] for s in TRIAL_SPRITES if not s.get("unlock")]
-    return join_room(c, bot_id, bot_name, sprite=random.choice(starter_sprites), is_bot=True)
+    return join_room(c, bot_id, bot_name, sprite=random.choice(starter_sprites), is_bot=True, prefetched_snap=snap)
 
 
-def remove_bot(code: str, host_id: str, bot_player_id: str) -> tuple:
+def remove_bot(code: str, host_id: str, bot_player_id: str, cached_snap: dict | None = None) -> tuple:
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured."
     c = normalize_code(code)
-    snap, err = get_room_state(c)
+    if cached_snap and isinstance(cached_snap, dict) and cached_snap.get("room") and cached_snap["room"].get("code") == c:
+        snap, err = cached_snap, ""
+    else:
+        snap, err = get_room_state(c)
     if err or not snap:
         return None, err or "Room not found."
-    if snap["room"].get("host_id") != str(host_id or ""):
+    room = snap["room"]
+    players = list(snap.get("players") or [])
+    if room.get("host_id") != str(host_id or ""):
         return None, "Only the Host can remove bots."
-    bot_row = next((p for p in snap["players"] if p.get("player_id") == bot_player_id and p.get("is_bot")), None)
+    bot_row = next((p for p in players if p.get("player_id") == bot_player_id and p.get("is_bot")), None)
     if not bot_row:
-        return snap, ""
+        return {"room": room, "players": players}, ""
     q_id = urllib.parse.quote(bot_row["id"], safe="")
     _http("DELETE", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key)
-    _bump_room(c)
-    return get_room_state(c)
+    players = [p for p in players if p.get("player_id") != bot_player_id]
+    bumped, _ = _bump_room(c, cur_version=int(room.get("version", 1)))
+    return {"room": bumped or room, "players": players}, ""
 
 
 def update_room_game_state(code: str, status: str | None = None, game_state: dict | None = None) -> tuple:
-    """Authoritative turn/game-state patch helper (used by Chunk 4 Active Trial Arena)."""
+    """Authoritative turn/game-state patch helper."""
     patch = {}
     if status is not None:
         patch["status"] = str(status)
@@ -704,12 +756,11 @@ def update_player_game_state(code: str, player_id: str, patch: dict) -> tuple:
     return True, ""
 
 
-
 def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool = False) -> tuple:
-    """Reset all seated players' match counters in a single REST PATCH call."""
+    """Reset all seated players' match counters in 1 PATCH and return fresh rows."""
     url, key = _creds()
     if not url or not key:
-        return False, "Supabase cloud is not configured."
+        return False, "Supabase cloud is not configured.", []
     c = normalize_code(code)
     q_c = urllib.parse.quote(c, safe="")
     hearts = max(1, min(5, int(start_hearts or 3)))
@@ -727,21 +778,22 @@ def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool 
     }
     if mark_ready:
         payload["is_ready"] = True
-    ok, res, _ = _http("PATCH", f"{url}/rest/v1/trial_players?room_code=eq.{q_c}", key, payload=payload)
+    ok, res, _ = _http(
+        "PATCH",
+        f"{url}/rest/v1/trial_players?room_code=eq.{q_c}",
+        key,
+        payload=payload,
+        prefer="return=representation",
+    )
     if not ok:
-        return False, res.get("error", "Player reset failed") if isinstance(res, dict) else "Player reset failed"
-    return True, ""
+        return False, (res.get("error", "Player reset failed") if isinstance(res, dict) else "Player reset failed"), []
+    rows = sorted(res, key=lambda p: int(p.get("seat_idx", 0))) if isinstance(res, list) else []
+    return True, "", rows
 
 
 def compact_seats_for_match(code: str, players: list) -> list:
-    """
-    Auto-adjust unfilled seats when a trial starts:
-    Re-indexes players' seat_idx to 0..N-1 in ascending order (strictly collision-free
-    with unique(room_code, seat_idx) because new_idx <= old_idx for every row).
-    Returns the updated ordered list of player dicts.
-    """
+    """Auto-adjust unfilled seats 0..N-1 cleanly (skips HTTP calls if already contiguous)."""
     url, key = _creds()
-    c = normalize_code(code)
     ordered = sorted(list(players or []), key=lambda p: int(p.get("seat_idx", 0)))
     for new_idx, pl in enumerate(ordered):
         old_idx = int(pl.get("seat_idx", new_idx))
@@ -760,11 +812,7 @@ def update_room_game_state_atomic(
     game_state: dict | None = None,
     max_seats: int | None = None,
 ) -> tuple:
-    """
-    Optimistic-concurrency update on trial_rooms using `version=eq.{expected_version}`.
-    Returns (updated_room_or_None, err_str, conflict_bool).
-    Prevents duplicate timeouts or race conditions when multiple tabs act simultaneously.
-    """
+    """Optimistic-concurrency update on trial_rooms using version=eq.{expected_version}."""
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured.", False
