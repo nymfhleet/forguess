@@ -2833,184 +2833,6 @@ body.mobile-mode #m-resultrow #res-fastbtn.on {
 }
 body.mobile-mode .rf-lbl {font-size:6.5px;}
 body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
-
-/* ============================================================================
-   v15.16: MOLTEN FUSE MODE + TEMPERING METER BELOW HEARTS + MICRO-BADGES
-           + CLOSEST 3 WORDS + FORGE LOG SORT TOGGLE + HOTSEAT SETUP
-   ============================================================================ */
-
-/* ---- HOME SCREEN STACK WITH MOLTEN FUSE BANNER (PC, COMPACT, MOBILE) ---- */
-#begin, #unl, #mfbtn {
-  left:620px; width:680px; height:84px;
-  flex-direction:column; gap:6px; padding:10px 20px; z-index:20;
-}
-#begin {top:556px;}
-#unl   {top:654px;}
-#mfbtn {
-  top:752px; height:82px;
-  background:linear-gradient(180deg, rgba(64,18,14,0.96), rgba(34,9,10,0.98));
-  box-shadow:0 -4px 0 0 #FF6A2B, 0 4px 0 0 #FF6A2B, -4px 0 0 0 #FF6A2B, 4px 0 0 0 #FF6A2B, 0 0 22px rgba(255,90,42,0.34), 6px 6px 0 0 rgba(0,0,0,.55);
-}
-#mfbtn:hover:not(:disabled) {
-  transform:translateY(-4px);
-  box-shadow:0 -4px 0 0 #FFB733, 0 4px 0 0 #FFB733, -4px 0 0 0 #FFB733, 4px 0 0 0 #FFB733, 0 0 28px rgba(255,140,42,0.5), 6px 8px 0 0 rgba(0,0,0,.6);
-}
-#begin .mode-main, #unl .mode-main, #mfbtn .mode-main {font-size:20px;}
-#mfbtn .mode-main {color:#FF7B3D; text-shadow:3px 3px 0 #000;}
-#begin .mode-sub, #unl .mode-sub, #mfbtn .mode-sub {font-size:9px;}
-#mfbtn .mode-sub {color:#FFD7C2;}
-
-#qpbtn, #catbtn {top:848px; height:74px;}
-#setupbtn {top:938px; height:46px;}
-
-body.compact-mode #begin, body.compact-mode #unl, body.compact-mode #mfbtn {
-  width:100%; height:auto; min-height:62px; padding:9px 14px; gap:4px;
-}
-body.compact-mode #mfbtn .mode-main {font-size:15px;}
-body.compact-mode #mfbtn .mode-sub {font-size:8px;}
-
-body.mobile-mode #begin, body.mobile-mode #unl, body.mobile-mode #mfbtn {
-  min-height:46px !important; padding:7px 11px !important; gap:3px !important;
-}
-body.mobile-mode #mfbtn {
-  box-shadow:0 -3px 0 0 #FF6A2B, 0 3px 0 0 #FF6A2B, -3px 0 0 0 #FF6A2B, 3px 0 0 0 #FF6A2B, 4px 4px 0 0 rgba(0,0,0,.4) !important;
-}
-body.mobile-mode #mfbtn .mode-main {font-size:clamp(10px, 3.2vw, 12.5px);}
-body.mobile-mode #mfbtn .mode-sub {font-size:6.5px; line-height:1.35;}
-
-/* ---- LIVES DOCK + TEMPERING METER DIRECTLY BELOW HEARTS (MOLTEN FUSE ONLY!) ---- */
-#livesdock.mf-mode {
-  top:816px; height:auto;
-  flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:6px;
-}
-body.compact-mode #livesdock.mf-mode,
-body.mobile-mode #livesdock.mf-mode {
-  top:auto; height:auto;
-  flex-direction:column; align-items:center; justify-content:center; gap:5px;
-}
-.mf-temper-pill {
-  display:flex; flex-direction:column; gap:4px;
-  min-width:236px; max-width:340px; padding:6px 10px;
-  background:rgba(24, 10, 12, 0.92);
-  box-shadow:0 -2px 0 0 #FF6A2B, 0 2px 0 0 #FF6A2B, -2px 0 0 0 #FF6A2B, 2px 0 0 0 #FF6A2B, 4px 4px 0 0 rgba(0,0,0,.48);
-}
-.mf-temper-pill.replenished {
-  animation:streakBreakShake .35s steps(4) 1;
-  box-shadow:0 -2px 0 0 #4ADE80, 0 2px 0 0 #4ADE80, -2px 0 0 0 #4ADE80, 2px 0 0 0 #4ADE80, 0 0 18px rgba(74,222,128,.5);
-}
-.mf-t-top {
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  font-size:7.5px; letter-spacing:.4px;
-}
-.mf-t-lbl {color:#FFB38A;}
-.mf-t-val {color:#FFF1E6;}
-.mf-t-gain {color:#4ADE80; font-size:7px;}
-.mf-t-bar {
-  width:100%; height:9px; background:#231116; border:1.5px solid #6E3228; overflow:hidden;
-}
-.mf-t-fill {
-  height:100%; width:0%;
-  background:linear-gradient(90deg, #FF5A2A 0%, #FFB733 65%, #4ADE80 100%);
-  transition:width .25s ease-out;
-}
-.mf-t-sub {
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  font-size:6.5px; color:#C9A99E;
-}
-.mf-t-repl {color:#4ADE80;}
-body.mobile-mode .mf-temper-pill {min-width:190px; max-width:260px; padding:4px 8px;}
-body.mobile-mode .mf-t-top {font-size:6.5px;}
-body.mobile-mode .mf-t-sub {font-size:6px;}
-
-/* ---- PASS THRESHOLD PIN INSIDE #track DURING MOLTEN FUSE ---- */
-#mf-pass-pin {
-  position:absolute; top:-4px; bottom:-4px; width:4px;
-  background:#FFF3B0; z-index:4; pointer-events:none;
-  box-shadow:0 0 8px #FF6A2B, 0 0 2px #000;
-}
-#mf-pass-pin span {
-  position:absolute; top:-18px; left:50%; transform:translateX(-50%);
-  padding:2px 5px; font-size:7px; white-space:nowrap;
-  background:#2B110E; color:#FFD8B8; border:1.5px solid #FF6A2B;
-  text-shadow:1px 1px 0 #000;
-}
-body.mobile-mode #mf-pass-pin span {top:-15px; font-size:6px; padding:1px 4px;}
-
-/* ---- HOTSEAT PLAYER ROSTER CHIPS IN #segs ---- */
-.mf-chip {
-  display:inline-flex; align-items:center; gap:6px; padding:5px 10px;
-  background:rgba(22, 11, 14, 0.9); border:2px solid #593232;
-  font-size:8px; color:#D8C8BC; white-space:nowrap;
-}
-.mf-chip.active {
-  border-color:#FF7B3D; background:rgba(56, 20, 14, 0.95); color:#FFF4E6;
-  box-shadow:0 0 12px rgba(255,106,43,0.45);
-}
-.mf-chip.dead {opacity:.42; border-color:#3a2224; text-decoration:line-through;}
-.mf-chip-h {color:#FF6B81;}
-.mf-chip-g {color:#FFD700;}
-.mf-chip-t {color:#FFB38A; font-size:7px;}
-body.mobile-mode .mf-chip {padding:3px 6px; font-size:6.5px; gap:4px;}
-
-/* ---- MICRO-FEEDBACK BADGES & CLOSEST 3 WORDS STRIP ---- */
-.mbadge {
-  display:inline-block; padding:2px 6px; margin-left:6px; font-size:7.5px;
-  letter-spacing:.4px; vertical-align:middle; text-shadow:none;
-}
-.mbadge.contrast {background:#13263a; color:#7DD3FC; border:1.5px solid #38BDF8;}
-.mbadge.sibling  {background:#2d1d0c; color:#FCD34D; border:1.5px solid #F59E0B;}
-.mbadge.rising   {background:#34170c; color:#FF9F43; border:1.5px solid #FF6A2B;}
-.mbadge.passed   {background:#0f2e1f; color:#4ADE80; border:1.5px solid #22C55E;}
-.mbadge.exact    {background:#3a2b08; color:#FFE066; border:1.5px solid #FFD700;}
-.wrow-b {font-size:6.5px; padding:1px 4px; margin-left:4px; border:1px solid; flex-shrink:0;}
-.wrow-b.contrast {color:#7DD3FC; border-color:#38BDF8;}
-.wrow-b.sibling  {color:#FCD34D; border-color:#F59E0B;}
-.wrow-b.rising   {color:#FF9F43; border-color:#FF6A2B;}
-.wrow-b.passed   {color:#4ADE80; border-color:#22C55E;}
-
-.closest-strip {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;
-  margin-top:10px; font-size:8.5px; color:#B8A89E;
-}
-.closest-chip {
-  padding:3px 7px; background:rgba(16, 10, 14, 0.85);
-  border:1.5px solid #593c38; color:#F2E4DC; font-size:8px;
-}
-.closest-chip b {color:#FFB733; margin-left:4px;}
-
-/* ---- MOLTEN FUSE SETUP MODAL (#mf-overlay) ---- */
-#mf-overlay {background:rgba(10, 4, 8, 0.86) !important;}
-.mf-setup-grid {
-  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; width:100%;
-}
-.mf-setup-card {
-  display:flex; flex-direction:column; gap:10px; padding:16px;
-  background:rgba(28, 12, 14, 0.96); border:3px solid #6E3228; text-align:left;
-}
-.mf-setup-card.hot {border-color:#FF6A2B;}
-.mf-sc-title {font-size:13px; color:#FF8C42; text-shadow:2px 2px 0 #000;}
-.mf-sc-desc {font-size:8.5px; color:#D8C8BC; line-height:1.6;}
-.mf-rules-list {
-  display:flex; flex-direction:column; gap:5px; font-size:7.5px; color:#C4B0A4;
-  padding:8px 10px; background:rgba(14, 6, 8, 0.72); border:1.5px solid #4A2422; line-height:1.55;
-}
-.mf-p-controls {display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
-.mf-cnt-btns {display:flex; gap:5px;}
-.mf-cnt-btn {
-  padding:5px 9px; font-family:inherit; font-size:8.5px; cursor:pointer;
-  background:#1f1012; color:#C4B0A4; border:2px solid #593232;
-}
-.mf-cnt-btn.on {background:#471810; color:#FFD7B5; border-color:#FF6A2B;}
-.mf-name-grid {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;}
-.mf-name-inp {
-  width:100%; box-sizing:border-box; padding:7px 9px; font-family:inherit; font-size:8.5px;
-  background:#160a0c; color:#FFF; border:2px solid #593232; outline:none;
-}
-.mf-name-inp:focus {border-color:#FF7B3D;}
-@media (max-width: 720px) {
-  .mf-setup-grid {grid-template-columns:1fr;}
-  .mf-name-grid {grid-template-columns:1fr;}
-}
 </style>
 </head>
 <body class="loading">
@@ -3170,7 +2992,6 @@ body.mobile-mode .mf-chip {padding:3px 6px; font-size:6.5px; gap:4px;}
       <div id="m-home-modes" class="desk-contents">
         <button class="abs btn red" id="begin"></button>
         <button class="abs btn amber" id="unl"></button>
-        <button class="abs btn red" id="mfbtn"></button>
       </div>
       <div id="m-home-minor" class="desk-contents">
         <button class="abs btn emerald" id="qpbtn"></button>
@@ -3203,7 +3024,6 @@ body.mobile-mode .mf-chip {padding:3px 6px; font-size:6.5px; gap:4px;}
       <div class="abs hide" id="trackcap"></div>
       <div class="abs" id="track">
         <div id="fill"></div>
-        <div id="mf-pass-pin" class="hide"><span id="mf-pass-pin-lbl">52° PASS</span></div>
         <div id="track-hud">
           <span id="tier">TYPE A WORD</span>
           <span id="pts"></span>
@@ -3331,7 +3151,6 @@ body.mobile-mode .mf-chip {padding:3px 6px; font-size:6.5px; gap:4px;}
       <span class="wgrip" aria-hidden="true">&#8942;&#8942;</span>
       <span id="wtitle">FORGE LOG</span>
       <div class="wacts">
-        <button class="wmini" id="wsortbtn" title="Switch between Heat sort and Recent order">HOT</button>
         <button class="wmini" id="wpinbtn" title="Pin or unpin Forge Log">PIN</button>
         <button class="wmini close" id="wclosebtn" title="Hide Forge Log">X</button>
       </div>
@@ -3464,44 +3283,6 @@ body.mobile-mode .mf-chip {padding:3px 6px; font-size:6.5px; gap:4px;}
     <div class="pu-sub">PICK A REPEATABLE MODE</div>
     <div class="daily-grid" id="qp-grid"></div>
     <button class="k-cta" id="qp-cancel" style="max-width:280px;margin-top:4px">&larr; BACK TO MAIN MENU</button>
-  </div>
-</div>
-
-<!-- MOLTEN FUSE SETUP PICKER (SOLO BOMB vs 2-6P LOCAL HOTSEAT) -->
-<div id="mf-overlay" class="blur-overlay hide">
-  <div class="pu-wrap" style="width:min(940px, 95vw)">
-    <div class="pu-kicker">&#128163; TICKING BOMB · CLUES ENABLED · TEMPER HEARTS &#128163;</div>
-    <div class="pu-title">MOLTEN FUSE</div>
-    <div class="pu-sub">BEAT THE PASS HEAT BEFORE THE FUSE DETONATES · FILL 150 TEMPER TO FORGE HEARTS</div>
-    <div class="mf-setup-grid">
-      <div class="mf-setup-card hot">
-        <div class="mf-sc-title">&#128293; SOLO BOMB SURVIVAL</div>
-        <div class="mf-sc-desc">Survive tightening fuses (16s &rarr; 7s) across level-scaled pass bars (52&deg; / 48&deg; / 44&deg;). Rotates to a fresh word after 3 passes or an Exact Forge!</div>
-        <div class="mf-rules-list">
-          <div>&bull; <b>3 Hearts</b> (replenish up to 5 + 3 Extra Golden Hearts)</div>
-          <div>&bull; <b>150 Temper Meter</b>: Exact +65, 90&deg;+ +32, 80&deg;+ +22, 70&deg;+ +13, Pass +7 (+25% Rising Combo)</div>
-          <div>&bull; <b>Bellows Clues</b>: Pump Compass/Pattern clues for -25 Temper or -2s Fuse</div>
-        </div>
-        <button class="k-cta" id="mf-start-solo" style="margin-top:auto">IGNITE SOLO FUSE &gt;</button>
-      </div>
-      <div class="mf-setup-card">
-        <div class="mf-sc-title">&#9876; LOCAL HOTSEAT (2&ndash;6 PLAYERS)</div>
-        <div class="mf-sc-desc">Pass the keyboard around! Each pass raises the heat bar (+4&deg;, max 68&deg;) and hands the sizzling bomb to the next Blacksmith. Last Smith standing wins!</div>
-        <div class="mf-p-controls">
-          <span style="font-size:8px;color:#FFB38A">PLAYERS:</span>
-          <div class="mf-cnt-btns" id="mf-cnt-btns">
-            <button class="mf-cnt-btn on" data-cnt="2">2P</button>
-            <button class="mf-cnt-btn" data-cnt="3">3P</button>
-            <button class="mf-cnt-btn" data-cnt="4">4P</button>
-            <button class="mf-cnt-btn" data-cnt="5">5P</button>
-            <button class="mf-cnt-btn" data-cnt="6">6P</button>
-          </div>
-        </div>
-        <div class="mf-name-grid" id="mf-name-grid"></div>
-        <button class="k-cta" id="mf-start-hotseat" style="margin-top:auto">START HOTSEAT MATCH &gt;</button>
-      </div>
-    </div>
-    <button class="k-cta" id="mf-cancel" style="max-width:280px;margin-top:6px">&larr; BACK TO MAIN MENU</button>
   </div>
 </div>
 
@@ -3860,7 +3641,7 @@ body.mobile-mode .mf-chip {padding:3px 6px; font-size:6.5px; gap:4px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.16</span>
+    <span>v15.15</span>
   </div>
 </div></div>
 
@@ -4053,16 +3834,14 @@ let sent = {reveal: 0, timeout: 0, autoHint: 0, revealAt: 0, timeoutAt: 0, autoH
 let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
 let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
 let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, lastHomeToastId = 0, homeToastTimer = null, lastDataFbId = 0, lastAdmCodeFbId = 0, sentProfileSync = false;
-let authModalOpen = false, authTab = 'guest', dailyModalOpen = false, qpModalOpen = false, mfModalOpen = false, adminDockOpen = false, hintConfirmOpen = false;
-let mfHotseatCount = 2, mfHotseatNames = ['', 'SMITH 2', 'SMITH 3', 'SMITH 4', 'SMITH 5', 'SMITH 6'];
-let wordsSortMode = 'hot', lastMfReplId = 0;
+let authModalOpen = false, authTab = 'guest', dailyModalOpen = false, qpModalOpen = false, adminDockOpen = false, hintConfirmOpen = false;
 const LS_GUEST_KEY = 'forguess_guest_v15';
 const LS_AUTH_KEY = 'forguess_auth_v15';
 let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isBlurEnabled = true, isColorblind = false, isMobile = false, isCompact = false;
 let wordsPinned = true, wordsOpen = true, wordsUserTouched = false;
 const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'profile', 'faq', 'lb', 'datamodal'];
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || dailyModalOpen || qpModalOpen || mfModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function anyModalOpen() { return isAuthOpen() || dailyModalOpen || qpModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -5611,8 +5390,8 @@ SmithTalk.syncToggleUI();
 /* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
 (() => {
   const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .daily-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit, .adm-btn';
-  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'mf-cancel', 'adm-close', 'dataclose', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
-  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'mfbtn', 'mf-start-solo', 'mf-start-hotseat', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
+  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'dataclose', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
   document.addEventListener('pointerover', e => {
@@ -5968,14 +5747,12 @@ function render() {
 
   const mustAuth = !!(S.profile_synced && !S.auth_ready);
   const showAuth = mustAuth || authModalOpen;
-  if (!onStart) { dailyModalOpen = false; qpModalOpen = false; mfModalOpen = false; }
+  if (!onStart) { dailyModalOpen = false; qpModalOpen = false; }
   show('daily-overlay', dailyModalOpen && onStart && !showAuth);
   if (dailyModalOpen && onStart && !showAuth) renderDailyPicker();
   show('qp-overlay', qpModalOpen && onStart && !showAuth);
   if (qpModalOpen && onStart && !showAuth) renderQpPicker();
-  show('mf-overlay', mfModalOpen && onStart && !showAuth);
-  if (mfModalOpen && onStart && !showAuth) renderMfSetup();
-  document.body.classList.toggle('blur-bg', showAuth || dailyModalOpen || qpModalOpen || mfModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
+  document.body.classList.toggle('blur-bg', showAuth || dailyModalOpen || qpModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
   show('auth-overlay', showAuth);
   if (showAuth) renderAuthModal(mustAuth);
   show('diff-overlay', p === 'difficulty');
@@ -6084,31 +5861,6 @@ function renderHome() {
   qp.innerHTML = `<div class="mode-main">QUICKPLAY</div><div class="mode-sub">ONE WORD OR 7 ROUNDS</div>`;
   const cb = $('catbtn');
   cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">6 REALMS · QP OR UNLIMITED</div>`;
-  const mfb = $('mfbtn');
-  if (mfb) {
-    mfb.innerHTML = `<div class="mode-main">&#128163; MOLTEN FUSE</div><div class="mode-sub">TICKING BOMB · SOLO OR 2-6P HOTSEAT · TEMPER HEARTS</div>`;
-  }
-}
-
-function renderMfSetup() {
-  if (!mfHotseatNames[0] && S && S.name) mfHotseatNames[0] = S.name.slice(0, 16);
-  const btns = $('mf-cnt-btns');
-  if (btns) {
-    btns.querySelectorAll('.mf-cnt-btn').forEach(b => {
-      b.classList.toggle('on', Number(b.dataset.cnt) === mfHotseatCount);
-    });
-  }
-  const grid = $('mf-name-grid');
-  if (!grid) return;
-  let h = '';
-  for (let i = 0; i < mfHotseatCount; i++) {
-    const val = mfHotseatNames[i] || (i === 0 ? getPlayerName().slice(0, 16) : `SMITH ${i + 1}`);
-    h += `<input class="mf-name-inp" data-pidx="${i}" maxlength="16" placeholder="PLAYER ${i + 1}" value="${esc(val)}">`;
-  }
-  grid.innerHTML = h;
-  grid.querySelectorAll('.mf-name-inp').forEach(inp => {
-    inp.oninput = () => { mfHotseatNames[Number(inp.dataset.pidx)] = inp.value; };
-  });
 }
 
 
@@ -6472,34 +6224,7 @@ function renderLivesDock(res) {
   for (let j = 0; j < gLives; j++) {
     hearts += pixelHeartSVG('gold', sizeCls);
   }
-  const isMF = !!(S && S.is_molten_fuse);
-  $('livesdock').classList.toggle('mf-mode', isMF);
-  let temperHtml = '';
-  if (isMF) {
-    const tCur = Math.max(0, Number(S.mf_temper || 0));
-    const tMax = Math.max(1, Number(S.mf_temper_max || 150));
-    const pct = clamp((tCur / tMax) * 100, 0, 100).toFixed(1);
-    const gLbl = S.mf_last_gain_lbl ? esc(S.mf_last_gain_lbl) : '';
-    const justRepl = !!(S.mf_replenish_id && S.mf_replenish_id !== lastMfReplId);
-    if (justRepl) lastMfReplId = S.mf_replenish_id;
-    const subLeft = (S.mf_replenish_id && S.mf_last_replenish)
-      ? `<span class="mf-t-repl">${esc(S.mf_last_replenish)}</span>`
-      : `<span>PASS AT ${Number(S.mf_pass_heat || 52)}&deg;+</span>`;
-    const activeTag = S.mf_hotseat && S.mf_active_name ? `${esc(S.mf_active_name.toUpperCase())}'S ` : '';
-    temperHtml = `
-      <div class="mf-temper-pill${justRepl ? ' replenished' : ''}">
-        <div class="mf-t-top">
-          <span class="mf-t-lbl">${activeTag}TEMPER</span>
-          <span class="mf-t-val">${Math.round(tCur)} / ${Math.round(tMax)}</span>
-          ${gLbl ? `<span class="mf-t-gain">${gLbl}</span>` : ''}
-        </div>
-        <div class="mf-t-bar"><div class="mf-t-fill" style="width:${pct}%"></div></div>
-        <div class="mf-t-sub">${subLeft}<span>PASSES ${Number(S.mf_passes || 0)}</span></div>
-      </div>
-    `;
-  }
-  const livesLbl = (isMF && S.mf_hotseat && S.mf_active_name) ? esc(S.mf_active_name.toUpperCase().slice(0, 10)) : 'LIVES';
-  $('livesdock').innerHTML = `<div class="lives-pill"><span class="lives-tag">${livesLbl}</span>${hearts}</div>${temperHtml}`;
+  $('livesdock').innerHTML = `<div class="lives-pill"><span class="lives-tag">LIVES</span>${hearts}</div>`;
 }
 
 function renderPowerup() {
@@ -6628,38 +6353,16 @@ function renderGame() {
       : `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds} · ${S.mode_label || 'DAILY QUICKPLAY'}`;
   } else {
     renderLivesDock(res);
-    if (S.is_molten_fuse && S.mf_hotseat && Array.isArray(S.mf_players) && S.mf_players.length) {
-      swordsHtml = S.mf_players.map((pl, idx) => {
-        const isAct = (idx === S.mf_turn) && pl.alive;
-        const hStr = pl.alive ? ('&#9829;'.repeat(pl.lives_left || 0)) : 'OUT';
-        const gStr = pl.golden_lives ? ('&#9733;'.repeat(pl.golden_lives)) : '';
-        return `<div class="mf-chip${isAct ? ' active' : ''}${pl.alive ? '' : ' dead'}">${isAct ? '&#128293; ' : ''}${esc(pl.name)} <span class="mf-chip-h">${hStr}</span>${gStr ? `<span class="mf-chip-g">${gStr}</span>` : ''}<span class="mf-chip-t">${Math.round(pl.temper || 0)}/${Math.round(S.mf_temper_max || 150)}</span></div>`;
-      }).join('');
-      const wPass = (S.mf_word_passes || 0) + 1;
-      const wMax = S.mf_max_passes || 3;
-      $('roundlabel').textContent = `MOLTEN FUSE · ${esc((S.mf_active_name || '').toUpperCase())}'S TURN · PASS AT ${S.mf_pass_heat || 52}°+ · WAVE ${wPass}/${wMax}`;
-    } else if (S.is_molten_fuse) {
-      const recent = (S.results || []).slice(-7);
-      const startNum = (S.results || []).length - recent.length;
-      recent.forEach((r, idx) => {
-        swordsHtml += pixelSwordSVG(r.sword_tier || (r.solved ? 'steel' : 'rusty'), false, `R${startNum + idx + 1}: ${r.target}`);
-      });
-      if (!res) swordsHtml += pixelSwordSVG('empty', true, `Bomb Word ${S.idx + 1} (Active)`);
-      const wPass = (S.mf_word_passes || 0) + 1;
-      const wMax = S.mf_max_passes || 3;
-      $('roundlabel').textContent = `MOLTEN FUSE · PASS AT ${S.mf_pass_heat || 52}°+ · WORD WAVE ${wPass}/${wMax} · ${S.mf_passes || 0} PASSES`;
-    } else {
-      const recent = (S.results || []).slice(-7);
-      const startNum = (S.results || []).length - recent.length;
-      recent.forEach((r, idx) => {
-        swordsHtml += pixelSwordSVG(r.sword_tier || (r.solved ? 'steel' : 'rusty'), false, `R${startNum + idx + 1}: ${r.target}`);
-      });
-      if (!res) swordsHtml += pixelSwordSVG('empty', true, `Round ${S.idx + 1} (Active)`);
-      const solvedCnt = (S.results || []).filter(r => r.solved).length;
-      const dTag = S.difficulty_short ? ` [${S.difficulty_short}${(S.diff_mult && S.diff_mult !== 1) ? ' ' + S.diff_mult.toFixed(2).replace(/0$/, '') + 'x' : ''}]` : '';
-      const baseTag = S.pack_id ? (S.mode_label || 'CATEGORIES').split(' · ')[0] : 'UNLIMITED';
-      $('roundlabel').textContent = `ROUND ${S.idx + 1} · ${baseTag}${dTag} · ${solvedCnt} FORGED · BEST x${S.best_streak || 0}`;
-    }
+    const recent = (S.results || []).slice(-7);
+    const startNum = (S.results || []).length - recent.length;
+    recent.forEach((r, idx) => {
+      swordsHtml += pixelSwordSVG(r.sword_tier || (r.solved ? 'steel' : 'rusty'), false, `R${startNum + idx + 1}: ${r.target}`);
+    });
+    if (!res) swordsHtml += pixelSwordSVG('empty', true, `Round ${S.idx + 1} (Active)`);
+    const solvedCnt = (S.results || []).filter(r => r.solved).length;
+    const dTag = S.difficulty_short ? ` [${S.difficulty_short}${(S.diff_mult && S.diff_mult !== 1) ? ' ' + S.diff_mult.toFixed(2).replace(/0$/, '') + 'x' : ''}]` : '';
+    const baseTag = S.pack_id ? (S.mode_label || 'CATEGORIES').split(' · ')[0] : 'UNLIMITED';
+    $('roundlabel').textContent = `ROUND ${S.idx + 1} · ${baseTag}${dTag} · ${solvedCnt} FORGED · BEST x${S.best_streak || 0}`;
   }
   $('segs').innerHTML = swordsHtml;
 
@@ -6674,17 +6377,11 @@ function renderGame() {
   if (wc > 1) $('cardwc').textContent = `${wc} WORDS`;
   show('cardhints', !res);
   if (res) {
-    const outOfLives = S.is_molten_fuse ? !!S.mf_game_over : (!S.is_daily && (S.lives_left <= 0 && (S.golden_lives || 0) <= 0));
-    $('cardlabel').textContent = S.solved
-      ? (S.is_molten_fuse ? 'EXACT FORGE · +65 TEMPER!' : (S.streak_eval || 'FORGED!'))
-      : (S.is_molten_fuse ? (outOfLives ? 'FINAL DETONATION!' : 'FUSE DETONATED!') : (outOfLives ? 'OUT OF LIVES' : 'ROUND OVER'));
+    const outOfLives = !S.is_daily && (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
+    $('cardlabel').textContent = S.solved ? (S.streak_eval || 'FORGED!') : (outOfLives ? 'OUT OF LIVES' : 'ROUND OVER');
     $('cluetext').style.fontSize = '34px';
     $('cluetext').style.lineHeight = '42px';
-    const cwList = Array.isArray(S.closest_words) ? S.closest_words : [];
-    const cwHtml = cwList.length
-      ? `<div class="closest-strip"><span>CLOSEST:</span>${cwList.map(c => `<span class="closest-chip">${esc(c.word)}<b>${c.heat}&deg;</b></span>`).join('')}</div>`
-      : '';
-    $('cluetext').innerHTML = `${esc(cap(S.target))}<div style="font-size:12px;line-height:20px;color:#A89688;margin-top:10px">${esc(S.category)}</div>${cwHtml}`;
+    $('cluetext').innerHTML = `${esc(cap(S.target))}<div style="font-size:12px;line-height:20px;color:#A89688;margin-top:12px">${esc(S.category)}</div>`;
     const speedTxt = S.speed_bonus >= 1 ? ` +${Math.round(S.speed_bonus)} spd` : '';
     const strikeTxt = S.strike_bonus >= 1 ? ` +${Math.round(S.strike_bonus)} strike` : '';
     const stBonusTxt = S.streak_bonus >= 1 ? ` +${Math.round(S.streak_bonus)} streak` : '';
@@ -6732,9 +6429,7 @@ function renderGame() {
     } else {
       $('cluetext').style.marginBottom = '';
       $('cardhint').style.marginBottom = '';
-      $('cardlabel').textContent = S.is_molten_fuse
-        ? `MOLTEN FUSE · LVL ${S.mf_level || 1} · PASS ${S.mf_pass_heat || 52}°+`
-        : (S.is_daily ? `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds}` : `ROUND ${S.idx + 1}`);
+      $('cardlabel').textContent = S.is_daily ? `ROUND ${S.idx + 1} OF ${S.total_rounds || S.rounds}` : `ROUND ${S.idx + 1}`;
       if (last) {
         show('cardtemp', true);
         $('cardtemp').textContent = `${last.heat}° ${(S.tiers[last.tier].name).toUpperCase()}`;
@@ -6750,22 +6445,13 @@ function renderGame() {
       $('cardhint').style.fontSize = '12px';
 
       $('cardhints').innerHTML = hints.map(h => {
-        const bTxt = esc(h.badge || (h.auto ? 'AUTO' : 'HINT'));
-        const badge = `<span class="htag${h.auto ? ' auto' : ''}">${bTxt}</span>`;
+        const badge = h.auto ? '<span class="htag auto">AUTO</span>' : '<span class="htag">HINT</span>';
         return `<div class="hline">${badge}<span>${esc(h.text)}</span></div>`;
       }).join('');
     }
   }
 
   show('trackcap', !res);
-  const showMfPin = !!(S.is_molten_fuse && !res);
-  show('mf-pass-pin', showMfPin);
-  if (showMfPin && $('mf-pass-pin')) {
-    const pHeat = clamp(Number(S.mf_pass_heat || 52), 20, 95);
-    const pinPct = (0.14 + 0.86 * (pHeat / 100)) * 100;
-    $('mf-pass-pin').style.left = pinPct.toFixed(1) + '%';
-    $('mf-pass-pin-lbl').textContent = `${pHeat}° PASS`;
-  }
 
   if (hasInput) {
     const barRGB = heatRGB(shownHeat);
@@ -6802,10 +6488,7 @@ function renderGame() {
       else deltaHtml = `<span class="delta-pill">SAME HEAT</span>`;
     }
     $('pts').innerHTML = `<span>${last.heat}°</span>${deltaHtml}`;
-    const bHtml = Array.isArray(last.badges) && last.badges.length
-      ? last.badges.map(b => `<span class="mbadge ${esc(b.kind || '')}">${esc(b.text || '')}</span>`).join('')
-      : '';
-    $('tipbar').innerHTML = (last.tip ? `${esc(`“${last.word}” — ${last.tip}`)}` : '') + bHtml;
+    $('tipbar').textContent = last.tip ? `“${last.word}” — ${last.tip}` : '';
     $('tier').style.color = barCol;
   } else {
     $('tier').textContent = 'TYPE A WORD';
@@ -6820,7 +6503,6 @@ function renderGame() {
   $('hintbtn').disabled = p !== 'play' || !S.can_use_hint;
   if (showHintsUI) {
     if (S.staged_hints) {
-      $('hintbtn').textContent = 'HINT';
       const nh = S.next_staged_hint;
       const sMax = S.staged_hints_max || 3;
       if (!nh) {
@@ -6830,19 +6512,7 @@ function renderGame() {
       } else {
         $('hintsub').textContent = `${nh.stage}/${sMax} · -${nh.cost} tries`;
       }
-    } else if (S.is_molten_fuse) {
-      $('hintbtn').textContent = 'BELLOWS';
-      const bUsed = S.mf_bellows_used || 0;
-      const bMax = S.mf_bellows_max || 2;
-      if (bUsed >= bMax) {
-        $('hintsub').textContent = `${bMax}/${bMax} used`;
-      } else if (S.mf_bellows_cost_kind === 'temper') {
-        $('hintsub').textContent = `${bUsed}/${bMax} · -${S.mf_bellows_temper_cost || 25} temper`;
-      } else {
-        $('hintsub').textContent = `${bUsed}/${bMax} · -${S.mf_bellows_time_cost || 2}s fuse`;
-      }
     } else {
-      $('hintbtn').textContent = 'HINT';
       const gLeft = S.game_hints_left || 0;
       const gTot = S.game_hints_total || 0;
       if (gLeft <= 0) $('hintsub').textContent = '0 hints left';
@@ -6929,24 +6599,12 @@ function renderGame() {
   }
   $('guess').disabled = p !== 'play';
   $('strike').disabled = p !== 'play';
-  const gameOver = S.is_molten_fuse
-    ? !!S.mf_game_over
-    : (S.is_daily ? (S.idx >= (S.total_rounds || S.rounds) - 1) : (S.lives_left <= 0 && (S.golden_lives || 0) <= 0));
-  $('next').textContent = gameOver ? 'SEE RESULTS >' : (S.is_molten_fuse ? 'NEXT BOMB >' : 'NEXT ROUND >');
+  const gameOver = S.is_daily ? (S.idx >= (S.total_rounds || S.rounds) - 1) : (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
+  $('next').textContent = gameOver ? 'SEE RESULTS >' : 'NEXT ROUND >';
 
-  const sb = $('wsortbtn');
-  if (sb) {
-    sb.textContent = wordsSortMode === 'recent' ? 'RECENT' : 'HOT';
-    sb.classList.toggle('on', wordsSortMode === 'recent');
-  }
-  const ordered = [...g].map((x, i) => [x, i]);
-  if (wordsSortMode === 'recent') ordered.sort((a, b) => b[1] - a[1]);
-  else ordered.sort((a, b) => b[0].heat - a[0].heat);
   let rows = '';
-  ordered.forEach(([x, i]) => {
-    const firstB = (Array.isArray(x.badges) && x.badges.length) ? x.badges[0] : null;
-    const bTag = firstB ? `<span class="wrow-b ${esc(firstB.kind || '')}">${esc(firstB.text.split(' ')[0])}</span>` : '';
-    rows += `<div class="wrow${i === g.length - 1 ? ' latest' : ''}" style="border-left-color:${heatColor(x.heat)}" title="${esc(x.tip || '')}"><span class="w">${esc(x.word)}${bTag}</span><span style="color:${heatColor(x.heat)}">${x.heat}</span></div>`;
+  [...g].map((x, i) => [x, i]).sort((a, b) => b[0].heat - a[0].heat).forEach(([x, i]) => {
+    rows += `<div class="wrow${i === g.length - 1 ? ' latest' : ''}" style="border-left-color:${heatColor(x.heat)}" title="${esc(x.tip || '')}"><span class="w">${esc(x.word)}</span><span style="color:${heatColor(x.heat)}">${x.heat}</span></div>`;
     if (S.show_math && x.dot !== undefined) rows += `<div class="wmath">cos=${x.cos.toFixed(3)} θ=${x.angle.toFixed(1)}° d=${x.dist.toFixed(2)} r=${x.rank_t}</div>`;
   });
   $('wlist').innerHTML = rows || '<div class="empty">NO WORDS YET</div>';
@@ -7078,11 +6736,7 @@ function renderFinal() {
   const f = S.final, res = S.results;
   const avg = f.rounds_played ? f.final / f.rounds_played : 0;
   applyTheme(avg >= 80 ? 80 : (avg >= 50 ? 50 : 10));
-  if (S.game_mode === 'molten_fuse') {
-    $('ftitle').textContent = (f.mf_hotseat && f.mf_winner) ? `MOLTEN FUSE · ${f.mf_winner.toUpperCase()} WINS!` : 'MOLTEN FUSE · MATCH OVER';
-  } else {
-    $('ftitle').textContent = (S.game_mode === 'unlimited' || S.game_mode === 'pack_unlimited') ? `${S.pack_id ? (S.mode_label || 'CATEGORY') : 'UNLIMITED'} · RUN OVER` : `${S.mode_label || 'DAILY FORGE'} RESULTS`;
-  }
+  $('ftitle').textContent = (S.game_mode === 'unlimited' || S.game_mode === 'pack_unlimited') ? `${S.pack_id ? (S.mode_label || 'CATEGORY') : 'UNLIMITED'} · RUN OVER` : `${S.mode_label || 'DAILY FORGE'} RESULTS`;
   const denom = S.is_daily ? ` / ${f.max_accuracy + f.max_bonus}` : ' PTS';
   const recBadge = f.new_record ? ' <span style="color:#FFD700">&#9733; NEW RECORD!</span>' : '';
   const totalStreakExtras = Math.round((f.streak_bonus || 0) + (f.strike_bonus || 0));
@@ -7133,8 +6787,6 @@ function renderFinal() {
     $('again').textContent = S.daily_word_done ? 'PLAY QUICKPLAY >' : 'PLAY DAILY WORD >';
   } else if (S.game_mode === 'pack') {
     $('again').textContent = 'TRY THIS CATEGORY UNLIMITED >';
-  } else if (S.game_mode === 'molten_fuse') {
-    $('again').textContent = 'PLAY MOLTEN FUSE AGAIN >';
   } else if (S.game_mode === 'pack_unlimited') {
     $('again').textContent = 'RESTART CATEGORY UNLIMITED >';
   } else {
@@ -8105,10 +7757,6 @@ window.addEventListener('keydown', e => {
     else if (e.key === '2' && !S.daily_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); }
     return;
   }
-  if (mfModalOpen) {
-    if (e.key === 'Escape') { mfModalOpen = false; render(); }
-    return;
-  }
   if (qpModalOpen) {
     if (e.key === 'Escape') { qpModalOpen = false; render(); }
     else if (e.key === '1') { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay_word', name: getPlayerName()}); }
@@ -8160,7 +7808,6 @@ $('again').onclick = () => {
   else if (S && S.game_mode === 'quickplay') send('replay_quickplay');
   else if (S && S.game_mode === 'daily_word') send('start', {mode: S.daily_done ? 'quickplay' : 'daily', name: getPlayerName()});
   else if (S && S.game_mode === 'daily') send('start', {mode: S.daily_word_done ? 'quickplay' : 'daily_word', name: getPlayerName()});
-  else if (S && S.game_mode === 'molten_fuse') send('replay_molten_fuse');
   else send('restart_unlimited');
 };
 $('daily-cancel').onclick = () => { dailyModalOpen = false; if (S) render(); };
@@ -8223,47 +7870,6 @@ $('catbtn').onclick = () => {
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
   openModal('packs');
 };
-if ($('mfbtn')) {
-  $('mfbtn').onclick = () => {
-    SoundFX.unlock();
-    if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
-    mfModalOpen = true;
-    render();
-  };
-}
-if ($('mf-cancel')) $('mf-cancel').onclick = () => { mfModalOpen = false; if (S) render(); };
-if ($('mf-start-solo')) {
-  $('mf-start-solo').onclick = () => {
-    mfModalOpen = false;
-    SoundFX.unlock();
-    send('start_molten_fuse', {variant: 'solo', name: getPlayerName()});
-  };
-}
-if ($('mf-start-hotseat')) {
-  $('mf-start-hotseat').onclick = () => {
-    mfModalOpen = false;
-    SoundFX.unlock();
-    const names = [];
-    for (let i = 0; i < mfHotseatCount; i++) {
-      names.push((mfHotseatNames[i] || (i === 0 ? getPlayerName() : `SMITH ${i + 1}`)).trim().slice(0, 16) || `SMITH ${i + 1}`);
-    }
-    send('start_molten_fuse', {variant: 'hotseat', players: names, name: names[0] || getPlayerName()});
-  };
-}
-if ($('mf-cnt-btns')) {
-  $('mf-cnt-btns').querySelectorAll('.mf-cnt-btn').forEach(btn => {
-    btn.onclick = () => {
-      mfHotseatCount = Number(btn.dataset.cnt) || 2;
-      renderMfSetup();
-    };
-  });
-}
-if ($('wsortbtn')) {
-  $('wsortbtn').onclick = () => {
-    wordsSortMode = (wordsSortMode === 'hot') ? 'recent' : 'hot';
-    if (S && ['reveal', 'play', 'result', 'powerup'].includes(S.phase)) renderGame();
-  };
-}
 $('prof-pill').onclick = () => { SoundFX.unlock(); openAuthModal(); };
 $('dstreak-chip').onclick = () => { SoundFX.unlock(); openModal('profile'); };
 $('auth-close').onclick = () => { authModalOpen = false; if (S) render(); };
