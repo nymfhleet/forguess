@@ -218,6 +218,8 @@ MIN_TARGETS_PER_CLUE = 4
 
 DATA_DIR = os.path.join(HERE, "data")
 PLAYER_FILE = os.path.join(HERE, "player.json")
+ADMIN_CODES_FILE = os.path.join(HERE, "admin_codes.json")
+DEFAULT_ADMIN_CODE = "admin-nym"
 ALPHA = "abcdefghijklmnopqrstuvwxyz"
 STOP_WORDS = forge_data.STOP_WORDS
 
@@ -1368,6 +1370,53 @@ def _write_json(path: str, data) -> None:
         pass
 
 
+def sanitize_admin_code(raw: str) -> str:
+    """Normalize an admin access word into 'admin-<slug>' format, or '' if invalid."""
+    s = (raw or "").strip().lower().replace("_", "-").replace(" ", "-")
+    s = "".join(ch for ch in s if ch.isalnum() or ch == "-")
+    while "--" in s:
+        s = s.replace("--", "-")
+    s = s.strip("-")
+    if not s:
+        return ""
+    if s.startswith("admin-"):
+        suffix = s[6:].strip("-")
+    else:
+        suffix = s
+    if len(suffix) < 2 or len(suffix) > 24:
+        return ""
+    return f"admin-{suffix}"
+
+
+def load_admin_codes() -> list:
+    """Return active admin trigger words (always includes DEFAULT_ADMIN_CODE)."""
+    codes = [DEFAULT_ADMIN_CODE]
+    disk = _read_json(ADMIN_CODES_FILE, [])
+    if isinstance(disk, list):
+        for c in disk:
+            sc = sanitize_admin_code(str(c))
+            if sc and sc not in codes:
+                codes.append(sc)
+    sess_codes = ss.get("admin_codes", []) if "ss" in globals() else []
+    if isinstance(sess_codes, list):
+        for c in sess_codes:
+            sc = sanitize_admin_code(str(c))
+            if sc and sc not in codes:
+                codes.append(sc)
+    return codes
+
+
+def save_admin_codes(codes: list) -> list:
+    clean = [DEFAULT_ADMIN_CODE]
+    for c in codes:
+        sc = sanitize_admin_code(str(c))
+        if sc and sc not in clean:
+            clean.append(sc)
+    ss.admin_codes = list(clean)
+    _write_json(ADMIN_CODES_FILE, clean)
+    return clean
+
+
 def load_player() -> dict:
     # Strictly per-browser / per-account isolation: never read shared server disk player.json!
     return {}
@@ -1493,6 +1542,10 @@ for key, default in {
     "auth": {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""},
     "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False,
     "tut_paused_ts": 0.0, "active_tour": "",
+    "home_toast": None, "home_toast_id": 0,
+    "data_feedback": None, "data_fb_id": 0,
+    "admin_code_feedback": None, "admin_code_fb_id": 0,
+    "admin_codes": [],
 }.items():
     ss.setdefault(key, default)
 
@@ -1527,6 +1580,37 @@ def trigger_fx(kind: str, heat: int = 0, intensity: int = 1, label: str = "") ->
 def set_auth_feedback(kind: str, text: str, tab: str = "") -> None:
     ss.auth_fb_id += 1
     ss.auth_feedback = {"id": ss.auth_fb_id, "kind": kind, "text": text, "tab": tab}
+
+
+def set_home_toast(kind: str, text: str) -> None:
+    ss.home_toast_id += 1
+    ss.home_toast = {"id": ss.home_toast_id, "kind": kind, "text": text}
+
+
+def set_data_feedback(kind: str, text: str) -> None:
+    ss.data_fb_id += 1
+    ss.data_feedback = {"id": ss.data_fb_id, "kind": kind, "text": text}
+
+
+def set_admin_code_feedback(kind: str, text: str) -> None:
+    ss.admin_code_fb_id += 1
+    ss.admin_code_feedback = {"id": ss.admin_code_fb_id, "kind": kind, "text": text}
+
+
+def is_daily_locked() -> bool:
+    """True when player is mid-run in today's Daily Word or Daily Quickplay (cannot quit to Main Menu)."""
+    return (
+        ss.phase in ("reveal", "play", "result", "powerup")
+        and bool(ss.game and ss.game.get("is_real_daily"))
+    )
+
+
+def is_admin_unlocked() -> bool:
+    return bool(ss.player.get("admin_unlocked", False))
+
+
+def is_admin_active() -> bool:
+    return is_admin_unlocked() and bool(ss.player.get("admin_mode", False))
 
 
 def save_player() -> None:
@@ -2074,6 +2158,17 @@ def choose_powerup(choice: str) -> None:
 
 def submit_guess(raw: str, force_accept: bool = False) -> None:
     r, s = ss.round, ss.settings
+    # Check secret admin access word (e.g. 'admin-nym') on ANY game mode -> grant admin & return to Main Menu!
+    raw_trimmed = (raw or "").strip().lower()
+    if raw_trimmed.startswith("admin-") and raw_trimmed in load_admin_codes():
+        ss.player["admin_unlocked"] = True
+        ss.player["admin_mode"] = True
+        save_player()
+        reset_to_home()
+        trigger_sfx("powerup_pick")
+        set_home_toast("admin", f"ADMIN ACCESS UNLOCKED ({raw_trimmed}) · OPEN SETTINGS OR ADM")
+        return
+
     raw_word = normalize_phrase(raw)
     if not raw_word:
         return
@@ -2390,8 +2485,10 @@ ALLOWED_PROFILE_KEYS = {
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
     "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
-    "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips", "admin_mode",
+    "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
+    "admin_mode", "admin_unlocked",
 }
+IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked"}
 
 
 def apply_profile_blob(blob: dict, fallback_name: str = "") -> None:
@@ -2452,7 +2549,12 @@ def hydrate_browser_session(ev: dict) -> None:
 
 def handle_admin_cmd(cmd: str) -> None:
     """Admin Mode developer triggers for testing game states, streaks, power-ups, timers, and dailies."""
-    if not bool(ss.player.get("admin_mode", False)):
+    if not is_admin_active():
+        return
+    if cmd == "force_home":
+        reset_to_home()
+        trigger_sfx("ready")
+        set_home_toast("admin", "[ADMIN] Returned to Main Menu.")
         return
     g, r, s = ss.game, ss.round, ss.settings
 
@@ -2577,6 +2679,66 @@ def handle_admin_cmd(cmd: str) -> None:
         trigger_sfx("ready")
 
 
+
+def import_local_record(payload) -> None:
+    """Safely validate & import a user's exported Forguess JSON backup into their local/cloud record."""
+    if is_daily_locked():
+        set_data_feedback("error", "Finish today's Daily run before importing a backup.")
+        trigger_sfx("invalid")
+        return
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except Exception:
+            set_data_feedback("error", "Invalid JSON format. Please select a valid Forguess backup file.")
+            trigger_sfx("invalid")
+            return
+    if not isinstance(payload, dict):
+        set_data_feedback("error", "Invalid backup file: expected a JSON object.")
+        trigger_sfx("invalid")
+        return
+
+    prof = payload.get("profile") if isinstance(payload.get("profile"), dict) else payload
+    if not isinstance(prof, dict):
+        set_data_feedback("error", "Backup does not contain a valid Forguess profile.")
+        trigger_sfx("invalid")
+        return
+
+    matched = {k: prof[k] for k in IMPORTABLE_PROFILE_KEYS if k in prof}
+    if not matched:
+        set_data_feedback("error", "No recognized Forguess record fields found in this file.")
+        trigger_sfx("invalid")
+        return
+
+    # Preserve current session's admin status (never allow JSON import to escalate or strip admin!)
+    prev_adm_u = bool(ss.player.get("admin_unlocked", False))
+    prev_adm_m = bool(ss.player.get("admin_mode", False))
+    prev_name = str(ss.player.get("name", "") or "SMITH")
+
+    apply_profile_blob(matched, fallback_name=prev_name)
+    if prev_adm_u:
+        ss.player["admin_unlocked"] = True
+        ss.player["admin_mode"] = prev_adm_m
+    else:
+        ss.player.pop("admin_unlocked", None)
+        ss.player.pop("admin_mode", None)
+
+    # Ensure guest session becomes ready if not already signed in
+    if not ss.auth.get("ready"):
+        ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+        ss.auth_rev += 1
+
+    save_player()
+    pstats = ensure_stats(ss.player)
+    ds = daily_streak_info(ss.player)
+    trigger_sfx("powerup_pick")
+    set_data_feedback(
+        "ok",
+        f"Imported {ss.player.get('name', 'SMITH')}'s record! "
+        f"({pstats.get('games_played', 0)} games · {pstats.get('words_forged', 0)} forged · {ds.get('count', 0)}-day flame)"
+    )
+
+
 def handle_event(ev: dict) -> None:
     a = ev.get("action")
     if a in ("sync_profile", "sync_session"):
@@ -2646,6 +2808,10 @@ def handle_event(ev: dict) -> None:
         else:
             set_auth_feedback("info", res.get("message", "Reset email sent!"), "forgot")
     elif a == "auth_logout":
+        if is_daily_locked():
+            set_flash("warn", "Finish today's Daily run before signing out!")
+            trigger_sfx("invalid")
+            return
         reset_to_home()
         ss.player = {}
         ss.cfg = dict(DEFAULT_CFG)
@@ -2656,6 +2822,10 @@ def handle_event(ev: dict) -> None:
         ss.auth_force_open = True
         set_auth_feedback("info", "Signed out. Log in or enter as Guest to continue.", "guest")
     elif a == "choose_unl":
+        if is_daily_locked():
+            set_flash("warn", "Finish today's Daily run before switching modes!")
+            trigger_sfx("invalid")
+            return
         open_difficulty_select(str(ev.get("name", "")), pack_id=str(ev.get("pack_id", "")))
     elif a == "pick_diff" and ss.phase == "difficulty":
         diff_id = str(ev.get("difficulty", "normal"))
@@ -2668,6 +2838,10 @@ def handle_event(ev: dict) -> None:
             mode_to_run = "pack_unlimited" if pid else "unlimited"
             start_game(mode_to_run, ss.pending_unl_name or ss.player.get("name", "PLAYER"), pack_id=pid, difficulty=diff_id)
     elif a == "start":
+        if is_daily_locked():
+            set_flash("warn", "Finish today's Daily run before starting another mode!")
+            trigger_sfx("invalid")
+            return
         mode = str(ev.get("mode", "daily" if ev.get("daily") else "unlimited"))
         if mode == "unlimited" and not ev.get("difficulty"):
             open_difficulty_select(str(ev.get("name", "")))
@@ -2688,7 +2862,12 @@ def handle_event(ev: dict) -> None:
     elif a == "pref":
         k = str(ev.get("key", ""))
         v = bool(ev.get("value"))
-        if k in ("fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips", "admin_mode"):
+        if k == "admin_mode":
+            if not is_admin_unlocked():
+                return
+            ss.player["admin_mode"] = v
+            save_player()
+        elif k in ("fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips"):
             ss.player[k] = v
             save_player()
             if k == "preview_corrections" and not v:
@@ -2778,11 +2957,52 @@ def handle_event(ev: dict) -> None:
         start_game("quickplay_word", g["name"] if g else ss.player.get("name", "PLAYER"))
     elif a == "admin":
         handle_admin_cmd(str(ev.get("cmd", "")))
+    elif a == "admin_add_code":
+        if not is_admin_active():
+            return
+        code = sanitize_admin_code(str(ev.get("word", "")))
+        if not code:
+            set_admin_code_feedback("error", "Enter 2-24 letters/numbers (e.g. 'forge' -> admin-forge).")
+            trigger_sfx("invalid")
+            return
+        codes = load_admin_codes()
+        if code in codes:
+            set_admin_code_feedback("info", f"“{code}” is already an active admin code.")
+            return
+        codes.append(code)
+        save_admin_codes(codes)
+        trigger_sfx("powerup_pick")
+        set_admin_code_feedback("ok", f"Added admin access word: “{code}”!")
+    elif a == "admin_del_code":
+        if not is_admin_active():
+            return
+        code = sanitize_admin_code(str(ev.get("word", "")))
+        if not code or code == DEFAULT_ADMIN_CODE:
+            set_admin_code_feedback("error", f"Default code “{DEFAULT_ADMIN_CODE}” cannot be removed.")
+            trigger_sfx("invalid")
+            return
+        codes = [c for c in load_admin_codes() if c != code]
+        save_admin_codes(codes)
+        trigger_sfx("ready")
+        set_admin_code_feedback("info", f"Removed admin code “{code}”.")
+    elif a == "admin_lock":
+        if is_admin_unlocked():
+            ss.player["admin_mode"] = False
+            ss.player["admin_unlocked"] = False
+            save_player()
+            trigger_sfx("ready")
+            set_home_toast("info", "Admin access locked. Type an admin code in-game to re-enter.")
+    elif a == "import_record":
+        import_local_record(ev.get("data"))
     elif a == "replay_pack":
         g = ss.game
         if g and g.get("pack_id"):
             start_game("pack", g["name"], pack_id=g["pack_id"])
     elif a in ("home", "quit"):
+        if is_daily_locked():
+            set_flash("warn", "Daily challenge in progress — finish your run before returning to Main Menu!")
+            trigger_sfx("invalid")
+            return
         reset_to_home()
     elif a == "cfg":
         ss.cfg = {
@@ -2929,7 +3149,14 @@ def build_state() -> dict:
         "fast_pace": is_fast_pace(),
         "low_power": is_low_power(),
         "blur_bg": is_blur_bg(),
-        "admin_mode": bool(ss.player.get("admin_mode", False)),
+        "admin_unlocked": is_admin_unlocked(),
+        "admin_mode": is_admin_active(),
+        "admin_codes": load_admin_codes() if is_admin_active() else [],
+        "default_admin_code": DEFAULT_ADMIN_CODE if is_admin_active() else "",
+        "daily_locked": is_daily_locked(),
+        "home_toast": ss.home_toast,
+        "data_feedback": ss.data_feedback,
+        "admin_code_feedback": ss.admin_code_feedback,
         "colorblind": is_colorblind(),
         "seen_ui_tour": bool(ss.player.get("seen_ui_tour", False)),
         "seen_features": ss.player.get("seen_features", {}) if isinstance(ss.player.get("seen_features"), dict) else {},

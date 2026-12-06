@@ -127,30 +127,44 @@ body.blur-bg #stage, body.blur-bg .layer, body.blur-bg #hud-layer {filter:blur(1
 #forge-svg {position:relative; z-index:2; width:100%; height:100%; display:block; image-rendering:pixelated;
   filter:drop-shadow(0 14px 18px rgba(0,0,0,0.65));}
 
-/* Blacksmith & Forge SVG animations */
-#smith-grp {transform-origin:63px 56px; transition:transform .18s steps(3);}
-#smith-arm {transform-origin:62px 44px;}
+/* Blacksmith & Forge SVG animations (Revamped Stout Norse Blacksmith v15.10) */
+#smith-grp {transform-origin:60px 56px; transition:transform .18s steps(3);}
+#smith-upper {transform-origin:14px 16px; animation:smithBreathe 1.6s steps(2) infinite;}
+#smith-offarm {transform-origin:6px 13px; animation:smithBreathe 1.6s steps(2) infinite;}
+#smith-arm {transform-origin:65.8px 44.0px; transform:rotate(-16deg);}
 #hearth-fire {transform-origin:29px 60px; animation:fireDance .36s steps(2) infinite;}
 #water-rip {animation:waterWave 1.1s steps(2) infinite;}
 @keyframes fireDance {0%, 100% {transform:scaleY(1);} 50% {transform:scaleY(1.14) translateY(-1px);}}
 @keyframes waterWave {0%, 100% {transform:translateX(0);} 50% {transform:translateX(1px);}}
+@keyframes smithBreathe {0%, 100% {transform:translateY(0);} 50% {transform:translateY(-0.7px);}}
+@keyframes smithDip {
+  0% {transform:translateY(0);}
+  34% {transform:translateY(1.3px);}
+  66% {transform:translateY(0.5px);}
+  100% {transform:translateY(0);}
+}
+@keyframes offArmCounter {
+  0% {transform:rotate(0deg);}
+  34% {transform:rotate(9deg) translateY(0.8px);}
+  100% {transform:rotate(0deg);}
+}
 @keyframes idleTap {
-  0% {transform:rotate(-26deg);}
-  38% {transform:rotate(14deg);}
-  65% {transform:rotate(6deg);}
-  100% {transform:rotate(-24deg);}
+  0% {transform:rotate(-18deg);}
+  38% {transform:rotate(50deg);}
+  65% {transform:rotate(38deg);}
+  100% {transform:rotate(-16deg);}
 }
 @keyframes hammerSwing {
-  0% {transform:rotate(-60deg);}
-  35% {transform:rotate(20deg);}
-  65% {transform:rotate(8deg);}
-  100% {transform:rotate(-22deg);}
+  0% {transform:rotate(-38deg);}
+  34% {transform:rotate(56deg);}
+  62% {transform:rotate(42deg);}
+  100% {transform:rotate(-16deg);}
 }
 @keyframes critSwing {
-  0% {transform:rotate(-86deg);}
-  25% {transform:rotate(26deg);}
-  58% {transform:rotate(26deg);}
-  100% {transform:rotate(-20deg);}
+  0% {transform:rotate(-58deg);}
+  24% {transform:rotate(58deg);}
+  56% {transform:rotate(58deg);}
+  100% {transform:rotate(-16deg);}
 }
 @keyframes smithStagger {
   0% {transform:translate(0,0) rotate(0deg);}
@@ -161,18 +175,22 @@ body.blur-bg #stage, body.blur-bg .layer, body.blur-bg #hud-layer {filter:blur(1
 }
 @keyframes smithQuench {
   0% {transform:translate(0,0);}
-  35% {transform:translate(24px, 2px);}
-  80% {transform:translate(24px, 3px);}
-  100% {transform:translate(22px, 2px);}
+  35% {transform:translate(25px, 2px);}
+  80% {transform:translate(25px, 3px);}
+  100% {transform:translate(23px, 2px);}
 }
 @keyframes smithPullOut {
-  0% {transform:translate(22px, 3px);}
+  0% {transform:translate(23px, 3px);}
   50% {transform:translate(9px, -4px);}
   100% {transform:translate(0, 0);}
 }
 #smithy.st-idle-tap #smith-arm {animation:idleTap .28s steps(4) 1;}
 #smithy.st-strike #smith-arm {animation:hammerSwing .38s steps(5) 1;}
+#smithy.st-strike #smith-upper {animation:smithDip .38s steps(4) 1;}
+#smithy.st-strike #smith-offarm {animation:offArmCounter .38s steps(4) 1;}
 #smithy.st-crit #smith-arm {animation:critSwing .64s steps(6) 1;}
+#smithy.st-crit #smith-upper {animation:smithDip .64s steps(5) 1;}
+#smithy.st-crit #smith-offarm {animation:offArmCounter .64s steps(5) 1;}
 #smithy.st-stagger #smith-grp {animation:smithStagger .65s steps(6) 1;}
 #smithy.st-quench #smith-grp {animation:smithQuench .62s steps(5) forwards;}
 #smithy.st-pull #smith-grp {animation:smithPullOut .62s steps(5) 1;}
@@ -2709,6 +2727,79 @@ body.mobile-mode #hintbar .hb-msg {font-size:8px; text-align:center;}
 #card.has-staged-hints {overflow-y:auto;}
 #card.has-staged-hints #cardhints {font-size:10px; line-height:17px; gap:6px;}
 body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height:13.5px; gap:4px;}
+
+/* ---- v15.10 REVAMPED NORSE BLACKSMITH LOW-POWER & SPEECH BUBBLE ANCHOR ---- */
+body.low-power #smith-upper, body.low-power #smith-offarm {animation:none !important;}
+#smith-bubble {left:42%; top:33%;}
+#smithy.game-mode #smith-bubble {left:42%; top:33%;}
+body.compact-mode #smith-bubble {left:42%; top:31%;}
+body.mobile-mode #smith-bubble {left:43%; top:30%;}
+
+/* ============================================================================
+   v15.11: LOCAL RECORD IMPORT/EXPORT, SECRET ADMIN CODES & DAILY LOCK BANNER
+   ============================================================================ */
+#hometoast {
+  position:fixed; left:50%; top:14px; transform:translateX(-50%);
+  z-index:150; max-width:min(540px, 92vw);
+  padding:9px 15px; font-size:9px; line-height:1.55; text-align:center;
+  color:#FFF3B0; letter-spacing:.5px; pointer-events:none;
+  background-color:#24112c;
+  background-image:linear-gradient(rgba(58, 22, 74, 0.58), rgba(22, 9, 30, 0.78)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  border:3px solid #C084FC;
+  box-shadow:0 0 0 3px #090304, 0 10px 28px rgba(0,0,0,.78);
+}
+#hometoast.info {border-color:#00E8FF; color:#BAE6FD; background-color:#0d222c;}
+body.mobile-mode #hometoast {top:46px; font-size:7px; padding:7px 10px;}
+
+.daily-lock-banner {
+  width:100%; padding:13px 15px; margin-top:8px;
+  display:flex; align-items:center; gap:12px;
+  background:rgba(48, 16, 18, 0.88); border:3px solid #B91C1C;
+  box-shadow:4px 4px 0 #090304;
+}
+.dl-ico {font-size:18px; flex-shrink:0;}
+.dl-t {font-size:10px; color:#FCA5A5; margin-bottom:5px; letter-spacing:.6px;}
+.dl-d {font-size:8.5px; color:#D4BEB3; line-height:1.6;}
+
+.data-sum-box {
+  background:rgba(20, 10, 14, 0.88); border:2px solid #59312a;
+  padding:11px 14px; margin-bottom:12px;
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; text-align:center;
+}
+.ds-k {font-size:7px; color:#A88D84; margin-bottom:4px;}
+.ds-v {font-size:11px; color:#FFD166;}
+.data-paste {
+  width:100%; margin-top:10px; padding:10px 12px; resize:vertical; min-height:76px;
+  background:#11080a; border:2px solid #5e342c; color:#E2E8F0;
+  font-family:'Courier New', monospace; font-size:11px; line-height:1.45; outline:none;
+}
+.data-paste:focus {border-color:#00E8FF;}
+#data-import-sec.locked {opacity:.45; pointer-events:none;}
+
+.adm-chips {display:flex; flex-wrap:wrap; gap:6px;}
+.adm-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 8px; font-size:8px; color:#E9D5FF;
+  background:#160b1c; border:2px solid #7e3fb0;
+}
+.adm-chip.def {border-color:#D97706; color:#FFD166;}
+.adm-chip-del {
+  border:none; background:none; color:#FCA5A5; font-family:inherit;
+  font-size:9px; cursor:pointer; padding:0 2px; line-height:1;
+}
+.adm-chip-del:hover {color:#FF4D6D;}
+.adm-code-row {display:flex; align-items:center; gap:6px; width:100%;}
+.adm-inp {
+  flex:1; min-width:0; height:32px; padding:0 8px;
+  background:#120816; border:2px solid #6b3b8c; color:#fff;
+  font-family:inherit; font-size:8.5px; outline:none;
+}
+.adm-inp:focus {border-color:#00E8FF;}
+body.mobile-mode .adm-inp {font-size:12px; height:30px;}
+@media (max-width: 600px) {
+  .data-sum-box {grid-template-columns:repeat(2, minmax(0, 1fr));}
+}
 </style>
 </head>
 <body class="loading">
@@ -2789,36 +2880,16 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
           <rect x="119" y="54" width="7" height="1" fill="#bae6fd"/>
         </g>
 
-        <!-- Animated Pixel Blacksmith (Click to talk/poke!) -->
+        <!-- Revamped Stout Pixel Norse Blacksmith (Click to talk/poke!) -->
         <g id="smith-grp"><title>Click the Blacksmith!</title>
-          <!-- Legs & Boots -->
-          <rect x="56" y="57" width="4" height="9" fill="#2c242b"/>
-          <rect x="63" y="57" width="4" height="9" fill="#2c242b"/>
-          <rect x="55" y="63" width="5" height="3" fill="#171216"/>
-          <rect x="63" y="63" width="5" height="3" fill="#171216"/>
-          <!-- Torso & Leather Apron -->
-          <rect x="54" y="40" width="15" height="17" fill="#5e3a28"/>
-          <rect x="56" y="41" width="11" height="16" fill="#3b2116"/>
-          <rect x="55" y="41" width="2" height="6" fill="#754932"/>
-          <rect x="66" y="41" width="2" height="6" fill="#754932"/>
-          <rect x="56" y="49" width="11" height="2" fill="#8b5a2b"/>
-          <rect x="60" y="49" width="3" height="2" fill="#ffd166"/>
-          <!-- Head, Cap, Beard & Eyes -->
-          <rect x="56" y="28" width="11" height="11" fill="#e6b08a"/>
-          <rect x="55" y="26" width="13" height="4" fill="#38303b"/>
-          <rect x="57" y="24" width="9" height="3" fill="#4f4554"/>
-          <rect x="55" y="35" width="12" height="5" fill="#2b1b17"/>
-          <rect x="57" y="39" width="8" height="2" fill="#2b1b17"/>
-          <rect id="smith-eye-l" x="59" y="32" width="2" height="2" fill="#140c0c"/>
-          <rect id="smith-eye-r" x="64" y="32" width="2" height="2" fill="#140c0c"/>
-          <!-- Forging Arm + Heavy Hammer -->
-          <g id="smith-arm" transform="rotate(-24 62 44)">
-            <rect x="67" y="40" width="10" height="4" fill="#d99f77"/>
-            <rect x="75" y="39" width="3" height="5" fill="#3b2116"/>
-            <rect x="76" y="27" width="2" height="15" fill="#8b5a2b"/>
-            <rect x="72" y="22" width="11" height="6" fill="#4b5563"/>
-            <rect x="73" y="23" width="9" height="4" fill="#9ca3af"/>
-            <rect x="73" y="23" width="3" height="1" fill="#e5e7eb"/>
+          <g transform="translate(48.2 32.56) scale(0.88)">
+            <g id="smith-lower"><rect x="8" y="22" width="1" height="1" fill="#18141c"/><rect x="9" y="22" width="1" height="1" fill="#574c4f"/><rect x="10" y="22" width="7" height="1" fill="#3e3538"/><rect x="17" y="22" width="1" height="1" fill="#574c4f"/><rect x="18" y="22" width="1" height="1" fill="#18141c"/><rect x="8" y="23" width="1" height="1" fill="#18141c"/><rect x="9" y="23" width="1" height="1" fill="#574c4f"/><rect x="10" y="23" width="4" height="1" fill="#3e3538"/><rect x="14" y="23" width="1" height="1" fill="#2a2326"/><rect x="15" y="23" width="2" height="1" fill="#3e3538"/><rect x="17" y="23" width="1" height="1" fill="#574c4f"/><rect x="18" y="23" width="1" height="1" fill="#18141c"/><rect x="7" y="24" width="1" height="1" fill="#18141c"/><rect x="8" y="24" width="2" height="1" fill="#574c4f"/><rect x="10" y="24" width="3" height="1" fill="#3e3538"/><rect x="13" y="24" width="4" height="1" fill="#2a2326"/><rect x="17" y="24" width="1" height="1" fill="#3e3538"/><rect x="18" y="24" width="1" height="1" fill="#18141c"/><rect x="7" y="25" width="1" height="1" fill="#18141c"/><rect x="8" y="25" width="1" height="1" fill="#574c4f"/><rect x="9" y="25" width="3" height="1" fill="#3e3538"/><rect x="12" y="25" width="1" height="1" fill="#2a2326"/><rect x="13" y="25" width="2" height="1" fill="#313647"/><rect x="15" y="25" width="1" height="1" fill="#18141c"/><rect x="16" y="25" width="1" height="1" fill="#2a2326"/><rect x="17" y="25" width="1" height="1" fill="#3e3538"/><rect x="18" y="25" width="1" height="1" fill="#18141c"/><rect x="7" y="26" width="1" height="1" fill="#18141c"/><rect x="8" y="26" width="1" height="1" fill="#574c4f"/><rect x="9" y="26" width="3" height="1" fill="#3e3538"/><rect x="12" y="26" width="1" height="1" fill="#2a2326"/><rect x="13" y="26" width="2" height="1" fill="#a6b1c2"/><rect x="15" y="26" width="1" height="1" fill="#18141c"/><rect x="16" y="26" width="1" height="1" fill="#2a2326"/><rect x="17" y="26" width="1" height="1" fill="#3e3538"/><rect x="18" y="26" width="1" height="1" fill="#18141c"/><rect x="7" y="27" width="1" height="1" fill="#18141c"/><rect x="8" y="27" width="1" height="1" fill="#574c4f"/><rect x="9" y="27" width="2" height="1" fill="#3e3538"/><rect x="11" y="27" width="1" height="1" fill="#2a2326"/><rect x="12" y="27" width="1" height="1" fill="#a6b1c2"/><rect x="13" y="27" width="2" height="1" fill="#e2e8f0"/><rect x="15" y="27" width="1" height="1" fill="#a6b1c2"/><rect x="16" y="27" width="1" height="1" fill="#18141c"/><rect x="17" y="27" width="1" height="1" fill="#2a2326"/><rect x="18" y="27" width="1" height="1" fill="#18141c"/><rect x="7" y="28" width="1" height="1" fill="#18141c"/><rect x="8" y="28" width="1" height="1" fill="#574c4f"/><rect x="9" y="28" width="2" height="1" fill="#3e3538"/><rect x="11" y="28" width="1" height="1" fill="#2a2326"/><rect x="12" y="28" width="1" height="1" fill="#474f5e"/><rect x="13" y="28" width="2" height="1" fill="#6f798c"/><rect x="15" y="28" width="1" height="1" fill="#a6b1c2"/><rect x="16" y="28" width="1" height="1" fill="#18141c"/><rect x="17" y="28" width="1" height="1" fill="#2a2326"/><rect x="18" y="28" width="1" height="1" fill="#18141c"/><rect x="7" y="29" width="1" height="1" fill="#18141c"/><rect x="8" y="29" width="1" height="1" fill="#574c4f"/><rect x="9" y="29" width="1" height="1" fill="#3e3538"/><rect x="10" y="29" width="1" height="1" fill="#2a2326"/><rect x="11" y="29" width="1" height="1" fill="#18141c"/><rect x="12" y="29" width="4" height="1" fill="#694937"/><rect x="16" y="29" width="1" height="1" fill="#18141c"/><rect x="17" y="29" width="1" height="1" fill="#2a2326"/><rect x="18" y="29" width="1" height="1" fill="#18141c"/><rect x="7" y="30" width="1" height="1" fill="#18141c"/><rect x="8" y="30" width="1" height="1" fill="#574c4f"/><rect x="9" y="30" width="1" height="1" fill="#2a2326"/><rect x="10" y="30" width="1" height="1" fill="#18141c"/><rect x="11" y="30" width="2" height="1" fill="#694937"/><rect x="13" y="30" width="2" height="1" fill="#4a3125"/><rect x="15" y="30" width="2" height="1" fill="#694937"/><rect x="17" y="30" width="2" height="1" fill="#18141c"/><rect x="7" y="31" width="2" height="1" fill="#18141c"/><rect x="10" y="31" width="1" height="1" fill="#18141c"/><rect x="11" y="31" width="2" height="1" fill="#694937"/><rect x="13" y="31" width="2" height="1" fill="#4a3125"/><rect x="15" y="31" width="2" height="1" fill="#694937"/><rect x="17" y="31" width="1" height="1" fill="#18141c"/><rect x="7" y="32" width="1" height="1" fill="#18141c"/><rect x="8" y="32" width="2" height="1" fill="#694937"/><rect x="10" y="32" width="1" height="1" fill="#18141c"/><rect x="11" y="32" width="6" height="1" fill="#694937"/><rect x="17" y="32" width="1" height="1" fill="#18141c"/><rect x="7" y="33" width="1" height="1" fill="#18141c"/><rect x="8" y="33" width="1" height="1" fill="#694937"/><rect x="9" y="33" width="1" height="1" fill="#4a3125"/><rect x="10" y="33" width="1" height="1" fill="#18141c"/><rect x="11" y="33" width="2" height="1" fill="#694937"/><rect x="13" y="33" width="2" height="1" fill="#4a3125"/><rect x="15" y="33" width="2" height="1" fill="#694937"/><rect x="17" y="33" width="1" height="1" fill="#18141c"/><rect x="6" y="34" width="1" height="1" fill="#18141c"/><rect x="7" y="34" width="3" height="1" fill="#a6b1c2"/><rect x="10" y="34" width="2" height="1" fill="#18141c"/><rect x="12" y="34" width="2" height="1" fill="#694937"/><rect x="14" y="34" width="3" height="1" fill="#a6b1c2"/><rect x="17" y="34" width="1" height="1" fill="#18141c"/><rect x="6" y="35" width="1" height="1" fill="#18141c"/><rect x="7" y="35" width="2" height="1" fill="#e2e8f0"/><rect x="9" y="35" width="2" height="1" fill="#a6b1c2"/><rect x="11" y="35" width="1" height="1" fill="#18141c"/><rect x="12" y="35" width="2" height="1" fill="#4a3125"/><rect x="14" y="35" width="2" height="1" fill="#e2e8f0"/><rect x="16" y="35" width="2" height="1" fill="#a6b1c2"/><rect x="18" y="35" width="1" height="1" fill="#18141c"/><rect x="6" y="36" width="1" height="1" fill="#18141c"/><rect x="7" y="36" width="4" height="1" fill="#6f798c"/><rect x="11" y="36" width="1" height="1" fill="#18141c"/><rect x="12" y="36" width="2" height="1" fill="#474f5e"/><rect x="14" y="36" width="4" height="1" fill="#6f798c"/><rect x="18" y="36" width="1" height="1" fill="#18141c"/><rect x="7" y="37" width="4" height="1" fill="#18141c"/><rect x="13" y="37" width="5" height="1" fill="#18141c"/></g>
+            <g id="smith-offarm"><rect x="4" y="9" width="5" height="1" fill="#18141c"/><rect x="2" y="10" width="2" height="1" fill="#18141c"/><rect x="4" y="10" width="4" height="1" fill="#f7c5ad"/><rect x="8" y="10" width="1" height="1" fill="#c47762"/><rect x="9" y="10" width="1" height="1" fill="#18141c"/><rect x="1" y="11" width="1" height="1" fill="#18141c"/><rect x="2" y="11" width="3" height="1" fill="#f7c5ad"/><rect x="5" y="11" width="1" height="1" fill="#c47762"/><rect x="6" y="11" width="2" height="1" fill="#f7c5ad"/><rect x="8" y="11" width="1" height="1" fill="#e59e85"/><rect x="9" y="11" width="1" height="1" fill="#c47762"/><rect x="10" y="11" width="1" height="1" fill="#18141c"/><rect x="0" y="12" width="1" height="1" fill="#18141c"/><rect x="1" y="12" width="4" height="1" fill="#f7c5ad"/><rect x="5" y="12" width="1" height="1" fill="#c47762"/><rect x="6" y="12" width="2" height="1" fill="#f7c5ad"/><rect x="8" y="12" width="2" height="1" fill="#e59e85"/><rect x="10" y="12" width="1" height="1" fill="#c47762"/><rect x="0" y="13" width="1" height="1" fill="#18141c"/><rect x="1" y="13" width="4" height="1" fill="#f7c5ad"/><rect x="5" y="13" width="2" height="1" fill="#c47762"/><rect x="7" y="13" width="1" height="1" fill="#f7c5ad"/><rect x="8" y="13" width="1" height="1" fill="#e59e85"/><rect x="9" y="13" width="1" height="1" fill="#c47762"/><rect x="10" y="13" width="1" height="1" fill="#9e584a"/><rect x="0" y="14" width="1" height="1" fill="#18141c"/><rect x="1" y="14" width="2" height="1" fill="#f7c5ad"/><rect x="3" y="14" width="1" height="1" fill="#c47762"/><rect x="4" y="14" width="2" height="1" fill="#f7c5ad"/><rect x="6" y="14" width="1" height="1" fill="#c47762"/><rect x="7" y="14" width="2" height="1" fill="#f7c5ad"/><rect x="9" y="14" width="1" height="1" fill="#c47762"/><rect x="10" y="14" width="1" height="1" fill="#9e584a"/><rect x="0" y="15" width="1" height="1" fill="#18141c"/><rect x="1" y="15" width="1" height="1" fill="#c47762"/><rect x="2" y="15" width="2" height="1" fill="#f7c5ad"/><rect x="4" y="15" width="2" height="1" fill="#c47762"/><rect x="6" y="15" width="2" height="1" fill="#f7c5ad"/><rect x="8" y="15" width="2" height="1" fill="#c47762"/><rect x="10" y="15" width="1" height="1" fill="#9e584a"/><rect x="0" y="16" width="1" height="1" fill="#18141c"/><rect x="1" y="16" width="2" height="1" fill="#c47762"/><rect x="3" y="16" width="4" height="1" fill="#f7c5ad"/><rect x="7" y="16" width="2" height="1" fill="#c47762"/><rect x="9" y="16" width="1" height="1" fill="#9e584a"/><rect x="10" y="16" width="1" height="1" fill="#18141c"/><rect x="1" y="17" width="1" height="1" fill="#18141c"/><rect x="2" y="17" width="2" height="1" fill="#c47762"/><rect x="4" y="17" width="2" height="1" fill="#e59e85"/><rect x="6" y="17" width="2" height="1" fill="#c47762"/><rect x="8" y="17" width="1" height="1" fill="#9e584a"/><rect x="9" y="17" width="1" height="1" fill="#18141c"/><rect x="1" y="18" width="1" height="1" fill="#18141c"/><rect x="2" y="18" width="7" height="1" fill="#8a634b"/><rect x="9" y="18" width="1" height="1" fill="#18141c"/><rect x="1" y="19" width="1" height="1" fill="#18141c"/><rect x="2" y="19" width="1" height="1" fill="#8a634b"/><rect x="3" y="19" width="5" height="1" fill="#694937"/><rect x="8" y="19" width="1" height="1" fill="#8a634b"/><rect x="9" y="19" width="1" height="1" fill="#18141c"/><rect x="1" y="20" width="1" height="1" fill="#18141c"/><rect x="2" y="20" width="1" height="1" fill="#8a634b"/><rect x="3" y="20" width="2" height="1" fill="#694937"/><rect x="5" y="20" width="2" height="1" fill="#4a3125"/><rect x="7" y="20" width="1" height="1" fill="#694937"/><rect x="8" y="20" width="1" height="1" fill="#8a634b"/><rect x="9" y="20" width="1" height="1" fill="#18141c"/><rect x="1" y="21" width="1" height="1" fill="#18141c"/><rect x="2" y="21" width="2" height="1" fill="#694937"/><rect x="4" y="21" width="4" height="1" fill="#4a3125"/><rect x="8" y="21" width="1" height="1" fill="#694937"/><rect x="9" y="21" width="1" height="1" fill="#18141c"/><rect x="1" y="22" width="1" height="1" fill="#18141c"/><rect x="2" y="22" width="1" height="1" fill="#694937"/><rect x="3" y="22" width="1" height="1" fill="#4a3125"/><rect x="4" y="22" width="4" height="1" fill="#694937"/><rect x="8" y="22" width="1" height="1" fill="#4a3125"/><rect x="9" y="22" width="1" height="1" fill="#18141c"/><rect x="2" y="23" width="1" height="1" fill="#18141c"/><rect x="3" y="23" width="1" height="1" fill="#694937"/><rect x="4" y="23" width="1" height="1" fill="#4a3125"/><rect x="5" y="23" width="1" height="1" fill="#694937"/><rect x="6" y="23" width="1" height="1" fill="#4a3125"/><rect x="7" y="23" width="1" height="1" fill="#694937"/><rect x="8" y="23" width="1" height="1" fill="#4a3125"/><rect x="9" y="23" width="1" height="1" fill="#18141c"/><rect x="3" y="24" width="6" height="1" fill="#18141c"/></g>
+            <g id="smith-upper"><rect x="11" y="0" width="6" height="1" fill="#18141c"/><rect x="9" y="1" width="2" height="1" fill="#18141c"/><rect x="11" y="1" width="5" height="1" fill="#4f5b73"/><rect x="16" y="1" width="1" height="1" fill="#353d4f"/><rect x="17" y="1" width="2" height="1" fill="#18141c"/><rect x="8" y="2" width="1" height="1" fill="#18141c"/><rect x="9" y="2" width="2" height="1" fill="#4f5b73"/><rect x="11" y="2" width="7" height="1" fill="#353d4f"/><rect x="18" y="2" width="1" height="1" fill="#232836"/><rect x="19" y="2" width="1" height="1" fill="#18141c"/><rect x="7" y="3" width="1" height="1" fill="#18141c"/><rect x="8" y="3" width="1" height="1" fill="#232836"/><rect x="9" y="3" width="1" height="1" fill="#353d4f"/><rect x="10" y="3" width="6" height="1" fill="#232836"/><rect x="16" y="3" width="3" height="1" fill="#353d4f"/><rect x="19" y="3" width="1" height="1" fill="#232836"/><rect x="20" y="3" width="1" height="1" fill="#18141c"/><rect x="7" y="4" width="1" height="1" fill="#18141c"/><rect x="8" y="4" width="1" height="1" fill="#232836"/><rect x="9" y="4" width="1" height="1" fill="#e59e85"/><rect x="10" y="4" width="2" height="1" fill="#9e584a"/><rect x="12" y="4" width="4" height="1" fill="#f7c5ad"/><rect x="16" y="4" width="3" height="1" fill="#121018"/><rect x="19" y="4" width="1" height="1" fill="#18141c"/><rect x="7" y="5" width="1" height="1" fill="#18141c"/><rect x="8" y="5" width="1" height="1" fill="#232836"/><rect x="9" y="5" width="1" height="1" fill="#e59e85"/><rect x="10" y="5" width="1" height="1" fill="#f7c5ad"/><rect x="11" y="5" width="2" height="1" fill="#e59e85"/><rect x="13" y="5" width="1" height="1" fill="#121018"/><rect id="smith-eye-l" x="14" y="5" width="1" height="1" fill="#121018"/><rect x="15" y="5" width="1" height="1" fill="#121018"/><rect x="16" y="5" width="1" height="1" fill="#f7c5ad"/><rect id="smith-eye-r" x="17" y="5" width="1" height="1" fill="#38bdf8"/><rect x="18" y="5" width="1" height="1" fill="#f7c5ad"/><rect x="19" y="5" width="1" height="1" fill="#18141c"/><rect x="7" y="6" width="1" height="1" fill="#18141c"/><rect x="8" y="6" width="1" height="1" fill="#232836"/><rect x="9" y="6" width="1" height="1" fill="#c47762"/><rect x="10" y="6" width="2" height="1" fill="#e59e85"/><rect x="12" y="6" width="1" height="1" fill="#f7c5ad"/><rect x="13" y="6" width="3" height="1" fill="#121018"/><rect x="16" y="6" width="2" height="1" fill="#e59e85"/><rect x="18" y="6" width="1" height="1" fill="#f7c5ad"/><rect x="19" y="6" width="1" height="1" fill="#18141c"/><rect x="7" y="7" width="1" height="1" fill="#18141c"/><rect x="8" y="7" width="1" height="1" fill="#232836"/><rect x="9" y="7" width="1" height="1" fill="#18141c"/><rect x="10" y="7" width="9" height="1" fill="#2b3142"/><rect x="19" y="7" width="1" height="1" fill="#18141c"/><rect x="8" y="8" width="2" height="1" fill="#18141c"/><rect x="10" y="8" width="2" height="1" fill="#424b61"/><rect x="12" y="8" width="2" height="1" fill="#2b3142"/><rect x="14" y="8" width="2" height="1" fill="#424b61"/><rect x="16" y="8" width="2" height="1" fill="#2b3142"/><rect x="18" y="8" width="1" height="1" fill="#424b61"/><rect x="19" y="8" width="1" height="1" fill="#18141c"/><rect x="8" y="9" width="2" height="1" fill="#18141c"/><rect x="10" y="9" width="2" height="1" fill="#2b3142"/><rect x="12" y="9" width="2" height="1" fill="#424b61"/><rect x="14" y="9" width="2" height="1" fill="#2b3142"/><rect x="16" y="9" width="2" height="1" fill="#424b61"/><rect x="18" y="9" width="1" height="1" fill="#2b3142"/><rect x="19" y="9" width="2" height="1" fill="#18141c"/><rect x="8" y="10" width="2" height="1" fill="#18141c"/><rect x="10" y="10" width="1" height="1" fill="#424b61"/><rect x="11" y="10" width="1" height="1" fill="#2b3142"/><rect x="12" y="10" width="1" height="1" fill="#424b61"/><rect x="13" y="10" width="1" height="1" fill="#2b3142"/><rect x="14" y="10" width="1" height="1" fill="#424b61"/><rect x="15" y="10" width="1" height="1" fill="#2b3142"/><rect x="16" y="10" width="1" height="1" fill="#424b61"/><rect x="17" y="10" width="1" height="1" fill="#18141c"/><rect x="18" y="10" width="1" height="1" fill="#c47762"/><rect x="19" y="10" width="1" height="1" fill="#f7c5ad"/><rect x="20" y="10" width="2" height="1" fill="#18141c"/><rect x="8" y="11" width="1" height="1" fill="#18141c"/><rect x="9" y="11" width="1" height="1" fill="#232836"/><rect x="10" y="11" width="6" height="1" fill="#2b3142"/><rect x="16" y="11" width="1" height="1" fill="#18141c"/><rect x="17" y="11" width="1" height="1" fill="#c47762"/><rect x="18" y="11" width="1" height="1" fill="#e59e85"/><rect x="19" y="11" width="2" height="1" fill="#f7c5ad"/><rect x="21" y="11" width="1" height="1" fill="#e59e85"/><rect x="22" y="11" width="1" height="1" fill="#18141c"/><rect x="8" y="12" width="1" height="1" fill="#18141c"/><rect x="9" y="12" width="1" height="1" fill="#574c4f"/><rect x="10" y="12" width="1" height="1" fill="#a6b1c2"/><rect x="11" y="12" width="1" height="1" fill="#2b3142"/><rect x="12" y="12" width="1" height="1" fill="#a6b1c2"/><rect x="13" y="12" width="1" height="1" fill="#2b3142"/><rect x="14" y="12" width="1" height="1" fill="#a6b1c2"/><rect x="15" y="12" width="1" height="1" fill="#574c4f"/><rect x="16" y="12" width="1" height="1" fill="#18141c"/><rect x="17" y="12" width="1" height="1" fill="#c47762"/><rect x="18" y="12" width="1" height="1" fill="#e59e85"/><rect x="19" y="12" width="2" height="1" fill="#f7c5ad"/><rect x="21" y="12" width="1" height="1" fill="#c47762"/><rect x="22" y="12" width="1" height="1" fill="#18141c"/><rect x="8" y="13" width="1" height="1" fill="#18141c"/><rect x="9" y="13" width="1" height="1" fill="#574c4f"/><rect x="10" y="13" width="6" height="1" fill="#3e3538"/><rect x="16" y="13" width="1" height="1" fill="#18141c"/><rect x="17" y="13" width="2" height="1" fill="#c47762"/><rect x="19" y="13" width="2" height="1" fill="#e59e85"/><rect x="21" y="13" width="1" height="1" fill="#c47762"/><rect x="22" y="13" width="1" height="1" fill="#18141c"/><rect x="8" y="14" width="1" height="1" fill="#18141c"/><rect x="9" y="14" width="1" height="1" fill="#574c4f"/><rect x="10" y="14" width="2" height="1" fill="#3e3538"/><rect x="12" y="14" width="1" height="1" fill="#574c4f"/><rect x="13" y="14" width="3" height="1" fill="#3e3538"/><rect x="16" y="14" width="1" height="1" fill="#18141c"/><rect x="17" y="14" width="4" height="1" fill="#c47762"/><rect x="21" y="14" width="1" height="1" fill="#18141c"/><rect x="8" y="15" width="1" height="1" fill="#18141c"/><rect x="9" y="15" width="1" height="1" fill="#574c4f"/><rect x="10" y="15" width="6" height="1" fill="#3e3538"/><rect x="16" y="15" width="1" height="1" fill="#18141c"/><rect x="17" y="15" width="3" height="1" fill="#9e584a"/><rect x="20" y="15" width="1" height="1" fill="#18141c"/><rect x="8" y="16" width="1" height="1" fill="#18141c"/><rect x="9" y="16" width="2" height="1" fill="#574c4f"/><rect x="11" y="16" width="6" height="1" fill="#3e3538"/><rect x="17" y="16" width="1" height="1" fill="#574c4f"/><rect x="18" y="16" width="1" height="1" fill="#18141c"/><rect x="8" y="17" width="1" height="1" fill="#18141c"/><rect x="9" y="17" width="1" height="1" fill="#574c4f"/><rect x="10" y="17" width="1" height="1" fill="#3e3538"/><rect x="11" y="17" width="1" height="1" fill="#a6b1c2"/><rect x="12" y="17" width="1" height="1" fill="#3e3538"/><rect x="13" y="17" width="2" height="1" fill="#574c4f"/><rect x="15" y="17" width="1" height="1" fill="#3e3538"/><rect x="16" y="17" width="1" height="1" fill="#a6b1c2"/><rect x="17" y="17" width="1" height="1" fill="#3e3538"/><rect x="18" y="17" width="1" height="1" fill="#18141c"/><rect x="8" y="18" width="1" height="1" fill="#18141c"/><rect x="9" y="18" width="2" height="1" fill="#5c3128"/><rect x="11" y="18" width="1" height="1" fill="#a6b1c2"/><rect x="12" y="18" width="1" height="1" fill="#e2e8f0"/><rect x="13" y="18" width="1" height="1" fill="#a6b1c2"/><rect x="14" y="18" width="1" height="1" fill="#e2e8f0"/><rect x="15" y="18" width="1" height="1" fill="#a6b1c2"/><rect x="16" y="18" width="2" height="1" fill="#5c3128"/><rect x="18" y="18" width="1" height="1" fill="#18141c"/><rect x="8" y="19" width="1" height="1" fill="#18141c"/><rect x="9" y="19" width="2" height="1" fill="#5c3128"/><rect x="11" y="19" width="1" height="1" fill="#a6b1c2"/><rect x="12" y="19" width="3" height="1" fill="#6f798c"/><rect x="15" y="19" width="1" height="1" fill="#a6b1c2"/><rect x="16" y="19" width="2" height="1" fill="#5c3128"/><rect x="18" y="19" width="1" height="1" fill="#18141c"/><rect x="8" y="20" width="1" height="1" fill="#18141c"/><rect x="9" y="20" width="1" height="1" fill="#574c4f"/><rect x="10" y="20" width="2" height="1" fill="#3e3538"/><rect x="12" y="20" width="1" height="1" fill="#474f5e"/><rect x="13" y="20" width="2" height="1" fill="#a6b1c2"/><rect x="15" y="20" width="1" height="1" fill="#474f5e"/><rect x="16" y="20" width="2" height="1" fill="#3e3538"/><rect x="18" y="20" width="1" height="1" fill="#18141c"/><rect x="8" y="21" width="1" height="1" fill="#18141c"/><rect x="9" y="21" width="1" height="1" fill="#574c4f"/><rect x="10" y="21" width="8" height="1" fill="#3e3538"/><rect x="18" y="21" width="1" height="1" fill="#18141c"/><rect x="8" y="22" width="1" height="1" fill="#18141c"/><rect x="9" y="22" width="1" height="1" fill="#574c4f"/><rect x="10" y="22" width="7" height="1" fill="#3e3538"/><rect x="17" y="22" width="1" height="1" fill="#574c4f"/><rect x="18" y="22" width="1" height="1" fill="#18141c"/></g>
+          </g>
+          <!-- Buff Forging Arm + Heavy Grooved Nordic War-Hammer -->
+          <g id="smith-arm">
+            <g transform="translate(63.16 29.92) scale(0.88)"><rect x="12" y="0" width="12" height="1" fill="#18141c"/><rect x="11" y="1" width="1" height="1" fill="#18141c"/><rect x="12" y="1" width="12" height="1" fill="#a6b1c2"/><rect x="24" y="1" width="1" height="1" fill="#18141c"/><rect x="10" y="2" width="1" height="1" fill="#18141c"/><rect x="11" y="2" width="1" height="1" fill="#a6b1c2"/><rect x="12" y="2" width="2" height="1" fill="#e2e8f0"/><rect x="14" y="2" width="1" height="1" fill="#a6b1c2"/><rect x="15" y="2" width="2" height="1" fill="#6f798c"/><rect x="17" y="2" width="1" height="1" fill="#474f5e"/><rect x="18" y="2" width="2" height="1" fill="#6f798c"/><rect x="20" y="2" width="1" height="1" fill="#e2e8f0"/><rect x="21" y="2" width="2" height="1" fill="#a6b1c2"/><rect x="23" y="2" width="1" height="1" fill="#6f798c"/><rect x="24" y="2" width="1" height="1" fill="#18141c"/><rect x="10" y="3" width="1" height="1" fill="#18141c"/><rect x="11" y="3" width="2" height="1" fill="#a6b1c2"/><rect x="13" y="3" width="1" height="1" fill="#6f798c"/><rect x="14" y="3" width="1" height="1" fill="#a6b1c2"/><rect x="15" y="3" width="2" height="1" fill="#6f798c"/><rect x="17" y="3" width="1" height="1" fill="#474f5e"/><rect x="18" y="3" width="2" height="1" fill="#6f798c"/><rect x="20" y="3" width="1" height="1" fill="#a6b1c2"/><rect x="21" y="3" width="3" height="1" fill="#6f798c"/><rect x="24" y="3" width="1" height="1" fill="#18141c"/><rect x="10" y="4" width="1" height="1" fill="#18141c"/><rect x="11" y="4" width="2" height="1" fill="#a6b1c2"/><rect x="13" y="4" width="1" height="1" fill="#6f798c"/><rect x="14" y="4" width="1" height="1" fill="#a6b1c2"/><rect x="15" y="4" width="2" height="1" fill="#6f798c"/><rect x="17" y="4" width="1" height="1" fill="#474f5e"/><rect x="18" y="4" width="2" height="1" fill="#6f798c"/><rect x="20" y="4" width="1" height="1" fill="#a6b1c2"/><rect x="21" y="4" width="3" height="1" fill="#6f798c"/><rect x="24" y="4" width="1" height="1" fill="#18141c"/><rect x="10" y="5" width="1" height="1" fill="#18141c"/><rect x="11" y="5" width="2" height="1" fill="#a6b1c2"/><rect x="13" y="5" width="1" height="1" fill="#6f798c"/><rect x="14" y="5" width="1" height="1" fill="#a6b1c2"/><rect x="15" y="5" width="2" height="1" fill="#6f798c"/><rect x="17" y="5" width="1" height="1" fill="#474f5e"/><rect x="18" y="5" width="2" height="1" fill="#6f798c"/><rect x="20" y="5" width="1" height="1" fill="#a6b1c2"/><rect x="21" y="5" width="3" height="1" fill="#6f798c"/><rect x="24" y="5" width="1" height="1" fill="#18141c"/><rect x="10" y="6" width="1" height="1" fill="#18141c"/><rect x="11" y="6" width="4" height="1" fill="#6f798c"/><rect x="15" y="6" width="5" height="1" fill="#474f5e"/><rect x="20" y="6" width="2" height="1" fill="#6f798c"/><rect x="22" y="6" width="2" height="1" fill="#474f5e"/><rect x="24" y="6" width="1" height="1" fill="#18141c"/><rect x="11" y="7" width="13" height="1" fill="#18141c"/><rect x="15" y="8" width="1" height="1" fill="#18141c"/><rect x="16" y="8" width="3" height="1" fill="#a6b1c2"/><rect x="19" y="8" width="1" height="1" fill="#18141c"/><rect x="15" y="9" width="1" height="1" fill="#18141c"/><rect x="16" y="9" width="3" height="1" fill="#6f798c"/><rect x="19" y="9" width="1" height="1" fill="#18141c"/><rect x="16" y="10" width="1" height="1" fill="#18141c"/><rect x="17" y="10" width="1" height="1" fill="#deb080"/><rect x="18" y="10" width="1" height="1" fill="#b58152"/><rect x="19" y="10" width="1" height="1" fill="#18141c"/><rect x="16" y="11" width="1" height="1" fill="#18141c"/><rect x="17" y="11" width="1" height="1" fill="#deb080"/><rect x="18" y="11" width="1" height="1" fill="#b58152"/><rect x="19" y="11" width="1" height="1" fill="#18141c"/><rect x="16" y="12" width="1" height="1" fill="#18141c"/><rect x="17" y="12" width="1" height="1" fill="#deb080"/><rect x="18" y="12" width="1" height="1" fill="#b58152"/><rect x="19" y="12" width="1" height="1" fill="#18141c"/><rect x="2" y="13" width="6" height="1" fill="#18141c"/><rect x="15" y="13" width="1" height="1" fill="#18141c"/><rect x="16" y="13" width="4" height="1" fill="#8a634b"/><rect x="20" y="13" width="2" height="1" fill="#18141c"/><rect x="1" y="14" width="1" height="1" fill="#18141c"/><rect x="2" y="14" width="4" height="1" fill="#f7c5ad"/><rect x="6" y="14" width="2" height="1" fill="#e59e85"/><rect x="8" y="14" width="2" height="1" fill="#18141c"/><rect x="14" y="14" width="1" height="1" fill="#18141c"/><rect x="15" y="14" width="1" height="1" fill="#8a634b"/><rect x="16" y="14" width="3" height="1" fill="#694937"/><rect x="19" y="14" width="1" height="1" fill="#4a3125"/><rect x="20" y="14" width="1" height="1" fill="#694937"/><rect x="21" y="14" width="1" height="1" fill="#8a634b"/><rect x="22" y="14" width="1" height="1" fill="#18141c"/><rect x="0" y="15" width="1" height="1" fill="#18141c"/><rect x="1" y="15" width="3" height="1" fill="#f7c5ad"/><rect x="4" y="15" width="1" height="1" fill="#c47762"/><rect x="5" y="15" width="2" height="1" fill="#f7c5ad"/><rect x="7" y="15" width="2" height="1" fill="#e59e85"/><rect x="9" y="15" width="2" height="1" fill="#c47762"/><rect x="11" y="15" width="4" height="1" fill="#18141c"/><rect x="15" y="15" width="1" height="1" fill="#8a634b"/><rect x="16" y="15" width="2" height="1" fill="#694937"/><rect x="18" y="15" width="2" height="1" fill="#4a3125"/><rect x="20" y="15" width="2" height="1" fill="#694937"/><rect x="22" y="15" width="1" height="1" fill="#18141c"/><rect x="0" y="16" width="1" height="1" fill="#18141c"/><rect x="1" y="16" width="4" height="1" fill="#f7c5ad"/><rect x="5" y="16" width="1" height="1" fill="#c47762"/><rect x="6" y="16" width="2" height="1" fill="#f7c5ad"/><rect x="8" y="16" width="1" height="1" fill="#e59e85"/><rect x="9" y="16" width="1" height="1" fill="#f7c5ad"/><rect x="10" y="16" width="1" height="1" fill="#c47762"/><rect x="11" y="16" width="5" height="1" fill="#8a634b"/><rect x="16" y="16" width="2" height="1" fill="#694937"/><rect x="18" y="16" width="2" height="1" fill="#4a3125"/><rect x="20" y="16" width="2" height="1" fill="#694937"/><rect x="22" y="16" width="1" height="1" fill="#18141c"/><rect x="0" y="17" width="1" height="1" fill="#18141c"/><rect x="1" y="17" width="1" height="1" fill="#c47762"/><rect x="2" y="17" width="2" height="1" fill="#f7c5ad"/><rect x="4" y="17" width="2" height="1" fill="#c47762"/><rect x="6" y="17" width="2" height="1" fill="#f7c5ad"/><rect x="8" y="17" width="2" height="1" fill="#e59e85"/><rect x="10" y="17" width="1" height="1" fill="#c47762"/><rect x="11" y="17" width="1" height="1" fill="#8a634b"/><rect x="12" y="17" width="6" height="1" fill="#694937"/><rect x="18" y="17" width="2" height="1" fill="#4a3125"/><rect x="20" y="17" width="2" height="1" fill="#694937"/><rect x="22" y="17" width="1" height="1" fill="#18141c"/><rect x="1" y="18" width="1" height="1" fill="#18141c"/><rect x="2" y="18" width="4" height="1" fill="#c47762"/><rect x="6" y="18" width="2" height="1" fill="#e59e85"/><rect x="8" y="18" width="2" height="1" fill="#c47762"/><rect x="10" y="18" width="1" height="1" fill="#9e584a"/><rect x="11" y="18" width="1" height="1" fill="#8a634b"/><rect x="12" y="18" width="2" height="1" fill="#694937"/><rect x="14" y="18" width="3" height="1" fill="#4a3125"/><rect x="17" y="18" width="4" height="1" fill="#694937"/><rect x="21" y="18" width="1" height="1" fill="#8a634b"/><rect x="22" y="18" width="1" height="1" fill="#18141c"/><rect x="2" y="19" width="8" height="1" fill="#18141c"/><rect x="11" y="19" width="1" height="1" fill="#18141c"/><rect x="12" y="19" width="5" height="1" fill="#8a634b"/><rect x="17" y="19" width="4" height="1" fill="#694937"/><rect x="21" y="19" width="1" height="1" fill="#18141c"/><rect x="15" y="20" width="2" height="1" fill="#18141c"/><rect x="17" y="20" width="1" height="1" fill="#deb080"/><rect x="18" y="20" width="1" height="1" fill="#b58152"/><rect x="19" y="20" width="1" height="1" fill="#18141c"/><rect x="16" y="21" width="1" height="1" fill="#18141c"/><rect x="17" y="21" width="1" height="1" fill="#deb080"/><rect x="18" y="21" width="1" height="1" fill="#b58152"/><rect x="19" y="21" width="1" height="1" fill="#18141c"/><rect x="15" y="22" width="1" height="1" fill="#18141c"/><rect x="16" y="22" width="3" height="1" fill="#a6b1c2"/><rect x="19" y="22" width="1" height="1" fill="#18141c"/><rect x="15" y="23" width="1" height="1" fill="#18141c"/><rect x="16" y="23" width="3" height="1" fill="#474f5e"/><rect x="19" y="23" width="1" height="1" fill="#18141c"/><rect x="16" y="24" width="3" height="1" fill="#18141c"/></g>
           </g>
         </g>
 
@@ -2953,6 +3024,7 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
 
 <!-- 4-CORNER VIEWPORT HUD LAYER (Fills all 4 corners on Full-Screen, Half-Screen & Mobile!) -->
 <div id="hud-layer">
+  <div id="hometoast" class="hide" aria-live="polite"></div>
   <!-- TOP-LEFT CORNER: MENU + SMALL LEADERBOARD + SFX, SETTINGS below MENU -->
   <div id="hud-tl">
     <div class="hud-tl-row">
@@ -3058,6 +3130,12 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
       <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
       <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
       <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
+      <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
+    </div>
+    <div class="adm-sec">ADD ADMIN WORD</div>
+    <div class="adm-code-row">
+      <input id="adm-dock-inp" class="adm-inp" maxlength="24" placeholder="word -> admin-word" autocomplete="off">
+      <button class="adm-btn go" id="adm-dock-add" style="flex-shrink:0;padding:6px 8px">ADD</button>
     </div>
   </div>
 </div>
@@ -3204,6 +3282,13 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
       <div class="kb-left"><div><div class="kb-t">QUIT TO MAIN MENU</div><div class="kb-d">Return to the title screen</div></div></div>
       <span class="kb-arr">&rarr;</span>
     </button>
+    <div class="daily-lock-banner hide" id="menudailylock">
+      <span class="dl-ico">&#128274;</span>
+      <div>
+        <div class="dl-t">DAILY RUN LOCKED</div>
+        <div class="dl-d">Finish today's Daily challenge before returning to Main Menu.</div>
+      </div>
+    </div>
   </div>
 
   <div class="k-divider">FORGE IN</div>
@@ -3302,6 +3387,17 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
       <div class="kt-ico" style="font-size:22px;color:#93C5FD">?</div>
       <div class="kt-lbl">FAQ</div>
       <div class="kt-sub">HOW TO PLAY</div>
+    </button>
+
+    <button class="k-tile" id="mt-data" style="border-color:#00879F">
+      <div class="kt-ico">
+        <svg width="24" height="24" viewBox="0 0 14 14" fill="#38BDF8" shape-rendering="crispEdges">
+          <rect x="6" y="1" width="2" height="6"/><rect x="4" y="3" width="6" height="1"/><rect x="5" y="2" width="4" height="1"/>
+          <rect x="2" y="8" width="10" height="5"/><rect x="4" y="9" width="6" height="2" fill="#1a0d0f"/>
+        </svg>
+      </div>
+      <div class="kt-lbl" style="color:#7DD3FC">DATA / BACKUP</div>
+      <div class="kt-sub">IMPORT &amp; EXPORT</div>
     </button>
   </div>
 
@@ -3429,38 +3525,53 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
     <button class="px-toggle" id="tog-colorblind" role="switch"><span class="knob">OFF</span></button>
   </div>
 
-  <div class="k-divider">DEVELOPER &amp; TESTING</div>
-  <div class="st-row-item" id="row-admin">
-    <div class="st-info">
-      <div class="st-name">ADMIN MODE</div>
-      <div class="st-desc">Unlock live event triggers (power-ups, streaks, crit FX, auto-solve, daily reset).</div>
+  <div id="admin-settings-sec" class="hide">
+    <div class="k-divider">DEVELOPER &amp; ADMIN</div>
+    <div class="st-row-item" id="row-admin">
+      <div class="st-info">
+        <div class="st-name">ADMIN MODE</div>
+        <div class="st-desc">Toggle live event console, triggers, and custom admin access words.</div>
+      </div>
+      <button class="px-toggle" id="tog-admin" role="switch"><span class="knob">OFF</span></button>
     </div>
-    <button class="px-toggle" id="tog-admin" role="switch"><span class="knob">OFF</span></button>
-  </div>
-  <div id="admin-panel" class="adm-settings-box hide">
-    <div class="adm-s-head">
-      <span>LIVE EVENT TRIGGERS</span>
-      <button class="wmini on" id="st-open-adm-dock">OPEN FLOATING DOCK</button>
-    </div>
-    <div class="adm-grid settings-adm">
-      <button class="adm-btn" data-acmd="reveal_target">PEEK WORD</button>
-      <button class="adm-btn go" data-acmd="auto_solve">AUTO SOLVE</button>
-      <button class="adm-btn bad" data-acmd="force_fail">FORCE FAIL</button>
-      <button class="adm-btn gold" data-acmd="trigger_powerup">10x POWER-UP</button>
-      <button class="adm-btn" data-acmd="add_streak">+5 STREAK</button>
-      <button class="adm-btn bad" data-acmd="break_streak">BREAK STREAK</button>
-      <button class="adm-btn gold" data-acmd="add_gold_heart">+1 GOLD HEART</button>
-      <button class="adm-btn" data-acmd="add_hints">+3 HINTS</button>
-      <button class="adm-btn" data-acmd="force_auto_hint">AUTO-HINT</button>
-      <button class="adm-btn" data-acmd="force_correction">TYPO BAR</button>
-      <button class="adm-btn bad" data-acmd="low_timer">TIMER -> 5s</button>
-      <button class="adm-btn" data-acmd="reset_dailies">UNLOCK DAILY</button>
-      <button class="adm-btn go" data-afx="crit1">CRIT LV1</button>
-      <button class="adm-btn gold" data-afx="crit4">CRIT MAX</button>
-      <button class="adm-btn" data-afx="quench">QUENCH FX</button>
-      <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
-      <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
-      <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
+    <div id="admin-panel" class="adm-settings-box hide">
+      <div class="adm-s-head">
+        <span>LIVE EVENT TRIGGERS</span>
+        <button class="wmini on" id="st-open-adm-dock">OPEN FLOATING DOCK</button>
+      </div>
+      <div class="adm-grid settings-adm">
+        <button class="adm-btn" data-acmd="reveal_target">PEEK WORD</button>
+        <button class="adm-btn go" data-acmd="auto_solve">AUTO SOLVE</button>
+        <button class="adm-btn bad" data-acmd="force_fail">FORCE FAIL</button>
+        <button class="adm-btn gold" data-acmd="trigger_powerup">10x POWER-UP</button>
+        <button class="adm-btn" data-acmd="add_streak">+5 STREAK</button>
+        <button class="adm-btn bad" data-acmd="break_streak">BREAK STREAK</button>
+        <button class="adm-btn gold" data-acmd="add_gold_heart">+1 GOLD HEART</button>
+        <button class="adm-btn" data-acmd="add_hints">+3 HINTS</button>
+        <button class="adm-btn" data-acmd="force_auto_hint">AUTO-HINT</button>
+        <button class="adm-btn" data-acmd="force_correction">TYPO BAR</button>
+        <button class="adm-btn bad" data-acmd="low_timer">TIMER -> 5s</button>
+        <button class="adm-btn" data-acmd="reset_dailies">UNLOCK DAILY</button>
+        <button class="adm-btn go" data-afx="crit1">CRIT LV1</button>
+        <button class="adm-btn gold" data-afx="crit4">CRIT MAX</button>
+        <button class="adm-btn" data-afx="quench">QUENCH FX</button>
+        <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
+        <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+        <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
+        <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
+      </div>
+
+      <div class="adm-s-head" style="margin-top:6px;padding-top:8px;border-top:2px solid rgba(192,132,252,.25)">
+        <span>ADMIN ACCESS WORDS</span>
+        <span style="font-size:7px;color:#A88D84">TYPE IN ANY GAME</span>
+      </div>
+      <div id="adm-codes-list" class="adm-chips"></div>
+      <div class="adm-code-row">
+        <input id="adm-new-code" class="adm-inp" maxlength="24" placeholder="new word (e.g. forge -> admin-forge)" autocomplete="off">
+        <button class="adm-btn go" id="adm-add-btn" style="flex-shrink:0;padding:8px 11px">ADD WORD</button>
+      </div>
+      <div id="adm-code-msg" class="auth-msg hide" style="margin:0;padding:7px 9px;font-size:8px"></div>
+      <button class="adm-btn bad" id="adm-lock-btn" style="margin-top:4px;padding:8px">LOCK &amp; HIDE ADMIN ACCESS</button>
     </div>
   </div>
 
@@ -3471,7 +3582,7 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.9</span>
+    <span>v15.11</span>
   </div>
 </div></div>
 
@@ -3580,6 +3691,45 @@ body.mobile-mode #card.has-staged-hints #cardhints {font-size:7.5px; line-height
   <div id="lbbody"></div>
 </div></div>
 
+<!-- ================= 8. IMPORT / EXPORT LOCAL RECORD MODAL ================= -->
+<div class="modal hide" id="datamodal"><div class="kpanel">
+  <button class="k-close" id="dataclose">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">LOCAL RECORD</div>
+  <div class="st-desc" style="margin-bottom:14px">Back up your local Forguess stats, streaks, archive, and settings to a JSON file, or import a saved backup onto this device.</div>
+
+  <div id="data-summary" class="data-sum-box"></div>
+  <div id="data-msg" class="auth-msg hide"></div>
+
+  <div class="k-divider">EXPORT BACKUP</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button class="k-cta" id="data-export-dl" style="margin-top:0;border-color:#00879F;color:#7DD3FC">&#8681; DOWNLOAD .JSON</button>
+    <button class="k-cta" id="data-export-copy" style="margin-top:0">&#128203; COPY JSON</button>
+  </div>
+
+  <div class="k-divider">IMPORT BACKUP</div>
+  <div id="data-import-lock" class="daily-lock-banner hide" style="margin-bottom:10px">
+    <span class="dl-ico">&#128274;</span>
+    <div>
+      <div class="dl-t">IMPORT PAUSED DURING DAILY</div>
+      <div class="dl-d">Finish today's Daily run before importing a record.</div>
+    </div>
+  </div>
+  <div id="data-import-sec">
+    <input type="file" id="data-file-inp" accept=".json,application/json" class="hide">
+    <button class="k-cta auth-go" id="data-import-btn" style="margin-top:0">&#8679; UPLOAD .JSON FILE</button>
+    <textarea id="data-paste" class="data-paste allow-select" rows="4" placeholder="Or paste exported Forguess JSON backup here..."></textarea>
+    <button class="k-cta" id="data-import-paste" style="margin-top:8px;height:44px;border-color:#10B981;color:#6EE7B7">IMPORT PASTED JSON &gt;</button>
+  </div>
+
+  <hr class="k-hr">
+  <div class="k-foot">
+    <span>Backups stay strictly on your device.</span>
+    <button class="k-link" id="data-to-menu">&larr; BACK TO MENU</button>
+  </div>
+</div></div>
+
+
 
 <!-- DEMO TUTORIAL SANDBOX BANNER (Always lets player exit Demo Mode anytime!) -->
 <div id="demo-bar" class="hide">
@@ -3624,13 +3774,13 @@ let S = null, offset = 0, evN = 0, lbTab = 'daily', finalTab = 'points';
 let sent = {reveal: 0, timeout: 0, autoHint: 0, revealAt: 0, timeoutAt: 0, autoHintAt: 0};
 let lastPhase = null, lastFlashId = -1, flashTimer = null, themeS = 0;
 let lastSfxId = 0, lastFxId = 0, lastRevealSec = -1, lastPlayTickSec = -1, lastStreakCueId = -1;
-let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, sentProfileSync = false;
+let lastPlayerRev = -1, lastAuthRev = -1, lastAuthFbId = 0, lastHomeToastId = 0, homeToastTimer = null, lastDataFbId = 0, lastAdmCodeFbId = 0, sentProfileSync = false;
 let authModalOpen = false, authTab = 'guest', dailyModalOpen = false, qpModalOpen = false, adminDockOpen = false, hintConfirmOpen = false;
 const LS_GUEST_KEY = 'forguess_guest_v15';
 const LS_AUTH_KEY = 'forguess_auth_v15';
 let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isBlurEnabled = true, isColorblind = false, isMobile = false, isCompact = false;
 let wordsPinned = true, wordsOpen = true, wordsUserTouched = false;
-const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'profile', 'faq', 'lb'];
+const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'profile', 'faq', 'lb', 'datamodal'];
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
 function anyModalOpen() { return isAuthOpen() || dailyModalOpen || qpModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
@@ -4398,16 +4548,16 @@ function setBlacksmithPose(cls, quenchBlade, resetAfterMs, returnToColdAnvil = f
   if (cls) sm.classList.add(cls);
   show('anvil-blade', !quenchBlade);
   show('quench-blade', !!quenchBlade);
-  const eyeCol = cls === 'st-crit' ? '#FF2A3C' : '#140c0c';
-  $('smith-eye-l').setAttribute('fill', eyeCol);
+  const eyeCol = cls === 'st-crit' ? '#FF2A3C' : '#38bdf8';
+  $('smith-eye-l').setAttribute('fill', '#121018');
   $('smith-eye-r').setAttribute('fill', eyeCol);
   clearTimeout(forgeStateTimer);
   if (resetAfterMs) {
     smithBusyUntil = Date.now() + resetAfterMs;
     forgeStateTimer = setTimeout(() => {
       sm.classList.remove('st-idle-tap', 'st-strike', 'st-crit', 'st-stagger', 'st-quench', 'st-pull');
-      $('smith-eye-l').setAttribute('fill', '#140c0c');
-      $('smith-eye-r').setAttribute('fill', '#140c0c');
+      $('smith-eye-l').setAttribute('fill', '#121018');
+      $('smith-eye-r').setAttribute('fill', '#38bdf8');
       if (returnToColdAnvil) {
         show('anvil-blade', true);
         show('quench-blade', false);
@@ -5181,7 +5331,7 @@ SmithTalk.syncToggleUI();
 /* ---------- Global Retro UI Button Sounds (Hover Tick + Tactile Click) ---------- */
 (() => {
   const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .daily-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit, .adm-btn';
-  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
+  const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'dataclose', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
   const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
@@ -5312,6 +5462,31 @@ window.addEventListener('message', e => {
       am.textContent = S.auth_feedback.text || '';
       am.className = 'auth-msg ' + (S.auth_feedback.kind || 'info');
       show('auth-msg', !!S.auth_feedback.text);
+    }
+    if (S.home_toast && S.home_toast.id && S.home_toast.id !== lastHomeToastId) {
+      lastHomeToastId = S.home_toast.id;
+      const ht = $('hometoast');
+      ht.textContent = S.home_toast.text || '';
+      ht.className = S.home_toast.kind || 'admin';
+      show('hometoast', !!S.home_toast.text);
+      clearTimeout(homeToastTimer);
+      homeToastTimer = setTimeout(() => show('hometoast', false), 4800);
+    }
+    if (S.data_feedback && S.data_feedback.id && S.data_feedback.id !== lastDataFbId) {
+      lastDataFbId = S.data_feedback.id;
+      const dm = $('data-msg');
+      dm.textContent = S.data_feedback.text || '';
+      dm.className = 'auth-msg ' + (S.data_feedback.kind || 'info');
+      show('data-msg', !!S.data_feedback.text);
+    }
+    if (S.admin_code_feedback && S.admin_code_feedback.id && S.admin_code_feedback.id !== lastAdmCodeFbId) {
+      lastAdmCodeFbId = S.admin_code_feedback.id;
+      const cm = $('adm-code-msg');
+      if (cm) {
+        cm.textContent = S.admin_code_feedback.text || '';
+        cm.className = 'auth-msg ' + (S.admin_code_feedback.kind || 'info');
+        show('adm-code-msg', !!S.admin_code_feedback.text);
+      }
     }
     render();
     if (S.sfx && S.sfx.id && S.sfx.id !== lastSfxId) {
@@ -6543,14 +6718,23 @@ function renderMenu() {
   const inUnl = (S.game_mode === 'unlimited' || S.game_mode === 'pack_unlimited') && inRun;
   const hasCompletedRounds = S.results && S.results.length > 0;
 
-  // 1. MENU modal dynamic items
+  const dailyLocked = !!S.daily_locked;
+
+  // 1. MENU modal dynamic items (forbid returning to Main Menu or switching modes mid-Daily!)
   show('menu-run-wrap', inRun);
   show('menuendrestart', inUnl);
   show('menuendrun', inUnl && hasCompletedRounds);
+  show('menuquit', inRun && !dailyLocked);
+  show('menudailylock', inRun && dailyLocked);
   const dDoneMenu = (S.daily_done ? 1 : 0) + (S.daily_word_done ? 1 : 0);
-  $('mt-daily').disabled = false;
+  $('mt-daily').disabled = dailyLocked;
+  $('mt-unl').disabled = dailyLocked;
+  $('mt-qp').disabled = dailyLocked;
+  $('mt-archive').disabled = dailyLocked;
+  $('mt-packs').disabled = dailyLocked;
+  $('menutut').disabled = dailyLocked;
   $('mt-daily-lbl').textContent = dDoneMenu >= 2 ? 'DAILY (2/2)' : 'DAILY';
-  $('mt-daily-sub').textContent = dDoneMenu >= 2 ? 'BOTH DONE TODAY' : (dDoneMenu === 1 ? '1 / 2 DONE' : 'WORD & QUICKPLAY');
+  $('mt-daily-sub').textContent = dailyLocked ? 'IN PROGRESS' : (dDoneMenu >= 2 ? 'BOTH DONE TODAY' : (dDoneMenu === 1 ? '1 / 2 DONE' : 'WORD & QUICKPLAY'));
   const st = S.stats || {};
   $('mt-arch-sub').textContent = `${st.archive_completed || 0} / 14 DONE`;
   $('enginenote').textContent = S.engine_note || '';
@@ -6559,12 +6743,25 @@ function renderMenu() {
   setToggleUI('tog-lowpower', 'row-lowpower', !!S.low_power);
   setToggleUI('tog-blur', 'row-blur', S.blur_bg !== false && !S.low_power);
   setToggleUI('tog-colorblind', 'row-colorblind', !!S.colorblind);
-  const isAdm = !!S.admin_mode;
+  const isAdmUnlocked = !!S.admin_unlocked;
+  const isAdm = isAdmUnlocked && !!S.admin_mode;
+  show('admin-settings-sec', isAdmUnlocked);
   setToggleUI('tog-admin', 'row-admin', isAdm);
   show('admin-panel', isAdm);
   show('adminbtn', isAdm);
   if (!isAdm) adminDockOpen = false;
   show('admin-dock', isAdm && adminDockOpen);
+  if (isAdm) {
+    const codes = S.admin_codes || [];
+    const defC = S.default_admin_code || 'admin-nym';
+    $('adm-codes-list').innerHTML = codes.map(c => {
+      const isDef = c === defC;
+      return `<span class="adm-chip${isDef ? ' def' : ''}"><span>${esc(c)}</span>${isDef ? '<span style="font-size:6.5px;opacity:.75">DEFAULT</span>' : `<button class="adm-chip-del" data-delcode="${esc(c)}" title="Remove ${esc(c)}">&times;</button>`}</span>`;
+    }).join('');
+    $('adm-codes-list').querySelectorAll('.adm-chip-del').forEach(b => {
+      b.onclick = () => { SoundFX.unlock(); send('admin_del_code', {word: b.dataset.delcode}); };
+    });
+  }
   setToggleUI('tog-corr', 'row-corr', S.preview_corrections !== false);
   setToggleUI('tog-clear', 'row-clear', !!S.clear_rejected);
   setToggleUI('tog-fast', 'row-fast', !!S.fast_pace);
@@ -6662,6 +6859,19 @@ function renderMenu() {
     <div class="stat-box"><div class="sb-v" style="color:#FFB733">${Math.round(st.best_unlimited || 0)}</div><div class="sb-k">BEST UNLIMITED</div></div>
   `;
   $('profprog').textContent = `ARCHIVE ${st.archive_completed || 0}/14 · CATEGORIES ${st.packs_completed || 0}/${st.total_packs || 6} · ${st.total_targets || 867} TARGET WORDS`;
+
+  // 6. LOCAL RECORD IMPORT/EXPORT modal summary
+  const dsD = S.daily_streak || {count: 0};
+  $('data-summary').innerHTML = `
+    <div><div class="ds-k">PLAYER</div><div class="ds-v">${esc((S.name || 'GUEST').toUpperCase())}</div></div>
+    <div><div class="ds-k">GAMES</div><div class="ds-v">${st.games_played || 0}</div></div>
+    <div><div class="ds-k">FORGED</div><div class="ds-v">${st.words_forged || 0}</div></div>
+    <div><div class="ds-k">DAILY FLAME</div><div class="ds-v">${dsD.count || 0} DAYS</div></div>
+    <div><div class="ds-k">ARCHIVE</div><div class="ds-v">${st.archive_completed || 0}/14</div></div>
+    <div><div class="ds-k">BEST STREAK</div><div class="ds-v">x${S.longest_streak || 0}</div></div>
+  `;
+  show('data-import-lock', dailyLocked);
+  $('data-import-sec').classList.toggle('locked', dailyLocked);
 
   renderLb();
 }
@@ -7635,6 +7845,8 @@ $('packsclose').onclick = () => show('packs', false);
 $('profclose').onclick = () => show('profile', false);
 $('faqclose').onclick = () => show('faq', false);
 $('lbclose').onclick = () => show('lb', false);
+$('dataclose').onclick = () => show('datamodal', false);
+$('data-to-menu').onclick = () => openModal('menu');
 
 // MENU tile actions
 $('mt-daily').onclick = () => {
@@ -7655,11 +7867,12 @@ $('mt-profile').onclick = () => openModal('profile');
 $('mt-lb').onclick = () => { renderLb(); openModal('lb'); };
 $('mt-settings').onclick = () => openModal('settings');
 $('mt-faq').onclick = () => openModal('faq');
-$('menutut').onclick = () => { closeAllModals(); SoundFX.unlock(); TutEngine.startDemo(); };
+$('mt-data').onclick = () => { show('data-msg', false); openModal('datamodal'); };
+$('menutut').onclick = () => { if (S && S.daily_locked) return; closeAllModals(); SoundFX.unlock(); TutEngine.startDemo(); };
 $('menulab').onclick = () => { closeAllModals(); if (TutEngine.isDemoActive()) TutEngine.exitDemo(true); send('lab'); };
 $('menuendrestart').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_restart'); };
 $('menuendrun').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_run'); };
-$('menuquit').onclick = () => { closeAllModals(); send('quit'); };
+$('menuquit').onclick = () => { if (S && S.daily_locked) return; closeAllModals(); send('quit'); };
 
 // SETTINGS sliding pixel toggle switches
 $('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && S.low_power)});
@@ -7679,6 +7892,118 @@ $('st-open-adm-dock').onclick = () => {
   adminDockOpen = true;
   show('admin-dock', !!(S && S.admin_mode));
 };
+
+// ADMIN ACCESS WORDS & LOCK handlers (v15.11)
+function submitNewAdminWord(inpId) {
+  const inp = $(inpId);
+  if (!inp) return;
+  const w = inp.value.trim();
+  if (!w) { inp.focus(); return; }
+  SoundFX.unlock();
+  send('admin_add_code', {word: w});
+  inp.value = '';
+}
+$('adm-add-btn').onclick = () => submitNewAdminWord('adm-new-code');
+$('adm-new-code').addEventListener('keydown', e => { if (e.key === 'Enter') submitNewAdminWord('adm-new-code'); });
+$('adm-dock-add').onclick = () => submitNewAdminWord('adm-dock-inp');
+$('adm-dock-inp').addEventListener('keydown', e => { if (e.key === 'Enter') submitNewAdminWord('adm-dock-inp'); });
+$('adm-lock-btn').onclick = () => {
+  SoundFX.unlock();
+  adminDockOpen = false;
+  show('admin-dock', false);
+  closeAllModals();
+  send('admin_lock');
+};
+
+// LOCAL RECORD IMPORT / EXPORT handlers (v15.11)
+function buildExportPayload() {
+  const rawBlob = (S && S.player_blob) ? Object.assign({}, S.player_blob) : {};
+  delete rawBlob.admin_mode;
+  delete rawBlob.admin_unlocked;
+  return {
+    forguess_backup: 1,
+    version: '15.11',
+    exported_at: new Date().toISOString(),
+    profile: rawBlob,
+  };
+}
+function showDataMsg(kind, text) {
+  const dm = $('data-msg');
+  dm.textContent = text;
+  dm.className = 'auth-msg ' + kind;
+  show('data-msg', true);
+}
+$('data-export-dl').onclick = () => {
+  SoundFX.unlock();
+  try {
+    const payload = buildExportPayload();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const slug = ((S && S.name) || 'player').toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'player';
+    const day = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([jsonStr], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `forguess_backup_${slug}_${day}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    showDataMsg('ok', `Exported backup: forguess_backup_${slug}_${day}.json`);
+  } catch (err) {
+    showDataMsg('error', 'Download blocked by browser. Use COPY JSON instead.');
+  }
+};
+$('data-export-copy').onclick = () => {
+  SoundFX.unlock();
+  const jsonStr = JSON.stringify(buildExportPayload(), null, 2);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(jsonStr).then(() => {
+      showDataMsg('ok', 'Copied backup JSON to clipboard!');
+    }).catch(() => {
+      $('data-paste').value = jsonStr;
+      $('data-paste').select();
+      showDataMsg('info', 'Backup placed in box below — press Ctrl+C / Copy.');
+    });
+  } else {
+    $('data-paste').value = jsonStr;
+    $('data-paste').select();
+    showDataMsg('info', 'Backup placed in box below — press Ctrl+C / Copy.');
+  }
+};
+function triggerRecordImport(rawText) {
+  if (S && S.daily_locked) {
+    showDataMsg('error', "Finish today's Daily run before importing a backup.");
+    return;
+  }
+  const txt = (rawText || '').trim();
+  if (!txt) {
+    showDataMsg('error', 'Paste a valid Forguess JSON backup or upload a .json file.');
+    return;
+  }
+  try {
+    const parsed = JSON.parse(txt);
+    SoundFX.unlock();
+    send('import_record', {data: parsed});
+  } catch (err) {
+    showDataMsg('error', 'Invalid JSON file or text. Please check your backup.');
+  }
+}
+$('data-import-btn').onclick = () => {
+  if (S && S.daily_locked) return;
+  $('data-file-inp').value = '';
+  $('data-file-inp').click();
+};
+$('data-file-inp').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => triggerRecordImport(String(ev.target.result || ''));
+  reader.onerror = () => showDataMsg('error', 'Could not read the selected file.');
+  reader.readAsText(f);
+});
+$('data-import-paste').onclick = () => triggerRecordImport($('data-paste').value);
+
 
 function runAdminFX(fxName) {
   SoundFX.unlock();
