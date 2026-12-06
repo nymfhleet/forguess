@@ -7863,7 +7863,12 @@ $('qpbtn').onclick = () => {
 $('unl').onclick = () => {
   SoundFX.unlock();
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
-  send('choose_unl', {name: getPlayerName()});
+  const pname = getPlayerName();
+  S = { ...S, phase: 'difficulty', name: pname };
+  document.body.classList.toggle('blur-bg', true);
+  show('diff-overlay', true);
+  if (typeof renderDifficultySelect === 'function') renderDifficultySelect();
+  send('choose_unl', {name: pname});
 };
 $('catbtn').onclick = () => {
   SoundFX.unlock();

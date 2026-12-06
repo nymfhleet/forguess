@@ -5,13 +5,11 @@
 #   Run locally:  streamlit run app.py
 #   Deploy online: see DEPLOY_GUIDE.md
 # ---------------------------------------------------------------------------
-import copy
 import difflib
 import json
 import math
 import os
 import random
-import threading
 import time
 from datetime import datetime, timedelta
 
@@ -1615,78 +1613,19 @@ def is_admin_active() -> bool:
     return is_admin_unlocked() and bool(ss.player.get("admin_mode", False))
 
 
-# --- Non-blocking cloud profile sync -------------------------------------
-# The Supabase upsert is a blocking HTTPS call (up to 8s + a token-refresh retry).
-# Doing it inline froze the UI on every save_player(), and Unlimited triggers it
-# twice before round 1 (difficulty screen + start_game). It now runs in a
-# background thread per user; only the newest snapshot is uploaded (coalesced).
-# State is keyed by user_id because module globals are shared across sessions.
-_SYNC_LOCK = threading.Lock()
-_SYNC_STATES: dict = {}
-
-
-def _sync_state(uid: str) -> dict:
-    return _SYNC_STATES.setdefault(uid, {"pending": None, "running": False, "err": "", "tokens": None})
-
-
-def _cloud_sync_worker(uid: str) -> None:
-    while True:
-        with _SYNC_LOCK:
-            st_ = _sync_state(uid)
-            job = st_["pending"]
-            st_["pending"] = None
-            if job is None:
-                st_["running"] = False
-                return
-            tk = st_["tokens"]
-        auth, nick, blob = job
-        # Refresh tokens are single-use: reuse the newest pair if a refresh already happened
-        if tk:
-            auth["access_token"] = tk["access_token"]
-            auth["refresh_token"] = tk["refresh_token"]
-        try:
-            ok, refreshed, err = auth_store.save_cloud_profile_safe(auth, nick, blob)
-        except Exception as e:
-            ok, refreshed, err = False, False, str(e)
-        with _SYNC_LOCK:
-            st_ = _sync_state(uid)
-            st_["err"] = "" if ok else (err or "Cloud save failed")
-            if refreshed:
-                st_["tokens"] = {
-                    "access_token": auth.get("access_token", ""),
-                    "refresh_token": auth.get("refresh_token", ""),
-                }
-
-
-def save_player(cloud: bool = True) -> None:
+def save_player() -> None:
     ss.cfg["attempts"] = ATTEMPTS_FIXED
     ss.player["cfg_ver"] = CFG_VERSION
     ss.player["cfg"] = dict(ss.cfg)
     ss.player_rev += 1
     auth = ss.auth
-    if auth.get("mode") != "account" or not (auth.get("user_id") and auth.get("access_token")):
-        return
-    uid = str(auth["user_id"])
-    with _SYNC_LOCK:
-        st_ = _sync_state(uid)
-        # Pick up results of earlier background syncs (error text, refreshed tokens)
-        ss.cloud_sync_err = st_["err"]
-        tk = st_["tokens"]
-    if tk and (tk["access_token"] != auth.get("access_token") or tk["refresh_token"] != auth.get("refresh_token")):
-        auth["access_token"] = tk["access_token"]
-        auth["refresh_token"] = tk["refresh_token"]
-        ss.auth_rev += 1
-    if not cloud:
-        return
-    job = (dict(auth), ss.player.get("name", "SMITH"), copy.deepcopy(ss.player))
-    with _SYNC_LOCK:
-        st_ = _sync_state(uid)
-        st_["pending"] = job
-        start = not st_["running"]
-        if start:
-            st_["running"] = True
-    if start:
-        threading.Thread(target=_cloud_sync_worker, args=(uid,), daemon=True).start()
+    if auth.get("mode") == "account" and auth.get("user_id") and auth.get("access_token"):
+        ok_sync, refreshed, sync_err = auth_store.save_cloud_profile_safe(
+            auth, ss.player.get("name", "SMITH"), ss.player
+        )
+        ss.cloud_sync_err = "" if ok_sync else (sync_err or "Cloud save failed")
+        if refreshed:
+            ss.auth_rev += 1
 
 
 def is_fast_pace() -> bool:
@@ -1797,10 +1736,12 @@ def begin_round(keep_fx: bool = False) -> None:
 
 def open_difficulty_select(name: str, pack_id: str = "") -> None:
     clean = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
+    prev_name = str(ss.player.get("name", "") or "")
     ss.pending_unl_name = clean
     ss.pending_unl_pack_id = pack_id if pack_id in PACK_BY_ID else ""
-    ss.player["name"] = clean
-    save_player(cloud=False)
+    if clean != prev_name:
+        ss.player["name"] = clean
+        save_player()
     ss.phase = "difficulty"
 
 
