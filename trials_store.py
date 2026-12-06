@@ -78,7 +78,8 @@ TRIAL_PRESETS = {
         "preset": "standard",
         "max_seats": 6,
         "start_hearts": 3,
-        "max_extra_hearts": 2,
+        "max_extra_hearts": 3,
+        "extra_heart_win": True,
         "fuse_sec": 16,
         "temper_threshold": 150,
         "hints_mode": "bellows",
@@ -91,7 +92,8 @@ TRIAL_PRESETS = {
         "preset": "blitz",
         "max_seats": 6,
         "start_hearts": 2,
-        "max_extra_hearts": 1,
+        "max_extra_hearts": 2,
+        "extra_heart_win": False,
         "fuse_sec": 10,
         "temper_threshold": 120,
         "hints_mode": "bellows",
@@ -105,6 +107,7 @@ TRIAL_PRESETS = {
         "max_seats": 6,
         "start_hearts": 2,
         "max_extra_hearts": 0,
+        "extra_heart_win": False,
         "fuse_sec": 11,
         "temper_threshold": 180,
         "hints_mode": "off",
@@ -291,11 +294,21 @@ def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
         clean_packs = ["all"] if cp_legacy == "all" else [cp_legacy]
     cat_pack = "all" if ("all" in clean_packs or len(clean_packs) != 1) else clean_packs[0]
 
+    max_extra = _clamp_int(merged.get("max_extra_hearts"), 0, 3, 3)
+    extra_heart_win = bool(merged.get("extra_heart_win", False))
+    # Ensure 3-heart victory is always reachable when enabled (and disabled if max_extra < 3)
+    if extra_heart_win and max_extra < 3:
+        if "extra_heart_win" in src and bool(src.get("extra_heart_win")):
+            max_extra = 3
+        else:
+            extra_heart_win = False
+
     out = {
         "preset": preset_key if preset_key in TRIAL_PRESETS else "custom",
         "max_seats": _clamp_int(merged.get("max_seats"), 2, 8, 6),
         "start_hearts": _clamp_int(merged.get("start_hearts"), 1, 5, 3),
-        "max_extra_hearts": _clamp_int(merged.get("max_extra_hearts"), 0, 3, 2),
+        "max_extra_hearts": max_extra,
+        "extra_heart_win": extra_heart_win,
         "fuse_sec": _clamp_int(merged.get("fuse_sec"), 8, 25, 16),
         "temper_threshold": _clamp_int(merged.get("temper_threshold"), 100, 200, 150),
         "hints_mode": hints_mode,

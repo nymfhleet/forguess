@@ -3225,6 +3225,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
         "prev_round_reveal": None,
         "winner_id": "",
         "winner_name": "",
+        "win_reason": "",
     }
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status="playing", game_state=gs, max_seats=active_seats
@@ -3420,8 +3421,42 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     trials_store.update_player_game_state(code, actor_id, p_patch)
 
     ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
+    new_golden_val = int(t_patch.get("golden_lives", actor.get("golden_lives", 0)) or 0)
+    won_by_hearts = bool(passed and settings.get("extra_heart_win") and new_golden_val >= 3)
+    new_room_status = "playing"
 
-    if passed:
+    if won_by_hearts:
+        new_room_status = "finished"
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["wave"] = int(gs.get("wave", 0)) + 1
+        gs["winner_id"] = actor_id
+        gs["winner_name"] = actor["name"]
+        gs["win_reason"] = "hearts"
+        gs["prev_round_reveal"] = {
+            "word": target,
+            "category": str(gs.get("category", "") or ""),
+            "clue": str(gs.get("clue", "") or ""),
+            "reason": "exact" if is_exact else "hearts",
+            "by": actor["name"],
+            "round_idx": int(gs.get("round_idx", 1)),
+        }
+        ev_txt = f"{actor['name']} FORGED 3 EXTRA PURPLE HEARTS AND WINS THE TRIAL!"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": "heart_win",
+            "player_id": actor_id,
+            "player_name": actor["name"],
+            "seat_idx": int(actor.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": word,
+            "heat": heat,
+            "badges": badges,
+            "closest_words": [],
+            "prev_target": target,
+            "free_hint": "",
+            "ts": now_ms,
+        }
+    elif passed:
         nxt = _trials_next_alive(players, actor_id) or actor
         alive_cnt = len([p for p in players if p.get("alive")])
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
@@ -3530,7 +3565,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         }
 
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
-        code, int(room.get("version", 1)), status="playing", game_state=gs
+        code, int(room.get("version", 1)), status=new_room_status, game_state=gs
     )
     if conflict or not upd_room:
         return trials_store.get_room_state(code)
@@ -3716,6 +3751,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         }
         gs["winner_id"] = champ["player_id"]
         gs["winner_name"] = champ["name"]
+        gs["win_reason"] = "last_standing"
         ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}, word was “{target.upper()}”) · {champ['name']} WINS!"
         gs["last_event"] = {
             "id": ev_id,
@@ -4600,7 +4636,7 @@ def handle_event(ev: dict) -> None:
                 ss.trials_feedback = None
                 le = ((ss.trials_room or {}).get("game_state") or {}).get("last_event") or {}
                 k = le.get("kind", "")
-                if k == "exact":
+                if k in ("exact", "heart_win"):
                     trigger_sfx("crit_strike", 100, intensity=3)
                 elif k in ("pass", "rotate"):
                     trigger_sfx("hint")
@@ -4634,7 +4670,7 @@ def handle_event(ev: dict) -> None:
             if not err:
                 le = ((ss.trials_room or {}).get("game_state") or {}).get("last_event") or {}
                 k = le.get("kind", "")
-                if k == "exact":
+                if k in ("exact", "heart_win"):
                     trigger_sfx("crit_strike", 100, intensity=2)
                 elif k in ("pass", "rotate"):
                     trigger_sfx("hint")
