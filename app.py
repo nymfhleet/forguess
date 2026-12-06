@@ -1726,7 +1726,8 @@ def begin_round(keep_fx: bool = False) -> None:
     ss.active_tour = ""
     ss.flash = None
     ss.phase = "reveal"
-    if not keep_fx and g.get("streak", 0) <= 0:
+    prev_solved = bool(g.get("last_round") and g["last_round"].get("solved"))
+    if not keep_fx and g.get("streak", 0) <= 0 and not prev_solved:
         trigger_fx("pull_out", heat=0, intensity=1)
 
 
@@ -2125,10 +2126,8 @@ def finish_round(reason: str) -> None:
     elif is_fast_pace() and not game_is_over:
         g["idx"] += 1
         begin_round(keep_fx=True)
-    elif is_fast_pace() and game_is_over:
-        finalize_game()
-        ss.phase = "final"
     else:
+        # Always show Round Over on the final word/round of any mode (even when Fast Pace is ON)
         ss.phase = "result"
 
 

@@ -2800,6 +2800,63 @@ body.mobile-mode .adm-inp {font-size:12px; height:30px;}
 @media (max-width: 600px) {
   .data-sum-box {grid-template-columns:repeat(2, minmax(0, 1fr));}
 }
+
+/* ============================================================================
+   v15.12: ROUND OVER FAST PACE TOGGLE + WARM CARRYOVER & GOLD SWORD
+   ============================================================================ */
+#next {left:553px; top:946px; width:562px; height:76px; font-size:20px;}
+#res-fastbtn {
+  left:1131px; top:946px; width:236px; height:76px; z-index:30;
+  flex-direction:column; gap:6px; padding:8px 10px;
+  color:#C8B6AE;
+  box-shadow:0 -4px 0 0 #683c35, 0 4px 0 0 #683c35, -4px 0 0 0 #683c35, 4px 0 0 0 #683c35, 8px 8px 0 0 rgba(0,0,0,.44);
+}
+#res-fastbtn.on {
+  color:#FFD166;
+  background-color:#341908;
+  background-image:linear-gradient(rgba(82, 38, 10, 0.56), rgba(40, 18, 6, 0.72)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  box-shadow:0 -4px 0 0 #FF9F1C, 0 4px 0 0 #FF9F1C, -4px 0 0 0 #FF9F1C, 4px 0 0 0 #FF9F1C, 0 0 16px rgba(255,159,28,.34), 8px 8px 0 0 rgba(0,0,0,.44);
+}
+.rf-lbl {font-size:10px; letter-spacing:.6px; line-height:1;}
+.rf-state {
+  font-size:9px; padding:3px 9px; background:#140809; color:#94A3B8;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);
+}
+#res-fastbtn.on .rf-state {
+  background:#4a1d06; color:#FFF3B0;
+  box-shadow:inset 0 0 0 2px #FFB733;
+}
+
+/* Compact / Half-Screen Round Over Action Row */
+body.compact-mode #m-resultrow {
+  order:6; display:flex; align-items:stretch; gap:10px; width:100%; flex-shrink:0;
+}
+body.compact-mode #m-resultrow #next {
+  order:1; flex:1; width:auto; height:52px; font-size:14px;
+}
+body.compact-mode #m-resultrow #res-fastbtn {
+  order:2; width:156px; height:52px; flex-shrink:0; gap:4px; padding:5px 6px;
+}
+body.compact-mode .rf-lbl {font-size:8px;}
+body.compact-mode .rf-state {font-size:7.5px; padding:2px 7px;}
+
+/* Mobile Portrait Round Over Action Row */
+body.mobile-mode #m-resultrow {
+  order:6; display:flex; align-items:stretch; gap:8px; width:100%; margin-top:2px; flex-shrink:0;
+}
+body.mobile-mode #m-resultrow #next {
+  order:1; flex:1; width:auto; height:44px; font-size:10px; margin-top:0;
+}
+body.mobile-mode #m-resultrow #res-fastbtn {
+  order:2; width:106px; height:44px; flex-shrink:0; gap:3px; padding:4px 5px;
+  box-shadow:0 -3px 0 0 #683c35, 0 3px 0 0 #683c35, -3px 0 0 0 #683c35, 3px 0 0 0 #683c35, 4px 4px 0 0 rgba(0,0,0,.44);
+}
+body.mobile-mode #m-resultrow #res-fastbtn.on {
+  box-shadow:0 -3px 0 0 #FF9F1C, 0 3px 0 0 #FF9F1C, -3px 0 0 0 #FF9F1C, 3px 0 0 0 #FF9F1C, 4px 4px 0 0 rgba(0,0,0,.44);
+}
+body.mobile-mode .rf-lbl {font-size:6.5px;}
+body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
 </style>
 </head>
 <body class="loading">
@@ -3001,7 +3058,13 @@ body.mobile-mode .adm-inp {font-size:12px; height:30px;}
           <button class="abs btn acc" id="strike">STRIKE</button>
         </div>
         <div class="abs" id="timebar"></div>
-        <button class="abs btn forge-next hide" id="next">NEXT ROUND &gt;</button>
+        <div id="m-resultrow" class="desk-contents">
+          <button class="abs btn forge-next hide" id="next">NEXT ROUND &gt;</button>
+          <button class="abs btn dark hide" id="res-fastbtn" title="Toggle Fast Pace Mode (skip round summary between rounds)">
+            <span class="rf-lbl">FAST PACE</span>
+            <span class="rf-state" id="res-faststate">OFF</span>
+          </button>
+        </div>
       </div>
 
 
@@ -3582,7 +3645,7 @@ body.mobile-mode .adm-inp {font-size:12px; height:30px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.11</span>
+    <span>v15.12</span>
   </div>
 </div></div>
 
@@ -5354,8 +5417,8 @@ SmithTalk.syncToggleUI();
     if (id === 'mutebtn' || id === 'tog-sfx') return;
     if (CLOSE_IDS.has(id) || el.classList.contains('k-close')) {
       SoundFX.playUiClick('close');
-    } else if (el.classList.contains('px-toggle') || id === 'wpinbtn' || id === 'wordstog' || el.classList.contains('tab') || el.classList.contains('ftab')) {
-      const willBeOn = el.classList.contains('px-toggle') || id === 'wpinbtn' ? !el.classList.contains('on') : true;
+    } else if (el.classList.contains('px-toggle') || id === 'res-fastbtn' || id === 'wpinbtn' || id === 'wordstog' || el.classList.contains('tab') || el.classList.contains('ftab')) {
+      const willBeOn = el.classList.contains('px-toggle') || id === 'res-fastbtn' || id === 'wpinbtn' ? !el.classList.contains('on') : true;
       SoundFX.playUiClick('toggle', willBeOn);
     } else if (PRIMARY_IDS.has(id) || el.classList.contains('diff-card') || el.classList.contains('pu-card') || el.classList.contains('pk-btn') || el.classList.contains('arch-card')) {
       SoundFX.playUiClick('primary');
@@ -5375,11 +5438,11 @@ SmithTalk.syncToggleUI();
 
   if (canHammer) {
     const streak = !S.is_daily ? (S.streak || 0) : 0;
+    const prevSolved = !!(S.last_round && S.last_round.solved);
     const stTier = (streak > 0 && S.streak_tier) ? (S.streak_tier.idx || 0) : 0;
-    // Active streak carries warm resonance across live rounds; hammering pauses cleanly on Round Over!
-    const effHeat = isColdHammerMode
-      ? 0
-      : Math.max(currentHeat, streak > 0 ? Math.min(86, 28 + streak * 7) : 0);
+    // Previous forged round & active streak carry warm resonance across live rounds; pauses on Round Over!
+    const carryHeat = Math.max(streak > 0 ? Math.min(86, 28 + streak * 7) : 0, prevSolved ? 60 : 0);
+    const effHeat = isColdHammerMode ? 0 : Math.max(currentHeat, carryHeat);
 
     const sm = $('smithy');
     sm.classList.remove('st-idle-tap');
@@ -6003,7 +6066,7 @@ function renderIntro() {
   `;
 }
 
-function updateForgeScene(hasInput, heat, res, solved) {
+function updateForgeScene(hasInput, heat, res, solved, keepGold = false) {
   const h = hasInput ? clamp(heat, 0, 100) : 0;
   const fScale = hasInput ? (0.86 + 0.92 * (h / 100)) : 0.48;
   $('hearth-fire').style.transform = `scaleY(${fScale.toFixed(2)})`;
@@ -6027,6 +6090,12 @@ function updateForgeScene(hasInput, heat, res, solved) {
     cOut = '#0284c7'; cMid = '#00e8ff'; cCore = '#e0f2fe';
     bMetal = '#475569'; bGlow = '#7dd3fc';
     glowCss = 'radial-gradient(circle at 42% 58%, rgba(0,225,255,0.34) 0%, rgba(0,145,220,0.12) 42%, rgba(0,0,0,0) 72%)';
+  }
+
+  // Keep the anvil sword gleaming gold whenever previous round was forged (or current round is solved)!
+  if (keepGold && !(res && !solved)) {
+    bMetal = h >= 85 ? '#f59e0b' : '#eab308';
+    bGlow = h >= 85 ? '#fffbeb' : '#fef08a';
   }
 
   $('fire-outer').setAttribute('fill', cOut);
@@ -6206,9 +6275,13 @@ function renderPowerup() {
 function renderGame() {
   const g = S.guesses, last = g.length ? g[g.length - 1] : null, p = S.phase, res = (p === 'result' || p === 'powerup');
   const hasInput = !!last || res;
+  const prevSolved = !!(S.last_round && S.last_round.solved);
   const shownHeat = res ? (S.solved ? 100 : S.best_heat) : (last ? last.heat : 0);
-  currentHeat = hasInput ? shownHeat : 0;
-  applyTheme(shownHeat);
+  // Previous round solved -> keep the forge environment warm (>= 60) & sword gold!
+  const envHeat = res ? shownHeat : (prevSolved ? Math.max(shownHeat, 60) : shownHeat);
+  const keepGoldSword = Boolean((res && S.solved) || (!res && prevSolved));
+  currentHeat = (hasInput || (!res && prevSolved)) ? envHeat : 0;
+  applyTheme(envHeat);
 
   const stInfo = S.streak_tier || {idx: 0, color: '#00E8FF'};
   ForgeFX.setAmbient(true, currentHeat, S.is_daily ? 0 : (S.streak || 0), stInfo.idx || 0, stInfo.color || '#00E8FF');
@@ -6220,13 +6293,17 @@ function renderGame() {
     document.documentElement.style.setProperty('--card-glow', shownHeat >= 50 ? rgba(cRGB, 0.45) : rgba(cRGB, 0.22));
     const tint = shownHeat >= 68 ? 'rgba(54, 20, 12, 0.56)' : (shownHeat >= 45 ? 'rgba(50, 30, 14, 0.54)' : 'rgba(18, 28, 42, 0.56)');
     document.documentElement.style.setProperty('--card-tint', tint);
+  } else if (prevSolved) {
+    document.documentElement.style.setProperty('--card-col', '#E6A23C');
+    document.documentElement.style.setProperty('--card-glow', 'rgba(255, 165, 38, 0.28)');
+    document.documentElement.style.setProperty('--card-tint', 'rgba(46, 26, 12, 0.52)');
   } else {
     document.documentElement.style.setProperty('--card-col', '#8A6F68');
     document.documentElement.style.setProperty('--card-glow', 'transparent');
     document.documentElement.style.setProperty('--card-tint', 'rgba(22, 11, 13, 0.48)');
   }
 
-  updateForgeScene(hasInput, shownHeat, res, S.solved);
+  updateForgeScene(hasInput || (!res && prevSolved), envHeat, res, S.solved, keepGoldSword);
 
   // Integrated Last Round summary inside the unified Forge Log drawer (#wlast)
   const lr = S.last_round;
@@ -6386,7 +6463,7 @@ function renderGame() {
   if (p === 'reveal') {
     $('tier').textContent = 'GET READY';
     $('pts').innerHTML = '';
-    $('tipbar').textContent = 'Pulling fresh iron from the quench trough...';
+    $('tipbar').textContent = prevSolved ? 'Hearth stays blazing — gold-hot steel on the anvil!' : 'Pulling fresh iron from the quench trough...';
   } else if (res) {
     const barCol = heatColor(shownHeat);
     const tIdx = S.best_tier !== undefined ? S.best_tier : (last ? last.tier : 0);
@@ -6505,7 +6582,14 @@ function renderGame() {
   }
 
   ['attdock', 'timerimg', 'timernum', 'guess', 'strike', 'timebar', 'm-inputrow'].forEach(id => show(id, !res));
+  show('m-resultrow', p === 'result');
   show('next', p === 'result');
+  show('res-fastbtn', p === 'result');
+  if (p === 'result') {
+    const fpOn = !!S.fast_pace;
+    $('res-fastbtn').classList.toggle('on', fpOn);
+    $('res-faststate').textContent = fpOn ? 'ON' : 'OFF';
+  }
   $('guess').disabled = p !== 'play';
   $('strike').disabled = p !== 'play';
   const gameOver = S.is_daily ? (S.idx >= (S.total_rounds || S.rounds) - 1) : (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
@@ -7710,6 +7794,7 @@ $('hintbtn').onclick = () => {
   send('hint');
 };
 $('next').onclick = () => { SoundFX.unlock(); send('next'); };
+$('res-fastbtn').onclick = () => { SoundFX.unlock(); send('pref', {key: 'fast_pace', value: !(S && S.fast_pace)}); };
 $('again').onclick = () => {
   SoundFX.unlock();
   if (S && S.game_mode === 'quickplay_word') send('replay_quickplay_word');
