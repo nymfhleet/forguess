@@ -267,5 +267,28 @@ def save_cloud_profile(user_id: str, access_token: str, nickname: str, blob: dic
         "nickname": str(nickname or blob.get("name", "SMITH"))[:20] or "SMITH",
         "data": blob if isinstance(blob, dict) else {},
     }
-    ok, _, _ = _http_json("POST", f"{url}/rest/v1/profiles", headers, payload)
+    ok, _, _ = _http_json("POST", f"{url}/rest/v1/profiles?on_conflict=user_id", headers, payload)
     return ok
+
+
+def save_cloud_profile_safe(auth: dict, nickname: str, blob: dict) -> tuple:
+    """Upsert cloud profile and automatically refresh an expired JWT once on failure. Returns (ok, refreshed)."""
+    if not isinstance(auth, dict) or auth.get("mode") != "account":
+        return False, False
+    uid = str(auth.get("user_id", "") or "")
+    tok = str(auth.get("access_token", "") or "")
+    if not uid or not tok:
+        return False, False
+    if save_cloud_profile(uid, tok, nickname, blob):
+        return True, False
+    ref_tok = str(auth.get("refresh_token", "") or "")
+    if ref_tok:
+        ref = refresh_session(ref_tok)
+        if ref.get("ok"):
+            auth["access_token"] = ref["access_token"]
+            auth["refresh_token"] = ref["refresh_token"]
+            if ref.get("user_id"):
+                auth["user_id"] = ref["user_id"]
+            ok2 = save_cloud_profile(auth["user_id"], auth["access_token"], nickname, blob)
+            return ok2, True
+    return False, False

@@ -1540,7 +1540,7 @@ for key, default in {
     "pending_unl_name": "", "pending_unl_pack_id": "",
     "profile_synced": False, "player_rev": 0,
     "auth": {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""},
-    "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False,
+    "auth_rev": 0, "auth_fb_id": 0, "auth_feedback": None, "auth_force_open": False, "auth_cleared": False,
     "tut_paused_ts": 0.0, "active_tour": "",
     "home_toast": None, "home_toast_id": 0,
     "data_feedback": None, "data_fb_id": 0,
@@ -1620,9 +1620,11 @@ def save_player() -> None:
     ss.player_rev += 1
     auth = ss.auth
     if auth.get("mode") == "account" and auth.get("user_id") and auth.get("access_token"):
-        auth_store.save_cloud_profile(
-            auth["user_id"], auth["access_token"], ss.player.get("name", "SMITH"), ss.player
+        _, refreshed = auth_store.save_cloud_profile_safe(
+            auth, ss.player.get("name", "SMITH"), ss.player
         )
+        if refreshed:
+            ss.auth_rev += 1
 
 
 def is_fast_pace() -> bool:
@@ -2539,6 +2541,8 @@ def hydrate_browser_session(ev: dict) -> None:
     if isinstance(guest_blob, dict) and str(guest_blob.get("name", "")).strip():
         apply_profile_blob(guest_blob)
         ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+        ss.auth_cleared = False
+        ss.player_rev += 1
         return
 
     # 3) Brand new visitor -> leave auth.ready = False so the blurred Login Popup appears!
@@ -2754,6 +2758,7 @@ def handle_event(ev: dict) -> None:
         ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
         ss.auth_rev += 1
         ss.auth_force_open = False
+        ss.auth_cleared = False
         save_player()
         set_auth_feedback("ok", f"Welcome to the Forge, {nick}!", "guest")
     elif a == "auth_login":
@@ -2774,6 +2779,7 @@ def handle_event(ev: dict) -> None:
         }
         ss.auth_rev += 1
         ss.auth_force_open = False
+        ss.auth_cleared = False
         save_player()
         set_auth_feedback("ok", f"Welcome back, {ss.player.get('name', 'SMITH')}!", "login")
     elif a == "auth_signup":
@@ -2798,6 +2804,7 @@ def handle_event(ev: dict) -> None:
         }
         ss.auth_rev += 1
         ss.auth_force_open = False
+        ss.auth_cleared = False
         save_player()
         set_auth_feedback("ok", f"Account forged! Welcome, {nick}!", "signup")
     elif a == "auth_forgot":
@@ -2819,6 +2826,7 @@ def handle_event(ev: dict) -> None:
         ss.auth_rev += 1
         ss.player_rev += 1
         ss.auth_force_open = True
+        ss.auth_cleared = True
         set_auth_feedback("info", "Signed out. Log in or enter as Guest to continue.", "guest")
     elif a == "choose_unl":
         if is_daily_locked():
@@ -3174,6 +3182,7 @@ def build_state() -> dict:
         "auth_mode": str(ss.auth.get("mode", "")),
         "auth_email": str(ss.auth.get("email", "")),
         "auth_rev": ss.auth_rev,
+        "auth_cleared": bool(ss.get("auth_cleared", False)),
         "auth_persist": (
             {
                 "mode": "account",
