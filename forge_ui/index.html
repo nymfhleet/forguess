@@ -1819,6 +1819,317 @@ body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; tr
   .tut-body {font-size:8px; line-height:1.7;}
   .tut-btn {font-size:8px; padding:7px 9px;}
 }
+
+/* ============================================================================
+   v15.4 LAYOUT & PROPORTIONS POLISH:
+   - Consistent button sizes & non-touching crisp borders
+   - Bottom-anchored input dock & full-screen vertical utilization
+   - Forge Log docked cleanly BESIDE the Blacksmith (zero overlap!)
+   - Dedicated speech-bubble breathing space (zero text overlap!)
+   ============================================================================ */
+
+/* ---- 1. UNIFIED TOP-LEFT & TOP-RIGHT HUD PROPORTIONS ---- */
+#hud-tl {left:16px; top:14px; gap:10px;}
+.hud-tl-row, .hud-tl-sub {gap:10px;}
+#hud-tl .btn.dark, #hud-tr .btn.dark {
+  box-shadow:0 -3px 0 0 #683c35, 0 3px 0 0 #683c35, -3px 0 0 0 #683c35, 3px 0 0 0 #683c35, 4px 4px 0 0 rgba(0,0,0,.42);
+}
+.hud-sq {width:40px !important; height:40px !important; padding:0; flex-shrink:0;}
+.hud-sq img {width:21px !important; height:17px !important;}
+.hud-sq svg {width:18px !important; height:18px !important; display:block;}
+.hud-sfx {width:76px !important; height:40px !important; font-size:8.5px !important; white-space:nowrap; padding:0 6px !important;}
+
+#hud-tr {right:16px; top:14px; gap:8px;}
+#home-profile-bar {gap:10px;}
+#home-profile-bar .dstreak-chip, #home-profile-bar .prof-pill {height:40px; padding:0 11px;}
+#home-profile-bar .prof-name {font-size:9.5px; max-width:135px;}
+#home-profile-bar .ds-num {font-size:11px;}
+
+/* Fix SCORE always above WORDS (N) toggle in #hud-tr across ALL viewports! */
+#game-tr-wrap {display:flex; flex-direction:column; align-items:flex-end; gap:9px;}
+#hud-tr #scorebox {order:0 !important; margin:0;}
+#hud-tr #wordstog {order:1 !important; margin:0; height:32px; padding:0 11px; font-size:8.5px;}
+
+/* ---- 2. FULL DESKTOP (1920x1080) BALANCED SIZING & SIDE-BY-SIDE FORGE LOG ---- */
+#smithy {z-index:45;}
+#smithy.home-mode {left:620px; top:276px; width:680px; height:328px;}
+#smithy.game-mode {left:636px; top:584px; width:628px; height:328px;}
+
+/* Refined, non-cramped Desktop Home buttons */
+#begin, #unl, #catbtn {
+  top:662px; width:476px; height:136px; gap:11px; padding:14px 18px;
+}
+#begin {left:202px;}
+#unl   {left:722px;}
+#catbtn {left:1242px;}
+.mode-main {font-size:21px;}
+.mode-sub {font-size:9.5px;}
+#setupbtn {left:770px; top:834px; width:380px; height:50px; font-size:12.5px;}
+
+/* Desktop Forge Log (#words) docked cleanly BESIDE the Blacksmith! */
+#words {
+  left:1322px; top:560px; width:336px; height:auto; max-height:294px;
+  padding:10px 10px; display:flex; flex-direction:column; gap:7px; z-index:40;
+}
+#words.unpinned-drawer {
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 0 14px 36px rgba(0,0,0,.78);
+}
+#words #wtitle {position:static !important; font-size:9.5px; color:#FFD166; letter-spacing:.6px;}
+#words #wlist {
+  position:static !important; width:100% !important; height:auto !important;
+  max-height:178px; overflow-y:auto; padding-right:3px; display:block !important;
+}
+#words .wrow {min-height:30px; font-size:10px; padding:0 8px; margin-bottom:5px; border-left-width:5px;}
+#words .empty {font-size:8.5px; padding:12px 0;}
+
+/* Sleeker Desktop Input Dock anchored near bottom */
+#timerimg, #timernum {top:946px; width:76px; height:76px; left:456px;}
+#timernum {font-size:21px;}
+#guess {left:553px; top:944px; width:756px; height:78px; font-size:18px; padding:0 22px;}
+#strike {left:1324px; top:945px; width:136px; height:76px; font-size:15px;}
+#timebar {left:553px; top:1032px; width:756px; height:7px;}
+#next {left:553px; top:946px; width:814px; height:76px; font-size:21px;}
+
+/* ---- 3. HALF-SCREEN / COMPACT MODE (body.compact-mode) ---- */
+body.compact-mode #stage-inner {
+  min-height:100dvh;
+  justify-content:space-between;
+  padding:66px 18px 54px;
+  gap:8px;
+}
+body.compact-mode #stage-inner.in-game-scroll {
+  justify-content:flex-start;
+  padding-top:58px;
+  padding-bottom:52px;
+}
+body.compact-mode #smithy-row {
+  order:5; display:flex; align-items:flex-end; justify-content:center; gap:14px;
+  width:min(760px, 94vw); flex-shrink:0; margin:auto 0; padding-top:46px;
+}
+body.compact-mode #smithy-row.in-game-row {order:15; padding-top:44px;}
+body.compact-mode #smithy.home-mode {order:0; width:min(410px, 56vw) !important; margin:0;}
+body.compact-mode #smithy.game-mode {order:0; width:min(330px, 46vw) !important; margin:0;}
+body.compact-mode #smithy-row.with-words #smithy.game-mode {width:min(280px, 42vw) !important;}
+body.compact-mode #smithy-row #words {
+  position:relative !important; left:auto !important; top:auto !important;
+  width:min(260px, 42vw); max-height:192px; padding:8px 9px; margin:0; flex-shrink:0;
+}
+body.compact-mode #smithy-row #wlist {max-height:110px;}
+body.compact-mode #m-home-modes {gap:16px; width:min(760px, 92vw); margin-top:4px;}
+body.compact-mode #begin,
+body.compact-mode #unl,
+body.compact-mode #catbtn {
+  min-height:86px; padding:10px 10px; gap:6px;
+  box-shadow:0 -3px 0 0 #F54A4A, 0 3px 0 0 #F54A4A, -3px 0 0 0 #F54A4A, 3px 0 0 0 #F54A4A, 7px 7px 0 0 rgba(0,0,0,.38);
+}
+body.compact-mode #unl {box-shadow:0 -3px 0 0 #FF9F1C, 0 3px 0 0 #FF9F1C, -3px 0 0 0 #FF9F1C, 3px 0 0 0 #FF9F1C, 7px 7px 0 0 rgba(0,0,0,.38);}
+body.compact-mode #catbtn {box-shadow:0 -3px 0 0 #C084FC, 0 3px 0 0 #C084FC, -3px 0 0 0 #C084FC, 3px 0 0 0 #C084FC, 7px 7px 0 0 rgba(0,0,0,.38);}
+body.compact-mode #setupbtn {width:min(290px, 58vw); height:40px; font-size:10.5px; margin-top:4px;
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 6px 6px 0 0 rgba(0,0,0,.38);}
+
+body.compact-mode #m-bottom-dock {
+  order:20; margin-top:auto; width:min(680px, 92vw);
+  display:flex; flex-direction:column; align-items:center; gap:7px; flex-shrink:0;
+}
+body.compact-mode #m-docks {order:1; width:100%;}
+body.compact-mode #m-hintwrap {order:2; width:100%;}
+body.compact-mode #corrbar {order:3; width:100%;}
+body.compact-mode #m-inputrow {order:4; width:100%; gap:9px;}
+body.compact-mode #timebar {order:5; width:100%; height:6px;}
+body.compact-mode #next {order:6; width:100%; height:52px; font-size:14px;}
+body.compact-mode #m-timerbox {width:48px; height:48px;}
+body.compact-mode #timernum {font-size:14px;}
+body.compact-mode #guess {height:48px; font-size:13px; padding:0 14px;}
+body.compact-mode #strike {width:94px; height:48px; font-size:10.5px;}
+
+/* ---- 4. MOBILE PORTRAIT (body.mobile-mode) FULL REDESIGN ---- */
+/* Consistent, non-touching top HUD buttons */
+body.mobile-mode #hud-tl {left:8px; top:max(8px, env(safe-area-inset-top)); gap:9px;}
+body.mobile-mode .hud-tl-row, body.mobile-mode .hud-tl-sub {gap:9px;}
+body.mobile-mode .hud-sq {width:30px !important; height:30px !important;}
+body.mobile-mode .hud-sq img {width:16px !important; height:13px !important;}
+body.mobile-mode .hud-sq svg {width:15px !important; height:15px !important;}
+body.mobile-mode .hud-sfx {width:56px !important; height:30px !important; font-size:6.5px !important; padding:0 4px !important; white-space:nowrap;}
+
+body.mobile-mode #hud-tr {right:8px; top:max(8px, env(safe-area-inset-top)); gap:7px;}
+body.mobile-mode #home-profile-bar {gap:8px;}
+body.mobile-mode #home-profile-bar .dstreak-chip,
+body.mobile-mode #home-profile-bar .prof-pill {height:30px; padding:0 8px; gap:5px;}
+body.mobile-mode #home-profile-bar .ds-flame {width:13px; height:16px;}
+body.mobile-mode #home-profile-bar .ds-num {font-size:8.5px;}
+body.mobile-mode #home-profile-bar .prof-ico {width:13px; height:13px;}
+body.mobile-mode #home-profile-bar .prof-name {font-size:7.5px; max-width:78px;}
+body.mobile-mode #home-profile-bar .prof-badge {font-size:5.5px;}
+
+/* Compact Mobile Top-Right Scoreboard + Words Toggle (SCORE always on top!) */
+body.mobile-mode #game-tr-wrap {gap:7px;}
+body.mobile-mode #hud-tr #scorebox {
+  order:0 !important; width:132px; padding:4px 8px; gap:3px;
+  box-shadow:0 -3px 0 0 #5b312a, 0 3px 0 0 #5b312a, -3px 0 0 0 #5b312a, 3px 0 0 0 #5b312a, 4px 4px 0 0 rgba(0,0,0,.4);
+}
+body.mobile-mode #hud-tr #scorebox.has-streak {width:154px; padding:4px 8px;}
+body.mobile-mode #hud-tr #scorelabel {font-size:7px;}
+body.mobile-mode #hud-tr #scoreval,
+body.mobile-mode #hud-tr #scorebox.has-streak #scoreval {font-size:12px;}
+body.mobile-mode #hud-tr #wordstog {order:1 !important; height:24px; padding:0 8px; font-size:7px; gap:5px;}
+
+/* Full-Viewport Mobile Stage Container */
+body.mobile-mode #stage-inner {
+  min-height:100dvh;
+  justify-content:space-between;
+  padding:max(54px, calc(env(safe-area-inset-top) + 46px)) 12px max(58px, env(safe-area-inset-bottom));
+  gap:6px;
+}
+body.mobile-mode #stage-inner.in-game-scroll {
+  justify-content:flex-start;
+  padding:max(66px, calc(env(safe-area-inset-top) + 58px)) 10px max(58px, env(safe-area-inset-bottom));
+  gap:4px;
+}
+
+/* Mobile Home: Balanced, Airy, Smaller Non-Touching Mode Buttons */
+body.mobile-mode #title {font-size:clamp(24px, 8.2vw, 34px); margin-top:4px; letter-spacing:1px;}
+body.mobile-mode #subtitle {font-size:clamp(7px, 2.2vw, 9px);}
+body.mobile-mode #rules {font-size:7px; line-height:1.6; max-width:340px;}
+
+body.mobile-mode #m-home-modes {
+  gap:13px; max-width:316px; width:92%; margin-top:0;
+}
+body.mobile-mode #begin,
+body.mobile-mode #unl,
+body.mobile-mode #catbtn {
+  min-height:46px !important; padding:8px 10px !important; gap:4px !important;
+}
+body.mobile-mode #begin {
+  box-shadow:0 -3px 0 0 #F54A4A, 0 3px 0 0 #F54A4A, -3px 0 0 0 #F54A4A, 3px 0 0 0 #F54A4A, 5px 5px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode #unl {
+  box-shadow:0 -3px 0 0 #FF9F1C, 0 3px 0 0 #FF9F1C, -3px 0 0 0 #FF9F1C, 3px 0 0 0 #FF9F1C, 5px 5px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode #catbtn {
+  box-shadow:0 -3px 0 0 #C084FC, 0 3px 0 0 #C084FC, -3px 0 0 0 #C084FC, 3px 0 0 0 #C084FC, 5px 5px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode .mode-main {font-size:clamp(11px, 3.3vw, 13.5px); text-shadow:2px 2px 0 #000;}
+body.mobile-mode .mode-sub {font-size:6.5px; line-height:1.45;}
+body.mobile-mode #m-home-sub {
+  max-width:316px; width:92%; margin-top:7px;
+}
+body.mobile-mode #setupbtn {
+  width:100%; height:36px; font-size:8.5px;
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 5px 5px 0 0 rgba(0,0,0,.4) !important;
+}
+
+/* Mobile Smithy + Side-by-Side Forge Log Row (ZERO Overlap with Text or Cards!) */
+body.mobile-mode #smithy-row {
+  order:5;
+  width:100%; max-width:440px;
+  display:flex; align-items:flex-end; justify-content:center; gap:10px;
+  padding-top:44px; /* Dedicated clean lane for Blacksmith speech bubble! */
+  margin:auto 0;
+  flex-shrink:0;
+}
+body.mobile-mode #smithy-row.in-game-row {
+  order:15;
+  padding-top:46px;
+}
+body.mobile-mode #smithy.home-mode {
+  order:0; width:min(216px, 60vw) !important; margin:0;
+}
+body.mobile-mode #smithy.game-mode {
+  order:0; width:min(204px, 56vw) !important; margin:0;
+}
+body.mobile-mode #smithy-row.with-words #smithy.game-mode {
+  width:49% !important; max-width:192px;
+}
+/* Forge Log sits cleanly BESIDE the Blacksmith on Mobile! */
+body.mobile-mode #smithy-row #words {
+  position:relative !important; left:auto !important; top:auto !important;
+  order:1; flex:1; min-width:0; width:auto !important;
+  height:auto; max-height:136px; padding:6px 7px; margin:0; gap:5px;
+  box-shadow:0 -3px 0 0 #5b312a, 0 3px 0 0 #5b312a, -3px 0 0 0 #5b312a, 3px 0 0 0 #5b312a, 4px 4px 0 0 rgba(0,0,0,.42);
+}
+body.mobile-mode #smithy-row #words.unpinned-drawer {
+  box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 4px 4px 0 0 rgba(0,0,0,.46);
+}
+body.mobile-mode #smithy-row .whead {padding-bottom:4px; gap:4px;}
+body.mobile-mode #smithy-row #wtitle {font-size:7px !important; margin-bottom:0 !important; text-align:left !important;}
+body.mobile-mode #smithy-row .wmini {font-size:6px; padding:3px 4px; border-width:1.5px;}
+body.mobile-mode #smithy-row .wsub {font-size:6px;}
+body.mobile-mode #smithy-row #wlast {padding:4px 5px; gap:4px;}
+body.mobile-mode #smithy-row #wlast .lb-k {font-size:5.5px; margin-bottom:2px;}
+body.mobile-mode #smithy-row #wlast .lb-w {font-size:7.5px; max-width:78px;}
+body.mobile-mode #smithy-row #wlast .lb-pts {font-size:7px; margin-bottom:1px;}
+body.mobile-mode #smithy-row #wlast .lb-tag {font-size:5.5px;}
+body.mobile-mode #smithy-row #wlist {
+  display:block !important; max-height:76px !important; padding-right:2px;
+}
+body.mobile-mode #smithy-row .wrow {min-height:22px; font-size:7.5px; padding:0 5px; margin-bottom:3px; border-left-width:3px;}
+body.mobile-mode #smithy-row .empty {font-size:7px; padding:8px 0;}
+
+/* Mobile Speech Bubble: compact, crisp, never clipped on left when beside Forge Log */
+body.mobile-mode #smith-bubble {
+  left:46%; top:20%; max-width:min(230px, 78vw);
+  font-size:7px; line-height:1.45; padding:5px 8px;
+}
+body.mobile-mode #smithy-row.with-words #smith-bubble {
+  left:64%; max-width:190px;
+}
+
+/* Mobile In-Game Compact Upper Elements */
+body.mobile-mode .px-sword {width:18px; height:18px;}
+body.mobile-mode #roundlabel {font-size:7.5px;}
+body.mobile-mode #card {
+  min-height:74px; padding:8px 10px 7px;
+  box-shadow:0 -3px 0 0 var(--card-col), 0 3px 0 0 var(--card-col), -3px 0 0 0 var(--card-col), 3px 0 0 0 var(--card-col), 5px 5px 0 0 rgba(0,0,0,.4);
+}
+body.mobile-mode .card-head {padding-bottom:4px; margin-bottom:5px;}
+body.mobile-mode #cardlabel {font-size:8px;}
+body.mobile-mode #cluetext {font-size:12px !important; line-height:17px !important; margin-bottom:3px;}
+body.mobile-mode #cardhint {font-size:8px !important; line-height:13px; margin-bottom:3px;}
+body.mobile-mode #cardhints {font-size:7.5px; line-height:13px;}
+body.mobile-mode #trackcap {font-size:7px; margin-top:2px;}
+body.mobile-mode #track {
+  height:18px; border-radius:6px;
+  box-shadow:0 -3px 0 0 #4f2c24, 0 3px 0 0 #4f2c24, -4px 0 0 0 #4f2c24, 4px 0 0 0 #4f2c24, inset 0 4px 0 0 rgba(0,0,0,.55);
+}
+body.mobile-mode #tier {font-size:11.5px; margin-top:2px;}
+body.mobile-mode #pts {font-size:9.5px;}
+body.mobile-mode #tipbar {font-size:7px; line-height:1.45;}
+body.mobile-mode #flash {font-size:7.5px;}
+
+/* Mobile Bottom-Anchored Control & Type-Word Dock */
+body.mobile-mode #m-bottom-dock {
+  order:20;
+  margin-top:auto;
+  width:100%; max-width:520px;
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+  flex-shrink:0;
+  padding-top:4px;
+}
+body.mobile-mode #m-docks {order:1; width:100%; gap:8px;}
+body.mobile-mode .att-pill, body.mobile-mode .lives-pill {padding:4px 7px; gap:5px;}
+body.mobile-mode .att-tag, body.mobile-mode .lives-tag {font-size:7px;}
+body.mobile-mode .pip {width:9px; height:9px;}
+body.mobile-mode .px-heart {width:14px; height:13px;}
+body.mobile-mode #m-hintwrap {order:2; width:100%; gap:8px;}
+body.mobile-mode #hintbtn {
+  width:70px; height:26px; font-size:8px;
+  box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000;
+}
+body.mobile-mode #hintsub {font-size:7px;}
+body.mobile-mode #corrbar {order:3; width:100%;}
+body.mobile-mode #m-inputrow {order:4; width:100%; gap:8px;}
+body.mobile-mode #m-timerbox {width:38px; height:38px;}
+body.mobile-mode #timernum {font-size:11px;}
+body.mobile-mode #guess {
+  height:38px; font-size:11px; padding:0 10px;
+  box-shadow:0 -3px 0 0 var(--acc-dark), 0 3px 0 0 var(--acc-dark), -3px 0 0 0 var(--acc-dark), 3px 0 0 0 var(--acc-dark);
+}
+body.mobile-mode #strike {
+  width:68px; height:38px; font-size:8px;
+  box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000;
+}
+body.mobile-mode #timebar {order:5; width:100%; height:5px; margin-top:-2px;}
+body.mobile-mode #next {order:6; width:100%; height:44px; font-size:11px; margin-top:2px;}
 </style>
 </head>
 <body class="loading">
@@ -1844,7 +2155,8 @@ body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; tr
 
 
 
-    <!-- SEAMLESS INTEGRATED SMITHY ON PIXEL STONE PLATFORM (visible on BOTH Home & Gameplay!) -->
+    <!-- SEAMLESS INTEGRATED SMITHY + SIDE-BY-SIDE FORGE LOG ROW -->
+    <div id="smithy-row" class="desk-contents">
     <div id="smithy" class="home-mode">
       <div id="smith-bubble" class="hide" aria-live="polite"><span id="smith-bubble-txt"></span></div>
       <div id="fire-glow"></div>
@@ -1966,6 +2278,21 @@ body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; tr
       </svg>
     </div>
 
+    <!-- Unified Pinnable / Peekable Forge Log (Sits cleanly BESIDE the Blacksmith!) -->
+    <div class="abs px hide" id="words">
+      <div class="whead">
+        <span id="wtitle">FORGE LOG</span>
+        <div class="wacts">
+          <button class="wmini" id="wpinbtn" title="Pin or unpin Forge Log">PIN</button>
+          <button class="wmini close" id="wclosebtn" title="Hide Forge Log">X</button>
+        </div>
+      </div>
+      <div id="wlast" class="hide" title="Click to inspect previous round in Linear Algebra Lab"></div>
+      <div class="wsub">PREVIOUS WORDS</div>
+      <div id="wlist"></div>
+    </div>
+    </div><!-- /#smithy-row -->
+
     <!-- HOME -->
     <div id="home">
       <div class="abs center" id="title">FORGUESS</div>
@@ -1999,39 +2326,37 @@ body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; tr
         <div id="cardhints"></div>
       </div>
 
-      <!-- Heat Gauge + Hint + Tier + Delta + Semantic Tip + Streak Cue -->
+      <!-- Heat Gauge + Tier + Delta + Semantic Tip + Streak Cue -->
       <div class="abs center" id="trackcap">&gt; closer word or trait is hotter &lt;</div>
       <div class="abs" id="track"><div id="fill"></div></div>
-      <div id="m-hintwrap" class="desk-contents">
-        <button class="abs btn acc" id="hintbtn">HINT</button>
-        <div class="abs center" id="hintsub"></div>
-      </div>
       <div class="abs center" id="tier"></div>
       <div class="abs center" id="pts"></div>
       <div class="abs center" id="tipbar"></div>
       <div class="abs center" id="flash"></div>
       <div class="abs hide" id="streakcue"></div>
 
-      <!-- Attempts (Left of Smithy) & Lives (Right of Smithy) -->
-      <div id="m-docks" class="desk-contents">
-        <div class="abs" id="attdock"></div>
-        <div class="abs hide" id="livesdock"></div>
-      </div>
-
-      <!-- Interactive Answer Corrections Preview Bar -->
-      <div class="abs hide" id="corrbar"></div>
-
-      <!-- Bottom Input Dock -->
-      <div id="m-inputrow" class="desk-contents">
-        <div id="m-timerbox" class="desk-contents">
-          <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
-          <div class="abs" id="timernum">30</div>
+      <!-- Bottom-Anchored Control & Input Dock (sticks cleanly to bottom on Mobile & Half-Screen!) -->
+      <div id="m-bottom-dock" class="desk-contents">
+        <div id="m-docks" class="desk-contents">
+          <div class="abs" id="attdock"></div>
+          <div class="abs hide" id="livesdock"></div>
         </div>
-        <input class="abs" id="guess" placeholder="type a word, trait, or phrase..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="30">
-        <button class="abs btn acc" id="strike">STRIKE</button>
+        <div id="m-hintwrap" class="desk-contents">
+          <button class="abs btn acc" id="hintbtn">HINT</button>
+          <div class="abs center" id="hintsub"></div>
+        </div>
+        <div class="abs hide" id="corrbar"></div>
+        <div id="m-inputrow" class="desk-contents">
+          <div id="m-timerbox" class="desk-contents">
+            <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
+            <div class="abs" id="timernum">30</div>
+          </div>
+          <input class="abs" id="guess" placeholder="type a word or trait..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="30">
+          <button class="abs btn acc" id="strike">STRIKE</button>
+        </div>
+        <div class="abs" id="timebar"></div>
+        <button class="abs btn forge-next hide" id="next">NEXT ROUND &gt;</button>
       </div>
-      <div class="abs" id="timebar"></div>
-      <button class="abs btn forge-next hide" id="next">NEXT ROUND &gt;</button>
 
 
     </div>
@@ -2099,19 +2424,7 @@ body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; tr
         <span id="wtlbl">WORDS (0)</span>
       </button>
 
-      <!-- Unified Pinnable / Peekable Previous Words + Last Round Drawer -->
-      <div class="px hide" id="words">
-        <div class="whead">
-          <span id="wtitle">FORGE LOG</span>
-          <div class="wacts">
-            <button class="wmini" id="wpinbtn" title="Pin or unpin drawer on screen">PIN</button>
-            <button class="wmini close" id="wclosebtn" title="Hide drawer">X</button>
-          </div>
-        </div>
-        <div id="wlast" class="hide" title="Click to inspect previous round in Linear Algebra Lab"></div>
-        <div class="wsub">PREVIOUS WORDS</div>
-        <div id="wlist"></div>
-      </div>
+
     </div>
   </div>
 
@@ -2467,7 +2780,7 @@ body.low-power #tut-ring, body.low-power .tut-dim {animation:none !important; tr
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.3 · CHUNK 4</span>
+    <span>v15.4 · POLISH</span>
   </div>
 </div></div>
 
@@ -4353,13 +4666,18 @@ function isFullScreenViewport(w, h) {
   return w >= 1140 && (w / Math.max(h, 1)) >= 1.40;
 }
 function syncWordsDrawerUI() {
-  const wEl = $('words'), tBtn = $('wordstog'), pBtn = $('wpinbtn');
+  const wEl = $('words'), tBtn = $('wordstog'), pBtn = $('wpinbtn'), sRow = $('smithy-row');
   if (!wEl || !tBtn) return;
-  const visible = !!(wordsPinned || wordsOpen);
+  const inGamePhase = !!(S && ['reveal', 'play', 'result', 'powerup'].includes(S.phase));
+  const visible = inGamePhase && !!(wordsPinned || wordsOpen);
   show('words', visible);
   wEl.classList.toggle('unpinned-drawer', !wordsPinned);
   tBtn.classList.toggle('active', visible);
   tBtn.classList.toggle('pinned', wordsPinned);
+  if (sRow) {
+    sRow.classList.toggle('in-game-row', inGamePhase);
+    sRow.classList.toggle('with-words', visible);
+  }
   if (pBtn) {
     pBtn.textContent = wordsPinned ? 'PINNED' : 'PIN';
     pBtn.classList.toggle('on', wordsPinned);
@@ -4410,9 +4728,11 @@ function render() {
   show('home', onStart);
   show('game', inGame);
   show('final', p === 'final');
+  show('smithy-row', onStart || inGame);
   show('smithy', onStart || inGame);
   $('smithy').classList.toggle('home-mode', onStart);
   $('smithy').classList.toggle('game-mode', inGame);
+  syncWordsDrawerUI();
   $('stage-inner').classList.toggle('in-game-scroll', inGame);
   show('home-profile-bar', onStart);
   show('game-tr-wrap', inGame);
@@ -6366,7 +6686,7 @@ $('hrange').oninput = e => $('hval').textContent = e.target.value;
 $('trange').onchange = $('lrange').onchange = $('hrange').onchange = () => send('cfg', {time: +$('trange').value, lives: +$('lrange').value, hints: +$('hrange').value});
 
 // Auto-tuck unpinned Words drawer when clicking back onto the stage
-$('stage').addEventListener('pointerdown', () => { if (!wordsPinned && wordsOpen) { wordsOpen = false; syncWordsDrawerUI(); } });
+$('stage').addEventListener('pointerdown', e => { if (!wordsPinned && wordsOpen && !(e.target && e.target.closest && e.target.closest('#words'))) { wordsOpen = false; syncWordsDrawerUI(); } });
 
 // Click backdrop outside panel to close any modal
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.add('hide'); }));
