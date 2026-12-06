@@ -5831,6 +5831,473 @@ body.mobile-mode #title {
   pointer-events:auto;
   cursor:pointer;
 }
+
+/* ============================================================================
+   v15.31: CENTERED HIGHLIGHTED TYPING AREA (HINT LEFT · INPUT CENTER · STRIKE RIGHT),
+           COMPACT MOBILE BUTTONS, SIMPLE BUTTONS THEME, COMPACT MAIN MENU & SP MODAL
+   ============================================================================ */
+
+/* ---- 1. ALL-PLATFORM BOTTOM INPUT ALIGNMENT (NORMAL MODES) ---- */
+/* Desktop (1920x1080 virtual stage): Timer | HINT | === CENTERED HIGHLIGHTED #guess === | STRIKE */
+#timerimg, #timernum {
+  left:414px !important; top:944px !important;
+  width:72px !important; height:72px !important;
+}
+#timernum {font-size:20px !important;}
+#hintbtn {
+  left:498px !important; top:944px !important;
+  width:118px !important; height:76px !important;
+  font-size:13px !important; z-index:30 !important;
+  background:#153447 !important; color:#BAE6FD !important;
+  box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000 !important;
+}
+#hintsub {
+  left:486px !important; top:1027px !important;
+  width:142px !important; font-size:8.5px !important;
+  text-align:center !important; line-height:13px !important;
+}
+#guess {
+  left:628px !important; top:944px !important;
+  width:664px !important; height:76px !important;
+  font-size:18px !important; padding:0 22px !important;
+  background:rgba(36, 16, 15, 0.97) !important;
+  box-shadow:0 -4px 0 0 var(--acc), 0 4px 0 0 var(--acc), -4px 0 0 0 var(--acc), 4px 0 0 0 var(--acc), 0 0 22px rgba(255, 130, 48, 0.32), 8px 8px 0 0 rgba(0,0,0,.48) !important;
+}
+#guess:focus {
+  box-shadow:0 -4px 0 0 #FFD166, 0 4px 0 0 #FFD166, -4px 0 0 0 #FFD166, 4px 0 0 0 #FFD166, 0 0 26px rgba(255, 196, 64, 0.42), 8px 8px 0 0 rgba(0,0,0,.52) !important;
+}
+#strike {
+  left:1304px !important; top:944px !important;
+  width:130px !important; height:76px !important;
+  font-size:15px !important; z-index:30 !important;
+}
+#timebar {
+  left:628px !important; top:1029px !important;
+  width:664px !important; height:7px !important;
+}
+
+/* Compact (Half-Screen PC): Timer + HintSub on top line, [ HINT ] [ === #guess === ] [ STRIKE ] below */
+body.compact-mode #m-hintwrap {
+  order:2 !important; width:100% !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; gap:10px !important;
+}
+body.compact-mode #m-timerbox {
+  position:relative !important; left:auto !important; top:auto !important;
+  width:42px !important; height:42px !important; flex-shrink:0 !important;
+}
+body.compact-mode #timerimg, body.compact-mode #timernum {
+  left:0 !important; top:0 !important; width:100% !important; height:100% !important;
+}
+body.compact-mode #timernum {font-size:12px !important;}
+body.compact-mode #hintsub {
+  position:static !important; left:auto !important; top:auto !important; width:auto !important;
+  font-size:9px !important; text-align:left !important;
+}
+body.compact-mode #m-inputrow {
+  order:4 !important; width:100% !important;
+  display:flex !important; align-items:center !important; gap:8px !important;
+}
+body.compact-mode #hintbtn {
+  position:static !important; left:auto !important; top:auto !important;
+  width:74px !important; min-width:68px !important; height:48px !important;
+  font-size:9.5px !important; padding:0 6px !important; flex-shrink:0 !important;
+}
+body.compact-mode #guess {
+  position:static !important; left:auto !important; top:auto !important;
+  flex:1 1 auto !important; min-width:0 !important; width:auto !important;
+  height:48px !important; font-size:14px !important; padding:0 14px !important;
+}
+body.compact-mode #strike {
+  position:static !important; left:auto !important; top:auto !important;
+  width:84px !important; min-width:78px !important; height:48px !important;
+  font-size:10px !important; padding:0 6px !important; flex-shrink:0 !important;
+}
+body.compact-mode #timebar {
+  position:static !important; left:auto !important; top:auto !important;
+  order:5 !important; width:100% !important; height:6px !important;
+}
+
+/* Mobile Portrait (Normal Modes): Small HINT (left) · Large Highlighted Typing Area (center) · Small STRIKE (right) */
+body.mobile-mode #m-bottom-dock {
+  padding-bottom:max(42px, calc(env(safe-area-inset-bottom) + 32px)) !important;
+}
+body.mobile-mode #m-hintwrap {
+  order:2 !important; width:100% !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; gap:8px !important;
+}
+body.mobile-mode #m-timerbox {
+  position:relative !important; left:auto !important; top:auto !important;
+  width:34px !important; height:34px !important; flex-shrink:0 !important;
+}
+body.mobile-mode #timerimg, body.mobile-mode #timernum {
+  left:0 !important; top:0 !important; width:100% !important; height:100% !important;
+}
+body.mobile-mode #timernum {font-size:10px !important;}
+body.mobile-mode #hintsub {
+  position:static !important; left:auto !important; top:auto !important; width:auto !important;
+  font-size:7.2px !important; text-align:left !important;
+}
+body.mobile-mode #m-inputrow {
+  order:4 !important; width:100% !important;
+  display:flex !important; align-items:center !important; gap:6px !important;
+}
+body.mobile-mode #hintbtn {
+  position:static !important; left:auto !important; top:auto !important;
+  width:52px !important; min-width:48px !important; height:44px !important;
+  font-size:7.5px !important; padding:0 4px !important; flex-shrink:0 !important;
+  box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000 !important;
+}
+body.mobile-mode #guess {
+  position:static !important; left:auto !important; top:auto !important;
+  flex:1 1 auto !important; min-width:0 !important; width:auto !important;
+  height:46px !important; font-size:13.5px !important; padding:0 11px !important;
+  box-shadow:0 -3px 0 0 var(--acc), 0 3px 0 0 var(--acc), -3px 0 0 0 var(--acc), 3px 0 0 0 var(--acc), 0 0 18px rgba(255, 130, 48, 0.36) !important;
+}
+body.mobile-mode #strike {
+  position:static !important; left:auto !important; top:auto !important;
+  width:60px !important; min-width:56px !important; height:44px !important;
+  font-size:8px !important; padding:0 4px !important; flex-shrink:0 !important;
+  box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000 !important;
+}
+body.mobile-mode #timebar {
+  position:static !important; left:auto !important; top:auto !important;
+  order:5 !important; width:100% !important; height:5px !important; margin-top:0 !important;
+}
+
+/* ---- 2. MULTIPLAYER BOTTOM DOCK (HINT LEFT · HIGHLIGHTED INPUT CENTER · STRIKE RIGHT) ---- */
+#trials-arena #mt-arena-dock {
+  width:min(860px, 95vw) !important;
+  margin:0 auto 24px !important;
+}
+#trials-arena .mt-input-shell {
+  width:100% !important;
+  display:flex !important; align-items:flex-start !important; gap:12px !important;
+}
+#trials-arena .mt-inp-col {
+  flex:1 1 auto !important; min-width:0 !important;
+}
+#trials-arena #mt-guess-inp {
+  height:66px !important;
+  font-size:18px !important;
+  padding:0 20px !important;
+}
+#trials-arena .mt-inp-col.mine #mt-guess-inp {
+  background:rgba(44, 17, 13, 0.98) !important;
+  box-shadow:0 -4px 0 0 #FF8C24, 0 4px 0 0 #FF8C24, -4px 0 0 0 #FF8C24, 4px 0 0 0 #FF8C24, 0 0 28px rgba(255, 126, 42, 0.48), 8px 8px 0 0 rgba(0,0,0,.5) !important;
+}
+#trials-arena .mt-dock-btn {
+  height:66px !important;
+  min-width:112px !important;
+  padding:0 14px !important;
+  font-size:13px !important;
+}
+#trials-arena .mt-dock-btn.bellows {
+  min-width:96px !important;
+  padding:0 10px !important;
+  font-size:9.5px !important;
+}
+
+/* Mobile Multiplayer Dock: Smaller HINT & STRIKE + Prominent Highlighted Typing Area + Clear Manage App Pill! */
+@media (max-width: 720px) {
+  #trials-arena #mt-arena-dock {
+    width:96vw !important;
+    margin:0 auto max(52px, calc(env(safe-area-inset-bottom) + 42px)) !important;
+    gap:6px !important;
+  }
+  #trials-arena .mt-input-shell {gap:6px !important;}
+  #trials-arena #mt-guess-inp {
+    height:48px !important;
+    font-size:13.5px !important;
+    padding:0 11px !important;
+    box-shadow:0 -3px 0 0 #6b4545, 0 3px 0 0 #6b4545, -3px 0 0 0 #6b4545, 3px 0 0 0 #6b4545, 4px 4px 0 0 rgba(0,0,0,.45) !important;
+  }
+  #trials-arena .mt-inp-col.mine #mt-guess-inp {
+    box-shadow:0 -3px 0 0 #FF942E, 0 3px 0 0 #FF942E, -3px 0 0 0 #FF942E, 3px 0 0 0 #FF942E, 0 0 22px rgba(255, 128, 42, 0.54), 4px 4px 0 0 rgba(0,0,0,.48) !important;
+  }
+  #trials-arena #mt-guess-inp::placeholder {font-size:9.5px !important;}
+  #trials-arena .mt-dock-btn {
+    height:46px !important;
+    min-width:58px !important;
+    padding:0 7px !important;
+    font-size:8.2px !important;
+    letter-spacing:.4px !important;
+    box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, 4px 4px 0 0 rgba(0,0,0,.42) !important;
+  }
+  #trials-arena .mt-dock-btn.bellows {
+    min-width:50px !important;
+    padding:0 6px !important;
+    font-size:7.2px !important;
+  }
+  #trials-arena .mt-turn-hint {font-size:7.2px !important;}
+}
+
+/* ---- 3. COMPACT MAIN MENU (2 SQUARE BUTTONS + 1 TINY SETUP TOOL BUTTON) ---- */
+body.compact-home-ui #m-home-modes,
+body.compact-home-ui #m-home-minor,
+body.compact-home-ui #m-home-sub,
+body.compact-home-ui #begin,
+body.compact-home-ui #unl,
+body.compact-home-ui #mtbtn,
+body.compact-home-ui #qpbtn,
+body.compact-home-ui #catbtn,
+body.compact-home-ui #setupbtn {
+  display:none !important;
+}
+#home-compact-dock.hide {display:none !important;}
+body.compact-home-ui #home-compact-dock {
+  position:absolute; left:50%; top:606px; transform:translateX(-50%);
+  display:flex !important; flex-direction:column; align-items:center; gap:18px;
+  z-index:25;
+}
+.hc-squares {
+  display:flex; align-items:center; justify-content:center; gap:28px;
+}
+.hc-sq-btn {
+  width:214px; height:214px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  font-family:inherit; cursor:pointer; color:#FFF7F0;
+  padding:16px; text-align:center; border:none;
+  transition:transform .13s, filter .14s, box-shadow .14s;
+}
+.hc-sq-btn:hover {transform:translateY(-5px); filter:brightness(1.14);}
+.hc-sq-btn.sp {
+  background:linear-gradient(180deg, rgba(46, 20, 22, 0.96), rgba(24, 10, 12, 0.98));
+  box-shadow:0 -5px 0 0 #FFB733, 0 5px 0 0 #FFB733, -5px 0 0 0 #FFB733, 5px 0 0 0 #FFB733, 0 0 22px rgba(255, 183, 51, 0.25), 10px 10px 0 0 rgba(0,0,0,.48);
+}
+.hc-sq-btn.mp {
+  background:linear-gradient(180deg, rgba(64, 18, 14, 0.96), rgba(28, 9, 10, 0.98));
+  box-shadow:0 -5px 0 0 #FF6A2B, 0 5px 0 0 #FF6A2B, -5px 0 0 0 #FF6A2B, 5px 0 0 0 #FF6A2B, 0 0 24px rgba(255, 106, 43, 0.30), 10px 10px 0 0 rgba(0,0,0,.48);
+}
+.hc-ico {width:58px; height:58px; display:flex; align-items:center; justify-content:center;}
+.hc-ico svg {width:58px; height:58px; display:block;}
+.hc-lbl {font-size:17px; line-height:1.45; letter-spacing:1.2px; text-shadow:3px 3px 0 #000;}
+.hc-sq-btn.sp .hc-lbl {color:#FFE8B2;}
+.hc-sq-btn.mp .hc-lbl {color:#FF925E;}
+
+.hc-tool-btn {
+  width:50px; height:50px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; border:none; color:#7DD3FC;
+  background:rgba(16, 30, 40, 0.94);
+  box-shadow:0 -3px 0 0 #00C8E8, 0 3px 0 0 #00C8E8, -3px 0 0 0 #00C8E8, 3px 0 0 0 #00C8E8, 6px 6px 0 0 rgba(0,0,0,.45);
+  transition:transform .12s, filter .14s;
+}
+.hc-tool-btn:hover {transform:translateY(-2px); filter:brightness(1.22); color:#FFF;}
+.hc-tool-btn svg {width:24px; height:24px; display:block;}
+
+/* Compact-Screen & Mobile Optimization for Compact Main Menu */
+body.compact-mode.compact-home-ui #home-compact-dock {
+  position:static !important; left:auto !important; top:auto !important; transform:none !important;
+  order:6 !important; margin-top:6px; gap:14px;
+}
+body.compact-mode .hc-squares {gap:18px;}
+body.compact-mode .hc-sq-btn {width:162px; height:162px; gap:12px; padding:12px;}
+body.compact-mode .hc-ico, body.compact-mode .hc-ico svg {width:44px; height:44px;}
+body.compact-mode .hc-lbl {font-size:12.5px;}
+body.compact-mode .hc-tool-btn {width:42px; height:42px;}
+body.compact-mode .hc-tool-btn svg {width:20px; height:20px;}
+
+body.mobile-mode.compact-home-ui #home-compact-dock {
+  position:static !important; left:auto !important; top:auto !important; transform:none !important;
+  order:8 !important; width:100%; max-width:320px; margin-top:6px; gap:14px;
+}
+body.mobile-mode .hc-squares {gap:14px; width:100%;}
+body.mobile-mode .hc-sq-btn {
+  width:min(138px, 41vw); height:min(138px, 41vw);
+  gap:10px; padding:10px;
+  box-shadow:0 -3px 0 0 #FFB733, 0 3px 0 0 #FFB733, -3px 0 0 0 #FFB733, 3px 0 0 0 #FFB733, 5px 5px 0 0 rgba(0,0,0,.45);
+}
+body.mobile-mode .hc-sq-btn.mp {
+  box-shadow:0 -3px 0 0 #FF6A2B, 0 3px 0 0 #FF6A2B, -3px 0 0 0 #FF6A2B, 3px 0 0 0 #FF6A2B, 5px 5px 0 0 rgba(0,0,0,.45);
+}
+body.mobile-mode .hc-ico, body.mobile-mode .hc-ico svg {width:36px; height:36px;}
+body.mobile-mode .hc-lbl {font-size:10px; line-height:1.4; letter-spacing:.6px;}
+body.mobile-mode .hc-tool-btn {width:40px; height:40px;}
+body.mobile-mode .hc-tool-btn svg {width:18px; height:18px;}
+
+/* ---- 4. SINGLE PLAYER MODES MODAL (#sp-modes-modal) ---- */
+.sp-grid {
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:11px;
+  margin-top:8px;
+}
+.sp-mode-btn {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:7px;
+  padding:14px 13px; text-align:left; font-family:inherit; cursor:pointer;
+  background:rgba(24, 13, 16, 0.94);
+  border:2.5px solid var(--sp-c, #FF9F1C);
+  box-shadow:5px 5px 0 rgba(0, 0, 0, 0.5);
+  color:#FFF7F0; min-height:84px;
+  transition:transform .11s, filter .13s, background-color .13s;
+}
+.sp-mode-btn:hover:not(:disabled) {transform:translateY(-2px); filter:brightness(1.16);}
+.sp-mode-btn:disabled {opacity:.48; cursor:default;}
+.sp-mode-btn.wide {grid-column:1 / -1; min-height:66px; flex-direction:row; align-items:center;}
+.sp-m-top {display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;}
+.sp-m-name {font-size:11.5px; color:var(--sp-c, #FFD166); letter-spacing:.6px; line-height:1.35;}
+.sp-m-tag {
+  font-size:6.5px; padding:3px 6px; letter-spacing:.5px; flex-shrink:0;
+  background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.18); color:#E5D5CB;
+}
+.sp-m-tag.done {background:#0F2E1D; border-color:#4ADE80; color:#86EFAC;}
+.sp-m-sub {font-size:7.6px; color:#C4B2A6; line-height:1.45;}
+@media (max-width: 600px) {
+  .sp-grid {grid-template-columns:1fr; gap:8px;}
+  .sp-mode-btn {min-height:62px; padding:11px 11px; gap:5px;}
+  .sp-mode-btn.wide {flex-direction:column; align-items:flex-start;}
+  .sp-m-name {font-size:10px;}
+  .sp-m-sub {font-size:7px;}
+}
+
+/* ---- 5. FIRST-LOGIN BUTTON STYLE PROMPT (#btn-style-overlay) ---- */
+.bstyle-grid {
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px;
+  width:100%; margin-top:6px;
+}
+.bstyle-card {
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  padding:20px 16px; font-family:inherit; cursor:pointer;
+  background:rgba(20, 12, 15, 0.96);
+  border:3px solid #593530; color:#FFF7F0; text-align:center;
+  box-shadow:8px 8px 0 rgba(0, 0, 0, 0.55);
+  transition:transform .13s, border-color .14s, box-shadow .14s;
+}
+.bstyle-card:hover {transform:translateY(-4px); border-color:#FFD166; box-shadow:0 0 22px rgba(255, 209, 102, 0.25), 8px 10px 0 rgba(0,0,0,0.6);}
+.bs-preview {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; padding:14px 10px;
+  background:rgba(10, 6, 8, 0.72); border:1.5px solid rgba(255,255,255,0.08);
+}
+.bs-pbtn {padding:8px 11px; font-size:8.5px; letter-spacing:.8px; display:inline-block;}
+.bs-preview.classic .p1 {background:#331010; color:#FF6B6B; box-shadow:0 -3px 0 0 #F54A4A, 0 3px 0 0 #F54A4A, -3px 0 0 0 #F54A4A, 3px 0 0 0 #F54A4A;}
+.bs-preview.classic .p2 {background:#B83B1B; color:#FFF; box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000;}
+.bs-preview.simple .p1,
+.bs-preview.simple .p2 {background:#232026; color:#EAE5EE; border:2px solid #5E5766;}
+.bs-name {font-size:12px; color:#FFF4E8; letter-spacing:1px;}
+.bs-desc {font-size:8px; color:#BEB0A6; line-height:1.6;}
+@media (max-width: 600px) {
+  .bstyle-grid {grid-template-columns:1fr; gap:11px;}
+  .bstyle-card {padding:14px 12px; gap:8px;}
+  .bs-name {font-size:10.5px;}
+  .bs-desc {font-size:7.4px;}
+}
+
+/* ---- 6. SIMPLE BUTTONS THEME (body.simple-buttons — Clean, Flat, Monotonous Charcoal-Slate) ---- */
+body.simple-buttons .btn,
+body.simple-buttons .k-cta,
+body.simple-buttons .k-tile,
+body.simple-buttons .pk-btn,
+body.simple-buttons .hc-sq-btn,
+body.simple-buttons .hc-tool-btn,
+body.simple-buttons .sp-mode-btn,
+body.simple-buttons .daily-card,
+body.simple-buttons .diff-card,
+body.simple-buttons .pu-card,
+body.simple-buttons .mt-pill-btn,
+body.simple-buttons .mt-create-highlight,
+body.simple-buttons .mt-begin-big,
+body.simple-buttons .mt-util-btn,
+body.simple-buttons .mt-dock-btn,
+body.simple-buttons .mt-pcard,
+body.simple-buttons .mt-win-tog,
+body.simple-buttons .mt-step-btn,
+body.simple-buttons .mt-vis-toggle-btn,
+body.simple-buttons .mt-gs-tab,
+body.simple-buttons .mt-cat-all-btn,
+body.simple-buttons .mt-cat-chip,
+body.simple-buttons #mt-wlog-tog,
+body.simple-buttons #mt-leave-btn,
+body.simple-buttons #mt-back-btn,
+body.simple-buttons #mt-join-btn,
+body.simple-buttons #wordstog,
+body.simple-buttons #hintbtn,
+body.simple-buttons #strike,
+body.simple-buttons #next,
+body.simple-buttons #setupbtn,
+body.simple-buttons #profsave {
+  background:#221f25 !important;
+  background-image:none !important;
+  color:#ECE7F0 !important;
+  border:2px solid #595260 !important;
+  box-shadow:0 3px 0 rgba(0, 0, 0, 0.55) !important;
+}
+body.simple-buttons .btn:hover:not(:disabled),
+body.simple-buttons .k-cta:hover:not(:disabled),
+body.simple-buttons .k-tile:hover:not(:disabled),
+body.simple-buttons .pk-btn:hover:not(:disabled),
+body.simple-buttons .hc-sq-btn:hover:not(:disabled),
+body.simple-buttons .hc-tool-btn:hover:not(:disabled),
+body.simple-buttons .sp-mode-btn:hover:not(:disabled),
+body.simple-buttons .daily-card:hover:not(:disabled),
+body.simple-buttons .diff-card:hover:not(:disabled),
+body.simple-buttons .pu-card:hover:not(:disabled),
+body.simple-buttons .mt-pill-btn:hover:not(:disabled),
+body.simple-buttons .mt-create-highlight:hover:not(:disabled),
+body.simple-buttons .mt-begin-big:hover:not(:disabled),
+body.simple-buttons .mt-util-btn:hover:not(:disabled),
+body.simple-buttons .mt-dock-btn:hover:not(:disabled),
+body.simple-buttons .mt-pcard:hover:not(:disabled),
+body.simple-buttons .mt-win-tog:hover:not(:disabled),
+body.simple-buttons .mt-step-btn:hover:not(:disabled),
+body.simple-buttons .mt-vis-toggle-btn:hover:not(:disabled),
+body.simple-buttons .mt-gs-tab:hover:not(:disabled),
+body.simple-buttons .mt-cat-all-btn:hover:not(:disabled),
+body.simple-buttons .mt-cat-chip:hover:not(:disabled),
+body.simple-buttons #mt-wlog-tog:hover,
+body.simple-buttons #mt-leave-btn:hover,
+body.simple-buttons #mt-back-btn:hover,
+body.simple-buttons #mt-join-btn:hover,
+body.simple-buttons #wordstog:hover,
+body.simple-buttons #hintbtn:hover:not(:disabled),
+body.simple-buttons #strike:hover:not(:disabled),
+body.simple-buttons #next:hover:not(:disabled),
+body.simple-buttons #setupbtn:hover,
+body.simple-buttons #profsave:hover {
+  background:#302b35 !important;
+  border-color:#9E94A8 !important;
+  color:#FFFFFF !important;
+  filter:none !important;
+}
+body.simple-buttons .btn .mode-main,
+body.simple-buttons .hc-sq-btn .hc-lbl,
+body.simple-buttons .sp-mode-btn .sp-m-name,
+body.simple-buttons .daily-card .dc-name,
+body.simple-buttons .diff-card .dc-name,
+body.simple-buttons .pu-card .pu-name {
+  color:#F2EDF6 !important;
+  text-shadow:2px 2px 0 rgba(0, 0, 0, 0.75) !important;
+}
+body.simple-buttons .btn .mode-sub,
+body.simple-buttons .sp-mode-btn .sp-m-sub {
+  color:#B3AAB9 !important;
+}
+body.simple-buttons .mt-pcard.on,
+body.simple-buttons .mt-gs-tab.on,
+body.simple-buttons .mt-win-tog.on,
+body.simple-buttons .mt-cat-all-btn.on,
+body.simple-buttons .mt-cat-chip.on,
+body.simple-buttons .mt-util-btn.active,
+body.simple-buttons #wordstog.active,
+body.simple-buttons #mt-wlog-tog.active {
+  background:#38323e !important;
+  border-color:#C7BED0 !important;
+  color:#FFFFFF !important;
+}
+body.simple-buttons .px-toggle {
+  background:#1c191f !important;
+  border-color:#595260 !important;
+}
+body.simple-buttons .px-toggle.on {
+  background:#342f3a !important;
+  border-color:#ABA1B5 !important;
+}
+body.simple-buttons .px-toggle .knob {
+  background:#756d7d !important;
+  color:#FFFFFF !important;
+}
+body.simple-buttons .px-toggle.on .knob {
+  background:#DCD6E2 !important;
+  color:#141117 !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -6114,6 +6581,48 @@ body.mobile-mode #title {
       <div id="m-home-sub" class="desk-contents">
         <button class="abs btn cyan" id="setupbtn">&#9874; GAME-SETUP</button>
       </div>
+      <!-- COMPACT HOME MODE (2 Square Buttons + 1 Tiny Tool Button — Zero Descriptions!) -->
+      <div id="home-compact-dock" class="hide">
+        <div class="hc-squares">
+          <button class="hc-sq-btn sp" id="hc-single" aria-label="Single Player">
+            <span class="hc-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                <rect x="6" y="4" width="12" height="6" fill="#120c0c"/>
+                <rect x="7" y="5" width="10" height="4" fill="#9ca3af"/>
+                <rect x="8" y="5" width="8" height="2" fill="#e5e7eb"/>
+                <rect x="8" y="8" width="8" height="1" fill="#ff7a1a"/>
+                <rect x="10" y="10" width="4" height="11" fill="#120c0c"/>
+                <rect x="11" y="10" width="2" height="10" fill="#8b5a2b"/>
+              </svg>
+            </span>
+            <span class="hc-lbl">SINGLE<br>PLAYER</span>
+          </button>
+          <button class="hc-sq-btn mp" id="hc-multi" aria-label="MoltenTrials">
+            <span class="hc-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+                <path d="M12,2 L15,7 L18,6 L19,12 L17,18 L12,21 L7,18 L5,12 L6,6 L9,7 Z" fill="#ff5a1f"/>
+                <path d="M12,6 L14,10 L16,11 L15,16 L12,18 L9,16 L8,11 L10,10 Z" fill="#ffb733"/>
+                <rect x="10" y="12" width="4" height="5" fill="#fff3a8"/>
+              </svg>
+            </span>
+            <span class="hc-lbl">MOLTEN<br>TRIALS</span>
+          </button>
+        </div>
+        <button class="hc-tool-btn" id="hc-setup" title="Game Setup" aria-label="Game Setup">
+          <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="7" y="1" width="4" height="3" fill="currentColor"/>
+            <rect x="7" y="14" width="4" height="3" fill="currentColor"/>
+            <rect x="1" y="7" width="3" height="4" fill="currentColor"/>
+            <rect x="14" y="7" width="3" height="4" fill="currentColor"/>
+            <rect x="3" y="3" width="3" height="3" fill="currentColor"/>
+            <rect x="12" y="3" width="3" height="3" fill="currentColor"/>
+            <rect x="3" y="12" width="3" height="3" fill="currentColor"/>
+            <rect x="12" y="12" width="3" height="3" fill="currentColor"/>
+            <rect x="5" y="5" width="8" height="8" fill="currentColor"/>
+            <rect x="7" y="7" width="4" height="4" fill="#12090b"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <!-- GAME -->
@@ -6154,16 +6663,16 @@ body.mobile-mode #title {
           <div class="abs hide" id="livesdock"></div>
         </div>
         <div id="m-hintwrap" class="desk-contents">
-          <button class="abs btn acc" id="hintbtn">HINT</button>
+          <div id="m-timerbox" class="desk-contents">
+            <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
+            <div class="abs" id="timernum">30</div>
+          </div>
           <div class="abs center" id="hintsub"></div>
         </div>
         <div class="abs hide" id="corrbar"></div>
         <div class="abs hide" id="hintbar"></div>
         <div id="m-inputrow" class="desk-contents">
-          <div id="m-timerbox" class="desk-contents">
-            <img class="abs" id="timerimg" src="assets/timer_cold.png" alt="">
-            <div class="abs" id="timernum">30</div>
-          </div>
+          <button class="abs btn acc" id="hintbtn">HINT</button>
           <input class="abs" id="guess" placeholder="type a word or trait..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="30">
           <button class="abs btn acc" id="strike">STRIKE</button>
         </div>
@@ -6520,12 +7029,12 @@ body.mobile-mode #title {
     <div id="mt-arena-dock">
       <div class="mt-turn-hint" id="mt-turn-hint">&#9656; waiting...</div>
       <div class="mt-input-shell" id="mt-turn-controls">
+        <button class="mt-dock-btn bellows hide" id="mt-bellows-btn">HINT</button>
         <div class="mt-inp-col" id="mt-inp-col">
           <input id="mt-guess-inp" maxlength="32" placeholder="waiting..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
           <div class="mt-fuse-bar-wrap"><div id="mt-fuse-bar"></div></div>
         </div>
         <button class="mt-dock-btn" id="mt-strike-btn">STRIKE</button>
-        <button class="mt-dock-btn bellows hide" id="mt-bellows-btn">CLUE</button>
       </div>
       <div class="mt-spec-pill hide" id="mt-watch-banner">SPECTATING...</div>
     </div>
@@ -6714,6 +7223,41 @@ body.mobile-mode #title {
     </div>
   </div>
 </div>
+
+<!-- FIRST-LOGIN PREFERRED BUTTON STYLE PROMPT -->
+<div id="btn-style-overlay" class="blur-overlay hide">
+  <div class="pu-wrap" style="width:min(760px, 94vw)">
+    <div class="pu-kicker">&#9874; FIRST-TIME PREFERENCE &#9874;</div>
+    <div class="pu-title">BUTTON STYLE</div>
+    <div class="pu-sub">CHOOSE YOUR PREFERRED BUTTON LOOK (CHANGEABLE ANYTIME IN SETTINGS)</div>
+    <div class="bstyle-grid">
+      <button class="bstyle-card classic-card" id="bstyle-classic">
+        <div class="bs-preview classic">
+          <span class="bs-pbtn p1">DAILY</span>
+          <span class="bs-pbtn p2">STRIKE</span>
+        </div>
+        <div class="bs-name">CLASSIC FORGE</div>
+        <div class="bs-desc">Vibrant color-coded borders, ember highlights, and classic forged depth.</div>
+      </button>
+      <button class="bstyle-card simple-card" id="bstyle-simple">
+        <div class="bs-preview simple">
+          <span class="bs-pbtn p1">DAILY</span>
+          <span class="bs-pbtn p2">STRIKE</span>
+        </div>
+        <div class="bs-name">SIMPLE BUTTONS</div>
+        <div class="bs-desc">Clean, flat, monotonous slate buttons that stay calm and easy on the eyes.</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SINGLE PLAYER MODES WINDOW (Opened from Compact Mode's Single Player Square Button!) -->
+<div class="modal hide" id="sp-modes-modal"><div class="kpanel">
+  <button class="k-close" id="spmodes-close">X</button>
+  <div class="k-eyebrow">FORGUESS</div>
+  <div class="k-title">SINGLE PLAYER</div>
+  <div class="sp-grid" id="sp-modes-grid"></div>
+</div></div>
 
 <!-- DAILY MODE PICKER (DAILY WORD vs DAILY QUICKPLAY) -->
 <div id="daily-overlay" class="blur-overlay hide">
@@ -7035,6 +7579,20 @@ body.mobile-mode #title {
     </div>
     <button class="px-toggle" id="tog-colorblind" role="switch"><span class="knob">OFF</span></button>
   </div>
+  <div class="st-row-item" id="row-simplebtns">
+    <div class="st-info">
+      <div class="st-name">SIMPLE BUTTONS</div>
+      <div class="st-desc">Clean, monotonous flat charcoal button styling across all menus and modes.</div>
+    </div>
+    <button class="px-toggle" id="tog-simplebtns" role="switch"><span class="knob">OFF</span></button>
+  </div>
+  <div class="st-row-item" id="row-compacthome">
+    <div class="st-info">
+      <div class="st-name">COMPACT MODE</div>
+      <div class="st-desc">Minimal Main Menu with 2 square buttons (Single Player &amp; MoltenTrials) and a compact setup tool.</div>
+    </div>
+    <button class="px-toggle" id="tog-compacthome" role="switch"><span class="knob">OFF</span></button>
+  </div>
 
   <div id="admin-settings-sec" class="hide">
     <div class="k-divider">DEVELOPER &amp; ADMIN</div>
@@ -7094,7 +7652,7 @@ body.mobile-mode #title {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.30</span>
+    <span>v15.31</span>
   </div>
 </div></div>
 
@@ -7292,9 +7850,14 @@ const LS_GUEST_KEY = 'forguess_guest_v15';
 const LS_AUTH_KEY = 'forguess_auth_v15';
 let forgeStateTimer = null, smithBusyUntil = 0, currentHeat = 0, lastRejId = 0, isLowPower = false, isBlurEnabled = true, isColorblind = false, isMobile = false, isCompact = false;
 let wordsPinned = true, wordsOpen = true, wordsUserTouched = false;
-const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'profile', 'faq', 'lb', 'datamodal'];
+const ALL_MODALS = ['menu', 'settings', 'gamesetup', 'archive', 'packs', 'sp-modes-modal', 'profile', 'faq', 'lb', 'datamodal'];
+let lastFullHomeState = null;
+let btnStyleDismissedLocal = false;
+const LS_BTN_STYLE_KEY = 'forguess_btn_style_v1';
+const LS_COMPACT_HOME_KEY = 'forguess_compact_home_v1';
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || dailyModalOpen || qpModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function isBtnStyleOpen() { return $('btn-style-overlay') && !$('btn-style-overlay').classList.contains('hide'); }
+function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -9025,6 +9588,9 @@ window.addEventListener('message', e => {
       TutEngine.setSavedRealState(incomingS);
       return;
     }
+    if (!['trials_hub', 'trials_lobby', 'trials_play'].includes(incomingS.phase)) {
+      lastFullHomeState = Object.assign({}, incomingS);
+    }
     S = incomingS;
     // Sync strictly THIS browser's isolated Guest or Account session (zero cross-device leakage!)
     if (!sentProfileSync) {
@@ -9343,7 +9909,22 @@ function render() {
   if (dailyModalOpen && onStart && !showAuth) renderDailyPicker();
   show('qp-overlay', qpModalOpen && onStart && !showAuth);
   if (qpModalOpen && onStart && !showAuth) renderQpPicker();
-  document.body.classList.toggle('blur-bg', showAuth || dailyModalOpen || qpModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
+  let localStyleChosen = false;
+  try { localStyleChosen = localStorage.getItem(LS_BTN_STYLE_KEY) !== null; } catch (_) {}
+  const showBtnStyle = !!(
+    S.profile_synced
+    && S.auth_ready
+    && !S.button_style_chosen
+    && !btnStyleDismissedLocal
+    && !localStyleChosen
+    && onStart
+    && !showAuth
+    && !dailyModalOpen
+    && !qpModalOpen
+    && p === 'home'
+  );
+  show('btn-style-overlay', showBtnStyle);
+  document.body.classList.toggle('blur-bg', showAuth || showBtnStyle || dailyModalOpen || qpModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
   show('auth-overlay', showAuth);
   if (showAuth) renderAuthModal(mustAuth);
   show('diff-overlay', p === 'difficulty');
@@ -9378,9 +9959,22 @@ function render() {
   isLowPower = !!S.low_power;
   isBlurEnabled = (S.blur_bg !== false) && !isLowPower;
   isColorblind = !!S.colorblind;
+  let simpleBtns = !!S.simple_buttons;
+  let compactHome = !!S.compact_home;
+  try {
+    if (S.simple_buttons === undefined && localStorage.getItem(LS_BTN_STYLE_KEY) !== null) {
+      simpleBtns = localStorage.getItem(LS_BTN_STYLE_KEY) === '1';
+    }
+    if (S.compact_home === undefined && localStorage.getItem(LS_COMPACT_HOME_KEY) !== null) {
+      compactHome = localStorage.getItem(LS_COMPACT_HOME_KEY) === '1';
+    }
+  } catch (_) {}
   document.body.classList.toggle('low-power', isLowPower);
   document.body.classList.toggle('no-blur', !isBlurEnabled);
   document.body.classList.toggle('colorblind', isColorblind);
+  document.body.classList.toggle('simple-buttons', simpleBtns);
+  document.body.classList.toggle('compact-home-ui', compactHome);
+  if ($('home-compact-dock')) show('home-compact-dock', onStart && compactHome);
 
 
   if (p === 'home') {
@@ -10240,7 +10834,8 @@ function renderGame() {
 
   show('flash', !res);
   const showHintsUI = !res && (!S.no_clues || !!S.staged_hints);
-  ['hintbtn', 'hintsub', 'm-hintwrap'].forEach(id => show(id, showHintsUI));
+  show('m-hintwrap', !res);
+  ['hintbtn', 'hintsub'].forEach(id => show(id, showHintsUI));
   $('hintbtn').disabled = p !== 'play' || !S.can_use_hint;
   if (showHintsUI) {
     if (S.staged_hints) {
@@ -10576,6 +11171,8 @@ function renderMenu() {
   setToggleUI('tog-lowpower', 'row-lowpower', !!S.low_power);
   setToggleUI('tog-blur', 'row-blur', S.blur_bg !== false && !S.low_power);
   setToggleUI('tog-colorblind', 'row-colorblind', !!S.colorblind);
+  setToggleUI('tog-simplebtns', 'row-simplebtns', !!S.simple_buttons);
+  setToggleUI('tog-compacthome', 'row-compacthome', !!S.compact_home);
   const isAdmUnlocked = !!S.admin_unlocked;
   const isAdm = isAdmUnlocked && !!S.admin_mode;
   show('admin-settings-sec', isAdmUnlocked);
@@ -10659,7 +11256,8 @@ function renderMenu() {
       closeAllModals(); SoundFX.unlock();
       const pid = btn.dataset.pid;
       if (btn.dataset.cmode === 'pack_unlimited') {
-        send('choose_unl', {name: getPlayerName(), pack_id: pid});
+        const pkObj = (S.packs || []).find(x => x.id === pid) || { id: pid, name: pid.toUpperCase(), color: '#FFB733' };
+        openUnlimitedDiffOptimistic(pkObj);
       } else {
         send('start', {mode: 'pack', pack_id: pid, name: getPlayerName()});
       }
@@ -11510,6 +12108,7 @@ window.addEventListener('keydown', e => {
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); send('next');
   } else if (S.phase === 'difficulty') {
+    if (e.key === 'Escape') { optimisticCancelDiff(); return; }
     const map = {'1': 'easy', '2': 'normal', '3': 'hard', '4': 'custom'};
     if (map[e.key]) { SoundFX.unlock(); send('pick_diff', {difficulty: map[e.key]}); }
     else if (e.key === 'Escape') { send('pick_diff', {difficulty: 'cancel'}); }
@@ -11521,7 +12120,16 @@ window.addEventListener('keydown', e => {
     else if (e.key === '3') { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'mult'}); }
   }
 });
-$('diff-cancel').onclick = () => send('pick_diff', {difficulty: 'cancel'});
+function optimisticCancelDiff() {
+  SoundFX.unlock();
+  if (S) {
+    S = Object.assign({}, S, { phase: 'home', pending_pack: null });
+    show('diff-overlay', false);
+    render();
+  }
+  send('pick_diff', {difficulty: 'cancel'});
+}
+$('diff-cancel').onclick = optimisticCancelDiff;
 $('lbrefresh').onclick = () => { SoundFX.unlock(); send('refresh_lb'); };
 $('intro-go').onclick = () => { SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked}); };
 ['smith-grp', 'bellows-grp', 'hearth-fire'].forEach(id => {
@@ -11625,16 +12233,16 @@ $('qpbtn').onclick = () => {
   SoundFX.unlock();
   openQpPicker();
 };
-$('unl').onclick = () => {
+function openUnlimitedDiffOptimistic(packObj = null) {
   SoundFX.unlock();
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  closeAllModals();
   const pname = getPlayerName();
-  S = { ...S, phase: 'difficulty', name: pname };
-  document.body.classList.toggle('blur-bg', true);
-  show('diff-overlay', true);
-  if (typeof renderDifficultySelect === 'function') renderDifficultySelect();
-  send('choose_unl', {name: pname});
-};
+  S = Object.assign({}, S, { phase: 'difficulty', name: pname, pending_pack: packObj || null });
+  render();
+  send('choose_unl', packObj ? {name: pname, pack_id: packObj.id} : {name: pname});
+}
+$('unl').onclick = () => openUnlimitedDiffOptimistic(null);
 $('catbtn').onclick = () => {
   SoundFX.unlock();
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
@@ -11764,6 +12372,132 @@ $('menuquit').onclick = () => { if (S && S.daily_locked) return; closeAllModals(
 $('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && S.low_power)});
 $('tog-blur').onclick = () => send('pref', {key: 'blur_bg', value: !(S && S.blur_bg !== false)});
 $('tog-colorblind').onclick = () => send('pref', {key: 'colorblind', value: !(S && S.colorblind)});
+
+// SIMPLE BUTTONS & COMPACT MODE optimistic instant toggles (<5ms!)
+$('tog-simplebtns').onclick = () => {
+  SoundFX.unlock();
+  const nextVal = !(S && S.simple_buttons);
+  if (S) { S.simple_buttons = nextVal; S.button_style_chosen = true; }
+  btnStyleDismissedLocal = true;
+  try { localStorage.setItem(LS_BTN_STYLE_KEY, nextVal ? '1' : '0'); } catch (_) {}
+  document.body.classList.toggle('simple-buttons', nextVal);
+  setToggleUI('tog-simplebtns', 'row-simplebtns', nextVal);
+  send('pref', {key: 'simple_buttons', value: nextVal});
+};
+$('tog-compacthome').onclick = () => {
+  SoundFX.unlock();
+  const nextVal = !(S && S.compact_home);
+  if (S) S.compact_home = nextVal;
+  try { localStorage.setItem(LS_COMPACT_HOME_KEY, nextVal ? '1' : '0'); } catch (_) {}
+  document.body.classList.toggle('compact-home-ui', nextVal);
+  setToggleUI('tog-compacthome', 'row-compacthome', nextVal);
+  if (S && ['home', 'intro', 'difficulty'].includes(S.phase)) {
+    show('home-compact-dock', nextVal);
+  }
+  send('pref', {key: 'compact_home', value: nextVal});
+};
+
+// FIRST-LOGIN PREFERRED BUTTON STYLE CHOICE
+function pickInitialButtonStyle(isSimple) {
+  SoundFX.unlock();
+  btnStyleDismissedLocal = true;
+  try { localStorage.setItem(LS_BTN_STYLE_KEY, isSimple ? '1' : '0'); } catch (_) {}
+  if (S) {
+    S.simple_buttons = !!isSimple;
+    S.button_style_chosen = true;
+  }
+  document.body.classList.toggle('simple-buttons', !!isSimple);
+  show('btn-style-overlay', false);
+  if (S) render();
+  send('set_button_style', {simple: !!isSimple});
+}
+$('bstyle-classic').onclick = () => pickInitialButtonStyle(false);
+$('bstyle-simple').onclick = () => pickInitialButtonStyle(true);
+
+// COMPACT MAIN MENU BUTTONS + INSTANT SINGLE PLAYER MODES MODAL
+function renderSinglePlayerModes() {
+  const grid = $('sp-modes-grid');
+  if (!grid || !S) return;
+  const dwDone = !!S.daily_word_done;
+  const dqDone = !!S.daily_done;
+  const st = S.stats || {};
+  const dwTag = dwDone
+    ? `<span class="sp-m-tag done">&#10003; ${Math.round(S.daily_word_score || 0)}</span>`
+    : '<span class="sp-m-tag">30 TRIES</span>';
+  const dqTag = dqDone
+    ? `<span class="sp-m-tag done">&#10003; ${Math.round(S.daily_score || 0)}</span>`
+    : '<span class="sp-m-tag">7 ROUNDS</span>';
+
+  grid.innerHTML = `
+    <button class="sp-mode-btn" id="sp-m-dword" style="--sp-c:#00E8FF" ${dwDone ? 'disabled' : ''}>
+      <div class="sp-m-top"><span class="sp-m-name">DAILY WORD</span>${dwTag}</div>
+      <div class="sp-m-sub">${dwDone ? 'Completed today' : '1 mystery word · staged hints'}</div>
+    </button>
+    <button class="sp-mode-btn" id="sp-m-dqp" style="--sp-c:#F54A4A" ${dqDone ? 'disabled' : ''}>
+      <div class="sp-m-top"><span class="sp-m-name">DAILY QUICKPLAY</span>${dqTag}</div>
+      <div class="sp-m-sub">${dqDone ? 'Completed today' : '7 daily rounds · 2 hints'}</div>
+    </button>
+    <button class="sp-mode-btn" id="sp-m-qp1" style="--sp-c:#34D399">
+      <div class="sp-m-top"><span class="sp-m-name">QUICKPLAY WORD</span><span class="sp-m-tag">1 WORD</span></div>
+      <div class="sp-m-sub">Repeatable single-word mystery</div>
+    </button>
+    <button class="sp-mode-btn" id="sp-m-qp7" style="--sp-c:#10B981">
+      <div class="sp-m-top"><span class="sp-m-name">QUICKPLAY 7R</span><span class="sp-m-tag">7 ROUNDS</span></div>
+      <div class="sp-m-sub">Repeatable 7-round sprint</div>
+    </button>
+    <button class="sp-mode-btn" id="sp-m-unl" style="--sp-c:#FFB733">
+      <div class="sp-m-top"><span class="sp-m-name">UNLIMITED</span><span class="sp-m-tag">STREAKS</span></div>
+      <div class="sp-m-sub">Difficulty tiers · hearts &amp; power-ups</div>
+    </button>
+    <button class="sp-mode-btn" id="sp-m-cats" style="--sp-c:#C084FC">
+      <div class="sp-m-top"><span class="sp-m-name">CATEGORIES</span><span class="sp-m-tag">6 REALMS</span></div>
+      <div class="sp-m-sub">Themed packs · QP or Unlimited</div>
+    </button>
+    <button class="sp-mode-btn wide" id="sp-m-arch" style="--sp-c:#94A3B8">
+      <div class="sp-m-top"><span class="sp-m-name">ARCHIVE</span><span class="sp-m-tag">${st.archive_completed || 0}/14 DONE</span></div>
+      <div class="sp-m-sub">Replay the past 14 Daily Forges</div>
+    </button>
+  `;
+
+  if ($('sp-m-dword') && !dwDone) {
+    $('sp-m-dword').onclick = () => {
+      SoundFX.unlock(); closeAllModals();
+      send('start', {mode: 'daily_word', name: getPlayerName()});
+    };
+  }
+  if ($('sp-m-dqp') && !dqDone) {
+    $('sp-m-dqp').onclick = () => {
+      SoundFX.unlock(); closeAllModals();
+      send('start', {mode: 'daily', name: getPlayerName()});
+    };
+  }
+  $('sp-m-qp1').onclick = () => {
+    SoundFX.unlock(); closeAllModals();
+    send('start', {mode: 'quickplay_word', name: getPlayerName()});
+  };
+  $('sp-m-qp7').onclick = () => {
+    SoundFX.unlock(); closeAllModals();
+    send('start', {mode: 'quickplay', name: getPlayerName()});
+  };
+  $('sp-m-unl').onclick = () => openUnlimitedDiffOptimistic(null);
+  $('sp-m-cats').onclick = () => { SoundFX.unlock(); openModal('packs'); };
+  $('sp-m-arch').onclick = () => { SoundFX.unlock(); openModal('archive'); };
+}
+
+$('spmodes-close').onclick = closeAllModals;
+$('hc-single').onclick = () => {
+  SoundFX.unlock();
+  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  renderSinglePlayerModes();
+  openModal('sp-modes-modal');
+};
+$('hc-multi').onclick = () => {
+  if ($('mtbtn')) $('mtbtn').onclick();
+};
+$('hc-setup').onclick = () => {
+  SoundFX.unlock();
+  openModal('gamesetup');
+};
 
 // ADMIN MODE toggle, Floating Dock & Event Triggers (v15.7)
 $('tog-admin').onclick = () => send('pref', {key: 'admin_mode', value: !(S && S.admin_mode)});
@@ -14224,7 +14958,10 @@ function mtRenderArena() {
       const myT = Number((meRow && meRow.temper) || 0);
       const costLbl = hMode === 'free' ? 'FREE' : (myT >= 25 ? '-25T' : '-2s');
       $('mt-bellows-btn').disabled = bUsed >= bMax;
-      $('mt-bellows-btn').textContent = bUsed >= bMax ? `${bMax}/${bMax}` : `CLUE (${costLbl})`;
+      $('mt-bellows-btn').textContent = bUsed >= bMax
+        ? `${bMax}/${bMax}`
+        : (isMobile ? `HINT
+${costLbl}` : `HINT (${costLbl})`);
     }
 
     if (isMyTurn && mtLastActiveTurnSeq !== tSeq) {
@@ -14392,7 +15129,25 @@ TrialsRT.onEvent((evType, payload) => {
 });
 
 // Wire MoltenTrials static button listeners
-$('mt-back-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); mtStopArenaTimers(); send('close_trials'); };
+$('mt-back-btn').onclick = () => {
+  SoundFX.unlock();
+  mtStopTimers();
+  mtStopArenaTimers();
+  TrialsRT.disconnect();
+  const baseHome = lastFullHomeState || S || {};
+  S = Object.assign({}, baseHome, {
+    phase: 'home',
+    simple_buttons: S ? S.simple_buttons : baseHome.simple_buttons,
+    button_style_chosen: S ? S.button_style_chosen : baseHome.button_style_chosen,
+    compact_home: S ? S.compact_home : baseHome.compact_home,
+    low_power: S ? S.low_power : baseHome.low_power,
+    blur_bg: S ? S.blur_bg : baseHome.blur_bg,
+    colorblind: S ? S.colorblind : baseHome.colorblind,
+    trials: Object.assign({}, (S && S.trials) || {}, { code: '', room: null, players: [], feedback: null }),
+  });
+  render();
+  send('close_trials');
+};
 function mtOptimisticExitToHub() {
   SoundFX.unlock();
   mtStopTimers();

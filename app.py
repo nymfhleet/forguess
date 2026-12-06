@@ -2092,6 +2092,18 @@ def is_blur_bg() -> bool:
     return bool(ss.player.get("blur_bg", True))
 
 
+def is_simple_buttons() -> bool:
+    return bool(ss.player.get("simple_buttons", False))
+
+
+def is_button_style_chosen() -> bool:
+    return bool(ss.player.get("button_style_chosen", False))
+
+
+def is_compact_home() -> bool:
+    return bool(ss.player.get("compact_home", False))
+
+
 def daily_done() -> bool:
     d = ss.player.get("daily")
     return isinstance(d, dict) and d.get("date") == today()
@@ -2940,7 +2952,7 @@ ALLOWED_PROFILE_KEYS = {
     "daily_forged_last", "daily_perfect_total",
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
-    "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
+    "fast_pace", "low_power", "blur_bg", "colorblind", "simple_buttons", "button_style_chosen", "compact_home", "preview_corrections",
     "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
     "trials_sprite", "smith_skin", "recent_words",
     "admin_mode", "admin_unlocked",
@@ -4408,8 +4420,10 @@ def handle_event(ev: dict) -> None:
                 return
             ss.player["admin_mode"] = v
             save_player()
-        elif k in ("fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips"):
+        elif k in ("fast_pace", "low_power", "blur_bg", "colorblind", "simple_buttons", "compact_home", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips"):
             ss.player[k] = v
+            if k == "simple_buttons":
+                ss.player["button_style_chosen"] = True
             save_player()
             if k == "preview_corrections" and not v:
                 ss.pending_correction = None
@@ -4424,6 +4438,11 @@ def handle_event(ev: dict) -> None:
     elif a == "set_smith_skin":
         chosen = sanitize_smith_skin(str(ev.get("skin", "classic") or "classic"), ss.player, is_admin=is_admin_active())
         ss.player["smith_skin"] = chosen
+        save_player()
+        trigger_sfx("ready")
+    elif a == "set_button_style":
+        ss.player["simple_buttons"] = bool(ev.get("simple", False))
+        ss.player["button_style_chosen"] = True
         save_player()
         trigger_sfx("ready")
     elif a == "refresh_lb":
@@ -4885,6 +4904,12 @@ def build_state() -> dict:
             "low_power": is_low_power(),
             "blur_bg": is_blur_bg(),
             "colorblind": is_colorblind(),
+        "simple_buttons": is_simple_buttons(),
+        "button_style_chosen": is_button_style_chosen(),
+        "compact_home": is_compact_home(),
+            "simple_buttons": is_simple_buttons(),
+            "button_style_chosen": is_button_style_chosen(),
+            "compact_home": is_compact_home(),
             "admin_unlocked": is_admin_unlocked(),
             "admin_mode": is_admin_active(),
             "auth_ready": bool(ss.auth.get("ready")),
