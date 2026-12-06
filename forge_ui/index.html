@@ -5621,6 +5621,216 @@ body.mobile-mode #mtbtn .mode-sub {
   font-size:6.5px !important; line-height:1.35 !important;
   text-align:center !important;
 }
+
+/* ============================================================================
+   v15.29: SINGLE-FILE CONTINUOUS SCROLLABLE HUB WINDOW + MOBILE BOTTOM BLURB
+   ============================================================================ */
+
+/* Anchor volcanic backdrop to viewport so entire window scrolls smoothly over it */
+#mt-backdrop {
+  position:fixed !important; inset:0 !important; z-index:0 !important;
+}
+
+/* Whole-window scrolling for MoltenTrials Hub (Header + Content scroll as ONE file!) */
+#trials-view.is-hub {
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#5A3330 rgba(14, 7, 10, 0.65);
+}
+#trials-view.is-hub::-webkit-scrollbar {width:6px;}
+#trials-view.is-hub::-webkit-scrollbar-track {background:rgba(14, 7, 10, 0.55);}
+#trials-view.is-hub::-webkit-scrollbar-thumb {background:#5A3330; border-radius:3px;}
+#trials-view.is-hub::-webkit-scrollbar-thumb:hover {background:#8A4B42;}
+
+/* Let #trials-hub grow naturally inside #trials-view.is-hub (zero inner trapped scroll!) */
+#trials-hub {
+  flex:0 0 auto !important;
+  overflow:visible !important;
+  box-sizing:border-box !important;
+}
+#trials-hub *, #trials-hub *::before, #trials-hub *::after {
+  box-sizing:border-box;
+}
+
+/* Mobile-only bottom blurb (hidden on desktop where top hero blurb sits below title) */
+.mt-mobile-blurb {
+  display:none;
+  width:100%;
+  order:99;
+  padding:12px 14px;
+  text-align:center;
+  background:rgba(15, 10, 14, 0.80);
+  border:1.5px solid rgba(255, 148, 96, 0.20);
+  box-shadow:0 8px 22px rgba(0, 0, 0, 0.42);
+  font-size:7.6px; line-height:1.8; color:#B7A8A0; letter-spacing:.35px;
+  text-shadow:1px 1px 0 rgba(0, 0, 0, 0.8);
+}
+.mt-mobile-blurb b {color:#F4D3B6; font-weight:normal;}
+
+/* ---- MOBILE & NARROW SCREEN SINGLE-FILE VERTICAL LAYOUT (<= 960px or body.mobile-mode) ---- */
+@media (max-width: 960px) {
+  #trials-view.is-hub .mt-topbar {
+    grid-template-columns:auto 1fr auto !important;
+    align-items:center !important;
+    padding:12px 12px 4px !important;
+    gap:8px !important;
+  }
+  #trials-view.is-hub .mt-tb-left {justify-self:start; margin-bottom:0 !important;}
+  #trials-view.is-hub .mt-tb-right {display:block !important; width:64px; visibility:hidden; pointer-events:none;}
+  #trials-view.is-hub #mt-back-btn {
+    white-space:nowrap !important;
+    padding:6px 8px !important;
+    font-size:6.8px !important;
+    letter-spacing:.4px !important;
+  }
+  #trials-view.is-hub .mt-hub-logo {font-size:20px !important; letter-spacing:3px !important;}
+  #trials-view.is-hub .mt-brand {font-size:8.5px !important; letter-spacing:2.4px !important;}
+
+  /* Hide top "Surround..." blurb on mobile -> show ONLY at the very bottom! */
+  #trials-view.is-hub .mt-hero-blurb {display:none !important;}
+  #trials-view.is-hub .mt-mobile-blurb {display:block !important;}
+
+  /* Single-file vertical stack (Zero overlapping cards, zero nested scrollbars, zero right clipping!) */
+  #trials-hub {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    width:100% !important;
+    max-width:460px !important;
+    margin:0 auto !important;
+    gap:14px !important;
+    padding:6px 12px 76px !important;
+  }
+  #trials-hub .mt-hub-center {
+    order:1 !important;
+    width:100% !important;
+    min-height:148px !important;
+    padding:0 !important;
+    flex:0 0 auto !important;
+  }
+  #trials-hub .mt-col-left {
+    order:2 !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:auto !important;
+    flex:0 0 auto !important;
+    gap:14px !important;
+  }
+  #trials-hub .mt-col-right {
+    order:3 !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:auto !important;
+    flex:0 0 auto !important;
+  }
+  #trials-hub .mt-card {
+    width:100% !important;
+    min-width:0 !important;
+    padding:12px !important;
+  }
+  #trials-hub .mt-col-right .mt-card {
+    height:auto !important;
+    max-height:none !important;
+    min-height:140px !important;
+  }
+  #trials-hub .mt-room-list {
+    overflow:visible !important;
+    max-height:none !important;
+    min-height:90px !important;
+    padding-right:0 !important;
+  }
+  #trials-hub .mt-sprite-grid {
+    width:100% !important;
+    min-width:0 !important;
+    grid-template-columns:repeat(4, minmax(0, 1fr)) !important;
+    gap:5px !important;
+  }
+  #trials-hub .mt-sp-btn {
+    min-width:0 !important;
+    width:100% !important;
+    overflow:hidden !important;
+    padding:5px 2px !important;
+  }
+  #trials-hub .mt-sp-btn svg {width:28px !important; height:28px !important;}
+  #trials-hub .mt-sp-lbl {font-size:5px !important;}
+
+  /* Master Blacksmith compact & centered in single-file stack */
+  .mt-master-stage-rock {width:154px !important; height:146px !important;}
+  .mt-master-rock-svg {width:144px !important; height:82px !important;}
+  .mt-master-stage-rock .mt-master-sprite {width:92px !important; height:92px !important; margin-bottom:24px !important;}
+}
+
+/* Also ensure body.mobile-mode enforces single-file scroll & bottom-only blurb */
+body.mobile-mode #trials-view.is-hub .mt-hero-blurb {display:none !important;}
+body.mobile-mode #trials-view.is-hub .mt-mobile-blurb {display:block !important;}
+body.mobile-mode #trials-view.is-lobby {
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ============================================================================
+   v15.30 HOTFIX: MOBILE TOP CLEARANCE + MY FORGE FULL FIT + MASTER SLAM CLICK
+   ============================================================================ */
+
+/* 1. Clear Both Rows of Mobile Top-Left HUD (Menu/Trophy/SFX + Settings/ADM) */
+body.mobile-mode #stage-inner {
+  padding-top:max(78px, calc(env(safe-area-inset-top) + 72px)) !important;
+}
+body.mobile-mode #stage-inner.in-game-scroll {
+  padding-top:max(76px, calc(env(safe-area-inset-top) + 70px)) !important;
+}
+body.mobile-mode #title {
+  margin-top:2px !important;
+  font-size:clamp(22px, 7.8vw, 32px) !important;
+}
+
+/* 2. MY FORGE (#profile) & Modal Zero Horizontal Overflow on Mobile */
+.kpanel {
+  box-sizing:border-box !important;
+  overflow-x:hidden !important;
+}
+.kpanel *, .kpanel *::before, .kpanel *::after {
+  box-sizing:border-box;
+}
+.prof-name-row {
+  display:flex; align-items:stretch; gap:10px;
+  width:100%; min-width:0;
+  margin-top:10px; margin-bottom:10px;
+}
+#profname {
+  flex:1 1 0; min-width:0; width:100%; height:48px;
+  background:#14090a; border:3px solid #6b382e; color:#fff;
+  font-family:inherit; font-size:14px; padding:0 14px; outline:none;
+}
+#profname:focus {border-color:#FF8200;}
+#profsave {
+  width:128px; flex:0 0 auto; height:48px; margin:0;
+  border-color:#FF8200; color:#FFD166;
+}
+@media (max-width: 640px) {
+  .kpanel {
+    width:95vw !important;
+    max-width:95vw !important;
+    padding:16px 12px 16px !important;
+  }
+  .prof-name-row {gap:7px;}
+  #profname {height:42px; font-size:11px; padding:0 10px;}
+  #profsave {width:78px; height:42px; font-size:9px !important; padding:0 6px !important;}
+  #profile .auth-acct-card {padding:10px !important; gap:8px !important; flex-wrap:wrap;}
+  #profile .stat-grid {gap:7px !important;}
+  #profile .stat-box {padding:10px 6px !important; min-width:0;}
+  #profile .k-foot {flex-wrap:wrap; gap:8px; font-size:7px;}
+}
+
+/* Make Arena Master Blacksmith clickable for slam sound cue without blocking seats */
+#trials-arena .mt-ring-center {
+  pointer-events:auto;
+  cursor:pointer;
+}
 </style>
 </head>
 <body class="loading">
@@ -6177,6 +6387,10 @@ body.mobile-mode #mtbtn .mode-sub {
         </div>
         <div class="mt-room-list" id="mt-pub-list"></div>
       </div>
+    </div>
+
+    <div class="mt-mobile-blurb" id="mt-hub-bottom-blurb">
+      Surround the <b>Master Blacksmith</b> in the Grand Forge Arena. Hammer a passable word before the fuse burns out—or suffer the Master's strike! Fill your <b>Temper Meter</b> with accurate words to replenish or forge extra hearts.
     </div>
   </div>
 
@@ -6880,7 +7094,7 @@ body.mobile-mode #mtbtn .mode-sub {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.28</span>
+    <span>v15.30</span>
   </div>
 </div></div>
 
@@ -6936,9 +7150,9 @@ body.mobile-mode #mtbtn .mode-sub {
   <div class="k-title">MY FORGE</div>
   <div class="k-divider">ACCOUNT &amp; DAILY FLAME</div>
   <div id="prof-acct-card" class="auth-acct-card"></div>
-  <div style="display:flex;gap:10px;margin-top:10px;margin-bottom:10px">
-    <input id="profname" maxlength="20" placeholder="NICKNAME" style="flex:1;height:48px;background:#14090a;border:3px solid #6b382e;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
-    <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#FF8200;color:#FFD166">SAVE</button>
+  <div class="prof-name-row">
+    <input id="profname" maxlength="20" placeholder="NICKNAME">
+    <button class="k-cta" id="profsave">SAVE</button>
   </div>
   <div class="k-divider">CAREER STATS</div>
   <div class="stat-grid" id="profstats"></div>
@@ -8239,6 +8453,20 @@ const SoundFX = (() => {
       if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
       else fire();
     },
+    playMasterSlam: () => {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const fire = () => {
+        // Weighty Master Blacksmith war-hammer anvil slam + warm metallic ring
+        tone(128, 0.19, 'sawtooth', 0.12, 0, 46);
+        tone(76, 0.22, 'sine', 0.13, 0, 38);
+        noiseBurst(0.065, 0.095, 0, 1350);
+        SoundFX.playHammerTap(92, true, 3);
+      };
+      if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
+      else fire();
+    },
     playLavaPunish: () => {
       if (muted) return;
       const c = ensureCtx();
@@ -8503,20 +8731,30 @@ const SmithTalk = (() => {
 
   function markActive() { lastInteractionTs = Date.now(); }
 
+  let pokeAnimTimer = null;
   function onSmithClick() {
     markActive();
     SoundFX.unlock();
     const now = Date.now();
     pokeCount = (now - lastPokeTs < 3500) ? (pokeCount + 1) : 1;
     lastPokeTs = now;
-    // Playful Master Blacksmith poke flourish + sparks when clicked!
+    // Pause idle beat briefly so rapid pokes never collide with scheduled idle taps
+    smithBusyUntil = Math.max(smithBusyUntil, now + 420);
+    if (pokeAnimTimer) { clearTimeout(pokeAnimTimer); pokeAnimTimer = null; }
+    // Reliable SVG child animation restart even on rapid continuous clicking!
     const sm = $('smithy');
+    const parts = ['smith-arm', 'smith-head', 'smith-body', 'anvil-flash'].map(id => $(id)).filter(Boolean);
     sm.classList.remove('st-idle-tap', 'st-poke', 'st-fan-glance');
-    void sm.offsetWidth;
+    parts.forEach(el => { el.style.animation = 'none'; });
+    void sm.getBoundingClientRect();
+    parts.forEach(el => { el.style.animation = ''; });
     sm.classList.add('st-poke');
-    setTimeout(() => { if ($('smithy')) $('smithy').classList.remove('st-poke'); }, 400);
+    pokeAnimTimer = setTimeout(() => {
+      pokeAnimTimer = null;
+      if ($('smithy')) $('smithy').classList.remove('st-poke');
+    }, 400);
     if (!isLowPower) ForgeFX.burstSparks(Math.max(45, currentHeat), true, Math.min(pokeCount, 4));
-    SoundFX.playHammerTap(Math.max(45, currentHeat), false, Math.min(pokeCount, 3));
+    SoundFX.playHammerTap(Math.max(45, currentHeat), true, Math.min(pokeCount, 3));
     if (pokeCount >= 3) {
       say('smith_poke', 'poke', 4, 3000);
     } else {
@@ -12555,6 +12793,10 @@ function mtAlignBackdropToMaster() {
   } else if (S && S.phase === 'trials_lobby') {
     anchor = $('mt-ring') ? $('mt-ring').querySelector('.mt-ring-center') : null;
   } else if (S && S.phase === 'trials_hub') {
+    if (isMobile || (window.innerWidth || 1280) <= 960) {
+      svg.style.transform = 'translate3d(0, 0, 0)';
+      return;
+    }
     anchor = $('mt-hub-master');
   }
   if (!anchor) {
@@ -12635,6 +12877,57 @@ let mtAutoStartKey = '';
 let mtLastFbId = 0;
 let mtHammerState = {}; // player_id -> { until, text }
 let mtMasterSlamUntil = 0;
+let mtMasterSlamTimer = null;
+function mtTriggerMasterClickSlam() {
+  SoundFX.unlock();
+  SoundFX.playMasterSlam();
+  mtMasterSlamUntil = Date.now() + 560;
+  if (mtMasterSlamTimer) { clearTimeout(mtMasterSlamTimer); mtMasterSlamTimer = null; }
+  if (S && S.phase === 'trials_hub') {
+    const el = $('mt-hub-master-svg');
+    if (el) {
+      el.innerHTML = TrialsArt.master('slam');
+      el.classList.remove('mt-bob', 'mt-hammer-anim');
+      void el.offsetWidth;
+      el.classList.add('mt-hammer-anim');
+    }
+    mtMasterSlamTimer = setTimeout(() => {
+      mtMasterSlamTimer = null;
+      if (S && S.phase === 'trials_hub' && $('mt-hub-master-svg')) {
+        $('mt-hub-master-svg').innerHTML = TrialsArt.master('idle');
+        $('mt-hub-master-svg').classList.remove('mt-hammer-anim');
+        $('mt-hub-master-svg').classList.add('mt-bob');
+      }
+    }, 580);
+  } else if (S && S.phase === 'trials_lobby') {
+    const sp = $('mt-ring') ? $('mt-ring').querySelector('#mt-lobby-master .mt-master-sprite') : null;
+    if (sp) {
+      sp.innerHTML = TrialsArt.master('slam');
+      sp.classList.remove('mt-bob', 'mt-hammer-anim');
+      void sp.offsetWidth;
+      sp.classList.add('mt-hammer-anim');
+    }
+    mtMasterSlamTimer = setTimeout(() => {
+      mtMasterSlamTimer = null;
+      const curSp = $('mt-ring') ? $('mt-ring').querySelector('#mt-lobby-master .mt-master-sprite') : null;
+      if (S && S.phase === 'trials_lobby' && curSp) {
+        curSp.innerHTML = TrialsArt.master('idle');
+        curSp.classList.remove('mt-hammer-anim');
+        curSp.classList.add('mt-bob');
+      }
+    }, 580);
+  } else if (S && S.phase === 'trials_play') {
+    mtMasterTension = '';
+    mtTickArenaFuse();
+    mtMasterSlamTimer = setTimeout(() => {
+      mtMasterSlamTimer = null;
+      if (S && S.phase === 'trials_play') {
+        mtMasterTension = '';
+        mtTickArenaFuse();
+      }
+    }, 580);
+  }
+}
 
 function mtGetSpriteName(id) {
   const list = (S && S.trials && S.trials.sprites) || [];
@@ -12913,14 +13206,7 @@ function mtRenderLobby() {
 
   // Bind ring interactions
   const lm = $('mt-ring').querySelector('#mt-lobby-master');
-  if (lm) {
-    lm.onclick = () => {
-      SoundFX.unlock();
-      mtMasterSlamUntil = Date.now() + 550;
-      renderTrials();
-      setTimeout(() => { if (S && S.phase === 'trials_lobby') renderTrials(); }, 580);
-    };
-  }
+  if (lm) lm.onclick = mtTriggerMasterClickSlam;
   $('mt-ring').querySelectorAll('.mt-seat[data-seat-me="1"]').forEach(el => {
     el.onclick = () => {
       mtSpritePopOpen = !mtSpritePopOpen;
@@ -13888,6 +14174,14 @@ function mtRenderArena() {
   $('mt-arena-ring').innerHTML = ringHtml;
   requestAnimationFrame(mtAlignBackdropToMaster);
 
+  // Bind Master Blacksmith tap slam sound cue in-game!
+  const amEl = $('mt-arena-ring').querySelector('.mt-ring-center');
+  if (amEl) {
+    amEl.onclick = () => {
+      if (mtPunishAnim && Date.now() < mtPunishAnim.until) return;
+      mtTriggerMasterClickSlam();
+    };
+  }
   // Bind Tap-to-Swing Hammer on your own Apprentice in-game!
   const mySeatEl = $('mt-arena-ring').querySelector(`.mt-seat.me-tap[data-pid="${myId}"]`);
   if (mySeatEl) {
@@ -14051,7 +14345,11 @@ function renderTrials() {
       }
     }, 3000);
   }
-  if (!isHub) mtHubDirectFetched = false;
+  if (!isHub) {
+    mtHubDirectFetched = false;
+  } else if (lastPhase !== 'trials_hub' && $('trials-view')) {
+    $('trials-view').scrollTop = 0;
+  }
   mtUpdateRtChip();
   mtSyncWordLogUI();
   if (isHub) mtRenderHub();
@@ -14185,12 +14483,7 @@ $('mt-avatar-preview').onclick = () => {
   }, 420);
 };
 
-$('mt-hub-master').onclick = () => {
-  SoundFX.unlock();
-  mtMasterSlamUntil = Date.now() + 550;
-  if (S && S.phase === 'trials_hub') mtRenderHub();
-  setTimeout(() => { if (S && S.phase === 'trials_hub') mtRenderHub(); }, 580);
-};
+$('mt-hub-master').onclick = mtTriggerMasterClickSlam;
 
 $('mt-sp-pop-close').onclick = () => { mtSpritePopOpen = false; show('mt-lobby-sp-pop', false); };
 
