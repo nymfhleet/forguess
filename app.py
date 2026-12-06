@@ -1961,7 +1961,7 @@ for key, default in {
     "trials_public_rooms": [],
     "trials_feedback": None,
     "trials_fb_id": 0,
-    "trials_sprite": "ember_red",
+    "trials_sprite": "classic_brown",
     "session_recent_words": [],
     "session_recent_cats": [],
 }.items():
@@ -4679,7 +4679,7 @@ def handle_event(ev: dict) -> None:
                 _apply_trials_snapshot(snap)
                 trigger_sfx("ready")
     elif a == "trials_sprite":
-        sp = trials_store.sanitize_sprite(ev.get("sprite") or "ember_red", ss.player, is_admin=is_admin_active())
+        sp = trials_store.sanitize_sprite(ev.get("sprite") or "classic_brown", ss.player, is_admin=is_admin_active())
         ss.trials_sprite = sp
         ss.player["trials_sprite"] = sp  # Keep local in-memory (no blocking cloud profile POST!)
         if ss.trials_code:
@@ -4899,7 +4899,7 @@ def build_state() -> dict:
             "trials": {
                 "cloud_ready": trials_store.is_cloud_ready(),
                 "player_id": get_trials_player_id(),
-                "sprite": ss.trials_sprite,
+                "sprite": trials_store.sanitize_sprite(ss.trials_sprite, ss.player, is_admin=is_admin_active()),
                 "sprites": trials_store.unlocked_sprites_for_player(ss.player, is_admin=is_admin_active()),
                 "presets": trials_store.TRIAL_PRESETS,
                 "packs": [
@@ -5021,7 +5021,7 @@ def build_state() -> dict:
         "trials": {
             "cloud_ready": trials_store.is_cloud_ready(),
             "player_id": get_trials_player_id(),
-            "sprite": ss.trials_sprite,
+            "sprite": trials_store.sanitize_sprite(ss.trials_sprite, ss.player, is_admin=is_admin_active()),
             "sprites": trials_store.unlocked_sprites_for_player(ss.player, is_admin=is_admin_active()),
             "presets": trials_store.TRIAL_PRESETS,
             "packs": [

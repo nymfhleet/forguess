@@ -47,27 +47,63 @@ CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 STALE_ROOM_HOURS = 2
 BOT_NAMES = ["CINDER-BOT", "SLAG-BOT", "ANVIL-BOT", "SPARK-BOT", "BELLOWS-BOT", "MAGMA-BOT"]
 
-# 8-bit Chibi Apprentice Sprite Catalog (6 Starters + 2 Profile Unlocks)
+# 8-bit Chibi Apprentice Sprite Catalog (Basic Brown Starter + 7 Daily-Streak Skins!)
 TRIAL_SPRITES = [
-    {"id": "ember_red",          "name": "Ember Red",          "color": "#E53935", "accent": "#FF8A65", "unlock": None},
-    {"id": "cobalt_blue",        "name": "Cobalt Blue",        "color": "#1E88E5", "accent": "#64B5F6", "unlock": None},
-    {"id": "jade_green",         "name": "Jade Green",         "color": "#2E7D32", "accent": "#81C784", "unlock": None},
-    {"id": "royal_violet",       "name": "Royal Violet",       "color": "#8E24AA", "accent": "#CE93D8", "unlock": None},
-    {"id": "sun_gold",           "name": "Sun Gold",           "color": "#F9A825", "accent": "#FFF176", "unlock": None},
-    {"id": "ash_white",          "name": "Ash White",          "color": "#CFD8DC", "accent": "#ECEFF1", "unlock": None},
+    {
+        "id": "classic_brown",
+        "name": "Classic Brown",
+        "color": "#8B5A2B",
+        "accent": "#C68B59",
+        "unlock": None,
+    },
+    {
+        "id": "ember_red",
+        "name": "Ember Red",
+        "color": "#E53935",
+        "accent": "#FF8A65",
+        "unlock": {"label": "1-day Daily Streak", "short": "1D", "min_streak": 1},
+    },
+    {
+        "id": "cobalt_blue",
+        "name": "Cobalt Blue",
+        "color": "#1E88E5",
+        "accent": "#64B5F6",
+        "unlock": {"label": "2-day Daily Streak", "short": "2D", "min_streak": 2},
+    },
+    {
+        "id": "jade_green",
+        "name": "Jade Green",
+        "color": "#2E7D32",
+        "accent": "#81C784",
+        "unlock": {"label": "3-day Daily Streak", "short": "3D", "min_streak": 3},
+    },
+    {
+        "id": "royal_violet",
+        "name": "Royal Violet",
+        "color": "#8E24AA",
+        "accent": "#CE93D8",
+        "unlock": {"label": "5-day Daily Streak", "short": "5D", "min_streak": 5},
+    },
+    {
+        "id": "sun_gold",
+        "name": "Sun Gold",
+        "color": "#F9A825",
+        "accent": "#FFF176",
+        "unlock": {"label": "7-day Daily Streak", "short": "7D", "min_streak": 7},
+    },
     {
         "id": "golden_forgemaster",
         "name": "Golden Forgemaster",
         "color": "#FFD700",
         "accent": "#FFF3B0",
-        "unlock": {"label": "Forge 25+ words OR 3+ day Daily Streak", "min_forged": 25, "min_streak": 3},
+        "unlock": {"label": "10-day Daily Streak", "short": "10D", "min_streak": 10},
     },
     {
         "id": "obsidian_smith",
         "name": "Obsidian Smith",
         "color": "#263238",
         "accent": "#FF5722",
-        "unlock": {"label": "Forge 50+ words OR 7+ day Daily Streak", "min_forged": 50, "min_streak": 7},
+        "unlock": {"label": "14-day Daily Streak", "short": "14D", "min_streak": 14},
     },
 ]
 SPRITE_BY_ID = {s["id"]: s for s in TRIAL_SPRITES}
@@ -241,28 +277,28 @@ def sanitize_name(name: str, fallback: str = "SMITH") -> str:
 
 
 def unlocked_sprites_for_player(player_blob: dict | None = None, is_admin: bool = False) -> list:
-    """Return full sprite catalog with `unlocked` boolean evaluated against the player's profile."""
+    """Return full multiplayer Apprentice sprite catalog unlocked strictly via Daily Streak (permanent via best_daily_streak)."""
     pb = player_blob if isinstance(player_blob, dict) else {}
-    stats = pb.get("stats") if isinstance(pb.get("stats"), dict) else {}
-    forged = int(stats.get("words_forged", 0) or 0)
-    d_streak = int(pb.get("daily_streak", 0) or 0)
+    cur_st = int(pb.get("daily_streak", 0) or 0)
+    best_st = int(pb.get("best_daily_streak", 0) or 0)
+    eff_streak = max(cur_st, best_st)
     out = []
     for sp in TRIAL_SPRITES:
         req = sp.get("unlock")
         if is_admin or not req:
             is_open = True
         else:
-            is_open = (forged >= int(req.get("min_forged", 999))) or (d_streak >= int(req.get("min_streak", 999)))
+            is_open = eff_streak >= int(req.get("min_streak", 999))
         out.append({**sp, "unlocked": is_open})
     return out
 
 
 def sanitize_sprite(sprite_id: str, player_blob: dict | None = None, is_admin: bool = False) -> str:
-    sid = str(sprite_id or "ember_red").strip().lower()
+    sid = str(sprite_id or "classic_brown").strip().lower()
     catalog = {s["id"]: s for s in unlocked_sprites_for_player(player_blob, is_admin=is_admin)}
     if sid in catalog and catalog[sid]["unlocked"]:
         return sid
-    return "ember_red"
+    return "classic_brown"
 
 
 def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
@@ -428,7 +464,7 @@ def list_public_rooms(limit: int = 24) -> tuple:
 def create_room(
     host_id: str,
     host_name: str,
-    sprite: str = "ember_red",
+    sprite: str = "classic_brown",
     is_public: bool = True,
     settings: dict | None = None,
 ) -> tuple:
@@ -442,7 +478,7 @@ def create_room(
         return None, "Missing player session ID."
     hname = sanitize_name(host_name, "SMITH")
     clean_cfg = sanitize_settings(settings, is_public=bool(is_public))
-    sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
+    sp = sprite if sprite in SPRITE_BY_ID else "classic_brown"
 
     # Try up to 6 unique 4-char codes
     room_row = None
@@ -525,7 +561,7 @@ def join_room(
     code: str,
     player_id: str,
     name: str,
-    sprite: str = "ember_red",
+    sprite: str = "classic_brown",
     is_bot: bool = False,
     prefetched_snap: dict | None = None,
 ) -> tuple:
@@ -548,7 +584,7 @@ def join_room(
     room = snap["room"]
     players = list(snap.get("players") or [])
     pname = sanitize_name(name, "SMITH")
-    sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
+    sp = sprite if sprite in SPRITE_BY_ID else "classic_brown"
 
     # Re-join if already seated
     existing = next((p for p in players if p.get("player_id") == pid), None)
@@ -733,7 +769,7 @@ def set_player_sprite(code: str, player_id: str, sprite: str, cached_snap: dict 
     if not url or not key:
         return None, "Supabase cloud is not configured."
     c = normalize_code(code)
-    sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
+    sp = sprite if sprite in SPRITE_BY_ID else "classic_brown"
     q_id = urllib.parse.quote(f"{c}:{player_id}", safe="")
     ok, res, _ = _http(
         "PATCH",
@@ -773,7 +809,7 @@ def add_bot(code: str, host_id: str, cached_snap: dict | None = None) -> tuple:
     existing_names = {str(p.get("name", "")) for p in (snap.get("players") or [])}
     bot_name = next((bn for bn in BOT_NAMES if bn not in existing_names), f"BOT-{random.randint(10, 99)}")
     bot_id = f"bot_{int(time.time() * 1000) % 100000}_{random.randint(10, 99)}"
-    starter_sprites = [s["id"] for s in TRIAL_SPRITES if not s.get("unlock")]
+    starter_sprites = [s["id"] for s in TRIAL_SPRITES]
     return join_room(c, bot_id, bot_name, sprite=random.choice(starter_sprites), is_bot=True, prefetched_snap=snap)
 
 

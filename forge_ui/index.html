@@ -5549,6 +5549,78 @@ body.mobile-mode .skin-chip {height:27px; padding:0 8px; font-size:7px;}
 }
 .mt-win-stepper.hide {display:none !important;}
 .mt-win-stepper .mt-set-val {font-size:10px !important; color:#F3E8FF !important; min-width:34px; text-align:center;}
+
+/* ============================================================================
+   v15.28: INTEGRATED PROFILE+STREAK PILL + MULTIPLAYER STREAK SKIN BADGES
+           + MOBILE/COMPACT MOLTENTRIALS BUTTON FIX
+   ============================================================================ */
+
+/* 1. Unified Profile + Daily Streak Pill (#prof-pill) */
+#home-profile-bar .prof-pill {
+  gap:8px !important;
+  padding:0 11px 0 10px !important;
+}
+.prof-pill.lv-1 {box-shadow:0 -3px 0 0 #FF9F1C, 0 3px 0 0 #FF9F1C, -3px 0 0 0 #FF9F1C, 3px 0 0 0 #FF9F1C, 5px 5px 0 0 rgba(0,0,0,.46) !important;}
+.prof-pill.lv-2 {box-shadow:0 -3px 0 0 #FF7B00, 0 3px 0 0 #FF7B00, -3px 0 0 0 #FF7B00, 3px 0 0 0 #FF7B00, 0 0 12px rgba(255,123,0,.35), 5px 5px 0 0 rgba(0,0,0,.48) !important;}
+.prof-pill.lv-3 {box-shadow:0 -3px 0 0 #FF3B3B, 0 3px 0 0 #FF3B3B, -3px 0 0 0 #FF3B3B, 3px 0 0 0 #FF3B3B, 0 0 16px rgba(255,59,59,.48), 5px 5px 0 0 rgba(0,0,0,.5) !important;}
+.prof-pill.lv-4 {box-shadow:0 -3px 0 0 #FFF3B0, 0 3px 0 0 #FFF3B0, -3px 0 0 0 #FFF3B0, 3px 0 0 0 #FFF3B0, 0 0 20px rgba(255,220,100,.62), 5px 5px 0 0 rgba(0,0,0,.52) !important;}
+.prof-pill.lv-5 {box-shadow:0 -3px 0 0 #00E8FF, 0 3px 0 0 #00E8FF, -3px 0 0 0 #00E8FF, 3px 0 0 0 #00E8FF, 0 0 22px rgba(0,232,255,.68), 5px 5px 0 0 rgba(0,0,0,.54) !important;}
+.prof-pill.lv-2 .ds-flame {animation:flameFlicker .65s steps(2) infinite;}
+.prof-pill.lv-3 .ds-flame {animation:flameFlicker .48s steps(2) infinite; filter:drop-shadow(0 0 6px #FF4D4D);}
+.prof-pill.lv-4 .ds-flame {animation:flameFlicker .38s steps(2) infinite; filter:drop-shadow(0 0 9px #FFD166);}
+.prof-pill.lv-5 .ds-flame {animation:flameFlicker .32s steps(2) infinite; filter:drop-shadow(0 0 11px #00E8FF);}
+
+.prof-streak-seg {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:2px 2px;
+}
+.prof-div {
+  display:inline-block; width:2px; height:18px;
+  background:rgba(255, 255, 255, 0.16); flex-shrink:0;
+}
+.prof-acct-seg {
+  display:inline-flex; align-items:center; gap:7px;
+}
+body.mobile-mode #home-profile-bar .prof-pill {gap:6px !important; padding:0 8px 0 7px !important;}
+body.mobile-mode .prof-div {height:14px;}
+body.mobile-mode .prof-acct-seg {gap:5px;}
+body.mobile-mode .prof-streak-seg {gap:3px;}
+
+/* 2. Crisp Daily-Streak Lock Pill on Multiplayer Apprentice Sprites */
+.mt-sp-lock {
+  position:absolute; top:2px; right:2px; z-index:4;
+  padding:1px 3px; font-size:5.5px !important; letter-spacing:.2px;
+  background:rgba(16, 8, 12, 0.92); color:#FDE68A !important;
+  border:1px solid rgba(251, 191, 36, 0.55);
+  line-height:1.2;
+}
+
+/* 3. Mobile & Compact Fix for MoltenTrials Button (#mtbtn) — Zero Horizontal Overflow! */
+body.compact-mode #mtbtn {
+  position:static !important;
+  left:auto !important; top:auto !important; right:auto !important;
+  width:100% !important; max-width:100% !important;
+  height:auto !important; min-height:62px !important;
+  padding:9px 14px !important; gap:4px !important;
+  box-sizing:border-box !important;
+}
+body.mobile-mode #mtbtn {
+  position:static !important;
+  left:auto !important; top:auto !important; right:auto !important;
+  width:100% !important; max-width:100% !important;
+  height:auto !important; min-height:48px !important;
+  padding:8px 11px !important; gap:4px !important;
+  box-sizing:border-box !important;
+  box-shadow:0 -3px 0 0 #FF6A2B, 0 3px 0 0 #FF6A2B, -3px 0 0 0 #FF6A2B, 3px 0 0 0 #FF6A2B, 4px 4px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode #mtbtn .mode-main {
+  font-size:clamp(10px, 3.2vw, 12.5px) !important;
+  text-align:center !important;
+}
+body.mobile-mode #mtbtn .mode-sub {
+  font-size:6.5px !important; line-height:1.35 !important;
+  text-align:center !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -6066,7 +6138,7 @@ body.mobile-mode .skin-chip {height:27px; padding:0 8px; font-size:7px;}
           <div class="mt-avatar-stage" id="mt-avatar-preview" title="Click to swing hammer!"></div>
           <div class="mt-avatar-meta">
             <div class="mt-avatar-name" id="mt-hub-name">SMITH</div>
-            <div class="mt-avatar-sp" id="mt-hub-sp-name">EMBER RED</div>
+            <div class="mt-avatar-sp" id="mt-hub-sp-name">CLASSIC BROWN</div>
           </div>
         </div>
         <div class="mt-sprite-grid" id="mt-hub-sprites"></div>
@@ -6278,9 +6350,7 @@ body.mobile-mode .skin-chip {height:27px; padding:0 8px; font-size:7px;}
   <!-- TOP-RIGHT CORNER: Profile + Daily Flame (Home) OR Integrated Score/Streak + Pinnable Forge Log (Game) -->
   <div id="hud-tr">
     <div id="home-profile-bar">
-      <button class="dstreak-chip" id="dstreak-chip" title="Daily Forge Streak &amp; Skins"></button>
-      <button class="skin-chip" id="home-skins-btn" title="Master Blacksmith Skins (Unlock via Daily Streak)">SKINS</button>
-      <button class="prof-pill" id="prof-pill" title="Account &amp; Login"></button>
+      <button class="prof-pill" id="prof-pill" title="Profile, Daily Streak &amp; Account"></button>
     </div>
 
     <div id="game-tr-wrap" class="hide">
@@ -6807,11 +6877,10 @@ body.mobile-mode .skin-chip {height:27px; padding:0 8px; font-size:7px;}
   <div class="k-foot">
     <div class="k-links">
       <button class="k-link" id="st-to-menu">MENU</button>
-      <button class="k-link" id="st-to-skins" style="color:#FFB733">SKINS</button>
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.27</span>
+    <span>v15.28</span>
   </div>
 </div></div>
 
@@ -6871,8 +6940,6 @@ body.mobile-mode .skin-chip {height:27px; padding:0 8px; font-size:7px;}
     <input id="profname" maxlength="20" placeholder="NICKNAME" style="flex:1;height:48px;background:#14090a;border:3px solid #6b382e;color:#fff;font-family:inherit;font-size:14px;padding:0 14px;outline:none">
     <button class="k-cta" id="profsave" style="width:130px;height:48px;margin:0;border-color:#FF8200;color:#FFD166">SAVE</button>
   </div>
-  <div class="k-divider">MASTER BLACKSMITH SKINS &middot; <span id="prof-skin-streak" style="color:#FFB733">0-DAY BEST STREAK</span></div>
-  <div class="skin-grid" id="prof-skins"></div>
   <div class="k-divider">CAREER STATS</div>
   <div class="stat-grid" id="profstats"></div>
   <div class="k-foot">
@@ -9126,24 +9193,30 @@ function renderHome() {
   document.documentElement.style.setProperty('--acc', '#F54A4A');
   $('rules').textContent = `daily word (30 tries) · quickplay (7 rounds, 2 hints) · unlimited streaks`;
 
-  // Top-right Daily Streak Flame + Profile Pill
+  // Integrated Top-Right Player Profile + Daily Streak Flame Pill
   const ds = S.daily_streak || {count: 0, level: 0, tier: 'UNLIT', color: '#64748b', core: '#334155', forged_last: 0, perfect_7: false};
-  const dChip = $('dstreak-chip');
-  dChip.className = 'dstreak-chip lv-' + (ds.level || 0);
-  dChip.title = ds.count > 0
-    ? `Daily Streak: ${ds.count} day${ds.count === 1 ? '' : 's'} (${ds.tier})${ds.perfect_7 ? ' · 7/7 MASTER FORGE BOOST!' : (ds.forged_last ? ` · Last Daily: ${ds.forged_last}/7 forged` : '')}`
-    : 'Complete today\'s Daily Forge to ignite your Daily Streak flame! Forge 7/7 to supercharge it.';
-  dChip.innerHTML = `${dailyStreakFlameSVG(ds)}<span class="ds-num" style="color:${ds.color}">${ds.count || 0}</span>${ds.perfect_7 ? '<span class="ds-p7">7/7</span>' : ''}`;
-
   const pName = S.name || 'SIGN IN';
   const isAcct = S.auth_mode === 'account';
   const pTag = isAcct ? 'ACCOUNT' : (S.auth_ready ? 'GUEST' : 'LOG IN');
-  $('prof-pill').innerHTML = `
-    <img class="prof-ico" src="assets/anvil_icon.png" alt="profile">
-    <div class="prof-meta">
-      <span class="prof-name">${esc(pName.toUpperCase())}</span>
-      <span class="prof-badge${isAcct ? '' : ' guest'}">${pTag}</span>
-    </div>
+  const pill = $('prof-pill');
+  pill.className = 'prof-pill lv-' + (ds.level || 0);
+  pill.title = ds.count > 0
+    ? `${pName} · Daily Streak: ${ds.count} day${ds.count === 1 ? '' : 's'} (${ds.tier})${ds.perfect_7 ? ' · 7/7 BOOST!' : ''} · Tap flame for Stats or name for Account`
+    : `${pName} · Complete today's Daily Forge to grow your Daily Streak & unlock MoltenTrials skins!`;
+  pill.innerHTML = `
+    <span class="prof-streak-seg" data-open="profile" title="View My Forge &amp; Daily Streak">
+      ${dailyStreakFlameSVG(ds)}
+      <span class="ds-num" style="color:${ds.color}">${ds.count || 0}</span>
+      ${ds.perfect_7 ? '<span class="ds-p7">7/7</span>' : ''}
+    </span>
+    <span class="prof-div" aria-hidden="true"></span>
+    <span class="prof-acct-seg" data-open="auth" title="Account &amp; Login">
+      <img class="prof-ico" src="assets/anvil_icon.png" alt="profile">
+      <div class="prof-meta">
+        <span class="prof-name">${esc(pName.toUpperCase())}</span>
+        <span class="prof-badge${isAcct ? '' : ' guest'}">${pTag}</span>
+      </div>
+    </span>
   `;
 
   const b = $('begin');
@@ -9537,10 +9610,7 @@ function updateForgeScene(hasInput, heat, res, solved, keepGold = false) {
   $('blade-metal').setAttribute('fill', bMetal);
   $('blade-glow').setAttribute('fill', bGlow);
   $('fire-glow').style.background = glowCss;
-  const skId = (S && S.smith_skin) || 'classic';
-  applySmithSkin(skId);
-  const skPal = SMITH_SKIN_PALETTES[skId] || SMITH_SKIN_PALETTES.classic;
-  const runeCol = h >= 85 ? '#fff3a8' : (h >= 65 ? '#ffb733' : (h >= 40 ? '#ff8c24' : (hasInput ? '#38bdf8' : skPal.runeDefault)));
+  const runeCol = h >= 85 ? '#fff3a8' : (h >= 65 ? '#ffb733' : (h >= 40 ? '#ff8c24' : (hasInput ? '#38bdf8' : '#ff7a1a')));
   if ($('smith-rune-l')) $('smith-rune-l').setAttribute('fill', runeCol);
   if ($('smith-rune-r')) $('smith-rune-r').setAttribute('fill', runeCol);
   if ($('smith-hammer-rune')) $('smith-hammer-rune').setAttribute('fill', runeCol);
@@ -10375,43 +10445,6 @@ function renderMenu() {
   `;
   $('prof-open-auth').onclick = () => openAuthModal(isAcctP ? 'login' : 'signup');
   if (document.activeElement !== $('profname')) $('profname').value = S.name || '';
-  const bestDailySt = Math.max(Number(dsP.count || 0), Number(dsP.best_count || 0));
-  if ($('prof-skin-streak')) {
-    $('prof-skin-streak').textContent = S.admin_mode ? 'ALL UNLOCKED (ADMIN)' : `${bestDailySt}-DAY BEST STREAK`;
-  }
-  const skinsEl = $('prof-skins');
-  if (skinsEl) {
-    const skList = Array.isArray(S.smith_skins) ? S.smith_skins : [];
-    const curSk = S.smith_skin || 'classic';
-    skinsEl.innerHTML = skList.map(sk => {
-      const eq = sk.id === curSk;
-      const locked = !sk.unlocked;
-      const req = Number(sk.min_streak || 0);
-      const badge = eq ? 'EQUIPPED' : (locked ? `&#128274; ${req}-DAY STREAK` : 'EQUIP');
-      return `
-        <button class="skin-card${eq ? ' equipped' : ''}${locked ? ' locked' : ' unlocked'}" data-skin="${esc(sk.id)}" title="${esc(sk.desc || sk.name)}">
-          <div class="skin-prev">${smithSkinPreviewSVG(sk.id)}</div>
-          <div class="skin-name">${esc(sk.name.toUpperCase())}</div>
-          <div class="skin-req">${badge}</div>
-        </button>
-      `;
-    }).join('');
-    skinsEl.querySelectorAll('.skin-card').forEach(btn => {
-      btn.onclick = () => {
-        SoundFX.unlock();
-        if (btn.classList.contains('locked')) {
-          SoundFX.playEvent({ kind: 'invalid' });
-          return;
-        }
-        const sid = btn.dataset.skin;
-        if (S) S.smith_skin = sid;
-        applySmithSkin(sid);
-        SoundFX.playAnvilPing(82);
-        renderMenu();
-        send('set_smith_skin', { skin: sid });
-      };
-    });
-  }
   $('profstats').innerHTML = `
     <div class="stat-box"><div class="sb-v">${st.games_played || 0}</div><div class="sb-k">GAMES PLAYED</div></div>
     <div class="stat-box"><div class="sb-v">${st.words_forged || 0}</div><div class="sb-k">WORDS FORGED</div></div>
@@ -11387,8 +11420,14 @@ if ($('mtbtn')) {
     }
   };
 }
-$('prof-pill').onclick = () => { SoundFX.unlock(); openAuthModal(); };
-$('dstreak-chip').onclick = () => { SoundFX.unlock(); openModal('profile'); };
+$('prof-pill').onclick = e => {
+  SoundFX.unlock();
+  if (e && e.target && e.target.closest && e.target.closest('[data-open="profile"]')) {
+    openModal('profile');
+  } else {
+    openAuthModal();
+  }
+};
 $('auth-close').onclick = () => { authModalOpen = false; if (S) render(); };
 $('atab-guest').onclick = () => { show('auth-msg', false); setAuthTab('guest'); };
 $('atab-login').onclick = () => { show('auth-msg', false); setAuthTab('login'); };
@@ -11696,8 +11735,6 @@ $('tog-ham').onclick = () => SoundFX.setHammer(!SoundFX.isHammerOn());
 // SETTINGS navigation & footer links
 $('st-profile').onclick = () => openModal('profile');
 $('st-to-menu').onclick = () => openModal('menu');
-if ($('st-to-skins')) $('st-to-skins').onclick = () => { SoundFX.unlock(); openModal('profile'); };
-if ($('home-skins-btn')) $('home-skins-btn').onclick = () => { SoundFX.unlock(); openModal('profile'); };
 $('st-to-faq').onclick = () => openModal('faq');
 $('st-to-lab').onclick = () => { closeAllModals(); send('lab'); };
 
@@ -12090,6 +12127,7 @@ window.TrialsRT = TrialsRT;
 // ============================================================================
 const TrialsArt = (() => {
   const PALETTES = {
+    classic_brown:      { main: '#8B5A2B', dark: '#5A3617', hi: '#BC824E', eye: '#140C0C', gog: '#D4A024', crown: null },
     ember_red:          { main: '#D92B2B', dark: '#8C1616', hi: '#FF6B5A', eye: '#140C0C', gog: '#D4A024', crown: null },
     cobalt_blue:        { main: '#1E88E5', dark: '#0F4C8A', hi: '#64B5F6', eye: '#140C0C', gog: '#D4A024', crown: null },
     jade_green:         { main: '#2E8B44', dark: '#185026', hi: '#74D680', eye: '#140C0C', gog: '#D4A024', crown: null },
@@ -12100,8 +12138,8 @@ const TrialsArt = (() => {
     obsidian_smith:     { main: '#2B303A', dark: '#14171D', hi: '#545E70', eye: '#FF6A2B', gog: '#FF5722', crown: '#FF6A2B' },
   };
 
-  function apprentice(spriteId = 'ember_red', pose = 'idle') {
-    const p = PALETTES[spriteId] || PALETTES.ember_red;
+  function apprentice(spriteId = 'classic_brown', pose = 'idle') {
+    const p = PALETTES[spriteId] || PALETTES.classic_brown;
     const isHammer = pose === 'hammer';
     const crownPx = p.crown
       ? `<rect x="6" y="1" width="2" height="2" fill="${p.crown}"/><rect x="9" y="0" width="2" height="3" fill="${p.crown}"/><rect x="12" y="1" width="2" height="2" fill="${p.crown}"/>`
@@ -12601,7 +12639,7 @@ let mtMasterSlamUntil = 0;
 function mtGetSpriteName(id) {
   const list = (S && S.trials && S.trials.sprites) || [];
   const found = list.find(s => s.id === id);
-  return found ? found.name.toUpperCase() : 'EMBER RED';
+  return found ? found.name.toUpperCase() : 'CLASSIC BROWN';
 }
 
 let mtFbTimer = null;
@@ -12634,10 +12672,11 @@ function mtRenderSpriteGrid(containerId, currentId, onPick) {
   box.innerHTML = sprites.map(sp => {
     const sel = sp.id === currentId;
     const locked = !sp.unlocked;
-    const tip = locked && sp.unlock ? `LOCKED: ${sp.unlock.label}` : sp.name;
+    const reqShort = (sp.unlock && sp.unlock.short) ? sp.unlock.short : (sp.unlock && sp.unlock.min_streak ? `${sp.unlock.min_streak}D` : '');
+    const tip = locked && sp.unlock ? `Unlock ${sp.name} with a ${sp.unlock.label}!` : sp.name;
     return `
       <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
-        ${locked ? '<span class="mt-sp-lock">&#128274;</span>' : ''}
+        ${locked ? `<span class="mt-sp-lock">&#128274;${esc(reqShort)}</span>` : ''}
         ${TrialsArt.apprentice(sp.id, 'idle')}
         <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
       </button>
@@ -12646,7 +12685,7 @@ function mtRenderSpriteGrid(containerId, currentId, onPick) {
   box.querySelectorAll('.mt-sp-btn').forEach(btn => {
     btn.onclick = () => {
       if (btn.classList.contains('locked')) {
-        mtShowFeedback('error', btn.title || 'Unlock this prestige sprite by forging words or Daily Streaks!');
+        mtShowFeedback('error', btn.title || 'Grow your Daily Streak to unlock this skin!');
         SoundFX.playEvent({ kind: 'invalid' });
         return;
       }
@@ -12665,7 +12704,7 @@ function mtStopTimers() {
 
 function mtRenderHub() {
   const tr = (S && S.trials) || {};
-  const mySprite = tr.sprite || 'ember_red';
+  const mySprite = tr.sprite || 'classic_brown';
   const sprites = tr.sprites || [];
   const unlockedCnt = sprites.filter(s => s.unlocked).length;
 
@@ -12853,7 +12892,7 @@ function mtRenderLobby() {
           <div class="mt-seat-visual">
             ${bubble}
             <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
-            <div class="mt-app-svg ${isHammering ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', appPose)}</div>
+            <div class="mt-app-svg ${isHammering ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'classic_brown', appPose)}</div>
           </div>
           <div class="mt-seat-label">${hostStar}${esc(pl.name)}</div>
           <div class="mt-seat-sub">${botTag}<span class="mt-seat-hearts">${heartsStr}</span></div>
@@ -12887,7 +12926,7 @@ function mtRenderLobby() {
       mtSpritePopOpen = !mtSpritePopOpen;
       show('mt-lobby-sp-pop', mtSpritePopOpen);
       if (mtSpritePopOpen) {
-        mtRenderSpriteGrid('mt-lobby-sprites', tr.sprite || 'ember_red', spId => {
+        mtRenderSpriteGrid('mt-lobby-sprites', tr.sprite || 'classic_brown', spId => {
           mtSpritePopOpen = false;
           show('mt-lobby-sp-pop', false);
           // Instant optimistic sprite swap!
@@ -13286,7 +13325,7 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
   const ring = $('mt-arena-ring');
   const appEl = ring ? ring.querySelector(`.mt-seat[data-pid="${playerId}"] .mt-app-svg`) : null;
   if (appEl) {
-    appEl.innerHTML = TrialsArt.apprentice(pl.sprite || 'ember_red', 'hammer');
+    appEl.innerHTML = TrialsArt.apprentice(pl.sprite || 'classic_brown', 'hammer');
     appEl.classList.remove('mt-bob', 'mt-hammer-anim');
     void appEl.offsetWidth;
     appEl.classList.add('mt-hammer-anim');
@@ -13295,7 +13334,7 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
       const curRing = $('mt-arena-ring');
       const curApp = curRing ? curRing.querySelector(`.mt-seat[data-pid="${playerId}"] .mt-app-svg`) : null;
       if (curApp && Date.now() >= ((mtHammerState[playerId] && mtHammerState[playerId].until) || 0) - 40) {
-        curApp.innerHTML = TrialsArt.apprentice(pl.sprite || 'ember_red', 'idle');
+        curApp.innerHTML = TrialsArt.apprentice(pl.sprite || 'classic_brown', 'idle');
         curApp.classList.remove('mt-hammer-anim');
         curApp.classList.add('mt-bob');
       }
@@ -13401,7 +13440,7 @@ function mtUpdateArenaTypingDOM() {
   if (appEl && hasLive) {
     const pl = (tr.players || []).find(p => p.player_id === activeId);
     if (pl) {
-      appEl.innerHTML = TrialsArt.apprentice(pl.sprite || 'ember_red', 'hammer');
+      appEl.innerHTML = TrialsArt.apprentice(pl.sprite || 'classic_brown', 'hammer');
       appEl.classList.add('mt-hammer-anim');
     }
   }
@@ -13833,7 +13872,7 @@ function mtRenderArena() {
           ${bubbleHtml}
           ${isOnTrial ? '<div class="mt-ped-aura"></div>' : ''}
           <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
-          ${isQuenched ? '' : `<div class="mt-app-svg ${playGuessPop || manualSwing ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', spritePose)}</div>`}
+          ${isQuenched ? '' : `<div class="mt-app-svg ${playGuessPop || manualSwing ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'classic_brown', spritePose)}</div>`}
         </div>
         <div class="mt-seat-label">${hostStar}${esc(pl.name)}</div>
         <div class="mt-seat-sub"><span class="mt-seat-hearts">${heartsStr}</span>${goldStr}</div>
@@ -13915,7 +13954,7 @@ function mtRenderArena() {
   if (isFinished) {
     const champ = players.find(p => p.player_id === gs.winner_id) || alivePlayers[0] || players[0];
     $('mt-pod-winner').textContent = String((champ && champ.name) || gs.winner_name || 'CHAMPION').toUpperCase();
-    $('mt-pod-sprite').innerHTML = TrialsArt.apprentice((champ && champ.sprite) || 'ember_red', 'hammer');
+    $('mt-pod-sprite').innerHTML = TrialsArt.apprentice((champ && champ.sprite) || 'classic_brown', 'hammer');
     if ($('mt-pod-reveal')) {
       if (prevRev && prevRev.word) {
         $('mt-pod-reveal').innerHTML = `FINAL WORD WAS: <b>&ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</b>`;
@@ -14097,7 +14136,7 @@ $('mt-create-btn').onclick = () => {
   const tr = (S && S.trials) || {};
   send('trials_create', {
     name: getPlayerName(),
-    sprite: tr.sprite || 'ember_red',
+    sprite: tr.sprite || 'classic_brown',
     is_public: mtCreatePublic,
     settings: null,
   });
@@ -14120,7 +14159,7 @@ $('mt-join-btn').onclick = () => {
   $('mt-join-btn').disabled = true;
   $('mt-join-btn').textContent = '...';
   const tr = (S && S.trials) || {};
-  send('trials_join', { code, name: getPlayerName(), sprite: tr.sprite || 'ember_red' });
+  send('trials_join', { code, name: getPlayerName(), sprite: tr.sprite || 'classic_brown' });
 };
 
 $('mt-copy-code').onclick = () => {
@@ -14139,7 +14178,7 @@ $('mt-copy-code').onclick = () => {
 $('mt-avatar-preview').onclick = () => {
   SoundFX.unlock();
   SoundFX.playAnvilPing(78);
-  const sp = (S && S.trials && S.trials.sprite) || 'ember_red';
+  const sp = (S && S.trials && S.trials.sprite) || 'classic_brown';
   $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(sp, 'hammer');
   setTimeout(() => {
     if ($('mt-avatar-preview')) $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(sp, 'idle');
