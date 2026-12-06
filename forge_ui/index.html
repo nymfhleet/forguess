@@ -2833,6 +2833,450 @@ body.mobile-mode #m-resultrow #res-fastbtn.on {
 }
 body.mobile-mode .rf-lbl {font-size:6.5px;}
 body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
+
+/* ============================================================================
+   v15.17-c3: MOLTENTRIALS HUB + 8-BIT CHIBI ARENA + CIRCULAR WAITING ROOM
+   ============================================================================ */
+
+/* ---- HOME SCREEN STACK WITH MOLTEN TRIALS BANNER ---- */
+#begin, #unl, #mtbtn {
+  left:620px; width:680px; height:84px;
+  flex-direction:column; gap:6px; padding:10px 20px; z-index:20;
+}
+#begin {top:556px;}
+#unl   {top:654px;}
+#mtbtn {
+  top:752px; height:82px;
+  background:linear-gradient(180deg, rgba(64,18,14,0.96), rgba(30,9,10,0.98));
+  box-shadow:0 -4px 0 0 #FF6A2B, 0 4px 0 0 #FF6A2B, -4px 0 0 0 #FF6A2B, 4px 0 0 0 #FF6A2B, 0 0 22px rgba(255,90,42,0.34), 6px 6px 0 0 rgba(0,0,0,.55);
+}
+#mtbtn:hover:not(:disabled) {
+  transform:translateY(-4px);
+  box-shadow:0 -4px 0 0 #FFB733, 0 4px 0 0 #FFB733, -4px 0 0 0 #FFB733, 4px 0 0 0 #FFB733, 0 0 28px rgba(255,140,42,0.52), 6px 8px 0 0 rgba(0,0,0,.62);
+}
+#begin .mode-main, #unl .mode-main, #mtbtn .mode-main {font-size:20px;}
+#mtbtn .mode-main {color:#FF7B3D; text-shadow:3px 3px 0 #000;}
+#begin .mode-sub, #unl .mode-sub, #mtbtn .mode-sub {font-size:9px;}
+#mtbtn .mode-sub {color:#FFD7C2;}
+
+#qpbtn, #catbtn {top:848px; height:74px;}
+#setupbtn {top:938px; height:46px;}
+
+body.compact-mode #begin, body.compact-mode #unl, body.compact-mode #mtbtn {
+  width:100%; height:auto; min-height:62px; padding:9px 14px; gap:4px;
+}
+body.compact-mode #mtbtn .mode-main {font-size:15px;}
+body.compact-mode #mtbtn .mode-sub {font-size:8px;}
+
+body.mobile-mode #begin, body.mobile-mode #unl, body.mobile-mode #mtbtn {
+  min-height:46px !important; padding:7px 11px !important; gap:3px !important;
+}
+body.mobile-mode #mtbtn {
+  box-shadow:0 -3px 0 0 #FF6A2B, 0 3px 0 0 #FF6A2B, -3px 0 0 0 #FF6A2B, 3px 0 0 0 #FF6A2B, 4px 4px 0 0 rgba(0,0,0,.4) !important;
+}
+body.mobile-mode #mtbtn .mode-main {font-size:clamp(10px, 3.2vw, 12.5px);}
+body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
+
+/* ---- FULL-VIEWPORT MOLTENTRIALS GRAND FORGE ARENA (#trials-view) ---- */
+#trials-view {
+  position:fixed; inset:0; z-index:45;
+  display:flex; flex-direction:column;
+  background:#120809;
+  color:#F6ECE4;
+  overflow:hidden;
+  user-select:none;
+}
+#trials-view.hide {display:none !important;}
+
+/* Atmospheric 8-Bit Volcanic Arena Floor Backdrop */
+#mt-backdrop {
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 36% 24% at 50% 48%, rgba(255, 110, 36, 0.24) 0%, rgba(160, 42, 16, 0.10) 48%, transparent 74%),
+    radial-gradient(ellipse 76% 64% at 50% 50%, #241718 0%, #190f11 54%, #0d0607 100%);
+}
+#mt-backdrop-svg {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0.92;
+}
+@keyframes mtPulseLava {
+  0%, 100% {opacity:0.86; filter:brightness(1);}
+  50%      {opacity:1;    filter:brightness(1.18);}
+}
+@keyframes mtChibiBob {
+  0%, 100% {transform:translateY(0);}
+  50%      {transform:translateY(-3px);}
+}
+@keyframes mtHammerPop {
+  0%   {transform:scale(1) translateY(0);}
+  35%  {transform:scale(1.14) translateY(-6px);}
+  70%  {transform:scale(0.96) translateY(2px);}
+  100% {transform:scale(1) translateY(0);}
+}
+@keyframes mtBubbleRise {
+  0%   {opacity:0; transform:translate(-50%, 6px) scale(0.9);}
+  15%  {opacity:1; transform:translate(-50%, 0) scale(1);}
+  85%  {opacity:1; transform:translate(-50%, -4px) scale(1);}
+  100% {opacity:0; transform:translate(-50%, -12px) scale(0.95);}
+}
+.mt-lava-glow {animation:mtPulseLava 2.6s ease-in-out infinite;}
+.mt-bob {animation:mtChibiBob 1.9s steps(2, end) infinite;}
+.mt-hammer-anim {animation:mtHammerPop 0.36s steps(4, end) 1;}
+
+/* ---- TOP BAR SHARED BY HUB & WAITING ROOM ---- */
+.mt-topbar {
+  position:relative; z-index:5;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 18px;
+  background:linear-gradient(180deg, rgba(14,6,8,0.92) 0%, rgba(14,6,8,0.55) 100%);
+  border-bottom:2px solid rgba(255, 106, 43, 0.28);
+  flex-shrink:0;
+}
+.mt-tb-left, .mt-tb-right {display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.mt-tb-center {display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px;}
+.mt-brand {
+  font-size:16px; color:#FF8442; letter-spacing:2px;
+  text-shadow:3px 3px 0 #000, 0 0 18px rgba(255,106,43,0.45);
+}
+.mt-subline {font-size:7.5px; color:#C8B3A6; letter-spacing:1px;}
+
+.mt-pill-btn {
+  font-family:inherit; font-size:8.5px; padding:8px 12px; cursor:pointer;
+  background:#221114; color:#F5E6DC;
+  border:2px solid #6E3932;
+  box-shadow:3px 3px 0 rgba(0,0,0,.55);
+  transition:transform .12s, border-color .12s, background .12s;
+}
+.mt-pill-btn:hover:not(:disabled) {transform:translateY(-2px); border-color:#FF8442; background:#341718;}
+.mt-pill-btn:disabled {opacity:.42; cursor:not-allowed;}
+.mt-pill-btn.hot {background:#4A1A11; border-color:#FF6A2B; color:#FFE2CF;}
+.mt-pill-btn.hot:hover:not(:disabled) {background:#642316; border-color:#FFB733;}
+.mt-pill-btn.good {background:#102B1D; border-color:#22C55E; color:#BBF7D0;}
+.mt-pill-btn.good:hover:not(:disabled) {background:#163E2A;}
+.mt-pill-btn.bad {background:#301116; border-color:#EF4444; color:#FECACA;}
+
+.mt-status-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 10px; font-size:7.5px; letter-spacing:.5px;
+  background:rgba(18, 9, 12, 0.9); border:2px solid #4C2B29; color:#D4C2B8;
+}
+.mt-dot {width:8px; height:8px; background:#64748B; display:inline-block;}
+.mt-dot.live {background:#22C55E; box-shadow:0 0 8px #22C55E;}
+.mt-dot.warn {background:#F59E0B; box-shadow:0 0 8px #F59E0B;}
+
+.mt-code-box {
+  display:flex; align-items:center; gap:8px; padding:6px 10px;
+  background:rgba(20, 9, 12, 0.94); border:2px solid #FF6A2B;
+  box-shadow:0 0 14px rgba(255,106,43,0.28);
+}
+.mt-code-k {font-size:6.5px; color:#FFB38A; letter-spacing:.8px;}
+.mt-code-v {font-size:15px; color:#38BDF8; letter-spacing:3px; text-shadow:2px 2px 0 #000;}
+.mt-vis-tag {
+  font-size:7px; padding:3px 6px; border:1.5px solid; letter-spacing:.5px;
+}
+.mt-vis-tag.pub {color:#4ADE80; border-color:#22C55E; background:#0c2416;}
+.mt-vis-tag.priv {color:#FCD34D; border-color:#F59E0B; background:#2b1c09;}
+
+.mt-feedback-bar {
+  position:relative; z-index:6;
+  text-align:center; padding:6px 14px; font-size:8px; letter-spacing:.5px;
+  background:rgba(24, 12, 14, 0.92); border-bottom:2px solid #4D2824;
+  color:#FFD166; flex-shrink:0;
+}
+.mt-feedback-bar.ok {color:#4ADE80; border-bottom-color:#15803D;}
+.mt-feedback-bar.error {color:#FCA5A5; border-bottom-color:#B91C1C;}
+.mt-feedback-bar.hide {display:none !important;}
+
+/* ---- CHUNK 3A: MOLTENTRIALS HUB (3-COLUMN KRILLION-INSPIRED LAYOUT) ---- */
+#trials-hub {
+  position:relative; z-index:4; flex:1; min-height:0;
+  display:grid; grid-template-columns:minmax(290px, 370px) minmax(240px, 1fr) minmax(290px, 390px);
+  gap:16px; padding:16px 20px 18px;
+  overflow-y:auto;
+}
+#trials-hub.hide {display:none !important;}
+
+.mt-card {
+  background:rgba(19, 9, 12, 0.91);
+  border:3px solid #59302C;
+  box-shadow:0 8px 26px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,140,80,0.06);
+  padding:13px 14px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.mt-card-h {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:8.5px; color:#FFB38A; letter-spacing:1px;
+  border-bottom:2px solid #3D201E; padding-bottom:7px;
+}
+.mt-col-left, .mt-col-right {display:flex; flex-direction:column; gap:12px; min-height:0;}
+.mt-col-right .mt-card {flex:1; min-height:280px;}
+
+/* Sprite Preview & 8-Sprite Grid */
+.mt-avatar-row {
+  display:flex; align-items:center; gap:12px;
+  padding:8px 10px; background:rgba(12, 6, 8, 0.78); border:2px solid #3E211F;
+}
+.mt-avatar-stage {
+  width:68px; height:68px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle, rgba(255,106,43,0.22), rgba(14,7,9,0.9));
+  border:2px solid #6E3830; cursor:pointer;
+}
+.mt-avatar-meta {display:flex; flex-direction:column; gap:5px; min-width:0; flex:1;}
+.mt-avatar-name {font-size:11px; color:#FFF; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mt-avatar-sp {font-size:7.5px; color:#FFB733;}
+.mt-avatar-tip {font-size:6.5px; color:#A89488;}
+
+.mt-sprite-grid {
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px;
+}
+.mt-sp-btn {
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px 4px; cursor:pointer; font-family:inherit;
+  background:#180c0f; border:2px solid #442523; color:#C9B6AA;
+  transition:transform .1s, border-color .12s;
+}
+.mt-sp-btn:hover:not(.locked) {transform:translateY(-2px); border-color:#FF8442;}
+.mt-sp-btn.selected {
+  border-color:#FFB733; background:#311612;
+  box-shadow:0 0 10px rgba(255,183,51,0.38);
+}
+.mt-sp-btn.locked {opacity:.45; cursor:not-allowed;}
+.mt-sp-btn svg {width:36px; height:36px; display:block;}
+.mt-sp-lbl {font-size:5.8px; text-align:center; line-height:1.25; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mt-sp-lock {
+  position:absolute; top:3px; right:4px; font-size:7px; color:#FCD34D;
+}
+
+/* Host Toggle + Join Code */
+.mt-seg-toggle {
+  display:grid; grid-template-columns:1fr 1fr; gap:7px;
+}
+.mt-seg-btn {
+  padding:8px 6px; font-family:inherit; font-size:7.5px; cursor:pointer;
+  background:#180c0f; border:2px solid #462624; color:#BCA99E;
+  text-align:center; line-height:1.4;
+}
+.mt-seg-btn.on {background:#3A1711; border-color:#FF6A2B; color:#FFE8D6;}
+.mt-preset-row {display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;}
+.mt-preset-btn {
+  padding:6px 4px; font-family:inherit; font-size:7px; cursor:pointer;
+  background:#190d10; border:2px solid #492826; color:#C4B0A4;
+}
+.mt-preset-btn.on {background:#441A11; border-color:#FFB733; color:#FFF2CC;}
+
+.mt-join-row {display:flex; gap:8px;}
+.mt-code-inp {
+  flex:1; min-width:0; padding:10px 12px; font-family:inherit; font-size:13px;
+  letter-spacing:4px; text-transform:uppercase; text-align:center;
+  background:#120709; color:#38BDF8; border:2px solid #593232; outline:none;
+}
+.mt-code-inp:focus {border-color:#38BDF8;}
+
+/* Center Stage Preview in Hub */
+.mt-hub-center {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; text-align:center; padding:10px;
+}
+.mt-master-stage {
+  position:relative; width:168px; height:168px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.mt-crucible-ring {
+  position:absolute; bottom:10px; width:152px; height:52px;
+  border-radius:50%;
+  background:radial-gradient(ellipse, #FFB733 0%, #FF5A1F 55%, #7C1D0C 100%);
+  border:4px solid #3B2422;
+  box-shadow:0 0 28px rgba(255, 95, 31, 0.55);
+}
+.mt-master-sprite {
+  position:relative; z-index:2; width:116px; height:116px;
+  filter:drop-shadow(0 8px 6px rgba(0,0,0,0.65));
+}
+.mt-hub-blurb {
+  max-width:340px; padding:10px 14px;
+  background:rgba(16, 8, 10, 0.84); border:2px solid #522B27;
+  font-size:7.5px; line-height:1.7; color:#D8C6BA;
+}
+.mt-hub-blurb b {color:#FFB733;}
+
+/* Public Lobbies Directory List */
+.mt-room-list {
+  flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px;
+  padding-right:4px; min-height:180px;
+}
+.mt-room-list::-webkit-scrollbar {width:6px;}
+.mt-room-list::-webkit-scrollbar-thumb {background:#5A3330;}
+.mt-room-row {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:9px 10px; background:rgba(14, 7, 9, 0.88);
+  border:2px solid #492826;
+}
+.mt-room-row:hover {border-color:#FF7B3D;}
+.mt-rr-code {font-size:12px; color:#38BDF8; letter-spacing:2px; min-width:56px;}
+.mt-rr-info {flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+.mt-rr-host {font-size:8.5px; color:#FFF; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mt-rr-meta {font-size:6.8px; color:#B9A497; display:flex; gap:8px; flex-wrap:wrap;}
+.mt-rr-meta .occ {color:#4ADE80;}
+.mt-rr-meta .busy {color:#F59E0B;}
+
+/* ---- CHUNK 3B: CIRCULAR PARTY WAITING ROOM (#trials-lobby) ---- */
+#trials-lobby {
+  position:relative; z-index:4; flex:1; min-height:0;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+#trials-lobby.hide {display:none !important;}
+
+.mt-arena-wrap {
+  position:relative; flex:1; min-height:240px; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+#mt-ring {
+  position:relative; width:min(900px, 96vw); height:min(460px, 100%);
+}
+.mt-ring-center {
+  position:absolute; left:50%; top:47%; transform:translate(-50%, -50%);
+  display:flex; flex-direction:column; align-items:center; pointer-events:auto;
+  cursor:pointer; z-index:4;
+}
+.mt-ring-center .mt-crucible-ring {
+  position:relative; bottom:auto; width:136px; height:48px; margin-top:-20px;
+}
+.mt-ring-center .mt-master-sprite {
+  width:96px; height:96px; z-index:2;
+}
+.mt-countdown-pill {
+  margin-top:6px; padding:4px 9px; font-size:7.5px;
+  background:#3D160F; border:2px solid #FFB733; color:#FFE8A3;
+  box-shadow:0 0 12px rgba(255,183,51,0.35);
+}
+
+/* Individual Apprentice Seat Pedestal */
+.mt-seat {
+  position:absolute; transform:translate(-50%, -50%);
+  width:136px; display:flex; flex-direction:column; align-items:center;
+  z-index:5; transition:left .25s ease, top .25s ease;
+}
+.mt-seat.me {cursor:pointer;}
+.mt-seat-visual {
+  position:relative; width:104px; height:84px;
+  display:flex; align-items:flex-end; justify-content:center;
+}
+.mt-pedestal-svg {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:98px; height:64px; pointer-events:none;
+}
+.mt-app-svg {
+  position:relative; z-index:2; width:64px; height:64px; margin-bottom:20px;
+  filter:drop-shadow(0 4px 3px rgba(0,0,0,0.65));
+}
+.mt-seat-bubble {
+  position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+  padding:3px 7px; font-size:7px; white-space:nowrap; z-index:8;
+  background:#28110E; border:2px solid #FFB733; color:#FFF3C4;
+  animation:mtBubbleRise 1.6s ease-out forwards;
+  pointer-events:none;
+}
+.mt-seat-label {
+  margin-top:2px; padding:3px 7px; max-width:132px;
+  background:rgba(16, 8, 10, 0.88); border:1.5px solid #4A2B28;
+  font-size:7.2px; color:#FFF; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.mt-seat.me .mt-seat-label {border-color:#38BDF8; color:#BAE6FD;}
+.mt-seat.empty .mt-seat-label {color:#7D6A62; border-style:dashed; font-size:6.2px;}
+.mt-seat-sub {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  margin-top:2px; font-size:6.5px;
+}
+.mt-tag-host {color:#FFD700;}
+.mt-tag-bot  {color:#A78BFA;}
+.mt-tag-rdy  {color:#4ADE80;}
+.mt-tag-wait {color:#94A3B8;}
+.mt-seat-hearts {color:#FF5A79; letter-spacing:1px; font-size:8px;}
+.mt-bot-x {
+  position:absolute; top:2px; right:6px; z-index:9;
+  width:20px; height:20px; padding:0; font-family:inherit; font-size:8px;
+  background:#3A1216; color:#FCA5A5; border:1.5px solid #EF4444; cursor:pointer;
+}
+
+/* Inline Sprite Switcher Popover inside Waiting Room */
+#mt-lobby-sp-pop {
+  position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
+  z-index:20; width:min(360px, 92vw);
+  background:rgba(18, 8, 11, 0.97); border:3px solid #FFB733;
+  box-shadow:0 14px 40px rgba(0,0,0,0.85);
+  padding:14px; display:flex; flex-direction:column; gap:10px;
+}
+#mt-lobby-sp-pop.hide {display:none !important;}
+
+/* Unified Bottom Settings & Start Panel */
+#mt-lobby-panel {
+  position:relative; z-index:7; flex-shrink:0;
+  width:min(1060px, 96vw); margin:0 auto 12px;
+  background:rgba(17, 8, 11, 0.94);
+  border:3px solid #61342E;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.6);
+  padding:10px 14px;
+  display:flex; flex-direction:column; gap:9px;
+}
+.mt-lp-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  border-bottom:2px solid #3B201E; padding-bottom:7px;
+}
+.mt-lp-title {font-size:8px; color:#FFB38A; letter-spacing:1px;}
+.mt-lp-presets {display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+
+.mt-settings-grid {
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;
+}
+.mt-set-cell {
+  display:flex; flex-direction:column; gap:4px;
+  padding:6px 8px; background:rgba(11, 5, 7, 0.85); border:1.5px solid #3D2220;
+}
+.mt-set-lbl {font-size:6.2px; color:#AE988C; letter-spacing:.6px;}
+.mt-set-ctrl {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+.mt-set-val {font-size:9px; color:#FFF4E6;}
+.mt-step-btn {
+  width:24px; height:22px; padding:0; font-family:inherit; font-size:10px;
+  background:#251215; color:#FFD8B8; border:1.5px solid #6E3932; cursor:pointer;
+}
+.mt-step-btn:hover:not(:disabled) {border-color:#FF8442; background:#3A1B18;}
+.mt-step-btn:disabled {opacity:.35; cursor:not-allowed;}
+.mt-set-sel {
+  width:100%; font-family:inherit; font-size:7.5px; padding:4px 5px;
+  background:#1E0F12; color:#FFF; border:1.5px solid #6E3932; outline:none;
+}
+.mt-set-sel:disabled {opacity:.65;}
+
+.mt-lp-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding-top:4px;
+}
+.mt-lp-foot-l, .mt-lp-foot-r {display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+
+@media (max-width: 1020px) {
+  #trials-hub {grid-template-columns:1fr; padding:12px;}
+  .mt-hub-center {order:-1; padding:4px;}
+  .mt-settings-grid {grid-template-columns:repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 640px) {
+  .mt-topbar {padding:8px 10px;}
+  .mt-brand {font-size:12px;}
+  .mt-code-v {font-size:12px;}
+  #mt-ring {height:min(320px, 100%);}
+  .mt-seat {width:96px;}
+  .mt-seat-visual {width:76px; height:64px;}
+  .mt-pedestal-svg {width:72px; height:46px;}
+  .mt-app-svg {width:46px; height:46px; margin-bottom:14px;}
+  .mt-ring-center .mt-master-sprite {width:68px; height:68px;}
+  .mt-ring-center .mt-crucible-ring {width:96px; height:34px; margin-top:-14px;}
+  #mt-lobby-panel {padding:8px 10px; margin-bottom:6px;}
+}
 </style>
 </head>
 <body class="loading">
@@ -2992,6 +3436,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <div id="m-home-modes" class="desk-contents">
         <button class="abs btn red" id="begin"></button>
         <button class="abs btn amber" id="unl"></button>
+        <button class="abs btn red" id="mtbtn"></button>
       </div>
       <div id="m-home-minor" class="desk-contents">
         <button class="abs btn emerald" id="qpbtn"></button>
@@ -3076,6 +3521,177 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
         <button class="abs btn cyan" id="finallab">LINEAR ALGEBRA &amp; FORMULAS</button>
         <button class="abs btn dark" id="finalhome">MAIN MENU</button>
         <button class="abs btn amber" id="again">RESTART UNLIMITED &gt;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= MOLTENTRIALS FULL-SCREEN ARENA (HUB + WAITING ROOM) ================= -->
+<div id="trials-view" class="hide">
+  <div id="mt-backdrop">
+    <svg id="mt-backdrop-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <defs>
+        <radialGradient id="mtLavaPit" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF099"/>
+          <stop offset="42%" stop-color="#FF7A1A"/>
+          <stop offset="82%" stop-color="#B91C1C"/>
+          <stop offset="100%" stop-color="#450A0A"/>
+        </radialGradient>
+      </defs>
+      <!-- Outer Volcanic Lava Corner Fissures -->
+      <path class="mt-lava-glow" d="M0,0 L260,0 L180,90 L90,150 L0,240 Z" fill="#C2410C" opacity="0.45"/>
+      <path class="mt-lava-glow" d="M1600,0 L1340,0 L1420,90 L1510,150 L1600,240 Z" fill="#C2410C" opacity="0.45"/>
+      <path class="mt-lava-glow" d="M0,900 L260,900 L180,810 L90,750 L0,660 Z" fill="#C2410C" opacity="0.45"/>
+      <path class="mt-lava-glow" d="M1600,900 L1340,900 L1420,810 L1510,750 L1600,660 Z" fill="#C2410C" opacity="0.45"/>
+      <!-- Carved Concentric Basalt Arena Floor Rings -->
+      <ellipse cx="800" cy="445" rx="560" ry="310" fill="#231618" stroke="#12090A" stroke-width="10"/>
+      <ellipse cx="800" cy="445" rx="534" ry="292" fill="none" stroke="#392426" stroke-width="4" stroke-dasharray="28 14"/>
+      <ellipse cx="800" cy="445" rx="430" ry="230" fill="#281A1C" stroke="#160C0D" stroke-width="6"/>
+      <ellipse cx="800" cy="445" rx="300" ry="158" fill="#2C1D1F" stroke="#3D2627" stroke-width="4"/>
+      <!-- Iron Chains Anchoring the Arena -->
+      <line x1="80" y1="80" x2="360" y2="235" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
+      <line x1="1520" y1="80" x2="1240" y2="235" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
+      <line x1="80" y1="820" x2="360" y2="655" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
+      <line x1="1520" y1="820" x2="1240" y2="655" stroke="#1A1113" stroke-width="12" stroke-dasharray="18 10"/>
+      <!-- Glowing Braziers at Perimeter -->
+      <g class="mt-lava-glow">
+        <rect x="430" y="138" width="28" height="20" fill="#3B2524"/><rect x="434" y="122" width="20" height="16" fill="#FF7A1A"/><rect x="440" y="114" width="8" height="10" fill="#FFE066"/>
+        <rect x="1142" y="138" width="28" height="20" fill="#3B2524"/><rect x="1146" y="122" width="20" height="16" fill="#FF7A1A"/><rect x="1152" y="114" width="8" height="10" fill="#FFE066"/>
+        <rect x="210" y="432" width="28" height="20" fill="#3B2524"/><rect x="214" y="416" width="20" height="16" fill="#FF7A1A"/><rect x="220" y="408" width="8" height="10" fill="#FFE066"/>
+        <rect x="1362" y="432" width="28" height="20" fill="#3B2524"/><rect x="1366" y="416" width="20" height="16" fill="#FF7A1A"/><rect x="1372" y="408" width="8" height="10" fill="#FFE066"/>
+      </g>
+      <!-- Central Crucible Lava Glow -->
+      <ellipse class="mt-lava-glow" cx="800" cy="445" rx="115" ry="64" fill="url(#mtLavaPit)" stroke="#14090A" stroke-width="8"/>
+    </svg>
+  </div>
+
+  <!-- SHARED TOP BAR -->
+  <div class="mt-topbar">
+    <div class="mt-tb-left">
+      <button class="mt-pill-btn" id="mt-back-btn">&larr; MAIN MENU</button>
+      <div class="mt-code-box hide" id="mt-code-box">
+        <div>
+          <div class="mt-code-k">PARTY CODE</div>
+          <div class="mt-code-v" id="mt-code-val">----</div>
+        </div>
+        <button class="mt-pill-btn" id="mt-copy-code" style="padding:5px 8px;font-size:7px">COPY</button>
+        <span class="mt-vis-tag pub" id="mt-vis-tag">PUBLIC</span>
+      </div>
+    </div>
+    <div class="mt-tb-center">
+      <div class="mt-brand" id="mt-title">MOLTENTRIALS</div>
+      <div class="mt-subline" id="mt-subtitle">GRAND FORGE MULTIPLAYER ARENA</div>
+    </div>
+    <div class="mt-tb-right">
+      <div class="mt-status-chip" id="mt-rt-chip"><span class="mt-dot" id="mt-rt-dot"></span><span id="mt-rt-txt">OFFLINE</span></div>
+      <div class="mt-status-chip hide" id="mt-ready-chip"><span id="mt-ready-txt">0/6 READY</span></div>
+      <button class="mt-pill-btn bad hide" id="mt-leave-btn">LEAVE</button>
+    </div>
+  </div>
+
+  <div class="mt-feedback-bar hide" id="mt-feedback"></div>
+
+  <!-- VIEW A: MOLTENTRIALS HUB (OUTSIDE THE LOBBY) -->
+  <div id="trials-hub" class="hide">
+    <div class="mt-col-left">
+      <div class="mt-card">
+        <div class="mt-card-h"><span>APPRENTICE SPRITE</span><span style="color:#A89488;font-size:6.8px" id="mt-sp-count">6/8 UNLOCKED</span></div>
+        <div class="mt-avatar-row">
+          <div class="mt-avatar-stage" id="mt-avatar-preview" title="Click to swing hammer!"></div>
+          <div class="mt-avatar-meta">
+            <div class="mt-avatar-name" id="mt-hub-name">SMITH</div>
+            <div class="mt-avatar-sp" id="mt-hub-sp-name">EMBER RED</div>
+            <div class="mt-avatar-tip">Click sprite to test hammer swing</div>
+          </div>
+        </div>
+        <div class="mt-sprite-grid" id="mt-hub-sprites"></div>
+      </div>
+
+      <div class="mt-card">
+        <div class="mt-card-h"><span>CREATE FORGE HALL</span><span style="color:#4ADE80;font-size:6.8px">HOST</span></div>
+        <div class="mt-seg-toggle">
+          <button class="mt-seg-btn on" id="mt-vis-pub">PUBLIC<br><span style="font-size:6px;opacity:.78">LISTED + AUTO-START</span></button>
+          <button class="mt-seg-btn" id="mt-vis-priv">PRIVATE<br><span style="font-size:6px;opacity:.78">CODE + CUSTOM RULES</span></button>
+        </div>
+        <div id="mt-priv-preset-wrap" class="hide">
+          <div style="font-size:6.5px;color:#C4B0A4;margin-bottom:5px">QUICK PRESET (EDITABLE INSIDE LOBBY):</div>
+          <div class="mt-preset-row" id="mt-hub-presets">
+            <button class="mt-preset-btn on" data-preset="standard">STANDARD</button>
+            <button class="mt-preset-btn" data-preset="blitz">BLITZ</button>
+            <button class="mt-preset-btn" data-preset="hardcore">HARDCORE</button>
+          </div>
+        </div>
+        <button class="mt-pill-btn hot" id="mt-create-btn" style="width:100%;padding:11px">+ CREATE LOBBY &gt;</button>
+      </div>
+
+      <div class="mt-card">
+        <div class="mt-card-h"><span>JOIN BY PARTY CODE</span><span style="color:#38BDF8;font-size:6.8px">4 CHARS</span></div>
+        <div class="mt-join-row">
+          <input class="mt-code-inp" id="mt-join-code" maxlength="4" placeholder="FRGE" autocomplete="off" spellcheck="false">
+          <button class="mt-pill-btn hot" id="mt-join-btn">JOIN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-hub-center">
+      <div class="mt-master-stage" id="mt-hub-master" title="Click the Master Blacksmith!">
+        <div class="mt-crucible-ring mt-lava-glow"></div>
+        <div class="mt-master-sprite mt-bob" id="mt-hub-master-svg"></div>
+      </div>
+      <div class="mt-hub-blurb">
+        Surround the <b>Master Blacksmith</b> in the Grand Forge Arena. When your station ignites, hammer a passable word before the fuse burns out—or suffer the Master's strike! Fill your <b>Temper Meter</b> with accurate words to replenish or forge extra hearts.
+      </div>
+    </div>
+
+    <div class="mt-col-right">
+      <div class="mt-card">
+        <div class="mt-card-h">
+          <span>PUBLIC LOBBIES <span id="mt-pub-count" style="color:#38BDF8">(0)</span></span>
+          <button class="mt-pill-btn" id="mt-refresh-pub" style="padding:4px 8px;font-size:7px">REFRESH</button>
+        </div>
+        <div class="mt-room-list" id="mt-pub-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW B: PARTY WAITING AREA (ON LOBBY) -->
+  <div id="trials-lobby" class="hide">
+    <div class="mt-arena-wrap">
+      <div id="mt-ring"></div>
+      <div id="mt-lobby-sp-pop" class="hide">
+        <div class="mt-card-h">
+          <span>SWITCH APPRENTICE SPRITE</span>
+          <button class="mt-pill-btn" id="mt-sp-pop-close" style="padding:4px 8px;font-size:7px">X</button>
+        </div>
+        <div class="mt-sprite-grid" id="mt-lobby-sprites"></div>
+      </div>
+    </div>
+
+    <!-- UNIFIED SINGLE-INTERFACE LOBBY SETTINGS & ACTIONS -->
+    <div id="mt-lobby-panel">
+      <div class="mt-lp-head">
+        <div class="mt-lp-title" id="mt-lp-role">TRIAL RULESET</div>
+        <div class="mt-lp-presets" id="mt-lp-presets">
+          <button class="mt-preset-btn" data-lpreset="standard">STANDARD</button>
+          <button class="mt-preset-btn" data-lpreset="blitz">BLITZ</button>
+          <button class="mt-preset-btn" data-lpreset="hardcore">HARDCORE</button>
+          <button class="mt-pill-btn" id="mt-toggle-vis" style="padding:5px 8px;font-size:7px">PUBLIC</button>
+          <button class="mt-pill-btn" id="mt-ping-hammer" style="padding:5px 8px;font-size:7px">&#9874; HAMMER PING</button>
+        </div>
+      </div>
+
+      <div class="mt-settings-grid" id="mt-settings-grid"></div>
+
+      <div class="mt-lp-foot">
+        <div class="mt-lp-foot-l">
+          <button class="mt-pill-btn hide" id="mt-add-bot">+ ADD BOT</button>
+          <button class="mt-pill-btn" id="mt-change-sprite">CHANGE SPRITE</button>
+        </div>
+        <div class="mt-lp-foot-r">
+          <button class="mt-pill-btn good hide" id="mt-ready-btn">READY UP</button>
+          <button class="mt-pill-btn hot hide" id="mt-start-btn">IGNITE TRIAL &gt;</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3188,6 +3804,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <button class="adm-btn" data-afx="quench">QUENCH FX</button>
       <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
       <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+      <button class="adm-btn go" data-acmd="test_trials">TEST TRIALS</button>
       <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
       <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
     </div>
@@ -3616,6 +4233,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
         <button class="adm-btn" data-afx="quench">QUENCH FX</button>
         <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
         <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+        <button class="adm-btn go" data-acmd="test_trials">TEST TRIALS</button>
         <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
         <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
       </div>
@@ -3641,7 +4259,7 @@ body.mobile-mode .rf-state {font-size:6.5px; padding:2px 6px;}
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.15</span>
+    <span>v15.17-c3</span>
   </div>
 </div></div>
 
@@ -5391,7 +6009,7 @@ SmithTalk.syncToggleUI();
 (() => {
   const BTN_SEL = 'button, .k-tile, .k-banner, .k-cta, .k-link, .px-toggle, .diff-card, .daily-card, .pu-card, .arch-card, .pk-btn, .tab, .ftab, .auth-tab, .auth-mini-btn, .prof-pill, .dstreak-chip, .lb-ref, .corr-btn, .lbrow.clickable, #wlast, .wmini, .hud-corner-btn, .tut-btn, .demo-exit, .adm-btn';
   const CLOSE_IDS = new Set(['menuclose', 'settingsclose', 'setupclose', 'archclose', 'packsclose', 'profclose', 'faqclose', 'lbclose', 'diff-cancel', 'daily-cancel', 'qp-cancel', 'adm-close', 'dataclose', 'corr-no', 'hb-no', 'menuquit', 'finalhome', 'wclosebtn']);
-  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
+  const PRIMARY_IDS = new Set(['begin', 'unl', 'qpbtn', 'catbtn', 'pick-daily-word', 'pick-daily-qp', 'pick-qp-word', 'pick-qp-7r', 'mtbtn', 'intro-go', 'next', 'again', 'profsave', 'corr-yes', 'hb-yes', 'ag-submit', 'al-submit', 'as-submit', 'af-submit']);
   let lastHoverEl = null;
 
   document.addEventListener('pointerover', e => {
@@ -5728,8 +6346,13 @@ fit();
 /* ---------- render ---------- */
 function show(el, on) { $(el).classList.toggle('hide', !on); }
 function render() {
-  const p = S.phase, inGame = ['reveal', 'play', 'result', 'powerup'].includes(p);
+  const p = S.phase;
+  const inTrials = (p === 'trials_hub' || p === 'trials_lobby');
+  const inGame = ['reveal', 'play', 'result', 'powerup'].includes(p);
   const onStart = (p === 'home' || p === 'intro' || p === 'difficulty');
+  show('trials-view', inTrials);
+  show('stage', !inTrials);
+  show('hud-tl', !inTrials);
   show('home', onStart);
   show('game', inGame);
   show('final', p === 'final');
@@ -5773,6 +6396,11 @@ function render() {
   $('shade').style.opacity = onStart ? .38 : (catId ? .76 : 1);
   $('vig-cold').style.display = onStart ? 'none' : ''; $('vig-hot').style.display = onStart ? 'none' : '';
 
+  if (S.trials && S.trials.code && S.trials_rt && S.trials_rt.enabled) {
+    TrialsRT.connect(S.trials.code, S.trials.player_id, S.name || 'SMITH', S.trials_rt);
+  } else if (TrialsRT.getStatus().code) {
+    TrialsRT.disconnect();
+  }
   isLowPower = !!S.low_power;
   isBlurEnabled = (S.blur_bg !== false) && !isLowPower;
   isColorblind = !!S.colorblind;
@@ -5799,6 +6427,9 @@ function render() {
     ForgeFX.setAmbient(true, 58, 0, 0, '#FF9F1C');
     renderHome();
     renderIntro();
+  } else if (inTrials) {
+    ForgeFX.setAmbient(false, 0, 0, 0, '#FF6A2B');
+    renderTrials();
   } else if (inGame) {
     renderGame();
     if (p === 'powerup') renderPowerup();
@@ -5861,6 +6492,10 @@ function renderHome() {
   qp.innerHTML = `<div class="mode-main">QUICKPLAY</div><div class="mode-sub">ONE WORD OR 7 ROUNDS</div>`;
   const cb = $('catbtn');
   cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">6 REALMS · QP OR UNLIMITED</div>`;
+  const mtb = $('mtbtn');
+  if (mtb) {
+    mtb.innerHTML = `<div class="mode-main">&#9874; MOLTENTRIALS</div><div class="mode-sub">MULTIPLAYER ARENA · PUBLIC &amp; PRIVATE LOBBIES</div>`;
+  }
 }
 
 
@@ -7875,6 +8510,13 @@ $('catbtn').onclick = () => {
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
   openModal('packs');
 };
+if ($('mtbtn')) {
+  $('mtbtn').onclick = () => {
+    SoundFX.unlock();
+    if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+    send('open_trials');
+  };
+}
 $('prof-pill').onclick = () => { SoundFX.unlock(); openAuthModal(); };
 $('dstreak-chip').onclick = () => { SoundFX.unlock(); openModal('profile'); };
 $('auth-close').onclick = () => { authModalOpen = false; if (S) render(); };
@@ -8215,6 +8857,1022 @@ $('stage').addEventListener('pointerdown', e => { if (!wordsPinned && wordsOpen 
 
 // Click backdrop outside panel to close any modal
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.add('hide'); }));
+
+// ============================================================================
+// MOLTENTRIALS CHUNK 2: ZERO-CDN SUPABASE REALTIME WEBSOCKET BRIDGE (TrialsRT)
+// Direct Phoenix v1 WebSocket connection for sub-100ms live keystrokes,
+// hammering broadcasts, and instant Postgres room/player state sync.
+// ============================================================================
+const TrialsRT = (() => {
+  let ws = null;
+  let refCounter = 1;
+  let hbTimer = null;
+  let reconTimer = null;
+  let syncTimer = null;
+  let typingTimer = null;
+  let pendingTyping = null;
+  let lastTypingSentAt = 0;
+
+  let curCode = '';
+  let curTopic = '';
+  let curPlayerId = '';
+  let curPlayerName = '';
+  let curCfg = null;
+  let connected = false;
+  let joined = false;
+  let intentionalClose = false;
+
+  const listeners = new Set();
+
+  function emit(type, payload) {
+    listeners.forEach(fn => {
+      try { fn(type, payload); } catch (_) {}
+    });
+  }
+
+  function nextRef() {
+    refCounter += 1;
+    return String(refCounter);
+  }
+
+  function rawSend(obj) {
+    if (!ws || ws.readyState !== 1) return false;
+    try {
+      ws.send(JSON.stringify(obj));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearTimers() {
+    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    if (reconTimer) { clearTimeout(reconTimer); reconTimer = null; }
+    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+  }
+
+  function scheduleSync() {
+    if (!curCode) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      syncTimer = null;
+      if (S && S.trials && S.trials.code === curCode) {
+        send('trials_sync');
+      }
+    }, 120);
+  }
+
+  function disconnect() {
+    intentionalClose = true;
+    clearTimers();
+    connected = false;
+    joined = false;
+    curCode = '';
+    curTopic = '';
+    if (ws) {
+      try { ws.close(); } catch (_) {}
+      ws = null;
+    }
+    emit('status', { connected: false, joined: false, code: '' });
+  }
+
+  function openSocket() {
+    if (!curCfg || !curCfg.enabled || !curCfg.ws_url || !curCfg.anon_key || !curCode) return;
+    clearTimers();
+    intentionalClose = false;
+    connected = false;
+    joined = false;
+    const url = `${curCfg.ws_url}?apikey=${encodeURIComponent(curCfg.anon_key)}&vsn=1.0.0`;
+    try {
+      ws = new WebSocket(url);
+    } catch (err) {
+      emit('error', { msg: String(err) });
+      return;
+    }
+
+    ws.onopen = () => {
+      connected = true;
+      curTopic = `realtime:trials:${curCode}`;
+      rawSend({
+        topic: curTopic,
+        event: 'phx_join',
+        payload: {
+          config: {
+            broadcast: { ack: false, self: false },
+            presence: { key: curPlayerId || 'anon' },
+            postgres_changes: [
+              { event: '*', schema: 'public', table: 'trial_rooms', filter: `code=eq.${curCode}` },
+              { event: '*', schema: 'public', table: 'trial_players', filter: `room_code=eq.${curCode}` },
+            ],
+          },
+          access_token: curCfg.anon_key,
+        },
+        ref: nextRef(),
+      });
+      hbTimer = setInterval(() => {
+        rawSend({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: nextRef() });
+      }, 25000);
+      emit('status', { connected: true, joined: false, code: curCode });
+    };
+
+    ws.onmessage = ev => {
+      let msg = null;
+      try { msg = JSON.parse(ev.data); } catch (_) { return; }
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.event === 'phx_reply' && msg.topic === curTopic) {
+        const ok = msg.payload && msg.payload.status === 'ok';
+        joined = !!ok;
+        emit('status', { connected, joined, code: curCode });
+      } else if (msg.event === 'broadcast' && msg.payload) {
+        const bEv = msg.payload.event || '';
+        const bData = msg.payload.payload || {};
+        emit(bEv || 'broadcast', bData);
+        if (bEv === 'state_bump') scheduleSync();
+      } else if (msg.event === 'postgres_changes') {
+        emit('db_change', msg.payload || {});
+        scheduleSync();
+      }
+    };
+
+    ws.onclose = () => {
+      connected = false;
+      joined = false;
+      if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+      emit('status', { connected: false, joined: false, code: curCode });
+      if (!intentionalClose && curCode) {
+        reconTimer = setTimeout(() => openSocket(), 2200);
+      }
+    };
+
+    ws.onerror = () => {
+      emit('error', { msg: 'WebSocket connection error' });
+    };
+  }
+
+  function connect(code, playerId, playerName, rtCfg) {
+    const clean = String(code || '').trim().toUpperCase().slice(0, 4);
+    if (!clean) { disconnect(); return; }
+    curCfg = rtCfg || (S && S.trials_rt) || null;
+    curPlayerId = String(playerId || '');
+    curPlayerName = String(playerName || 'SMITH');
+    if (curCode === clean && ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+    if (ws) {
+      intentionalClose = true;
+      try { ws.close(); } catch (_) {}
+      ws = null;
+    }
+    curCode = clean;
+    openSocket();
+  }
+
+  function broadcast(eventName, payload) {
+    if (!joined || !curTopic) return false;
+    return rawSend({
+      topic: curTopic,
+      event: 'broadcast',
+      payload: {
+        type: 'broadcast',
+        event: eventName,
+        payload: Object.assign({ player_id: curPlayerId, name: curPlayerName, ts: Date.now() }, payload || {}),
+      },
+      ref: nextRef(),
+    });
+  }
+
+  // 100ms throttled live keystroke streaming (instant on empty/clear!)
+  function sendTyping(text, immediate = false) {
+    const clean = String(text || '').slice(0, 32);
+    const now = Date.now();
+    const wait = immediate ? 0 : Math.max(0, 100 - (now - lastTypingSentAt));
+    pendingTyping = clean;
+    if (wait === 0 || clean === '') {
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+      lastTypingSentAt = now;
+      broadcast('typing', { text: clean });
+      return;
+    }
+    if (!typingTimer) {
+      typingTimer = setTimeout(() => {
+        typingTimer = null;
+        lastTypingSentAt = Date.now();
+        broadcast('typing', { text: pendingTyping || '' });
+      }, wait);
+    }
+  }
+
+  function sendHammer(heat = 0) {
+    return broadcast('hammer', { heat: Number(heat || 0) });
+  }
+
+  function sendStateBump(reason = 'update') {
+    return broadcast('state_bump', { reason });
+  }
+
+  function onEvent(fn) {
+    if (typeof fn === 'function') listeners.add(fn);
+    return () => listeners.delete(fn);
+  }
+
+  function getStatus() {
+    return { connected, joined, code: curCode, enabled: !!(curCfg && curCfg.enabled) };
+  }
+
+  // Self-test helper: connects to a temporary Realtime channel and resolves true if phx_join succeeds
+  function testRealtime(rtCfg) {
+    const cfg = rtCfg || (S && S.trials_rt);
+    if (!cfg || !cfg.enabled || !cfg.ws_url || !cfg.anon_key) {
+      return Promise.resolve({ ok: false, msg: 'Supabase Realtime config missing.' });
+    }
+    return new Promise(resolve => {
+      const url = `${cfg.ws_url}?apikey=${encodeURIComponent(cfg.anon_key)}&vsn=1.0.0`;
+      let done = false;
+      const finish = res => { if (!done) { done = true; try { sock.close(); } catch (_) {} resolve(res); } };
+      const timer = setTimeout(() => finish({ ok: false, msg: 'Realtime WebSocket timed out.' }), 5000);
+      let sock;
+      try { sock = new WebSocket(url); } catch (e) { clearTimeout(timer); return resolve({ ok: false, msg: String(e) }); }
+      sock.onopen = () => {
+        sock.send(JSON.stringify({
+          topic: 'realtime:trials:DIAG',
+          event: 'phx_join',
+          payload: { config: { broadcast: { ack: true, self: true } }, access_token: cfg.anon_key },
+          ref: '1',
+        }));
+      };
+      sock.onmessage = ev => {
+        try {
+          const m = JSON.parse(ev.data);
+          if (m && m.event === 'phx_reply' && m.topic === 'realtime:trials:DIAG') {
+            clearTimeout(timer);
+            const ok = m.payload && m.payload.status === 'ok';
+            finish({ ok, msg: ok ? 'Realtime WebSocket OK! (Phoenix channel joined)' : 'Realtime join rejected.' });
+          }
+        } catch (_) {}
+      };
+      sock.onerror = () => { clearTimeout(timer); finish({ ok: false, msg: 'Realtime WebSocket failed.' }); };
+    });
+  }
+
+  return { connect, disconnect, broadcast, sendTyping, sendHammer, sendStateBump, onEvent, getStatus, testRealtime };
+})();
+window.TrialsRT = TrialsRT;
+
+
+// ============================================================================
+// MOLTENTRIALS CHUNK 3: 8-BIT CHIBI PIXEL ART ENGINE (TrialsArt)
+//   + HUB & CIRCULAR WAITING ROOM UI + REALTIME HAMMER PING
+// ============================================================================
+const TrialsArt = (() => {
+  const PALETTES = {
+    ember_red:          { main: '#D92B2B', dark: '#8C1616', hi: '#FF6B5A', eye: '#140C0C', gog: '#D4A024', crown: null },
+    cobalt_blue:        { main: '#1E88E5', dark: '#0F4C8A', hi: '#64B5F6', eye: '#140C0C', gog: '#D4A024', crown: null },
+    jade_green:         { main: '#2E8B44', dark: '#185026', hi: '#74D680', eye: '#140C0C', gog: '#D4A024', crown: null },
+    royal_violet:       { main: '#8E24AA', dark: '#4D1260', hi: '#CE93D8', eye: '#140C0C', gog: '#D4A024', crown: null },
+    sun_gold:           { main: '#E89C14', dark: '#945B08', hi: '#FFE066', eye: '#140C0C', gog: '#B87B18', crown: null },
+    ash_white:          { main: '#CFD8DC', dark: '#78909C', hi: '#FFFFFF', eye: '#140C0C', gog: '#D4A024', crown: null },
+    golden_forgemaster: { main: '#F4B400', dark: '#9A6300', hi: '#FFF3A8', eye: '#140C0C', gog: '#FF5722', crown: '#FFE066' },
+    obsidian_smith:     { main: '#2B303A', dark: '#14171D', hi: '#545E70', eye: '#FF6A2B', gog: '#FF5722', crown: '#FF6A2B' },
+  };
+
+  function apprentice(spriteId = 'ember_red', pose = 'idle') {
+    const p = PALETTES[spriteId] || PALETTES.ember_red;
+    const isHammer = pose === 'hammer';
+    const crownPx = p.crown
+      ? `<rect x="6" y="1" width="2" height="2" fill="${p.crown}"/><rect x="9" y="0" width="2" height="3" fill="${p.crown}"/><rect x="12" y="1" width="2" height="2" fill="${p.crown}"/>`
+      : '';
+    const hammerG = isHammer
+      ? `<g>
+          <rect x="14" y="11" width="5" height="2" fill="#6E4427"/>
+          <rect x="16" y="8" width="4" height="5" fill="#120C0C"/>
+          <rect x="17" y="9" width="2" height="3" fill="#9AA4B0"/>
+          <rect x="18" y="14" width="1" height="1" fill="#FFE066"/>
+          <rect x="15" y="15" width="1" height="1" fill="#FF6A2B"/>
+          <rect x="19" y="12" width="1" height="1" fill="#FF9F1C"/>
+        </g>`
+      : `<g>
+          <rect x="2" y="13" width="4" height="2" fill="#6E4427"/>
+          <rect x="1" y="11" width="3" height="5" fill="#120C0C"/>
+          <rect x="2" y="12" width="1" height="3" fill="#9AA4B0"/>
+        </g>`;
+    return `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      ${crownPx}
+      <!-- Outer Black Silhouette -->
+      <rect x="5" y="2" width="10" height="1" fill="#120C0C"/>
+      <rect x="4" y="3" width="12" height="8" fill="#120C0C"/>
+      <rect x="3" y="5" width="14" height="5" fill="#120C0C"/>
+      <rect x="4" y="11" width="12" height="7" fill="#120C0C"/>
+      <rect x="5" y="18" width="3" height="2" fill="#120C0C"/>
+      <rect x="12" y="18" width="3" height="2" fill="#120C0C"/>
+      <!-- Hood & Highlight -->
+      <rect x="5" y="3" width="10" height="7" fill="${p.main}"/>
+      <rect x="4" y="5" width="12" height="5" fill="${p.main}"/>
+      <rect x="6" y="3" width="6" height="2" fill="${p.hi}"/>
+      <rect x="4" y="8" width="2" height="2" fill="${p.dark}"/>
+      <rect x="14" y="8" width="2" height="2" fill="${p.dark}"/>
+      <!-- Brass Goggles -->
+      <rect x="6" y="5" width="8" height="2" fill="#3E2723"/>
+      <rect x="6" y="4" width="3" height="3" fill="${p.gog}"/>
+      <rect x="11" y="4" width="3" height="3" fill="${p.gog}"/>
+      <rect x="7" y="5" width="1" height="1" fill="#B8D4E3"/>
+      <rect x="12" y="5" width="1" height="1" fill="#B8D4E3"/>
+      <!-- Chibi Face & Minimal Dot Eyes -->
+      <rect x="6" y="7" width="8" height="4" fill="#F2C094"/>
+      <rect x="7" y="10" width="6" height="1" fill="#D99B6C"/>
+      <rect x="8" y="8" width="1" height="2" fill="${p.eye}"/>
+      <rect x="11" y="8" width="1" height="2" fill="${p.eye}"/>
+      <!-- Tunic Sleeves & Leather Apron -->
+      <rect x="5" y="11" width="10" height="6" fill="${p.main}"/>
+      <rect x="7" y="11" width="6" height="6" fill="#7D4927"/>
+      <rect x="8" y="13" width="4" height="2" fill="#5C331A"/>
+      <rect x="5" y="14" width="2" height="2" fill="#F2C094"/>
+      <rect x="13" y="14" width="2" height="2" fill="#F2C094"/>
+      <!-- Boots -->
+      <rect x="6" y="18" width="2" height="1" fill="#4A2E1B"/>
+      <rect x="12" y="18" width="2" height="1" fill="#4A2E1B"/>
+      ${hammerG}
+    </svg>`;
+  }
+
+  function master(pose = 'idle') {
+    const isSlam = pose === 'slam';
+    const hammer = isSlam
+      ? `<g>
+          <rect x="2" y="14" width="9" height="7" fill="#120C0C"/>
+          <rect x="3" y="15" width="7" height="5" fill="#6B7280"/>
+          <rect x="4" y="16" width="5" height="2" fill="#9CA3AF"/>
+          <rect x="1" y="19" width="2" height="2" fill="#FF6A2B"/>
+          <rect x="4" y="21" width="3" height="2" fill="#FFE066"/>
+          <rect x="9" y="20" width="2" height="2" fill="#FF6A2B"/>
+          <rect x="0" y="16" width="2" height="1" fill="#FFE066"/>
+        </g>`
+      : `<g>
+          <rect x="1" y="3" width="8" height="7" fill="#120C0C"/>
+          <rect x="2" y="4" width="6" height="5" fill="#6B7280"/>
+          <rect x="3" y="5" width="4" height="2" fill="#9CA3AF"/>
+          <rect x="6" y="10" width="2" height="6" fill="#6E4427"/>
+        </g>`;
+    return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <!-- Stout Chibi Master Silhouette -->
+      <rect x="8" y="4" width="10" height="1" fill="#120C0C"/>
+      <rect x="7" y="5" width="12" height="8" fill="#120C0C"/>
+      <rect x="5" y="11" width="16" height="10" fill="#120C0C"/>
+      <rect x="7" y="21" width="4" height="2" fill="#120C0C"/>
+      <rect x="15" y="21" width="4" height="2" fill="#120C0C"/>
+      <!-- Bald Crown & Stern Brows -->
+      <rect x="8" y="5" width="10" height="5" fill="#E8AE82"/>
+      <rect x="9" y="5" width="6" height="1" fill="#F8CAA4"/>
+      <rect x="9" y="7" width="3" height="1" fill="#120C0C"/>
+      <rect x="14" y="7" width="3" height="1" fill="#120C0C"/>
+      <rect x="10" y="8" width="1" height="2" fill="#120C0C"/>
+      <rect x="15" y="8" width="1" height="2" fill="#120C0C"/>
+      <!-- Heavy Blocky Dark Beard -->
+      <rect x="7" y="10" width="12" height="5" fill="#2A2628"/>
+      <rect x="9" y="11" width="8" height="3" fill="#3B3639"/>
+      <rect x="11" y="12" width="4" height="1" fill="#120C0C"/>
+      <!-- Iron Ember-Rune Pauldrons -->
+      <rect x="5" y="12" width="3" height="3" fill="#464A52"/>
+      <rect x="18" y="12" width="3" height="3" fill="#464A52"/>
+      <rect x="6" y="13" width="1" height="1" fill="#FF7A1A"/>
+      <rect x="19" y="13" width="1" height="1" fill="#FF7A1A"/>
+      <!-- Arms & Brown Leather Smith Apron -->
+      <rect x="6" y="15" width="2" height="4" fill="#E8AE82"/>
+      <rect x="18" y="15" width="2" height="4" fill="#E8AE82"/>
+      <rect x="8" y="15" width="10" height="6" fill="#784220"/>
+      <rect x="10" y="17" width="6" height="3" fill="#5A2F15"/>
+      <!-- Boots -->
+      <rect x="8" y="21" width="2" height="1" fill="#3D2618"/>
+      <rect x="16" y="21" width="2" height="1" fill="#3D2618"/>
+      ${hammer}
+    </svg>`;
+  }
+
+  function pedestal(state = 'idle') {
+    const isMolten = state === 'molten';
+    const isQuenched = state === 'quenched';
+    const topFill = isQuenched ? '#333840' : '#58565C';
+    const sideFill = isQuenched ? '#22262C' : '#3C3A40';
+    const ringCol = isMolten ? '#FF7A1A' : (isQuenched ? '#1B1E23' : '#454349');
+    const fireG = isMolten
+      ? `<rect x="26" y="9" width="4" height="3" fill="#FF6A2B"/><rect x="27" y="8" width="2" height="2" fill="#FFE066"/><rect x="20" y="6" width="4" height="2" fill="#FFE066"/>`
+      : '';
+    return `<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <!-- Shadow & Base -->
+      <ellipse cx="18" cy="18" rx="16" ry="5" fill="#0B0607" opacity="0.65"/>
+      <rect x="4" y="12" width="28" height="6" fill="#120C0C"/>
+      <rect x="6" y="18" width="24" height="2" fill="#120C0C"/>
+      <rect x="5" y="12" width="26" height="5" fill="${sideFill}"/>
+      <rect x="8" y="17" width="20" height="2" fill="${sideFill}"/>
+      <!-- Stone Brick Seams -->
+      <rect x="11" y="14" width="1" height="4" fill="#1C191D"/>
+      <rect x="18" y="14" width="1" height="5" fill="#1C191D"/>
+      <rect x="25" y="14" width="1" height="4" fill="#1C191D"/>
+      <!-- Top Circular Stone Slab -->
+      <rect x="5" y="8" width="26" height="6" fill="#120C0C"/>
+      <rect x="8" y="6" width="20" height="10" fill="#120C0C"/>
+      <rect x="6" y="9" width="24" height="4" fill="${topFill}"/>
+      <rect x="9" y="7" width="18" height="8" fill="${topFill}"/>
+      <!-- Inner Carved / Molten Ring -->
+      <rect x="9" y="9" width="18" height="4" fill="none" stroke="${ringCol}" stroke-width="1.5"/>
+      <!-- Blocky Anvil + Coal Box -->
+      <rect x="19" y="6" width="6" height="4" fill="#120C0C"/>
+      <rect x="20" y="7" width="4" height="2" fill="#7D8590"/>
+      <rect x="25" y="10" width="6" height="4" fill="#120C0C"/>
+      <rect x="26" y="11" width="4" height="2" fill="${isQuenched ? '#4B5563' : '#262123'}"/>
+      ${fireG}
+    </svg>`;
+  }
+
+  return { apprentice, master, pedestal };
+})();
+
+// Chunk 3 MoltenTrials Client State
+let mtCreatePublic = true;
+let mtCreatePreset = 'standard';
+let mtSpritePopOpen = false;
+let mtPubPollTimer = null;
+let mtAutoStartSec = 0;
+let mtAutoStartTimer = null;
+let mtAutoStartKey = '';
+let mtLastFbId = 0;
+let mtHammerState = {}; // player_id -> { until, text }
+let mtMasterSlamUntil = 0;
+
+function mtGetSpriteName(id) {
+  const list = (S && S.trials && S.trials.sprites) || [];
+  const found = list.find(s => s.id === id);
+  return found ? found.name.toUpperCase() : 'EMBER RED';
+}
+
+function mtShowFeedback(kind, text) {
+  const bar = $('mt-feedback');
+  if (!bar) return;
+  if (!text) { show('mt-feedback', false); return; }
+  bar.textContent = text;
+  bar.className = 'mt-feedback-bar ' + (kind || '');
+}
+
+function mtUpdateRtChip() {
+  const st = TrialsRT.getStatus();
+  const cloudOk = !!(S && S.trials && S.trials.cloud_ready);
+  const dot = $('mt-rt-dot'), txt = $('mt-rt-txt');
+  if (!dot || !txt) return;
+  if (S && S.phase === 'trials_lobby') {
+    if (st.joined) {
+      dot.className = 'mt-dot live';
+      txt.textContent = 'WS LIVE';
+    } else if (st.connected) {
+      dot.className = 'mt-dot warn';
+      txt.textContent = 'JOINING WS...';
+    } else {
+      dot.className = 'mt-dot warn';
+      txt.textContent = 'SYNCING...';
+    }
+  } else {
+    dot.className = cloudOk ? 'mt-dot live' : 'mt-dot warn';
+    txt.textContent = cloudOk ? 'CLOUD READY' : 'CLOUD OFFLINE';
+  }
+}
+
+function mtRenderSpriteGrid(containerId, currentId, onPick) {
+  const box = $(containerId);
+  if (!box) return;
+  const sprites = (S && S.trials && S.trials.sprites) || [];
+  box.innerHTML = sprites.map(sp => {
+    const sel = sp.id === currentId;
+    const locked = !sp.unlocked;
+    const tip = locked && sp.unlock ? `LOCKED: ${sp.unlock.label}` : sp.name;
+    return `
+      <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
+        ${locked ? '<span class="mt-sp-lock">&#128274;</span>' : ''}
+        ${TrialsArt.apprentice(sp.id, 'idle')}
+        <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
+      </button>
+    `;
+  }).join('');
+  box.querySelectorAll('.mt-sp-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (btn.classList.contains('locked')) {
+        mtShowFeedback('error', btn.title || 'Unlock this prestige sprite by forging words or Daily Streaks!');
+        SoundFX.play('invalid');
+        return;
+      }
+      SoundFX.unlock();
+      onPick(btn.dataset.sp);
+    };
+  });
+}
+
+function mtStopTimers() {
+  if (mtPubPollTimer) { clearInterval(mtPubPollTimer); mtPubPollTimer = null; }
+  if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
+  mtAutoStartSec = 0;
+  mtAutoStartKey = '';
+}
+
+function mtRenderHub() {
+  const tr = (S && S.trials) || {};
+  const mySprite = tr.sprite || 'ember_red';
+  const sprites = tr.sprites || [];
+  const unlockedCnt = sprites.filter(s => s.unlocked).length;
+
+  $('mt-title').textContent = 'MOLTENTRIALS';
+  $('mt-subtitle').textContent = 'GRAND FORGE MULTIPLAYER ARENA';
+  show('mt-code-box', false);
+  show('mt-ready-chip', false);
+  show('mt-leave-btn', false);
+  show('mt-back-btn', true);
+  $('mt-sp-count').textContent = `${unlockedCnt}/${sprites.length || 8} UNLOCKED`;
+  $('mt-hub-name').textContent = (S.name || 'SMITH').toUpperCase();
+  $('mt-hub-sp-name').textContent = mtGetSpriteName(mySprite);
+  $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(mySprite, 'idle');
+
+  const mPose = Date.now() < mtMasterSlamUntil ? 'slam' : 'idle';
+  $('mt-hub-master-svg').innerHTML = TrialsArt.master(mPose);
+
+  mtRenderSpriteGrid('mt-hub-sprites', mySprite, spId => {
+    send('trials_sprite', { sprite: spId });
+  });
+
+  $('mt-vis-pub').classList.toggle('on', mtCreatePublic);
+  $('mt-vis-priv').classList.toggle('on', !mtCreatePublic);
+  show('mt-priv-preset-wrap', !mtCreatePublic);
+  $('mt-hub-presets').querySelectorAll('.mt-preset-btn').forEach(b => {
+    b.classList.toggle('on', b.dataset.preset === mtCreatePreset);
+  });
+
+  const pubs = Array.isArray(tr.public_rooms) ? tr.public_rooms : [];
+  $('mt-pub-count').textContent = `(${pubs.length})`;
+  const listEl = $('mt-pub-list');
+  if (!pubs.length) {
+    listEl.innerHTML = `<div class="empty" style="padding:26px 8px;line-height:1.8">NO OPEN PUBLIC HALLS YET.<br>CREATE ONE ON THE LEFT TO START!</div>`;
+  } else {
+    listEl.innerHTML = pubs.map(r => {
+      const canJoin = !r.full && (r.status === 'waiting' || r.status === 'starting');
+      const stTxt = r.status === 'playing' ? 'IN TRIAL' : (r.full ? 'FULL' : 'WAITING');
+      const stCls = canJoin ? 'occ' : 'busy';
+      return `
+        <div class="mt-room-row">
+          <div class="mt-rr-code">${esc(r.code)}</div>
+          <div class="mt-rr-info">
+            <div class="mt-rr-host">${esc(r.host_name)}</div>
+            <div class="mt-rr-meta">
+              <span class="${stCls}">${r.players_count}/${r.max_seats} · ${stTxt}</span>
+              <span>&#9829;${r.start_hearts} · ${r.fuse_sec}s · ${esc((r.difficulty || 'normal').toUpperCase())}</span>
+            </div>
+          </div>
+          <button class="mt-pill-btn${canJoin ? ' hot' : ''}" data-jcode="${esc(r.code)}" ${canJoin ? '' : 'disabled'} style="padding:6px 9px;font-size:7.5px">${canJoin ? 'JOIN &gt;' : stTxt}</button>
+        </div>
+      `;
+    }).join('');
+    listEl.querySelectorAll('button[data-jcode]').forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.unlock();
+        send('trials_join', { code: btn.dataset.jcode, name: getPlayerName(), sprite: mySprite });
+      };
+    });
+  }
+
+  // Keep Public directory fresh every 8s while viewing Hub
+  if (!mtPubPollTimer) {
+    mtPubPollTimer = setInterval(() => {
+      if (S && S.phase === 'trials_hub') send('trials_list');
+    }, 8000);
+  }
+}
+
+function mtRenderLobby() {
+  if (mtPubPollTimer) { clearInterval(mtPubPollTimer); mtPubPollTimer = null; }
+  const tr = (S && S.trials) || {};
+  const room = tr.room;
+  const players = Array.isArray(tr.players) ? tr.players : [];
+  if (!room) {
+    send('trials_sync');
+    return;
+  }
+
+  const myId = tr.player_id || '';
+  const isHost = room.host_id === myId;
+  const isPublic = !!room.is_public;
+  const cfg = room.settings || {};
+  const maxSeats = Number(room.max_seats || cfg.max_seats || 6);
+  const startHearts = Number(cfg.start_hearts || 3);
+  const readyCnt = players.filter(p => p.is_ready || p.is_host || p.is_bot).length;
+  const meRow = players.find(p => p.player_id === myId);
+
+  $('mt-title').textContent = 'PARTY WAITING ROOM';
+  $('mt-subtitle').textContent = isPublic ? 'PUBLIC FORGE HALL · AUTO-STARTS WITH 2+ PLAYERS' : 'PRIVATE FORGE HALL · HOST CUSTOMIZES RULES';
+  show('mt-back-btn', false);
+  show('mt-code-box', true);
+  show('mt-ready-chip', true);
+  show('mt-leave-btn', true);
+  $('mt-code-val').textContent = room.code || '----';
+  $('mt-vis-tag').textContent = isPublic ? 'PUBLIC' : 'PRIVATE';
+  $('mt-vis-tag').className = 'mt-vis-tag ' + (isPublic ? 'pub' : 'priv');
+  $('mt-ready-txt').textContent = `${readyCnt}/${maxSeats} READY`;
+
+  // Public Lobby Auto-Start Countdown (12s once 2+ players are seated)
+  const autoKey = `${room.code}:${isPublic ? 1 : 0}:${players.length >= 2 ? 1 : 0}`;
+  if (isPublic && players.length >= 2 && room.status === 'waiting') {
+    if (mtAutoStartKey !== autoKey) {
+      mtAutoStartKey = autoKey;
+      mtAutoStartSec = 12;
+      if (mtAutoStartTimer) clearInterval(mtAutoStartTimer);
+      mtAutoStartTimer = setInterval(() => {
+        if (!S || S.phase !== 'trials_lobby') { mtStopTimers(); return; }
+        mtAutoStartSec = Math.max(0, mtAutoStartSec - 1);
+        const cd = $('mt-ring') ? $('mt-ring').querySelector('.mt-countdown-pill') : null;
+        if (cd) cd.textContent = mtAutoStartSec > 0 ? `STARTING IN ${mtAutoStartSec}s · MORE CAN JOIN` : 'IGNITING TRIAL...';
+        if (mtAutoStartSec <= 0) {
+          clearInterval(mtAutoStartTimer);
+          mtAutoStartTimer = null;
+          if (isHost) send('trials_start');
+        }
+      }, 1000);
+    }
+  } else {
+    if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
+    mtAutoStartSec = 0;
+    mtAutoStartKey = '';
+  }
+
+  // Render Circular Arena Ring: Master Blacksmith in center + 2..8 Pedestal Seats around him
+  const bySeat = {};
+  players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
+  const now = Date.now();
+  const mPose = now < mtMasterSlamUntil ? 'slam' : 'idle';
+  const cdHtml = (isPublic && players.length >= 2 && mtAutoStartSec > 0)
+    ? `<div class="mt-countdown-pill">STARTING IN ${mtAutoStartSec}s · MORE CAN JOIN</div>`
+    : (players.length < 2 ? `<div class="mt-countdown-pill" style="border-color:#6E3932;color:#C8B3A6">WAITING FOR APPRENTICES...</div>` : '');
+
+  let ringHtml = `
+    <div class="mt-ring-center" id="mt-lobby-master" title="Master Blacksmith (click to preview slam!)">
+      <div class="mt-master-sprite ${mPose === 'slam' ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.master(mPose)}</div>
+      <div class="mt-crucible-ring mt-lava-glow"></div>
+      ${cdHtml}
+    </div>
+  `;
+
+  const rx = maxSeats >= 7 ? 42 : 39;
+  const ry = maxSeats >= 7 ? 38 : 35;
+  for (let i = 0; i < maxSeats; i++) {
+    const angle = (Math.PI / 2) + (i * 2 * Math.PI / maxSeats);
+    const leftPct = (50 + rx * Math.cos(angle)).toFixed(2);
+    const topPct = (48 + ry * Math.sin(angle)).toFixed(2);
+    const pl = bySeat[i];
+    if (pl) {
+      const isMe = pl.player_id === myId;
+      const hInfo = mtHammerState[pl.player_id];
+      const isHammering = !!(hInfo && now < hInfo.until);
+      const pedState = isHammering ? 'molten' : 'idle';
+      const appPose = isHammering ? 'hammer' : 'idle';
+      const roleTag = pl.is_host
+        ? '<span class="mt-tag-host">&#9733; HOST</span>'
+        : (pl.is_bot ? '<span class="mt-tag-bot">BOT</span>' : (pl.is_ready ? '<span class="mt-tag-rdy">&#10003; READY</span>' : '<span class="mt-tag-wait">WAITING</span>'));
+      const heartsStr = '&#9829;'.repeat(Math.max(1, Math.min(5, Number(pl.lives_left || startHearts))));
+      const botDel = (isHost && pl.is_bot) ? `<button class="mt-bot-x" data-delbot="${esc(pl.player_id)}" title="Remove Bot">X</button>` : '';
+      const bubble = isHammering && hInfo.text ? `<div class="mt-seat-bubble">${esc(hInfo.text)}</div>` : '';
+      ringHtml += `
+        <div class="mt-seat${isMe ? ' me' : ''}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${isMe ? 'Click to switch Apprentice sprite!' : esc(pl.name)}">
+          ${botDel}
+          <div class="mt-seat-visual">
+            ${bubble}
+            <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
+            <div class="mt-app-svg ${isHammering ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'ember_red', appPose)}</div>
+          </div>
+          <div class="mt-seat-label">${esc(pl.name)}${isMe ? ' (YOU)' : ''}</div>
+          <div class="mt-seat-sub">${roleTag}<span class="mt-seat-hearts">${heartsStr}</span></div>
+        </div>
+      `;
+    } else {
+      ringHtml += `
+        <div class="mt-seat empty" style="left:${leftPct}%;top:${topPct}%">
+          <div class="mt-seat-visual">
+            <div class="mt-pedestal-svg">${TrialsArt.pedestal('empty')}</div>
+          </div>
+          <div class="mt-seat-label">OPEN SEAT ${i + 1}</div>
+        </div>
+      `;
+    }
+  }
+  $('mt-ring').innerHTML = ringHtml;
+
+  // Bind ring interactions
+  const lm = $('mt-ring').querySelector('#mt-lobby-master');
+  if (lm) {
+    lm.onclick = () => {
+      SoundFX.unlock();
+      mtMasterSlamUntil = Date.now() + 550;
+      renderTrials();
+      setTimeout(() => { if (S && S.phase === 'trials_lobby') renderTrials(); }, 580);
+    };
+  }
+  $('mt-ring').querySelectorAll('.mt-seat[data-seat-me="1"]').forEach(el => {
+    el.onclick = () => {
+      mtSpritePopOpen = !mtSpritePopOpen;
+      show('mt-lobby-sp-pop', mtSpritePopOpen);
+      if (mtSpritePopOpen) {
+        mtRenderSpriteGrid('mt-lobby-sprites', tr.sprite || 'ember_red', spId => {
+          mtSpritePopOpen = false;
+          show('mt-lobby-sp-pop', false);
+          send('trials_sprite', { sprite: spId });
+          TrialsRT.sendStateBump('sprite');
+        });
+      }
+    };
+  });
+  $('mt-ring').querySelectorAll('button[data-delbot]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      SoundFX.unlock();
+      send('trials_del_bot', { bot_id: btn.dataset.delbot });
+      TrialsRT.sendStateBump('bot');
+    };
+  });
+
+  // Render Unified Settings Panel (Editable for Host, clean read-only for Guests)
+  $('mt-lp-role').textContent = isHost ? 'HOST TRIAL SETTINGS (SINGLE PANEL)' : `TRIAL SETTINGS · HOSTED BY ${(room.host_name || 'SMITH').toUpperCase()}`;
+  const activePreset = String(cfg.preset || 'standard');
+  $('mt-lp-presets').querySelectorAll('.mt-preset-btn').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.lpreset === activePreset);
+    btn.disabled = !isHost;
+    btn.onclick = () => {
+      if (!isHost) return;
+      const pMap = (tr.presets && tr.presets[btn.dataset.lpreset]) || {};
+      send('trials_settings', { settings: Object.assign({}, pMap, { preset: btn.dataset.lpreset }) });
+      TrialsRT.sendStateBump('settings');
+    };
+  });
+
+  const tv = $('mt-toggle-vis');
+  if (tv) {
+    tv.textContent = isPublic ? 'VIS: PUBLIC' : 'VIS: PRIVATE';
+    tv.disabled = !isHost;
+    tv.onclick = () => {
+      if (!isHost) return;
+      send('trials_settings', { is_public: !isPublic });
+      TrialsRT.sendStateBump('visibility');
+    };
+  }
+
+  const packs = Array.isArray(tr.packs) ? tr.packs : [{ id: 'all', name: 'ALL REALMS' }];
+  const dis = isHost ? '' : 'disabled';
+  const curCat = String(cfg.category_pack || 'all');
+  const curHints = String(cfg.hints_mode || 'bellows');
+  const curDiff = String(cfg.difficulty || 'normal');
+  const minSeats = Math.max(2, players.length);
+
+  $('mt-settings-grid').innerHTML = `
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">SEATS (2&ndash;8)</div>
+      <div class="mt-set-ctrl">
+        <button class="mt-step-btn" data-sk="max_seats" data-sd="-1" ${(!isHost || maxSeats <= minSeats) ? 'disabled' : ''}>-</button>
+        <span class="mt-set-val">${maxSeats}</span>
+        <button class="mt-step-btn" data-sk="max_seats" data-sd="1" ${(!isHost || maxSeats >= 8) ? 'disabled' : ''}>+</button>
+      </div>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">START HEARTS</div>
+      <div class="mt-set-ctrl">
+        <button class="mt-step-btn" data-sk="start_hearts" data-sd="-1" ${(!isHost || startHearts <= 1) ? 'disabled' : ''}>-</button>
+        <span class="mt-set-val">${startHearts} &#9829;</span>
+        <button class="mt-step-btn" data-sk="start_hearts" data-sd="1" ${(!isHost || startHearts >= 5) ? 'disabled' : ''}>+</button>
+      </div>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">MAX EXTRA HEARTS</div>
+      <div class="mt-set-ctrl">
+        <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="-1" ${(!isHost || Number(cfg.max_extra_hearts || 0) <= 0) ? 'disabled' : ''}>-</button>
+        <span class="mt-set-val">+${Number(cfg.max_extra_hearts ?? 2)} &#9733;</span>
+        <button class="mt-step-btn" data-sk="max_extra_hearts" data-sd="1" ${(!isHost || Number(cfg.max_extra_hearts || 0) >= 3) ? 'disabled' : ''}>+</button>
+      </div>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">FUSE TIMER</div>
+      <div class="mt-set-ctrl">
+        <button class="mt-step-btn" data-sk="fuse_sec" data-sd="-1" ${(!isHost || Number(cfg.fuse_sec || 16) <= 8) ? 'disabled' : ''}>-</button>
+        <span class="mt-set-val">${Number(cfg.fuse_sec || 16)}s</span>
+        <button class="mt-step-btn" data-sk="fuse_sec" data-sd="1" ${(!isHost || Number(cfg.fuse_sec || 16) >= 25) ? 'disabled' : ''}>+</button>
+      </div>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">TEMPER THRESHOLD</div>
+      <div class="mt-set-ctrl">
+        <button class="mt-step-btn" data-sk="temper_threshold" data-sd="-10" ${(!isHost || Number(cfg.temper_threshold || 150) <= 100) ? 'disabled' : ''}>-</button>
+        <span class="mt-set-val">${Number(cfg.temper_threshold || 150)}</span>
+        <button class="mt-step-btn" data-sk="temper_threshold" data-sd="10" ${(!isHost || Number(cfg.temper_threshold || 150) >= 200) ? 'disabled' : ''}>+</button>
+      </div>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">HINTS MODE</div>
+      <select class="mt-set-sel" id="mt-sel-hints" ${dis}>
+        <option value="bellows" ${curHints === 'bellows' ? 'selected' : ''}>BELLOWS (-25T / -2s)</option>
+        <option value="free" ${curHints === 'free' ? 'selected' : ''}>FREE CLUES</option>
+        <option value="off" ${curHints === 'off' ? 'selected' : ''}>HINTS OFF</option>
+      </select>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">CATEGORY REALM</div>
+      <select class="mt-set-sel" id="mt-sel-cat" ${dis}>
+        ${packs.map(pk => `<option value="${esc(pk.id)}" ${curCat === pk.id ? 'selected' : ''}>${esc(pk.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="mt-set-cell">
+      <div class="mt-set-lbl">DIFFICULTY</div>
+      <select class="mt-set-sel" id="mt-sel-diff" ${dis}>
+        <option value="easy" ${curDiff === 'easy' ? 'selected' : ''}>EASY (44&deg; BASE)</option>
+        <option value="normal" ${curDiff === 'normal' ? 'selected' : ''}>NORMAL (48&deg;-52&deg;)</option>
+        <option value="hard" ${curDiff === 'hard' ? 'selected' : ''}>HARD (56&deg;+)</option>
+      </select>
+    </div>
+  `;
+
+  if (isHost) {
+    $('mt-settings-grid').querySelectorAll('.mt-step-btn').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.sk;
+        const delta = Number(btn.dataset.sd || 0);
+        const curV = Number(cfg[k] !== undefined ? cfg[k] : (k === 'max_seats' ? maxSeats : 0));
+        const patch = { preset: 'custom' };
+        patch[k] = curV + delta;
+        send('trials_settings', { settings: patch });
+        TrialsRT.sendStateBump('settings');
+      };
+    });
+    const sh = $('mt-sel-hints'), sc = $('mt-sel-cat'), sd = $('mt-sel-diff');
+    if (sh) sh.onchange = () => { send('trials_settings', { settings: { preset: 'custom', hints_mode: sh.value } }); TrialsRT.sendStateBump('settings'); };
+    if (sc) sc.onchange = () => { send('trials_settings', { settings: { preset: 'custom', category_pack: sc.value } }); TrialsRT.sendStateBump('settings'); };
+    if (sd) sd.onchange = () => { send('trials_settings', { settings: { preset: 'custom', difficulty: sd.value } }); TrialsRT.sendStateBump('settings'); };
+  }
+
+  // Bottom Actions
+  const canBot = isHost && !isPublic && players.length < maxSeats;
+  show('mt-add-bot', canBot);
+  show('mt-ready-btn', !isHost && !!meRow);
+  show('mt-start-btn', isHost);
+
+  if (!isHost && meRow) {
+    const rdy = !!meRow.is_ready;
+    $('mt-ready-btn').textContent = rdy ? 'READY ✓ (CLICK TO UNREADY)' : 'READY UP';
+    $('mt-ready-btn').className = 'mt-pill-btn ' + (rdy ? 'good' : 'hot');
+  }
+  if (isHost) {
+    const canStart = players.length >= 2;
+    $('mt-start-btn').disabled = !canStart;
+    $('mt-start-btn').textContent = canStart ? `IGNITE TRIAL (${players.length}P) >` : 'NEED 2+ PLAYERS (OR ADD BOT)';
+  }
+}
+
+function renderTrials() {
+  const tr = (S && S.trials) || {};
+  const fb = tr.feedback;
+  if (fb && fb.id && fb.id !== mtLastFbId) {
+    mtLastFbId = fb.id;
+    mtShowFeedback(fb.kind, fb.text);
+  }
+  const isHub = S.phase === 'trials_hub';
+  const isLobby = S.phase === 'trials_lobby';
+  show('trials-hub', isHub);
+  show('trials-lobby', isLobby);
+  if (!isLobby) {
+    mtSpritePopOpen = false;
+    show('mt-lobby-sp-pop', false);
+  }
+  mtUpdateRtChip();
+  if (isHub) mtRenderHub();
+  else if (isLobby) mtRenderLobby();
+}
+
+// Listen to live Realtime WebSocket events (status dot + instant hammer pings across tabs!)
+TrialsRT.onEvent((evType, payload) => {
+  if (evType === 'status') {
+    mtUpdateRtChip();
+  } else if (evType === 'hammer' && payload && payload.player_id) {
+    mtHammerState[payload.player_id] = { until: Date.now() + 900, text: 'CLANG!' };
+    if (S && S.phase === 'trials_lobby') {
+      mtRenderLobby();
+      setTimeout(() => { if (S && S.phase === 'trials_lobby') mtRenderLobby(); }, 950);
+    }
+  }
+});
+
+// Wire MoltenTrials static button listeners
+$('mt-back-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); send('close_trials'); };
+$('mt-leave-btn').onclick = () => { SoundFX.unlock(); mtStopTimers(); TrialsRT.sendStateBump('leave'); send('trials_leave'); };
+$('mt-refresh-pub').onclick = () => { SoundFX.unlock(); send('trials_list'); };
+
+$('mt-vis-pub').onclick = () => { mtCreatePublic = true; if (S && S.phase === 'trials_hub') mtRenderHub(); };
+$('mt-vis-priv').onclick = () => { mtCreatePublic = false; if (S && S.phase === 'trials_hub') mtRenderHub(); };
+$('mt-hub-presets').querySelectorAll('.mt-preset-btn').forEach(btn => {
+  btn.onclick = () => { mtCreatePreset = btn.dataset.preset || 'standard'; if (S && S.phase === 'trials_hub') mtRenderHub(); };
+});
+
+$('mt-create-btn').onclick = () => {
+  SoundFX.unlock();
+  const tr = (S && S.trials) || {};
+  const presetObj = (!mtCreatePublic && tr.presets && tr.presets[mtCreatePreset]) ? tr.presets[mtCreatePreset] : null;
+  send('trials_create', {
+    name: getPlayerName(),
+    sprite: tr.sprite || 'ember_red',
+    is_public: mtCreatePublic,
+    settings: presetObj,
+  });
+};
+
+$('mt-join-code').oninput = () => {
+  $('mt-join-code').value = $('mt-join-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+};
+$('mt-join-code').onkeydown = e => {
+  if (e.key === 'Enter') $('mt-join-btn').click();
+};
+$('mt-join-btn').onclick = () => {
+  SoundFX.unlock();
+  const code = ($('mt-join-code').value || '').trim().toUpperCase();
+  if (code.length !== 4) {
+    mtShowFeedback('error', 'Enter a 4-character party code (e.g., FRGE).');
+    SoundFX.play('invalid');
+    return;
+  }
+  const tr = (S && S.trials) || {};
+  send('trials_join', { code, name: getPlayerName(), sprite: tr.sprite || 'ember_red' });
+};
+
+$('mt-copy-code').onclick = () => {
+  const code = ($('mt-code-val').textContent || '').trim();
+  if (code && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(() => {
+      mtShowFeedback('ok', `Copied party code “${code}” to clipboard!`);
+    }).catch(() => {
+      mtShowFeedback('info', `Party code: ${code}`);
+    });
+  } else {
+    mtShowFeedback('info', `Party code: ${code}`);
+  }
+};
+
+$('mt-avatar-preview').onclick = () => {
+  SoundFX.unlock();
+  const sp = (S && S.trials && S.trials.sprite) || 'ember_red';
+  $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(sp, 'hammer');
+  setTimeout(() => {
+    if ($('mt-avatar-preview')) $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(sp, 'idle');
+  }, 420);
+};
+
+$('mt-hub-master').onclick = () => {
+  SoundFX.unlock();
+  mtMasterSlamUntil = Date.now() + 550;
+  if (S && S.phase === 'trials_hub') mtRenderHub();
+  setTimeout(() => { if (S && S.phase === 'trials_hub') mtRenderHub(); }, 580);
+};
+
+$('mt-change-sprite').onclick = () => {
+  const tr = (S && S.trials) || {};
+  mtSpritePopOpen = !mtSpritePopOpen;
+  show('mt-lobby-sp-pop', mtSpritePopOpen);
+  if (mtSpritePopOpen) {
+    mtRenderSpriteGrid('mt-lobby-sprites', tr.sprite || 'ember_red', spId => {
+      mtSpritePopOpen = false;
+      show('mt-lobby-sp-pop', false);
+      send('trials_sprite', { sprite: spId });
+      TrialsRT.sendStateBump('sprite');
+    });
+  }
+};
+$('mt-sp-pop-close').onclick = () => { mtSpritePopOpen = false; show('mt-lobby-sp-pop', false); };
+
+$('mt-add-bot').onclick = () => {
+  SoundFX.unlock();
+  send('trials_add_bot');
+  TrialsRT.sendStateBump('bot');
+};
+
+$('mt-ready-btn').onclick = () => {
+  SoundFX.unlock();
+  const tr = (S && S.trials) || {};
+  const me = (tr.players || []).find(p => p.player_id === tr.player_id);
+  send('trials_ready', { ready: !(me && me.is_ready) });
+  TrialsRT.sendStateBump('ready');
+};
+
+$('mt-start-btn').onclick = () => {
+  SoundFX.unlock();
+  send('trials_start');
+};
+
+$('mt-ping-hammer').onclick = () => {
+  SoundFX.unlock();
+  const myId = (S && S.trials && S.trials.player_id) || '';
+  if (myId) {
+    mtHammerState[myId] = { until: Date.now() + 900, text: 'CLANG!' };
+    TrialsRT.sendHammer(80);
+    if (S && S.phase === 'trials_lobby') {
+      mtRenderLobby();
+      setTimeout(() => { if (S && S.phase === 'trials_lobby') mtRenderLobby(); }, 950);
+    }
+  }
+};
+
 </script>
 </body>
 </html>

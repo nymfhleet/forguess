@@ -1,0 +1,729 @@
+# ---------------------------------------------------------------------------
+# trials_store.py — MoltenTrials Multiplayer Room Store & Realtime Config
+#
+# Zero extra dependencies! Uses Python's standard urllib.request against the
+# same Supabase [supabase] url & anon key used by leaderboard_store & auth_store.
+#
+# Responsibilities:
+#   - 4-character Room Codes (e.g., FRGE), Public/Private room creation
+#   - Public room directory with live occupancy counts & stale-room pruning
+#   - Unified lobby settings sanitizer + Quick Presets (Standard, Blitz, Hardcore)
+#   - 8-bit Chibi Apprentice sprite catalog (6 starters + 2 profile unlocks)
+#   - Seat assignment (0..7), Ready toggles, Host handoff, Optional Bot fill
+#   - Realtime WebSocket config payload for forge_ui/index.html (TrialsRT)
+# ---------------------------------------------------------------------------
+from datetime import datetime, timezone, timedelta
+import json
+import random
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import leaderboard_store
+
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+STALE_ROOM_HOURS = 2
+BOT_NAMES = ["CINDER-BOT", "SLAG-BOT", "ANVIL-BOT", "SPARK-BOT", "BELLOWS-BOT", "MAGMA-BOT"]
+
+# 8-bit Chibi Apprentice Sprite Catalog (6 Starters + 2 Profile Unlocks)
+TRIAL_SPRITES = [
+    {"id": "ember_red",          "name": "Ember Red",          "color": "#E53935", "accent": "#FF8A65", "unlock": None},
+    {"id": "cobalt_blue",        "name": "Cobalt Blue",        "color": "#1E88E5", "accent": "#64B5F6", "unlock": None},
+    {"id": "jade_green",         "name": "Jade Green",         "color": "#2E7D32", "accent": "#81C784", "unlock": None},
+    {"id": "royal_violet",       "name": "Royal Violet",       "color": "#8E24AA", "accent": "#CE93D8", "unlock": None},
+    {"id": "sun_gold",           "name": "Sun Gold",           "color": "#F9A825", "accent": "#FFF176", "unlock": None},
+    {"id": "ash_white",          "name": "Ash White",          "color": "#CFD8DC", "accent": "#ECEFF1", "unlock": None},
+    {
+        "id": "golden_forgemaster",
+        "name": "Golden Forgemaster",
+        "color": "#FFD700",
+        "accent": "#FFF3B0",
+        "unlock": {"label": "Forge 25+ words OR 3+ day Daily Streak", "min_forged": 25, "min_streak": 3},
+    },
+    {
+        "id": "obsidian_smith",
+        "name": "Obsidian Smith",
+        "color": "#263238",
+        "accent": "#FF5722",
+        "unlock": {"label": "Forge 50+ words OR 7+ day Daily Streak", "min_forged": 50, "min_streak": 7},
+    },
+]
+SPRITE_BY_ID = {s["id"]: s for s in TRIAL_SPRITES}
+
+# Quick Presets for the Unified Private Lobby Settings Panel
+TRIAL_PRESETS = {
+    "standard": {
+        "preset": "standard",
+        "max_seats": 6,
+        "start_hearts": 3,
+        "max_extra_hearts": 2,
+        "fuse_sec": 16,
+        "temper_threshold": 150,
+        "hints_mode": "bellows",
+        "category_pack": "all",
+        "difficulty": "normal",
+        "auto_start": False,
+        "allow_bots": True,
+    },
+    "blitz": {
+        "preset": "blitz",
+        "max_seats": 6,
+        "start_hearts": 2,
+        "max_extra_hearts": 1,
+        "fuse_sec": 10,
+        "temper_threshold": 120,
+        "hints_mode": "bellows",
+        "category_pack": "all",
+        "difficulty": "normal",
+        "auto_start": False,
+        "allow_bots": True,
+    },
+    "hardcore": {
+        "preset": "hardcore",
+        "max_seats": 6,
+        "start_hearts": 2,
+        "max_extra_hearts": 0,
+        "fuse_sec": 11,
+        "temper_threshold": 180,
+        "hints_mode": "off",
+        "category_pack": "all",
+        "difficulty": "hard",
+        "auto_start": False,
+        "allow_bots": False,
+    },
+}
+
+DEFAULT_SETTINGS = dict(TRIAL_PRESETS["standard"])
+VALID_HINTS_MODES = {"bellows", "free", "off"}
+VALID_DIFFICULTIES = {"easy", "normal", "hard"}
+
+
+def is_cloud_ready() -> bool:
+    return leaderboard_store.is_cloud_enabled()
+
+
+def _creds() -> tuple:
+    try:
+        url, key = leaderboard_store._supabase_creds()
+    except Exception:
+        return "", ""
+    url = (url or "").strip().rstrip("/")
+    if url.endswith("/rest/v1"):
+        url = url[:-8].rstrip("/")
+    return url, (key or "").strip()
+
+
+def get_realtime_config() -> dict:
+    """Return public Supabase URL + anon key for direct browser WebSocket Realtime channels."""
+    url, key = _creds()
+    if not url or not key:
+        return {"enabled": False, "ws_url": "", "rest_url": "", "anon_key": ""}
+    ws_base = re.sub(r"^https://", "wss://", url)
+    ws_base = re.sub(r"^http://", "ws://", ws_base)
+    return {
+        "enabled": True,
+        "ws_url": f"{ws_base}/realtime/v1/websocket",
+        "rest_url": f"{url}/rest/v1",
+        "anon_key": key,
+    }
+
+
+def _headers(key: str, prefer: str = "") -> dict:
+    h = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    if prefer:
+        h["Prefer"] = prefer
+    return h
+
+
+def _http(method: str, endpoint: str, key: str, payload=None, prefer: str = "", timeout: float = 6.5) -> tuple:
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(endpoint, data=data, headers=_headers(key, prefer=prefer), method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8").strip()
+            return True, (json.loads(raw) if raw else []), resp.status
+    except urllib.error.HTTPError as e:
+        try:
+            raw = e.read().decode("utf-8").strip()
+            body = json.loads(raw) if raw else {}
+        except Exception:
+            body = {}
+        msg = (
+            (body.get("message") if isinstance(body, dict) else None)
+            or (body.get("hint") if isinstance(body, dict) else None)
+            or (body.get("details") if isinstance(body, dict) else None)
+            or (body.get("error") if isinstance(body, dict) else None)
+            or f"HTTP {e.code}"
+        )
+        return False, {"error": str(msg), "status": e.code}, e.code
+    except Exception as e:
+        return False, {"error": str(e), "status": 0}, 0
+
+
+def _iso_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def normalize_code(code: str) -> str:
+    clean = re.sub(r"[^A-Z0-9]", "", str(code or "").strip().upper())
+    return clean[:4]
+
+
+def generate_room_code() -> str:
+    return "".join(random.choice(CODE_ALPHABET) for _ in range(4))
+
+
+def sanitize_name(name: str, fallback: str = "SMITH") -> str:
+    clean = " ".join(str(name or "").strip().split())[:20]
+    return clean or fallback
+
+
+def unlocked_sprites_for_player(player_blob: dict | None = None, is_admin: bool = False) -> list:
+    """Return full sprite catalog with `unlocked` boolean evaluated against the player's profile."""
+    pb = player_blob if isinstance(player_blob, dict) else {}
+    stats = pb.get("stats") if isinstance(pb.get("stats"), dict) else {}
+    forged = int(stats.get("words_forged", 0) or 0)
+    d_streak = int(pb.get("daily_streak", 0) or 0)
+    out = []
+    for sp in TRIAL_SPRITES:
+        req = sp.get("unlock")
+        if is_admin or not req:
+            is_open = True
+        else:
+            is_open = (forged >= int(req.get("min_forged", 999))) or (d_streak >= int(req.get("min_streak", 999)))
+        out.append({**sp, "unlocked": is_open})
+    return out
+
+
+def sanitize_sprite(sprite_id: str, player_blob: dict | None = None, is_admin: bool = False) -> str:
+    sid = str(sprite_id or "ember_red").strip().lower()
+    catalog = {s["id"]: s for s in unlocked_sprites_for_player(player_blob, is_admin=is_admin)}
+    if sid in catalog and catalog[sid]["unlocked"]:
+        return sid
+    return "ember_red"
+
+
+def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
+    """Clamp all unified lobby settings into valid ranges cleanly."""
+    src = raw if isinstance(raw, dict) else {}
+    preset_key = str(src.get("preset", "standard") or "standard").strip().lower()
+    base = dict(TRIAL_PRESETS.get(preset_key, DEFAULT_SETTINGS))
+    merged = {**base, **src}
+
+    def _clamp_int(val, lo, hi, default):
+        try:
+            return max(lo, min(hi, int(round(float(val)))))
+        except Exception:
+            return default
+
+    hints_mode = str(merged.get("hints_mode", "bellows") or "bellows").strip().lower()
+    if hints_mode not in VALID_HINTS_MODES:
+        hints_mode = "bellows"
+    diff = str(merged.get("difficulty", "normal") or "normal").strip().lower()
+    if diff not in VALID_DIFFICULTIES:
+        diff = "normal"
+    cat_pack = str(merged.get("category_pack", "all") or "all").strip().lower()[:32] or "all"
+
+    out = {
+        "preset": preset_key if preset_key in TRIAL_PRESETS else "custom",
+        "max_seats": _clamp_int(merged.get("max_seats"), 2, 8, 6),
+        "start_hearts": _clamp_int(merged.get("start_hearts"), 1, 5, 3),
+        "max_extra_hearts": _clamp_int(merged.get("max_extra_hearts"), 0, 3, 2),
+        "fuse_sec": _clamp_int(merged.get("fuse_sec"), 8, 25, 16),
+        "temper_threshold": _clamp_int(merged.get("temper_threshold"), 100, 200, 150),
+        "hints_mode": hints_mode,
+        "category_pack": cat_pack,
+        "difficulty": diff,
+        "auto_start": bool(True if is_public else merged.get("auto_start", False)),
+        "allow_bots": bool(False if is_public else merged.get("allow_bots", True)),
+    }
+    return out
+
+
+# ===========================================================================
+# CORE SUPABASE CRUD FOR trial_rooms & trial_players
+# ===========================================================================
+def cleanup_stale_rooms() -> None:
+    """Opportunistically prune abandoned rooms older than STALE_ROOM_HOURS."""
+    url, key = _creds()
+    if not url or not key:
+        return
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=STALE_ROOM_HOURS)).isoformat()
+    q = urllib.parse.quote(cutoff, safe="")
+    _http("DELETE", f"{url}/rest/v1/trial_rooms?updated_at=lt.{q}", key, timeout=4.0)
+
+
+def get_room_state(code: str) -> tuple:
+    """Fetch authoritative {room, players} snapshot for a 4-char room code."""
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    if len(c) != 4:
+        return None, "Room code must be 4 characters."
+
+    q = urllib.parse.quote(c, safe="")
+    ok_r, rooms, _ = _http("GET", f"{url}/rest/v1/trial_rooms?code=eq.{q}&select=*", key)
+    if not ok_r:
+        return None, f"Failed to load room: {rooms.get('error', 'error')}"
+    if not isinstance(rooms, list) or not rooms:
+        return None, f"Room “{c}” not found."
+
+    ok_p, players, _ = _http(
+        "GET",
+        f"{url}/rest/v1/trial_players?room_code=eq.{q}&order=seat_idx.asc&select=*",
+        key,
+    )
+    if not ok_p:
+        return None, f"Failed to load players: {players.get('error', 'error')}"
+
+    return {"room": rooms[0], "players": players if isinstance(players, list) else []}, ""
+
+
+def list_public_rooms(limit: int = 24) -> tuple:
+    """Return open Public MoltenTrials rooms with live player counts for the Hub directory."""
+    url, key = _creds()
+    if not url or not key:
+        return [], "Supabase cloud is not configured."
+
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=STALE_ROOM_HOURS)).isoformat()
+    q_cut = urllib.parse.quote(cutoff, safe="")
+    ok_r, rooms, _ = _http(
+        "GET",
+        f"{url}/rest/v1/trial_rooms?is_public=eq.true&status=in.(waiting,starting,playing)&updated_at=gte.{q_cut}&order=updated_at.desc&limit={int(limit)}&select=code,host_name,status,max_seats,settings,updated_at",
+        key,
+    )
+    if not ok_r:
+        return [], f"Could not load public rooms: {rooms.get('error', 'error')}"
+    if not isinstance(rooms, list) or not rooms:
+        return [], ""
+
+    codes = [str(r.get("code", "")) for r in rooms if r.get("code")]
+    counts = {c: 0 for c in codes}
+    if codes:
+        in_list = ",".join(codes)
+        q_in = urllib.parse.quote(f"in.({in_list})", safe="(),")
+        ok_p, p_rows, _ = _http(
+            "GET",
+            f"{url}/rest/v1/trial_players?room_code={q_in}&select=room_code",
+            key,
+        )
+        if ok_p and isinstance(p_rows, list):
+            for pr in p_rows:
+                rc = str(pr.get("room_code", ""))
+                if rc in counts:
+                    counts[rc] += 1
+
+    out = []
+    for r in rooms:
+        c = str(r.get("code", ""))
+        occ = counts.get(c, 0)
+        if occ <= 0:
+            continue
+        st_cfg = r.get("settings") if isinstance(r.get("settings"), dict) else {}
+        out.append({
+            "code": c,
+            "host_name": str(r.get("host_name", "SMITH")),
+            "status": str(r.get("status", "waiting")),
+            "players_count": occ,
+            "max_seats": int(r.get("max_seats", 6)),
+            "full": occ >= int(r.get("max_seats", 6)),
+            "category_pack": str(st_cfg.get("category_pack", "all")),
+            "difficulty": str(st_cfg.get("difficulty", "normal")),
+            "start_hearts": int(st_cfg.get("start_hearts", 3)),
+            "fuse_sec": int(st_cfg.get("fuse_sec", 16)),
+        })
+    return out, ""
+
+
+def create_room(
+    host_id: str,
+    host_name: str,
+    sprite: str = "ember_red",
+    is_public: bool = True,
+    settings: dict | None = None,
+) -> tuple:
+    """Create a brand-new 4-character MoltenTrials room and seat the Host at seat 0."""
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+
+    hid = str(host_id or "").strip()[:48]
+    if not hid:
+        return None, "Missing player session ID."
+    hname = sanitize_name(host_name, "SMITH")
+    clean_cfg = sanitize_settings(settings, is_public=bool(is_public))
+    sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
+
+    # Try up to 6 unique 4-char codes
+    room_row = None
+    last_err = "Failed to allocate room code."
+    for _ in range(6):
+        code = generate_room_code()
+        now_iso = _iso_now()
+        payload = {
+            "code": code,
+            "host_id": hid,
+            "host_name": hname,
+            "is_public": bool(is_public),
+            "status": "waiting",
+            "max_seats": int(clean_cfg["max_seats"]),
+            "settings": clean_cfg,
+            "game_state": {"round_idx": 0, "feed": [{"text": f"{hname} opened the Forge Hall.", "ts": int(time.time() * 1000)}]},
+            "version": 1,
+            "updated_at": now_iso,
+        }
+        ok, data, status = _http("POST", f"{url}/rest/v1/trial_rooms", key, payload=payload, prefer="return=representation")
+        if ok and isinstance(data, list) and data:
+            room_row = data[0]
+            break
+        if status == 409:
+            continue
+        last_err = data.get("error", f"HTTP {status}") if isinstance(data, dict) else "Create failed"
+        break
+
+    if not room_row:
+        return None, f"Could not create room: {last_err}"
+
+    code = room_row["code"]
+    p_payload = {
+        "id": f"{code}:{hid}",
+        "room_code": code,
+        "player_id": hid,
+        "name": hname,
+        "sprite": sp,
+        "seat_idx": 0,
+        "is_host": True,
+        "is_bot": False,
+        "is_ready": True,
+        "alive": True,
+        "lives_left": int(clean_cfg["start_hearts"]),
+        "lives_max": int(clean_cfg["start_hearts"]),
+        "golden_lives": 0,
+        "temper": 0.0,
+        "last_seen": _iso_now(),
+    }
+    ok_p, p_data, _ = _http("POST", f"{url}/rest/v1/trial_players", key, payload=p_payload, prefer="return=representation")
+    if not ok_p:
+        _http("DELETE", f"{url}/rest/v1/trial_rooms?code=eq.{code}", key)
+        return None, f"Could not seat host: {p_data.get('error', 'error')}"
+
+    return {"room": room_row, "players": p_data if isinstance(p_data, list) else []}, ""
+
+
+def _bump_room(code: str, patch: dict | None = None) -> tuple:
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    snap, err = get_room_state(c)
+    if err or not snap:
+        return None, err or "Room not found."
+    cur_v = int(snap["room"].get("version", 1))
+    body = dict(patch or {})
+    body["version"] = cur_v + 1
+    body["updated_at"] = _iso_now()
+    q = urllib.parse.quote(c, safe="")
+    ok, data, _ = _http("PATCH", f"{url}/rest/v1/trial_rooms?code=eq.{q}", key, payload=body, prefer="return=representation")
+    if not ok:
+        return None, data.get("error", "Update failed") if isinstance(data, dict) else "Update failed"
+    return (data[0] if isinstance(data, list) and data else snap["room"]), ""
+
+
+def join_room(code: str, player_id: str, name: str, sprite: str = "ember_red", is_bot: bool = False) -> tuple:
+    """Seat a player (or bot) into the lowest available seat_idx in the room."""
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    pid = str(player_id or "").strip()[:48]
+    if len(c) != 4 or not pid:
+        return None, "Enter a valid 4-character party code."
+
+    snap, err = get_room_state(c)
+    if err or not snap:
+        return None, err or "Room not found."
+
+    room = snap["room"]
+    players = snap["players"]
+    pname = sanitize_name(name, "SMITH")
+    sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
+
+    # Re-join if already seated
+    existing = next((p for p in players if p.get("player_id") == pid), None)
+    if existing:
+        q_id = urllib.parse.quote(existing["id"], safe="")
+        _http(
+            "PATCH",
+            f"{url}/rest/v1/trial_players?id=eq.{q_id}",
+            key,
+            payload={"name": pname, "sprite": sp, "last_seen": _iso_now()},
+        )
+        return get_room_state(c)
+
+    if room.get("status") not in ("waiting", "starting"):
+        return None, f"Room “{c}” is already in a trial."
+
+    max_seats = int(room.get("max_seats", 6))
+    used_seats = {int(p.get("seat_idx", -1)) for p in players}
+    open_seat = next((s for s in range(max_seats) if s not in used_seats), None)
+    if open_seat is None:
+        return None, f"Room “{c}” is full ({len(players)}/{max_seats})."
+
+    st_cfg = room.get("settings") if isinstance(room.get("settings"), dict) else DEFAULT_SETTINGS
+    hearts = int(st_cfg.get("start_hearts", 3))
+    p_payload = {
+        "id": f"{c}:{pid}",
+        "room_code": c,
+        "player_id": pid,
+        "name": pname,
+        "sprite": sp,
+        "seat_idx": open_seat,
+        "is_host": False,
+        "is_bot": bool(is_bot),
+        "is_ready": bool(is_bot),
+        "alive": True,
+        "lives_left": hearts,
+        "lives_max": hearts,
+        "golden_lives": 0,
+        "temper": 0.0,
+        "last_seen": _iso_now(),
+    }
+    ok_ins, res_ins, _ = _http("POST", f"{url}/rest/v1/trial_players", key, payload=p_payload, prefer="return=representation")
+    if not ok_ins:
+        return None, f"Could not join room: {res_ins.get('error', 'seat conflict')}"
+
+    _bump_room(c)
+    return get_room_state(c)
+
+
+def leave_room(code: str, player_id: str) -> tuple:
+    """Remove player from room; promote next human host or delete empty room."""
+    url, key = _creds()
+    if not url or not key:
+        return False, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    pid = str(player_id or "").strip()[:48]
+    if len(c) != 4 or not pid:
+        return True, ""
+
+    snap, err = get_room_state(c)
+    if err or not snap:
+        return True, ""
+
+    room = snap["room"]
+    players = snap["players"]
+    target_row = next((p for p in players if p.get("player_id") == pid), None)
+    if target_row:
+        q_id = urllib.parse.quote(target_row["id"], safe="")
+        _http("DELETE", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key)
+
+    remaining = [p for p in players if p.get("player_id") != pid]
+    humans = [p for p in remaining if not p.get("is_bot")]
+    if not humans:
+        q_c = urllib.parse.quote(c, safe="")
+        _http("DELETE", f"{url}/rest/v1/trial_rooms?code=eq.{q_c}", key)
+        return True, ""
+
+    # Handoff host if host left
+    if room.get("host_id") == pid:
+        new_host = humans[0]
+        q_nh = urllib.parse.quote(new_host["id"], safe="")
+        _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_nh}", key, payload={"is_host": True, "is_ready": True})
+        _bump_room(c, {"host_id": new_host["player_id"], "host_name": new_host["name"]})
+    else:
+        _bump_room(c)
+    return True, ""
+
+
+def update_room_settings(code: str, host_id: str, is_public=None, settings: dict | None = None) -> tuple:
+    """Host-only update for room visibility and unified lobby settings."""
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    snap, err = get_room_state(c)
+    if err or not snap:
+        return None, err or "Room not found."
+
+    room = snap["room"]
+    if room.get("host_id") != str(host_id or ""):
+        return None, "Only the room Host can modify settings."
+    if room.get("status") not in ("waiting", "starting"):
+        return None, "Cannot change settings while a trial is active."
+
+    next_public = bool(room.get("is_public", True)) if is_public is None else bool(is_public)
+    merged_raw = dict(room.get("settings") or {})
+    if isinstance(settings, dict):
+        merged_raw.update(settings)
+    clean_cfg = sanitize_settings(merged_raw, is_public=next_public)
+
+    # Ensure max_seats isn't smaller than current highest occupied seat + 1
+    players = snap["players"]
+    min_seats_needed = max([2] + [int(p.get("seat_idx", 0)) + 1 for p in players])
+    clean_cfg["max_seats"] = max(clean_cfg["max_seats"], min_seats_needed)
+
+    _, b_err = _bump_room(
+        c,
+        {
+            "is_public": next_public,
+            "max_seats": int(clean_cfg["max_seats"]),
+            "settings": clean_cfg,
+        },
+    )
+    if b_err:
+        return None, b_err
+
+    # Sync starting hearts to seated players in waiting room
+    hearts = int(clean_cfg["start_hearts"])
+    q_c = urllib.parse.quote(c, safe="")
+    _http(
+        "PATCH",
+        f"{url}/rest/v1/trial_players?room_code=eq.{q_c}",
+        key,
+        payload={"lives_left": hearts, "lives_max": hearts, "golden_lives": 0, "temper": 0.0},
+    )
+    return get_room_state(c)
+
+
+def set_player_ready(code: str, player_id: str, ready: bool) -> tuple:
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    q_id = urllib.parse.quote(f"{c}:{player_id}", safe="")
+    ok, res, _ = _http(
+        "PATCH",
+        f"{url}/rest/v1/trial_players?id=eq.{q_id}",
+        key,
+        payload={"is_ready": bool(ready), "last_seen": _iso_now()},
+    )
+    if not ok:
+        return None, res.get("error", "Ready update failed") if isinstance(res, dict) else "Ready update failed"
+    _bump_room(c)
+    return get_room_state(c)
+
+
+def set_player_sprite(code: str, player_id: str, sprite: str) -> tuple:
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    sp = sprite if sprite in SPRITE_BY_ID else "ember_red"
+    q_id = urllib.parse.quote(f"{c}:{player_id}", safe="")
+    ok, res, _ = _http(
+        "PATCH",
+        f"{url}/rest/v1/trial_players?id=eq.{q_id}",
+        key,
+        payload={"sprite": sp, "last_seen": _iso_now()},
+    )
+    if not ok:
+        return None, res.get("error", "Sprite update failed") if isinstance(res, dict) else "Sprite update failed"
+    _bump_room(c)
+    return get_room_state(c)
+
+
+def add_bot(code: str, host_id: str) -> tuple:
+    """Host-only: seat an AI Apprentice bot in an open seat (Private lobbies with allow_bots)."""
+    c = normalize_code(code)
+    snap, err = get_room_state(c)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    if room.get("host_id") != str(host_id or ""):
+        return None, "Only the Host can add bots."
+    if room.get("is_public"):
+        return None, "Bots are only available in Private lobbies."
+    st_cfg = room.get("settings") if isinstance(room.get("settings"), dict) else {}
+    if not st_cfg.get("allow_bots", True):
+        return None, "Enable 'Allow Bots' in room settings first."
+
+    existing_names = {str(p.get("name", "")) for p in snap["players"]}
+    bot_name = next((bn for bn in BOT_NAMES if bn not in existing_names), f"BOT-{random.randint(10, 99)}")
+    bot_id = f"bot_{int(time.time() * 1000) % 100000}_{random.randint(10, 99)}"
+    starter_sprites = [s["id"] for s in TRIAL_SPRITES if not s.get("unlock")]
+    return join_room(c, bot_id, bot_name, sprite=random.choice(starter_sprites), is_bot=True)
+
+
+def remove_bot(code: str, host_id: str, bot_player_id: str) -> tuple:
+    url, key = _creds()
+    if not url or not key:
+        return None, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    snap, err = get_room_state(c)
+    if err or not snap:
+        return None, err or "Room not found."
+    if snap["room"].get("host_id") != str(host_id or ""):
+        return None, "Only the Host can remove bots."
+    bot_row = next((p for p in snap["players"] if p.get("player_id") == bot_player_id and p.get("is_bot")), None)
+    if not bot_row:
+        return snap, ""
+    q_id = urllib.parse.quote(bot_row["id"], safe="")
+    _http("DELETE", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key)
+    _bump_room(c)
+    return get_room_state(c)
+
+
+def update_room_game_state(code: str, status: str | None = None, game_state: dict | None = None) -> tuple:
+    """Authoritative turn/game-state patch helper (used by Chunk 4 Active Trial Arena)."""
+    patch = {}
+    if status is not None:
+        patch["status"] = str(status)
+    if game_state is not None:
+        patch["game_state"] = game_state
+    return _bump_room(code, patch)
+
+
+def update_player_game_state(code: str, player_id: str, patch: dict) -> tuple:
+    """Authoritative per-player state update (hearts, temper, passes, last_guess)."""
+    url, key = _creds()
+    if not url or not key:
+        return False, "Supabase cloud is not configured."
+    c = normalize_code(code)
+    q_id = urllib.parse.quote(f"{c}:{player_id}", safe="")
+    body = dict(patch or {})
+    body["last_seen"] = _iso_now()
+    ok, res, _ = _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key, payload=body)
+    if not ok:
+        return False, res.get("error", "Player patch failed") if isinstance(res, dict) else "Player patch failed"
+    return True, ""
+
+
+def run_diagnostics() -> dict:
+    """
+    End-to-end health check for Chunk 2:
+    Creates a temporary Private room, reads it back, joins a test bot, updates settings,
+    and deletes it cleanly so zero junk rows remain in Supabase.
+    """
+    if not is_cloud_ready():
+        return {"ok": False, "msg": "Supabase [supabase] url/key not configured in Streamlit Secrets."}
+
+    test_host = f"diag_{int(time.time())}"
+    snap, err = create_room(test_host, "DIAG-SMITH", sprite="ember_red", is_public=False)
+    if err or not snap:
+        return {"ok": False, "msg": f"DB schema check failed: {err}"}
+
+    code = snap["room"]["code"]
+    try:
+        snap2, err2 = add_bot(code, test_host)
+        if err2 or not snap2 or len(snap2["players"]) != 2:
+            return {"ok": False, "msg": f"Bot join check failed on {code}: {err2}"}
+
+        snap3, err3 = update_room_settings(code, test_host, is_public=False, settings={"fuse_sec": 12, "start_hearts": 4})
+        if err3 or not snap3 or snap3["room"]["settings"].get("fuse_sec") != 12:
+            return {"ok": False, "msg": f"Settings update check failed: {err3}"}
+    finally:
+        leave_room(code, test_host)
+
+    return {
+        "ok": True,
+        "code": code,
+        "msg": f"MoltenTrials DB OK! (trial_rooms + trial_players CRUD verified via room {code})",
+    }

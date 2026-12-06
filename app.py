@@ -19,8 +19,11 @@ import streamlit.components.v1 as components
 
 import forge_data
 import hint_library
+import uuid
+
 import auth_store
 import leaderboard_store
+import trials_store
 import linalg_lab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1546,6 +1549,14 @@ for key, default in {
     "data_feedback": None, "data_fb_id": 0,
     "admin_code_feedback": None, "admin_code_fb_id": 0,
     "admin_codes": [],
+    "trials_client_id": "",
+    "trials_code": "",
+    "trials_room": None,
+    "trials_players": [],
+    "trials_public_rooms": [],
+    "trials_feedback": None,
+    "trials_fb_id": 0,
+    "trials_sprite": "ember_red",
 }.items():
     ss.setdefault(key, default)
 
@@ -1663,6 +1674,12 @@ def daily_word_done() -> bool:
 
 
 def reset_to_home() -> None:
+    if ss.get("trials_code"):
+        try:
+            trials_store.leave_room(ss.trials_code, get_trials_player_id())
+        except Exception:
+            pass
+        _apply_trials_snapshot(None)
     for k in ("game", "round", "ctx", "flash", "settings", "pending_correction", "last_rejected"):
         ss[k] = None
     ss.reveal_ts = 0.0
@@ -2490,6 +2507,7 @@ ALLOWED_PROFILE_KEYS = {
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
     "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
     "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
+    "trials_sprite",
     "admin_mode", "admin_unlocked",
 }
 IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked"}
@@ -2504,6 +2522,10 @@ def apply_profile_blob(blob: dict, fallback_name: str = "") -> None:
                 ss.player[k] = blob[k]
     if fallback_name and not ss.player.get("name"):
         ss.player["name"] = fallback_name[:20]
+    if ss.player.get("trials_sprite"):
+        ss.trials_sprite = trials_store.sanitize_sprite(
+            ss.player.get("trials_sprite"), ss.player, is_admin=is_admin_active()
+        )
     cfg = ss.player.get("cfg", {}) if isinstance(ss.player.get("cfg"), dict) else {}
     ss.cfg = {
         "time": int(min(120, max(10, cfg.get("time", DEFAULT_CFG["time"])))),
@@ -2552,6 +2574,34 @@ def hydrate_browser_session(ev: dict) -> None:
     ss.auth = {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
 
 
+
+
+def get_trials_player_id() -> str:
+    """Stable per-user or per-browser player_id for MoltenTrials rooms."""
+    uid = str(ss.auth.get("user_id", "") or "").strip()
+    if ss.auth.get("mode") == "account" and uid:
+        return f"u_{uid[:24]}"
+    if not ss.trials_client_id:
+        ss.trials_client_id = f"g_{uuid.uuid4().hex[:14]}"
+    return ss.trials_client_id
+
+
+def set_trials_feedback(kind: str, text: str) -> None:
+    ss.trials_fb_id += 1
+    ss.trials_feedback = {"id": ss.trials_fb_id, "kind": kind, "text": text}
+
+
+def _apply_trials_snapshot(snap: dict | None) -> None:
+    if not snap or not isinstance(snap, dict):
+        ss.trials_code = ""
+        ss.trials_room = None
+        ss.trials_players = []
+        return
+    room = snap.get("room")
+    players = snap.get("players") or []
+    ss.trials_code = str(room.get("code", "") or "") if isinstance(room, dict) else ""
+    ss.trials_room = room
+    ss.trials_players = players
 
 def handle_admin_cmd(cmd: str) -> None:
     """Admin Mode developer triggers for testing game states, streaks, power-ups, timers, and dailies."""
@@ -2675,6 +2725,11 @@ def handle_admin_cmd(cmd: str) -> None:
         save_player()
         set_flash("auto", "[ADMIN] Today's Daily Word & Daily Quickplay unlocked!")
         trigger_sfx("ready")
+    elif cmd == "test_trials":
+        res = trials_store.run_diagnostics()
+        set_home_toast("admin" if res["ok"] else "info", res["msg"])
+        set_trials_feedback("ok" if res["ok"] else "error", res["msg"])
+        trigger_sfx("powerup_pick" if res["ok"] else "invalid")
     elif cmd == "reset_tutorials":
         ss.player["seen_ui_tour"] = False
         ss.player["seen_features"] = {}
@@ -3027,6 +3082,173 @@ def handle_event(ev: dict) -> None:
         save_player()
     elif a == "math":
         ss.show_math = bool(ev.get("value"))
+    elif a == "open_trials":
+        if is_daily_locked():
+            set_flash("warn", "Finish today's Daily run before entering MoltenTrials!")
+            trigger_sfx("invalid")
+            return
+        if ss.player.get("trials_sprite"):
+            ss.trials_sprite = trials_store.sanitize_sprite(
+                ss.player.get("trials_sprite"), ss.player, is_admin=is_admin_active()
+            )
+        if ss.trials_code:
+            snap, err = trials_store.get_room_state(ss.trials_code)
+            if snap and not err:
+                _apply_trials_snapshot(snap)
+                ss.phase = "trials_lobby"
+                return
+            _apply_trials_snapshot(None)
+        ss.phase = "trials_hub"
+        rooms, err = trials_store.list_public_rooms()
+        ss.trials_public_rooms = rooms
+        if err:
+            set_trials_feedback("error", err)
+    elif a == "close_trials":
+        pid = get_trials_player_id()
+        if ss.trials_code:
+            trials_store.leave_room(ss.trials_code, pid)
+            _apply_trials_snapshot(None)
+        ss.phase = "home"
+    elif a == "trials_list":
+        rooms, err = trials_store.list_public_rooms()
+        ss.trials_public_rooms = rooms
+        if err:
+            set_trials_feedback("error", err)
+    elif a == "trials_create":
+        pid = get_trials_player_id()
+        pname = str(ev.get("name") or ss.player.get("name") or "SMITH")
+        sp = trials_store.sanitize_sprite(ev.get("sprite") or ss.trials_sprite, ss.player, is_admin=is_admin_active())
+        ss.trials_sprite = sp
+        if ss.player.get("trials_sprite") != sp:
+            ss.player["trials_sprite"] = sp
+            save_player()
+        if ss.trials_code:
+            trials_store.leave_room(ss.trials_code, pid)
+        snap, err = trials_store.create_room(
+            host_id=pid,
+            host_name=pname,
+            sprite=sp,
+            is_public=bool(ev.get("is_public", True)),
+            settings=ev.get("settings") if isinstance(ev.get("settings"), dict) else None,
+        )
+        if err:
+            set_trials_feedback("error", err)
+            trigger_sfx("invalid")
+        else:
+            _apply_trials_snapshot(snap)
+            ss.phase = "trials_lobby"
+            set_trials_feedback("ok", f"Forge Hall {ss.trials_code} opened!")
+            trigger_sfx("powerup_pick")
+    elif a == "trials_join":
+        pid = get_trials_player_id()
+        pname = str(ev.get("name") or ss.player.get("name") or "SMITH")
+        sp = trials_store.sanitize_sprite(ev.get("sprite") or ss.trials_sprite, ss.player, is_admin=is_admin_active())
+        ss.trials_sprite = sp
+        code = trials_store.normalize_code(ev.get("code", ""))
+        if ss.trials_code and ss.trials_code != code:
+            trials_store.leave_room(ss.trials_code, pid)
+        snap, err = trials_store.join_room(code, pid, pname, sprite=sp)
+        if err:
+            set_trials_feedback("error", err)
+            trigger_sfx("invalid")
+        else:
+            _apply_trials_snapshot(snap)
+            ss.phase = "trials_lobby"
+            set_trials_feedback("ok", f"Joined Forge Hall {ss.trials_code}!")
+            trigger_sfx("ready")
+    elif a == "trials_leave":
+        pid = get_trials_player_id()
+        if ss.trials_code:
+            trials_store.leave_room(ss.trials_code, pid)
+        _apply_trials_snapshot(None)
+        ss.phase = "trials_hub"
+        rooms, _ = trials_store.list_public_rooms()
+        ss.trials_public_rooms = rooms
+        set_trials_feedback("info", "Returned to MoltenTrials Hub.")
+        trigger_sfx("ready")
+    elif a == "trials_sync":
+        if ss.trials_code:
+            snap, err = trials_store.get_room_state(ss.trials_code)
+            if err or not snap:
+                _apply_trials_snapshot(None)
+                if ss.phase == "trials_lobby":
+                    ss.phase = "trials_hub"
+                    rooms, _ = trials_store.list_public_rooms()
+                    ss.trials_public_rooms = rooms
+                set_trials_feedback("error", err or "Room closed.")
+            else:
+                _apply_trials_snapshot(snap)
+                if ss.phase == "trials_hub":
+                    ss.phase = "trials_lobby"
+    elif a == "trials_settings":
+        if ss.trials_code:
+            snap, err = trials_store.update_room_settings(
+                ss.trials_code,
+                get_trials_player_id(),
+                is_public=ev.get("is_public"),
+                settings=ev.get("settings") if isinstance(ev.get("settings"), dict) else None,
+            )
+            if err:
+                set_trials_feedback("error", err)
+                trigger_sfx("invalid")
+            else:
+                _apply_trials_snapshot(snap)
+    elif a == "trials_ready":
+        if ss.trials_code:
+            snap, err = trials_store.set_player_ready(ss.trials_code, get_trials_player_id(), bool(ev.get("ready", True)))
+            if err:
+                set_trials_feedback("error", err)
+            else:
+                _apply_trials_snapshot(snap)
+                trigger_sfx("ready")
+    elif a == "trials_sprite":
+        sp = trials_store.sanitize_sprite(ev.get("sprite") or "ember_red", ss.player, is_admin=is_admin_active())
+        ss.trials_sprite = sp
+        if ss.player.get("trials_sprite") != sp:
+            ss.player["trials_sprite"] = sp
+            save_player()
+        if ss.trials_code:
+            snap, err = trials_store.set_player_sprite(ss.trials_code, get_trials_player_id(), sp)
+            if not err:
+                _apply_trials_snapshot(snap)
+        trigger_sfx("ready")
+    elif a == "trials_add_bot":
+        if ss.trials_code:
+            snap, err = trials_store.add_bot(ss.trials_code, get_trials_player_id())
+            if err:
+                set_trials_feedback("error", err)
+                trigger_sfx("invalid")
+            else:
+                _apply_trials_snapshot(snap)
+                trigger_sfx("ready")
+    elif a == "trials_del_bot":
+        if ss.trials_code:
+            snap, err = trials_store.remove_bot(ss.trials_code, get_trials_player_id(), str(ev.get("bot_id", "")))
+            if err:
+                set_trials_feedback("error", err)
+            else:
+                _apply_trials_snapshot(snap)
+                trigger_sfx("ready")
+    elif a == "trials_start":
+        if ss.trials_code:
+            snap, err = trials_store.get_room_state(ss.trials_code)
+            if err or not snap:
+                set_trials_feedback("error", err or "Room not found.")
+                trigger_sfx("invalid")
+            else:
+                _apply_trials_snapshot(snap)
+                room = snap["room"]
+                players = snap["players"]
+                is_host = room.get("host_id") == get_trials_player_id()
+                if not is_host and not room.get("is_public"):
+                    set_trials_feedback("error", "Only the Host can ignite a Private Trial.")
+                    trigger_sfx("invalid")
+                elif len(players) < 2:
+                    set_trials_feedback("error", "Need at least 2 Apprentices (or add a Bot) to ignite!")
+                    trigger_sfx("invalid")
+                else:
+                    set_trials_feedback("ok", f"{len(players)} Apprentices seated & ready! Live Trial combat arrives in Chunk 4.")
+                    trigger_sfx("powerup_pick")
     elif a == "lab":
         ss.lab_return = ss.phase
         ss.lab_entered_ts = time.time()
@@ -3221,6 +3443,20 @@ def build_state() -> dict:
         "fx": ss.fx_event,
         "pending_correction": ss.pending_correction,
         "last_rejected": ss.last_rejected,
+        "trials_rt": trials_store.get_realtime_config(),
+        "trials": {
+            "cloud_ready": trials_store.is_cloud_ready(),
+            "player_id": get_trials_player_id(),
+            "sprite": ss.trials_sprite,
+            "sprites": trials_store.unlocked_sprites_for_player(ss.player, is_admin=is_admin_active()),
+            "presets": trials_store.TRIAL_PRESETS,
+            "packs": [{"id": "all", "name": "ALL REALMS"}] + [{"id": pk["id"], "name": pk["name"]} for pk in THEMED_PACKS],
+            "code": ss.trials_code,
+            "room": ss.trials_room,
+            "players": ss.trials_players,
+            "public_rooms": ss.trials_public_rooms,
+            "feedback": ss.trials_feedback,
+        },
     }
     g, r, s = ss.game, ss.round, ss.settings
     if g and p in ("intro", "reveal", "play", "result", "powerup", "final"):
