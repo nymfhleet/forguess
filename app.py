@@ -789,6 +789,28 @@ def make_daily_word_plan(engine: dict, day_str: str) -> list:
     return [rng.choice(pool)]
 
 
+def make_random_word_plan(engine: dict, exclude_target: str = "") -> list:
+    """Pick 1 random single-word target for repeatable Quickplay One-Word mode."""
+    clues = engine["clues"]
+    pool = [
+        (ci, t)
+        for ci, c in enumerate(clues)
+        if c["level"] in (1, 2)
+        for t in c["targets"]
+        if " " not in t and t != exclude_target
+    ]
+    if not pool:
+        pool = [
+            (ci, t)
+            for ci, c in enumerate(clues)
+            for t in c["targets"]
+            if " " not in t and t != exclude_target
+        ]
+    if not pool:
+        pool = [(ci, t) for ci, c in enumerate(clues) for t in c["targets"]]
+    return [random.choice(pool)]
+
+
 def make_pack_plan(engine: dict, pack_id: str, rng: random.Random) -> list:
     pack = PACK_BY_ID.get(pack_id)
     if not pack:
@@ -1423,7 +1445,7 @@ def start_game(
         return
 
     is_unlimited = mode in ("unlimited", "pack_unlimited")
-    is_daily_word = (mode == "daily_word")
+    is_one_word = mode in ("daily_word", "quickplay_word")
     fixed_rounds = not is_unlimited
 
     diff_key = difficulty if difficulty in DIFFICULTIES else "normal"
@@ -1445,9 +1467,9 @@ def start_game(
                 "hints": int(diff_info["hints"]),
             }
         diff_mult = float(diff_info["diff_mult"])
-    elif is_daily_word:
+    elif is_one_word:
         ss.settings = dict(DAILY_WORD_CFG)
-        diff_key = "daily_word"
+        diff_key = mode
         diff_mult = 1.0
     else:
         ss.settings = dict(DAILY_CFG)
@@ -1462,6 +1484,10 @@ def start_game(
     elif mode == "daily_word":
         plan = make_daily_word_plan(engine, today())
         mode_label = "DAILY WORD"
+    elif mode == "quickplay_word":
+        prev_t = ss.round.get("target", "") if isinstance(ss.round, dict) else ""
+        plan = make_random_word_plan(engine, exclude_target=prev_t)
+        mode_label = "QUICKPLAY · ONE WORD"
     elif mode == "quickplay":
         rng = random.Random()
         plan = make_daily_plan(engine, rng)
@@ -1506,8 +1532,8 @@ def start_game(
         "results": [],
         "daily": fixed_rounds,
         "is_real_daily": (mode in ("daily", "daily_word")),
-        "no_clues": is_daily_word,
-        "untimed": is_daily_word,
+        "no_clues": is_one_word,
+        "untimed": is_one_word,
         "name": name,
         "lives_max": lives_max,
         "lives_left": lives_max,
@@ -1583,7 +1609,7 @@ def finish_round(reason: str) -> None:
         elapsed = float(s["time"]) if reason == "timeout" else min(time.time() - r["start_ts"], float(s["time"]))
     d_mult = float(g.get("diff_mult", 1.0))
 
-    if g.get("mode") == "daily_word":
+    if g.get("mode") in ("daily_word", "quickplay_word"):
         if solved:
             raw_pts = max(20.0, 100.0 - (r["attempts_used"] - 1) * (80.0 / max(1, s["attempts"] - 1)))
         else:
@@ -2095,7 +2121,7 @@ ALLOWED_PROFILE_KEYS = {
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
     "fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections",
-    "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
+    "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips", "admin_mode",
 }
 
 
@@ -2152,6 +2178,130 @@ def hydrate_browser_session(ev: dict) -> None:
 
     # 3) Brand new visitor -> leave auth.ready = False so the blurred Login Popup appears!
     ss.auth = {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+
+
+
+def handle_admin_cmd(cmd: str) -> None:
+    """Admin Mode developer triggers for testing game states, streaks, power-ups, timers, and dailies."""
+    if not bool(ss.player.get("admin_mode", False)):
+        return
+    g, r, s = ss.game, ss.round, ss.settings
+
+    if cmd == "reveal_target":
+        if r and r.get("target"):
+            set_flash("auto", f"[ADMIN] Secret word: “{r['target'].upper()}”")
+            trigger_sfx("hint")
+    elif cmd == "auto_solve":
+        if ss.phase == "play" and r and r.get("target"):
+            submit_guess(r["target"], force_accept=True)
+        elif ss.phase == "reveal" and r and r.get("target"):
+            ss.round["start_ts"] = time.time()
+            ss.phase = "play"
+            submit_guess(r["target"], force_accept=True)
+    elif cmd == "force_fail":
+        if ss.phase in ("play", "reveal") and r:
+            if not r.get("start_ts"):
+                r["start_ts"] = time.time()
+            ss.phase = "play"
+            finish_round("attempts")
+    elif cmd == "trigger_powerup":
+        if not g or g.get("fixed_rounds"):
+            start_game("unlimited", ss.player.get("name", "ADMIN"), force_skip_intro=True, difficulty="normal")
+            g, r, s = ss.game, ss.round, ss.settings
+        next_step = ((int(g.get("streak", 0)) // POWERUP_STREAK_STEP) + 1) * POWERUP_STREAK_STEP
+        g["streak"] = next_step
+        t_info = streak_tier_info(g["streak"], g["bonus_mult"])
+        g["best_streak"] = max(g["best_streak"], g["streak"])
+        g["best_streak_tier"] = max(g["best_streak_tier"], t_info["idx"])
+        g["pending_powerup"] = True
+        if r:
+            r.setdefault("reason", "solved")
+            r.setdefault("solved", True)
+            r.setdefault("elapsed", 3.0)
+            r.setdefault("points", 100.0)
+            r.setdefault("speed_bonus", 9.0)
+            r.setdefault("strike_bonus", 20.0)
+            r.setdefault("streak_bonus", 40.0)
+            r.setdefault("streak_eval", "ADMIN MILESTONE!")
+            r.setdefault("streak_grade", "high1")
+            r.setdefault("best_tier", 6)
+        ss.phase = "powerup"
+        trigger_sfx("powerup_ready")
+    elif cmd == "add_streak":
+        if g and not g.get("fixed_rounds"):
+            g["streak"] = int(g.get("streak", 0)) + 5
+            t_info = streak_tier_info(g["streak"], g["bonus_mult"])
+            g["best_streak"] = max(g["best_streak"], g["streak"])
+            g["best_streak_tier"] = max(g["best_streak_tier"], t_info["idx"])
+            g["streak_event_id"] += 1
+            g["last_streak_cue"] = {
+                "id": g["streak_event_id"], "kind": "tier_up",
+                "eval_label": "ADMIN +5 STREAK", "grade": "high1",
+                "streak": g["streak"], "tier_idx": t_info["idx"],
+                "tier_name": t_info["name"], "mult": t_info["mult"],
+                "bonus_mult": g["bonus_mult"], "color": t_info["color"],
+                "strike_bonus": 0.0, "bonus": 0.0, "broken_from": 0, "new_record": False,
+            }
+            set_flash("auto", f"[ADMIN] Streak boosted to x{g['streak']} ({t_info['name']})!")
+            trigger_sfx("powerup_pick")
+            trigger_fx("crit_strike", heat=100, intensity=min(4, max(1, t_info["idx"] - 1)), label=f"STREAK x{g['streak']}!")
+    elif cmd == "break_streak":
+        if g and not g.get("fixed_rounds"):
+            prev = int(g.get("streak", 0))
+            g["streak"] = 0
+            g["bonus_mult"] = 0.0
+            g["streak_event_id"] += 1
+            g["last_streak_cue"] = {
+                "id": g["streak_event_id"], "kind": "broken",
+                "eval_label": "STREAK BROKEN!", "grade": "broken",
+                "streak": 0, "tier_idx": 0, "tier_name": "COLD IRON",
+                "mult": 1.0, "bonus_mult": 0.0, "color": "#FF3B3B",
+                "strike_bonus": 0.0, "bonus": 0.0, "broken_from": max(1, prev), "new_record": False,
+            }
+            set_flash("warn", "[ADMIN] Streak broken!")
+            trigger_fx("stagger_quench", heat=0, intensity=2, label="STREAK BROKEN!")
+            trigger_sfx("streak_broken")
+    elif cmd == "add_gold_heart":
+        if g and not g.get("fixed_rounds"):
+            g["golden_lives"] = min(MAX_GOLDEN_LIVES, int(g.get("golden_lives", 0)) + 1)
+            set_flash("auto", f"[ADMIN] Golden Hearts: {g['golden_lives']}/{MAX_GOLDEN_LIVES}")
+            trigger_sfx("powerup_pick")
+    elif cmd == "add_hints":
+        if g:
+            g["hints_left"] = int(g.get("hints_left", 0)) + 3
+            g["hints_total"] = max(int(g.get("hints_total", 0)), g["hints_left"])
+            set_flash("auto", f"[ADMIN] Added +3 free hints ({g['hints_left']} left)")
+            trigger_sfx("hint")
+    elif cmd == "force_auto_hint":
+        if ss.phase == "play" and r and g and not g.get("no_clues"):
+            r["auto_hint_used"] = False
+            grant_auto_hint(play_sfx=True)
+    elif cmd == "force_correction":
+        if ss.phase == "play" and r:
+            sugg = "forge"
+            ss.corr_id += 1
+            ss.pending_correction = {"id": ss.corr_id, "raw": "forgg", "suggested": sugg}
+            trigger_sfx("hint")
+    elif cmd == "low_timer":
+        if ss.phase == "play" and r and s and int(s.get("time", 0)) > 0:
+            resume_round_timer()
+            r["start_ts"] = time.time() - max(0.0, float(s["time"]) - 5.2)
+            set_flash("warn", "[ADMIN] Timer set to 5s!")
+            trigger_sfx("invalid")
+    elif cmd == "reset_dailies":
+        ss.player.pop("daily", None)
+        ss.player.pop("daily_word", None)
+        save_player()
+        set_flash("auto", "[ADMIN] Today's Daily Word & Daily Quickplay unlocked!")
+        trigger_sfx("ready")
+    elif cmd == "reset_tutorials":
+        ss.player["seen_ui_tour"] = False
+        ss.player["seen_features"] = {}
+        ss.player["skip_feature_tips"] = False
+        ss.player["skip_unl_intro"] = False
+        save_player()
+        set_flash("auto", "[ADMIN] All tutorials & feature tips reset!")
+        trigger_sfx("ready")
 
 
 def handle_event(ev: dict) -> None:
@@ -2265,7 +2415,7 @@ def handle_event(ev: dict) -> None:
     elif a == "pref":
         k = str(ev.get("key", ""))
         v = bool(ev.get("value"))
-        if k in ("fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips"):
+        if k in ("fast_pace", "low_power", "blur_bg", "colorblind", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips", "admin_mode"):
             ss.player[k] = v
             save_player()
             if k == "preview_corrections" and not v:
@@ -2350,6 +2500,11 @@ def handle_event(ev: dict) -> None:
     elif a == "replay_quickplay":
         g = ss.game
         start_game("quickplay", g["name"] if g else ss.player.get("name", "PLAYER"))
+    elif a == "replay_quickplay_word":
+        g = ss.game
+        start_game("quickplay_word", g["name"] if g else ss.player.get("name", "PLAYER"))
+    elif a == "admin":
+        handle_admin_cmd(str(ev.get("cmd", "")))
     elif a == "replay_pack":
         g = ss.game
         if g and g.get("pack_id"):
@@ -2501,6 +2656,7 @@ def build_state() -> dict:
         "fast_pace": is_fast_pace(),
         "low_power": is_low_power(),
         "blur_bg": is_blur_bg(),
+        "admin_mode": bool(ss.player.get("admin_mode", False)),
         "colorblind": is_colorblind(),
         "seen_ui_tour": bool(ss.player.get("seen_ui_tour", False)),
         "seen_features": ss.player.get("seen_features", {}) if isinstance(ss.player.get("seen_features"), dict) else {},
