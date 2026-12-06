@@ -6031,7 +6031,7 @@ body.mobile-mode #timebar {
   #trials-arena .mt-turn-hint {font-size:7.2px !important;}
 }
 
-/* ---- 3. COMPACT MAIN MENU (2 SQUARE BUTTONS + 1 TINY SETUP TOOL BUTTON) ---- */
+/* ---- 3. COMPACT MAIN MENU (RECTANGULAR MODE CARDS WITH BRIEF DESCRIPTIONS + FULL GAME-SETUP) ---- */
 body.compact-home-ui #m-home-modes,
 body.compact-home-ui #m-home-minor,
 body.compact-home-ui #m-home-sub,
@@ -6045,75 +6045,79 @@ body.compact-home-ui #setupbtn {
 }
 #home-compact-dock.hide {display:none !important;}
 body.compact-home-ui #home-compact-dock {
-  position:absolute; left:50%; top:606px; transform:translateX(-50%);
-  display:flex !important; flex-direction:column; align-items:center; gap:18px;
-  z-index:25;
+  position:absolute; left:50%; top:604px; transform:translateX(-50%);
+  display:flex !important; flex-direction:column; align-items:center; gap:20px;
+  width:700px; z-index:25;
 }
 .hc-squares {
-  display:flex; align-items:center; justify-content:center; gap:28px;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:22px;
+  width:100%;
 }
 .hc-sq-btn {
-  width:214px; height:214px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  width:100%; min-height:132px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
   font-family:inherit; cursor:pointer; color:#FFF7F0;
-  padding:16px; text-align:center; border:none;
+  padding:16px 16px 15px; text-align:center; border:none;
   transition:transform .13s, filter .14s, box-shadow .14s;
 }
-.hc-sq-btn:hover {transform:translateY(-5px); filter:brightness(1.14);}
+.hc-sq-btn:hover {transform:translateY(-4px); filter:brightness(1.14);}
 .hc-sq-btn.sp {
   background:linear-gradient(180deg, rgba(46, 20, 22, 0.96), rgba(24, 10, 12, 0.98));
-  box-shadow:0 -5px 0 0 #FFB733, 0 5px 0 0 #FFB733, -5px 0 0 0 #FFB733, 5px 0 0 0 #FFB733, 0 0 22px rgba(255, 183, 51, 0.25), 10px 10px 0 0 rgba(0,0,0,.48);
+  box-shadow:0 -4px 0 0 #FFB733, 0 4px 0 0 #FFB733, -4px 0 0 0 #FFB733, 4px 0 0 0 #FFB733, 0 0 22px rgba(255, 183, 51, 0.22), 8px 8px 0 0 rgba(0,0,0,.48);
 }
 .hc-sq-btn.mp {
   background:linear-gradient(180deg, rgba(64, 18, 14, 0.96), rgba(28, 9, 10, 0.98));
-  box-shadow:0 -5px 0 0 #FF6A2B, 0 5px 0 0 #FF6A2B, -5px 0 0 0 #FF6A2B, 5px 0 0 0 #FF6A2B, 0 0 24px rgba(255, 106, 43, 0.30), 10px 10px 0 0 rgba(0,0,0,.48);
+  box-shadow:0 -4px 0 0 #FF6A2B, 0 4px 0 0 #FF6A2B, -4px 0 0 0 #FF6A2B, 4px 0 0 0 #FF6A2B, 0 0 22px rgba(255, 106, 43, 0.26), 8px 8px 0 0 rgba(0,0,0,.48);
 }
-.hc-ico {width:58px; height:58px; display:flex; align-items:center; justify-content:center;}
-.hc-ico svg {width:58px; height:58px; display:block;}
-.hc-lbl {font-size:17px; line-height:1.45; letter-spacing:1.2px; text-shadow:3px 3px 0 #000;}
+.hc-ico {width:38px; height:38px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.hc-ico svg {width:38px; height:38px; display:block;}
+.hc-text {display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0;}
+.hc-lbl {font-size:17px; line-height:1.25; letter-spacing:1px; text-shadow:3px 3px 0 #000;}
+.hc-desc {font-size:8.2px; line-height:1.5; color:#D8C4B8; letter-spacing:.4px;}
 .hc-sq-btn.sp .hc-lbl {color:#FFE8B2;}
 .hc-sq-btn.mp .hc-lbl {color:#FF925E;}
 
-.hc-tool-btn {
-  width:50px; height:50px; padding:0;
-  display:flex; align-items:center; justify-content:center;
-  cursor:pointer; border:none; color:#7DD3FC;
-  background:rgba(16, 30, 40, 0.94);
-  box-shadow:0 -3px 0 0 #00C8E8, 0 3px 0 0 #00C8E8, -3px 0 0 0 #00C8E8, 3px 0 0 0 #00C8E8, 6px 6px 0 0 rgba(0,0,0,.45);
-  transition:transform .12s, filter .14s;
+/* Full-Sized Restored GAME-SETUP Button in Compact Mode (Matches Normal #setupbtn!) */
+.hc-setup-full {
+  width:380px; height:50px;
+  font-size:12.5px; letter-spacing:.8px; color:#00E8FF;
+  display:flex; align-items:center; justify-content:center; gap:8px;
 }
-.hc-tool-btn:hover {transform:translateY(-2px); filter:brightness(1.22); color:#FFF;}
-.hc-tool-btn svg {width:24px; height:24px; display:block;}
+.hc-setup-full:hover {transform:translateY(-3px);}
 
-/* Compact-Screen & Mobile Optimization for Compact Main Menu */
+/* Half-Screen Compact PC Optimization */
 body.compact-mode.compact-home-ui #home-compact-dock {
   position:static !important; left:auto !important; top:auto !important; transform:none !important;
-  order:6 !important; margin-top:6px; gap:14px;
+  order:6 !important; width:min(560px, 90vw); margin-top:6px; gap:14px;
 }
-body.compact-mode .hc-squares {gap:18px;}
-body.compact-mode .hc-sq-btn {width:162px; height:162px; gap:12px; padding:12px;}
-body.compact-mode .hc-ico, body.compact-mode .hc-ico svg {width:44px; height:44px;}
-body.compact-mode .hc-lbl {font-size:12.5px;}
-body.compact-mode .hc-tool-btn {width:42px; height:42px;}
-body.compact-mode .hc-tool-btn svg {width:20px; height:20px;}
+body.compact-mode .hc-squares {gap:14px;}
+body.compact-mode .hc-sq-btn {min-height:104px; padding:12px 12px; gap:7px;}
+body.compact-mode .hc-ico, body.compact-mode .hc-ico svg {width:30px; height:30px;}
+body.compact-mode .hc-lbl {font-size:13px;}
+body.compact-mode .hc-desc {font-size:7px;}
+body.compact-mode .hc-setup-full {width:min(320px, 68vw); height:42px; font-size:10.5px;}
 
+/* Mobile Portrait Optimization (Clean Wide Rectangular Cards + Full GAME-SETUP!) */
 body.mobile-mode.compact-home-ui #home-compact-dock {
   position:static !important; left:auto !important; top:auto !important; transform:none !important;
-  order:8 !important; width:100%; max-width:320px; margin-top:6px; gap:14px;
+  order:8 !important; width:92%; max-width:320px; margin-top:4px; gap:11px;
 }
-body.mobile-mode .hc-squares {gap:14px; width:100%;}
+body.mobile-mode .hc-squares {
+  grid-template-columns:1fr; gap:11px; width:100%;
+}
 body.mobile-mode .hc-sq-btn {
-  width:min(138px, 41vw); height:min(138px, 41vw);
-  gap:10px; padding:10px;
-  box-shadow:0 -3px 0 0 #FFB733, 0 3px 0 0 #FFB733, -3px 0 0 0 #FFB733, 3px 0 0 0 #FFB733, 5px 5px 0 0 rgba(0,0,0,.45);
+  flex-direction:row; justify-content:flex-start; text-align:left;
+  min-height:58px; padding:10px 13px; gap:12px;
+  box-shadow:0 -3px 0 0 #FFB733, 0 3px 0 0 #FFB733, -3px 0 0 0 #FFB733, 3px 0 0 0 #FFB733, 4px 4px 0 0 rgba(0,0,0,.42);
 }
 body.mobile-mode .hc-sq-btn.mp {
-  box-shadow:0 -3px 0 0 #FF6A2B, 0 3px 0 0 #FF6A2B, -3px 0 0 0 #FF6A2B, 3px 0 0 0 #FF6A2B, 5px 5px 0 0 rgba(0,0,0,.45);
+  box-shadow:0 -3px 0 0 #FF6A2B, 0 3px 0 0 #FF6A2B, -3px 0 0 0 #FF6A2B, 3px 0 0 0 #FF6A2B, 4px 4px 0 0 rgba(0,0,0,.42);
 }
-body.mobile-mode .hc-ico, body.mobile-mode .hc-ico svg {width:36px; height:36px;}
-body.mobile-mode .hc-lbl {font-size:10px; line-height:1.4; letter-spacing:.6px;}
-body.mobile-mode .hc-tool-btn {width:40px; height:40px;}
-body.mobile-mode .hc-tool-btn svg {width:18px; height:18px;}
+body.mobile-mode .hc-ico, body.mobile-mode .hc-ico svg {width:28px; height:28px;}
+body.mobile-mode .hc-text {align-items:flex-start; gap:4px;}
+body.mobile-mode .hc-lbl {font-size:clamp(10.5px, 3.3vw, 13px); letter-spacing:.6px;}
+body.mobile-mode .hc-desc {font-size:6.5px; line-height:1.35;}
+body.mobile-mode .hc-setup-full {width:100%; height:38px; font-size:9px;}
 
 /* ---- 4. SINGLE PLAYER MODES MODAL (#sp-modes-modal) ---- */
 .sp-grid {
@@ -6157,11 +6161,11 @@ body.mobile-mode .hc-tool-btn svg {width:18px; height:18px;}
   display:flex; flex-direction:column; align-items:center; gap:12px;
   padding:20px 16px; font-family:inherit; cursor:pointer;
   background:rgba(20, 12, 15, 0.96);
-  border:3px solid #593530; color:#FFF7F0; text-align:center;
-  box-shadow:8px 8px 0 rgba(0, 0, 0, 0.55);
+  border:3px solid #6b382e; color:#FFF7F0; text-align:center;
+  box-shadow:0 0 0 2px #120607, 6px 6px 0 rgba(0, 0, 0, 0.55);
   transition:transform .13s, border-color .14s, box-shadow .14s;
 }
-.bstyle-card:hover {transform:translateY(-4px); border-color:#FFD166; box-shadow:0 0 22px rgba(255, 209, 102, 0.25), 8px 10px 0 rgba(0,0,0,0.6);}
+.bstyle-card:hover {transform:translateY(-4px); border-color:#FFD166; box-shadow:0 0 22px rgba(255, 209, 102, 0.25), 6px 8px 0 rgba(0,0,0,0.6);}
 .bs-preview {
   display:flex; align-items:center; justify-content:center; gap:10px;
   width:100%; padding:14px 10px;
@@ -6171,7 +6175,11 @@ body.mobile-mode .hc-tool-btn svg {width:18px; height:18px;}
 .bs-preview.classic .p1 {background:#331010; color:#FF6B6B; box-shadow:0 -3px 0 0 #F54A4A, 0 3px 0 0 #F54A4A, -3px 0 0 0 #F54A4A, 3px 0 0 0 #F54A4A;}
 .bs-preview.classic .p2 {background:#B83B1B; color:#FFF; box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000;}
 .bs-preview.simple .p1,
-.bs-preview.simple .p2 {background:#232026; color:#EAE5EE; border:2px solid #5E5766;}
+.bs-preview.simple .p2 {
+  background:#281314; color:#F5E8DC;
+  border:3px solid #6b382e;
+  box-shadow:0 0 0 2px #120607, 3px 3px 0 #0a0404;
+}
 .bs-name {font-size:12px; color:#FFF4E8; letter-spacing:1px;}
 .bs-desc {font-size:8px; color:#BEB0A6; line-height:1.6;}
 @media (max-width: 600px) {
@@ -6181,13 +6189,13 @@ body.mobile-mode .hc-tool-btn svg {width:18px; height:18px;}
   .bs-desc {font-size:7.4px;}
 }
 
-/* ---- 6. SIMPLE BUTTONS THEME (body.simple-buttons — Clean, Flat, Monotonous Charcoal-Slate) ---- */
+/* ---- 6. ON-THEME SIMPLE BUTTONS (body.simple-buttons — Unified Forged Mahogany-Iron matching .kpanel/.k-close!) ---- */
 body.simple-buttons .btn,
 body.simple-buttons .k-cta,
 body.simple-buttons .k-tile,
 body.simple-buttons .pk-btn,
 body.simple-buttons .hc-sq-btn,
-body.simple-buttons .hc-tool-btn,
+body.simple-buttons .hc-setup-full,
 body.simple-buttons .sp-mode-btn,
 body.simple-buttons .daily-card,
 body.simple-buttons .diff-card,
@@ -6214,18 +6222,18 @@ body.simple-buttons #strike,
 body.simple-buttons #next,
 body.simple-buttons #setupbtn,
 body.simple-buttons #profsave {
-  background:#221f25 !important;
+  background:#261213 !important;
   background-image:none !important;
-  color:#ECE7F0 !important;
-  border:2px solid #595260 !important;
-  box-shadow:0 3px 0 rgba(0, 0, 0, 0.55) !important;
+  color:#F5E8DC !important;
+  border:3px solid #6b382e !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404, inset 0 1px 0 rgba(255, 200, 165, 0.10) !important;
 }
 body.simple-buttons .btn:hover:not(:disabled),
 body.simple-buttons .k-cta:hover:not(:disabled),
 body.simple-buttons .k-tile:hover:not(:disabled),
 body.simple-buttons .pk-btn:hover:not(:disabled),
 body.simple-buttons .hc-sq-btn:hover:not(:disabled),
-body.simple-buttons .hc-tool-btn:hover:not(:disabled),
+body.simple-buttons .hc-setup-full:hover:not(:disabled),
 body.simple-buttons .sp-mode-btn:hover:not(:disabled),
 body.simple-buttons .daily-card:hover:not(:disabled),
 body.simple-buttons .diff-card:hover:not(:disabled),
@@ -6252,9 +6260,10 @@ body.simple-buttons #strike:hover:not(:disabled),
 body.simple-buttons #next:hover:not(:disabled),
 body.simple-buttons #setupbtn:hover,
 body.simple-buttons #profsave:hover {
-  background:#302b35 !important;
-  border-color:#9E94A8 !important;
-  color:#FFFFFF !important;
+  background:#3b1a19 !important;
+  border-color:#b86a4b !important;
+  color:#FFF6EC !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404, 0 0 12px rgba(210, 118, 72, 0.22) !important;
   filter:none !important;
 }
 body.simple-buttons .btn .mode-main,
@@ -6263,12 +6272,13 @@ body.simple-buttons .sp-mode-btn .sp-m-name,
 body.simple-buttons .daily-card .dc-name,
 body.simple-buttons .diff-card .dc-name,
 body.simple-buttons .pu-card .pu-name {
-  color:#F2EDF6 !important;
-  text-shadow:2px 2px 0 rgba(0, 0, 0, 0.75) !important;
+  color:#FFF4E8 !important;
+  text-shadow:2px 2px 0 #0a0404 !important;
 }
 body.simple-buttons .btn .mode-sub,
+body.simple-buttons .hc-sq-btn .hc-desc,
 body.simple-buttons .sp-mode-btn .sp-m-sub {
-  color:#B3AAB9 !important;
+  color:#C7ADA0 !important;
 }
 body.simple-buttons .mt-pcard.on,
 body.simple-buttons .mt-gs-tab.on,
@@ -6278,25 +6288,26 @@ body.simple-buttons .mt-cat-chip.on,
 body.simple-buttons .mt-util-btn.active,
 body.simple-buttons #wordstog.active,
 body.simple-buttons #mt-wlog-tog.active {
-  background:#38323e !important;
-  border-color:#C7BED0 !important;
-  color:#FFFFFF !important;
+  background:#46201c !important;
+  border-color:#d4865c !important;
+  color:#FFF6EC !important;
 }
 body.simple-buttons .px-toggle {
-  background:#1c191f !important;
-  border-color:#595260 !important;
+  background:#180b0c !important;
+  border-color:#6b382e !important;
 }
 body.simple-buttons .px-toggle.on {
-  background:#342f3a !important;
-  border-color:#ABA1B5 !important;
+  background:#3b1a18 !important;
+  border-color:#c47452 !important;
+  box-shadow:0 0 10px rgba(196, 116, 82, 0.30), inset 0 3px 0 rgba(0,0,0,.45), 3px 3px 0 #080303 !important;
 }
 body.simple-buttons .px-toggle .knob {
-  background:#756d7d !important;
-  color:#FFFFFF !important;
+  background:#7c524a !important;
+  color:#14090a !important;
 }
 body.simple-buttons .px-toggle.on .knob {
-  background:#DCD6E2 !important;
-  color:#141117 !important;
+  background:#e8b08a !important;
+  color:#1f0d0a !important;
 }
 </style>
 </head>
@@ -6581,7 +6592,7 @@ body.simple-buttons .px-toggle.on .knob {
       <div id="m-home-sub" class="desk-contents">
         <button class="abs btn cyan" id="setupbtn">&#9874; GAME-SETUP</button>
       </div>
-      <!-- COMPACT HOME MODE (2 Square Buttons + 1 Tiny Tool Button — Zero Descriptions!) -->
+      <!-- COMPACT HOME MODE (2 Rectangular Mode Cards with Brief Descriptions + Full GAME-SETUP Button) -->
       <div id="home-compact-dock" class="hide">
         <div class="hc-squares">
           <button class="hc-sq-btn sp" id="hc-single" aria-label="Single Player">
@@ -6595,7 +6606,10 @@ body.simple-buttons .px-toggle.on .knob {
                 <rect x="11" y="10" width="2" height="10" fill="#8b5a2b"/>
               </svg>
             </span>
-            <span class="hc-lbl">SINGLE<br>PLAYER</span>
+            <div class="hc-text">
+              <span class="hc-lbl">SINGLE PLAYER</span>
+              <span class="hc-desc">DAILY · QUICKPLAY · UNLIMITED · REALMS</span>
+            </div>
           </button>
           <button class="hc-sq-btn mp" id="hc-multi" aria-label="MoltenTrials">
             <span class="hc-ico" aria-hidden="true">
@@ -6605,23 +6619,13 @@ body.simple-buttons .px-toggle.on .knob {
                 <rect x="10" y="12" width="4" height="5" fill="#fff3a8"/>
               </svg>
             </span>
-            <span class="hc-lbl">MOLTEN<br>TRIALS</span>
+            <div class="hc-text">
+              <span class="hc-lbl">MOLTENTRIALS</span>
+              <span class="hc-desc">MULTIPLAYER ARENA · PUBLIC &amp; PRIVATE</span>
+            </div>
           </button>
         </div>
-        <button class="hc-tool-btn" id="hc-setup" title="Game Setup" aria-label="Game Setup">
-          <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-            <rect x="7" y="1" width="4" height="3" fill="currentColor"/>
-            <rect x="7" y="14" width="4" height="3" fill="currentColor"/>
-            <rect x="1" y="7" width="3" height="4" fill="currentColor"/>
-            <rect x="14" y="7" width="3" height="4" fill="currentColor"/>
-            <rect x="3" y="3" width="3" height="3" fill="currentColor"/>
-            <rect x="12" y="3" width="3" height="3" fill="currentColor"/>
-            <rect x="3" y="12" width="3" height="3" fill="currentColor"/>
-            <rect x="12" y="12" width="3" height="3" fill="currentColor"/>
-            <rect x="5" y="5" width="8" height="8" fill="currentColor"/>
-            <rect x="7" y="7" width="4" height="4" fill="#12090b"/>
-          </svg>
-        </button>
+        <button class="btn cyan hc-setup-full" id="hc-setup">&#9874; GAME-SETUP</button>
       </div>
     </div>
 
@@ -7245,7 +7249,7 @@ body.simple-buttons .px-toggle.on .knob {
           <span class="bs-pbtn p2">STRIKE</span>
         </div>
         <div class="bs-name">SIMPLE BUTTONS</div>
-        <div class="bs-desc">Clean, flat, monotonous slate buttons that stay calm and easy on the eyes.</div>
+        <div class="bs-desc">Unified on-theme forged iron-brown buttons with clean bevel borders—calm and cohesive.</div>
       </button>
     </div>
   </div>
@@ -7582,14 +7586,14 @@ body.simple-buttons .px-toggle.on .knob {
   <div class="st-row-item" id="row-simplebtns">
     <div class="st-info">
       <div class="st-name">SIMPLE BUTTONS</div>
-      <div class="st-desc">Clean, monotonous flat charcoal button styling across all menus and modes.</div>
+      <div class="st-desc">Unified on-theme forged mahogany-iron button palette across all menus and modes.</div>
     </div>
     <button class="px-toggle" id="tog-simplebtns" role="switch"><span class="knob">OFF</span></button>
   </div>
   <div class="st-row-item" id="row-compacthome">
     <div class="st-info">
       <div class="st-name">COMPACT MODE</div>
-      <div class="st-desc">Minimal Main Menu with 2 square buttons (Single Player &amp; MoltenTrials) and a compact setup tool.</div>
+      <div class="st-desc">Streamlined Main Menu grouping all Solo modes into one button beside MoltenTrials.</div>
     </div>
     <button class="px-toggle" id="tog-compacthome" role="switch"><span class="knob">OFF</span></button>
   </div>
@@ -7652,7 +7656,7 @@ body.simple-buttons .px-toggle.on .knob {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.31</span>
+    <span>v15.32</span>
   </div>
 </div></div>
 
@@ -7855,6 +7859,20 @@ let lastFullHomeState = null;
 let btnStyleDismissedLocal = false;
 const LS_BTN_STYLE_KEY = 'forguess_btn_style_v1';
 const LS_COMPACT_HOME_KEY = 'forguess_compact_home_v1';
+let localSimpleBtnsOverride = null;  // { val, until }
+let localCompactHomeOverride = null; // { val, until }
+function getEffectiveSimpleBtns() {
+  if (localSimpleBtnsOverride && Date.now() < localSimpleBtnsOverride.until) return !!localSimpleBtnsOverride.val;
+  if (S && typeof S.simple_buttons === 'boolean') return S.simple_buttons;
+  try { if (localStorage.getItem(LS_BTN_STYLE_KEY) !== null) return localStorage.getItem(LS_BTN_STYLE_KEY) === '1'; } catch (_) {}
+  return false;
+}
+function getEffectiveCompactHome() {
+  if (localCompactHomeOverride && Date.now() < localCompactHomeOverride.until) return !!localCompactHomeOverride.val;
+  if (S && typeof S.compact_home === 'boolean') return S.compact_home;
+  try { if (localStorage.getItem(LS_COMPACT_HOME_KEY) !== null) return localStorage.getItem(LS_COMPACT_HOME_KEY) === '1'; } catch (_) {}
+  return false;
+}
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
 function isBtnStyleOpen() { return $('btn-style-overlay') && !$('btn-style-overlay').classList.contains('hide'); }
 function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
@@ -9959,16 +9977,8 @@ function render() {
   isLowPower = !!S.low_power;
   isBlurEnabled = (S.blur_bg !== false) && !isLowPower;
   isColorblind = !!S.colorblind;
-  let simpleBtns = !!S.simple_buttons;
-  let compactHome = !!S.compact_home;
-  try {
-    if (S.simple_buttons === undefined && localStorage.getItem(LS_BTN_STYLE_KEY) !== null) {
-      simpleBtns = localStorage.getItem(LS_BTN_STYLE_KEY) === '1';
-    }
-    if (S.compact_home === undefined && localStorage.getItem(LS_COMPACT_HOME_KEY) !== null) {
-      compactHome = localStorage.getItem(LS_COMPACT_HOME_KEY) === '1';
-    }
-  } catch (_) {}
+  const simpleBtns = getEffectiveSimpleBtns();
+  const compactHome = getEffectiveCompactHome();
   document.body.classList.toggle('low-power', isLowPower);
   document.body.classList.toggle('no-blur', !isBlurEnabled);
   document.body.classList.toggle('colorblind', isColorblind);
@@ -11171,8 +11181,8 @@ function renderMenu() {
   setToggleUI('tog-lowpower', 'row-lowpower', !!S.low_power);
   setToggleUI('tog-blur', 'row-blur', S.blur_bg !== false && !S.low_power);
   setToggleUI('tog-colorblind', 'row-colorblind', !!S.colorblind);
-  setToggleUI('tog-simplebtns', 'row-simplebtns', !!S.simple_buttons);
-  setToggleUI('tog-compacthome', 'row-compacthome', !!S.compact_home);
+  setToggleUI('tog-simplebtns', 'row-simplebtns', getEffectiveSimpleBtns());
+  setToggleUI('tog-compacthome', 'row-compacthome', getEffectiveCompactHome());
   const isAdmUnlocked = !!S.admin_unlocked;
   const isAdm = isAdmUnlocked && !!S.admin_mode;
   show('admin-settings-sec', isAdmUnlocked);
@@ -12373,10 +12383,11 @@ $('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && 
 $('tog-blur').onclick = () => send('pref', {key: 'blur_bg', value: !(S && S.blur_bg !== false)});
 $('tog-colorblind').onclick = () => send('pref', {key: 'colorblind', value: !(S && S.colorblind)});
 
-// SIMPLE BUTTONS & COMPACT MODE optimistic instant toggles (<5ms!)
+// SIMPLE BUTTONS & COMPACT MODE optimistic instant toggles (<5ms, zero flip-back!)
 $('tog-simplebtns').onclick = () => {
   SoundFX.unlock();
-  const nextVal = !(S && S.simple_buttons);
+  const nextVal = !getEffectiveSimpleBtns();
+  localSimpleBtnsOverride = { val: nextVal, until: Date.now() + 1800 };
   if (S) { S.simple_buttons = nextVal; S.button_style_chosen = true; }
   btnStyleDismissedLocal = true;
   try { localStorage.setItem(LS_BTN_STYLE_KEY, nextVal ? '1' : '0'); } catch (_) {}
@@ -12386,7 +12397,8 @@ $('tog-simplebtns').onclick = () => {
 };
 $('tog-compacthome').onclick = () => {
   SoundFX.unlock();
-  const nextVal = !(S && S.compact_home);
+  const nextVal = !getEffectiveCompactHome();
+  localCompactHomeOverride = { val: nextVal, until: Date.now() + 1800 };
   if (S) S.compact_home = nextVal;
   try { localStorage.setItem(LS_COMPACT_HOME_KEY, nextVal ? '1' : '0'); } catch (_) {}
   document.body.classList.toggle('compact-home-ui', nextVal);
@@ -12401,6 +12413,7 @@ $('tog-compacthome').onclick = () => {
 function pickInitialButtonStyle(isSimple) {
   SoundFX.unlock();
   btnStyleDismissedLocal = true;
+  localSimpleBtnsOverride = { val: !!isSimple, until: Date.now() + 1800 };
   try { localStorage.setItem(LS_BTN_STYLE_KEY, isSimple ? '1' : '0'); } catch (_) {}
   if (S) {
     S.simple_buttons = !!isSimple;
