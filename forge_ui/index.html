@@ -6309,6 +6309,262 @@ body.simple-buttons .px-toggle.on .knob {
   background:#e8b08a !important;
   color:#1f0d0a !important;
 }
+
+/* ============================================================================
+   v15.33: MOBILE SIMPLE BUTTONS SPECIFICITY FIX + COMPACT MODE MENU LIFT
+   ============================================================================ */
+
+/* 1. Lift Compact Mode Main Menu Buttons Up (Desktop, Half-Screen & Mobile) */
+body.compact-home-ui #home-compact-dock {
+  top:562px !important;
+}
+body.compact-mode.compact-home-ui #stage-inner:not(.in-game-scroll):not(.in-final-scroll) {
+  justify-content:flex-start !important;
+}
+body.compact-mode.compact-home-ui #home-compact-dock {
+  margin-top:0 !important;
+  margin-bottom:24px !important;
+}
+body.mobile-mode.compact-home-ui #stage-inner:not(.in-game-scroll):not(.in-final-scroll) {
+  justify-content:flex-start !important;
+  padding-bottom:max(78px, calc(env(safe-area-inset-bottom) + 68px)) !important;
+}
+body.mobile-mode.compact-home-ui #smithy-row {
+  margin:2px 0 10px 0 !important;
+  padding-top:34px !important;
+}
+body.mobile-mode.compact-home-ui #home-compact-dock {
+  margin-top:8px !important;
+  margin-bottom:auto !important;
+}
+
+/* 2. Beat Mobile/Compact ID-Selector `!important` Box-Shadows When SIMPLE BUTTONS Is ON */
+body.simple-buttons #begin,
+body.simple-buttons #unl,
+body.simple-buttons #mtbtn,
+body.simple-buttons #qpbtn,
+body.simple-buttons #catbtn,
+body.simple-buttons #setupbtn,
+body.simple-buttons #hc-single,
+body.simple-buttons #hc-multi,
+body.simple-buttons #hc-setup,
+body.simple-buttons #adminbtn,
+body.simple-buttons.mobile-mode #begin,
+body.simple-buttons.mobile-mode #unl,
+body.simple-buttons.mobile-mode #mtbtn,
+body.simple-buttons.mobile-mode #qpbtn,
+body.simple-buttons.mobile-mode #catbtn,
+body.simple-buttons.mobile-mode #setupbtn,
+body.simple-buttons.mobile-mode #hc-single,
+body.simple-buttons.mobile-mode #hc-multi,
+body.simple-buttons.mobile-mode #hc-setup,
+body.simple-buttons.mobile-mode #adminbtn,
+body.simple-buttons.compact-mode #begin,
+body.simple-buttons.compact-mode #unl,
+body.simple-buttons.compact-mode #mtbtn,
+body.simple-buttons.compact-mode #qpbtn,
+body.simple-buttons.compact-mode #catbtn,
+body.simple-buttons.compact-mode #setupbtn,
+body.simple-buttons.compact-mode #hc-single,
+body.simple-buttons.compact-mode #hc-multi,
+body.simple-buttons.compact-mode #hc-setup,
+body.simple-buttons.compact-mode #adminbtn {
+  background:#261213 !important;
+  background-image:none !important;
+  color:#F5E8DC !important;
+  border:3px solid #6b382e !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404, inset 0 1px 0 rgba(255, 200, 165, 0.10) !important;
+}
+body.simple-buttons #begin:hover:not(:disabled),
+body.simple-buttons #unl:hover:not(:disabled),
+body.simple-buttons #mtbtn:hover:not(:disabled),
+body.simple-buttons #qpbtn:hover:not(:disabled),
+body.simple-buttons #catbtn:hover:not(:disabled),
+body.simple-buttons #setupbtn:hover:not(:disabled),
+body.simple-buttons #hc-single:hover:not(:disabled),
+body.simple-buttons #hc-multi:hover:not(:disabled),
+body.simple-buttons #hc-setup:hover:not(:disabled),
+body.simple-buttons #adminbtn:hover:not(:disabled),
+body.simple-buttons.mobile-mode #begin:hover:not(:disabled),
+body.simple-buttons.mobile-mode #unl:hover:not(:disabled),
+body.simple-buttons.mobile-mode #mtbtn:hover:not(:disabled),
+body.simple-buttons.mobile-mode #qpbtn:hover:not(:disabled),
+body.simple-buttons.mobile-mode #catbtn:hover:not(:disabled),
+body.simple-buttons.mobile-mode #setupbtn:hover:not(:disabled),
+body.simple-buttons.mobile-mode #hc-single:hover:not(:disabled),
+body.simple-buttons.mobile-mode #hc-multi:hover:not(:disabled),
+body.simple-buttons.mobile-mode #hc-setup:hover:not(:disabled),
+body.simple-buttons.mobile-mode #adminbtn:hover:not(:disabled) {
+  background:#3b1a19 !important;
+  border-color:#b86a4b !important;
+  color:#FFF6EC !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404, 0 0 12px rgba(210, 118, 72, 0.22) !important;
+  filter:none !important;
+}
+
+/* ============================================================================
+   v15.34: COMPACT MOBILE HINT/STRIKE + WIDER TYPING BAR + SMALLER TIMER +
+           MOBILE PINNED WORD HISTORY DOCKED BELOW TYPING AREA (SCROLLABLE)
+   ============================================================================ */
+
+/* ---- 1. NORMAL MODE MOBILE: SMALLER HINT, STRIKE & TIMER + WIDER TYPING BOX ---- */
+body.mobile-mode #m-hintwrap {
+  gap:6px !important;
+  margin-bottom:1px !important;
+}
+body.mobile-mode #m-timerbox {
+  width:26px !important; height:26px !important;
+}
+body.mobile-mode #timernum {
+  font-size:8.5px !important;
+}
+body.mobile-mode #timernum.stopwatch {
+  font-size:6px !important;
+}
+body.mobile-mode #timernum.stopwatch.stopwatch-lg {
+  font-size:5.2px !important;
+}
+body.mobile-mode #m-inputrow {
+  gap:5px !important;
+}
+body.mobile-mode #hintbtn {
+  width:42px !important; min-width:42px !important; max-width:46px !important;
+  height:36px !important; font-size:6.6px !important; padding:0 3px !important;
+}
+body.mobile-mode #guess {
+  flex:1 1 auto !important; min-width:0 !important;
+  height:40px !important; font-size:13.5px !important; padding:0 10px !important;
+}
+body.mobile-mode #strike {
+  width:50px !important; min-width:50px !important; max-width:54px !important;
+  height:36px !important; font-size:7px !important; padding:0 3px !important;
+}
+body.mobile-mode #timebar {
+  height:3.5px !important;
+}
+
+/* ---- 2. MULTIPLAYER MOBILE: SMALLER HINT & STRIKE + WIDER TYPING BOX + THINNER FUSE ---- */
+.mt-b-sub {
+  display:block; font-size:5.4px; color:#93C5FD; margin-top:2px; letter-spacing:0;
+}
+#trials-arena .mt-fuse-bar-wrap {
+  height:5px !important;
+}
+@media (max-width: 720px) {
+  #trials-arena #mt-arena-dock {
+    width:96vw !important;
+    margin:0 auto max(48px, calc(env(safe-area-inset-bottom) + 38px)) !important;
+    gap:4px !important;
+  }
+  #trials-arena .mt-input-shell {
+    gap:5px !important;
+    align-items:center !important;
+  }
+  #trials-arena .mt-inp-col {
+    flex:1 1 auto !important; min-width:0 !important;
+    gap:5px !important;
+  }
+  #trials-arena #mt-guess-inp {
+    height:40px !important;
+    font-size:13.5px !important;
+    padding:0 10px !important;
+  }
+  #trials-arena #mt-guess-inp::placeholder {
+    font-size:9px !important;
+  }
+  #trials-arena .mt-fuse-bar-wrap {
+    height:4px !important;
+  }
+  #trials-arena .mt-dock-btn {
+    width:50px !important; min-width:50px !important; max-width:54px !important;
+    height:38px !important;
+    padding:0 4px !important;
+    font-size:7px !important; letter-spacing:.2px !important;
+    flex-shrink:0 !important;
+    align-self:flex-start !important;
+    line-height:1.15 !important;
+  }
+  #trials-arena .mt-dock-btn.bellows {
+    width:44px !important; min-width:44px !important; max-width:48px !important;
+    height:38px !important;
+    padding:2px 3px !important;
+    font-size:6.5px !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+  }
+  #trials-arena .mt-turn-hint {
+    font-size:6.8px !important;
+  }
+}
+
+/* ---- 3. MOBILE PINNED WORD HISTORY DOCKED BELOW TYPING AREA (SCROLL DOWN!) ---- */
+body.mobile-mode #stage-inner > #words.mobile-docked-bottom {
+  position:static !important;
+  left:auto !important; top:auto !important; right:auto !important; bottom:auto !important;
+  order:99 !important;
+  width:100% !important; max-width:460px !important;
+  height:auto !important; max-height:none !important; min-height:0 !important;
+  margin:8px auto max(56px, calc(env(safe-area-inset-bottom) + 46px)) !important;
+  padding:9px 10px 10px !important;
+  flex-shrink:0 !important;
+  z-index:20 !important;
+  box-shadow:0 -3px 0 0 #683c35, 0 3px 0 0 #683c35, -3px 0 0 0 #683c35, 3px 0 0 0 #683c35, 0 10px 24px rgba(0,0,0,.65) !important;
+}
+body.mobile-mode #stage-inner > #words.mobile-docked-bottom .whead {
+  cursor:default !important;
+}
+body.mobile-mode #stage-inner > #words.mobile-docked-bottom .wgrip,
+body.mobile-mode #stage-inner > #words.mobile-docked-bottom .w-resize-handle {
+  display:none !important;
+}
+body.mobile-mode #stage-inner > #words.mobile-docked-bottom #wlist {
+  max-height:260px !important;
+  overflow-y:auto !important;
+}
+body.mobile-mode #stage-inner.has-pinned-words #m-bottom-dock {
+  padding-bottom:10px !important;
+}
+
+#trials-view.is-play.has-pinned-log {
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#5A3330 rgba(14, 7, 10, 0.55);
+}
+#trials-view.is-play.has-pinned-log #trials-arena {
+  flex:0 0 auto !important;
+  min-height:100dvh;
+  overflow:visible !important;
+}
+#trials-view.is-play.has-pinned-log .mt-arena-stage {
+  min-height:290px !important;
+  flex:1 0 auto !important;
+}
+#trials-view.is-play.has-pinned-log #mt-arena-dock {
+  margin-bottom:10px !important;
+}
+#trials-arena > #mt-word-log.mobile-docked-bottom {
+  position:static !important;
+  left:auto !important; top:auto !important; right:auto !important; bottom:auto !important;
+  transform:none !important;
+  width:95vw !important; max-width:460px !important;
+  height:auto !important; max-height:none !important; min-height:0 !important;
+  margin:4px auto max(66px, calc(env(safe-area-inset-bottom) + 56px)) !important;
+  flex-shrink:0 !important;
+  z-index:12 !important;
+}
+#trials-arena > #mt-word-log.mobile-docked-bottom #mt-wl-drag {
+  cursor:default !important;
+}
+#trials-arena > #mt-word-log.mobile-docked-bottom .mt-wl-grip,
+#trials-arena > #mt-word-log.mobile-docked-bottom .w-resize-handle {
+  display:none !important;
+}
+#trials-arena > #mt-word-log.mobile-docked-bottom #mt-wl-list {
+  max-height:260px !important;
+  overflow-y:auto !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -7656,7 +7912,7 @@ body.simple-buttons .px-toggle.on .knob {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.32</span>
+    <span>v15.34</span>
   </div>
 </div></div>
 
@@ -9746,7 +10002,7 @@ function clampWordsPos(x, y) {
 }
 function applyWordsPosition() {
   const wEl = $('words');
-  if (!wEl || wEl.classList.contains('hide')) return;
+  if (!wEl || wEl.classList.contains('hide') || wEl.classList.contains('mobile-docked-bottom')) return;
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
   if (wordsSize) {
@@ -9773,9 +10029,22 @@ function applyWordsPosition() {
 }
 function syncWordsDrawerUI() {
   const wEl = $('words'), tBtn = $('wordstog'), pBtn = $('wpinbtn'), sRow = $('smithy-row');
+  const stageIn = $('stage-inner'), hudLayer = $('hud-layer');
   if (!wEl || !tBtn) return;
   const inGamePhase = !!(S && ['reveal', 'play', 'result', 'powerup'].includes(S.phase));
   const visible = inGamePhase && !!(wordsPinned || wordsOpen);
+  const dockMobileBottom = !!(isMobile && inGamePhase && wordsPinned);
+
+  if (dockMobileBottom && stageIn) {
+    if (wEl.parentElement !== stageIn) stageIn.appendChild(wEl);
+    wEl.classList.add('mobile-docked-bottom');
+    wEl.style.left = ''; wEl.style.top = ''; wEl.style.width = ''; wEl.style.height = '';
+  } else if (hudLayer) {
+    if (wEl.parentElement !== hudLayer) hudLayer.appendChild(wEl);
+    wEl.classList.remove('mobile-docked-bottom');
+  }
+  if (stageIn) stageIn.classList.toggle('has-pinned-words', dockMobileBottom);
+
   show('words', visible);
   wEl.classList.toggle('unpinned-drawer', !wordsPinned);
   tBtn.classList.toggle('active', visible);
@@ -9794,7 +10063,7 @@ function syncWordsDrawerUI() {
     pBtn.textContent = wordsPinned ? 'PINNED' : 'PIN';
     pBtn.classList.toggle('on', wordsPinned);
   }
-  if (visible) requestAnimationFrame(applyWordsPosition);
+  if (visible && !dockMobileBottom) requestAnimationFrame(applyWordsPosition);
 }
 // Initialize Window-Level Free Dragging + Resizing on Normal Forge Log (#words)
 (() => {
@@ -9806,6 +10075,7 @@ function syncWordsDrawerUI() {
   let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
 
   head.addEventListener('pointerdown', e => {
+    if (win.classList.contains('mobile-docked-bottom')) return;
     if (e.target && e.target.closest && e.target.closest('button')) return;
     dragging = true;
     const r = win.getBoundingClientRect();
@@ -11723,7 +11993,13 @@ const TutEngine = (() => {
       sel: '#pu-grid',
       kicker: 'INPUT NEEDED · 10-STREAK MILESTONE!',
       title: 'CHOOSE A FORGE POWER-UP',
-      body: 'Every 10 consecutive solves grants a Forge Blessing! Pick 1: restore a Heart (or forge a Golden Heart), +3 free Hints, or +0.25x Multiplier boost.',
+      body: 'Every 10 consecutive solves grants a Forge Blessing! Pick 1: restore a Heart (or forge a Purple Heart), +3 free Hints, or +0.25x Multiplier boost.',
+    },
+    mobile_pin_words: {
+      sel: '#words',
+      kicker: 'MOBILE TIP · WORD HISTORY PINNED',
+      title: 'SCROLL DOWN FOR WORD HISTORY',
+      body: 'When pinned on mobile, your Word History docks cleanly below your typing bar so it never blocks the forge. Just scroll down anytime to read past words & heats!',
     },
   };
 
@@ -12046,6 +12322,30 @@ const TutEngine = (() => {
   $('demo-exit').onclick = () => exitDemo(false);
   window.addEventListener('resize', () => { if (active) positionSpotlight(); });
 
+  const LS_MOBILE_PIN_TIP_KEY = 'forguess_seen_mobile_pin_v1';
+  function triggerMobilePinTip(targetSel) {
+    if (demoActive || active || !S || S.skip_feature_tips) return false;
+    let seenLocal = false;
+    try { seenLocal = localStorage.getItem(LS_MOBILE_PIN_TIP_KEY) === '1'; } catch (_) {}
+    const seenSrv = !!(S.seen_features && S.seen_features.mobile_pin_words);
+    if (seenLocal || seenSrv || localSeenFeatures.mobile_pin_words) return false;
+    const baseTip = FEATURE_TIPS.mobile_pin_words;
+    if (!baseTip) return false;
+    const sel = targetSel || baseTip.sel;
+    const targetEl = document.querySelector(sel);
+    if (!targetEl || targetEl.classList.contains('hide')) return false;
+    localSeenFeatures.mobile_pin_words = true;
+    try { localStorage.setItem(LS_MOBILE_PIN_TIP_KEY, '1'); } catch (_) {}
+    const tipObj = Object.assign({}, baseTip, { sel });
+    try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+    setTimeout(() => {
+      if (!active && document.querySelector(sel) && !document.querySelector(sel).classList.contains('hide')) {
+        startTour('feature', [tipObj], 'mobile_pin_words');
+      }
+    }, 240);
+    return true;
+  }
+
   return {
     onRender,
     startDemo,
@@ -12053,6 +12353,8 @@ const TutEngine = (() => {
     demoSubmitGuess,
     demoUseHint,
     notifyDemoAction,
+    triggerFeatureTip,
+    triggerMobilePinTip,
     isOpen: () => active,
     isDemoActive: () => demoActive,
     setSavedRealState: (st) => { savedRealS = st; },
@@ -12228,6 +12530,11 @@ $('wpinbtn').onclick = () => {
   wordsPinned = !wordsPinned;
   if (wordsPinned) wordsOpen = true;
   syncWordsDrawerUI();
+  if (wordsPinned && isMobile) {
+    if (typeof TutEngine !== 'undefined' && TutEngine.triggerMobilePinTip) {
+      TutEngine.triggerMobilePinTip('#words');
+    }
+  }
 };
 $('wclosebtn').onclick = () => {
   wordsUserTouched = true;
@@ -12680,6 +12987,7 @@ document.querySelectorAll('.adm-btn[data-afx]').forEach(btn => {
   if (!head || !win) return;
   let dragging = false, offX = 0, offY = 0;
   head.addEventListener('pointerdown', e => {
+    if (win.classList.contains('mobile-docked-bottom')) return;
     if (e.target && e.target.closest && e.target.closest('button')) return;
     dragging = true;
     const r = win.getBoundingClientRect();
@@ -13523,8 +13831,9 @@ let mtSettingsTab = 'rules';
 let mtSettingsRoomCode = '';
 let mtPresetFlashUntil = 0;
 let mtPresetChangedKeys = new Set();
-let mtWordLogPinned = true;
-let mtWordLogOpen = true;
+let mtWordLogPinned = (window.innerWidth || 1280) > 720;
+let mtWordLogOpen = (window.innerWidth || 1280) > 720;
+let mtWordLogUserTouched = false;
 let mtWordLogDragPos = null;
 let mtWordLogSize = null;
 let mtHubDirectFetched = false;
@@ -13575,7 +13884,7 @@ function mtClampWordLogPos(x, y) {
 
 function mtApplyWordLogPos() {
   const el = $('mt-word-log');
-  if (!el || el.classList.contains('hide')) return;
+  if (!el || el.classList.contains('hide') || el.classList.contains('mobile-docked-bottom')) return;
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
   if (mtWordLogSize) {
@@ -13600,14 +13909,38 @@ function mtApplyWordLogPos() {
   el.style.top = pos.y + 'px';
 }
 
+function mtIsNarrowMobile() {
+  return isMobile || (window.innerWidth || 1280) <= 720;
+}
 function mtSyncWordLogUI() {
   const el = $('mt-word-log');
   const tog = $('mt-wlog-tog');
   const pinBtn = $('mt-wl-pin');
+  const arena = $('trials-arena');
+  const stage = $('mt-arena-stage');
+  const tView = $('trials-view');
   const inPlay = !!(S && S.phase === 'trials_play' && S.trials && S.trials.room && S.trials.room.status === 'playing');
+  if (!mtWordLogUserTouched && inPlay) {
+    const desk = !mtIsNarrowMobile();
+    mtWordLogPinned = desk;
+    mtWordLogOpen = desk;
+  }
   if (tog) show('mt-wlog-tog', inPlay);
   if (!el) return;
+
   const visible = inPlay && !!(mtWordLogPinned || mtWordLogOpen);
+  const dockMobileBottom = !!(inPlay && mtIsNarrowMobile() && mtWordLogPinned);
+
+  if (dockMobileBottom && arena) {
+    if (el.parentElement !== arena) arena.appendChild(el);
+    el.classList.add('mobile-docked-bottom');
+    el.style.left = ''; el.style.top = ''; el.style.width = ''; el.style.height = '';
+  } else if (stage) {
+    if (el.parentElement !== stage) stage.appendChild(el);
+    el.classList.remove('mobile-docked-bottom');
+  }
+  if (tView) tView.classList.toggle('has-pinned-log', dockMobileBottom);
+
   show('mt-word-log', visible);
   el.classList.toggle('unpinned-drawer', !mtWordLogPinned);
   if (tog) tog.classList.toggle('active', visible);
@@ -13615,7 +13948,7 @@ function mtSyncWordLogUI() {
     pinBtn.textContent = mtWordLogPinned ? 'PINNED' : 'PIN';
     pinBtn.classList.toggle('on', mtWordLogPinned);
   }
-  if (visible) requestAnimationFrame(mtApplyWordLogPos);
+  if (visible && !dockMobileBottom) requestAnimationFrame(mtApplyWordLogPos);
 }
 let mtPubPollTimer = null;
 let mtAutoStartSec = 0;
@@ -14733,6 +15066,9 @@ function mtRenderArena() {
         if (le.free_hint) setTimeout(() => SoundFX.playFreeHint(), 140);
       });
       TrialsRT.sendSfx(le.free_hint ? 'free_hint' : 'guess', Number(le.heat || 72), 1, le.id);
+      if (le.kind === 'rotate' && le.prev_target) {
+        mtShowRevealBanner(le.prev_target, 'rotate');
+      }
     } else if (le.kind === 'guess') {
       playOnce(() => {
         SoundFX.playEvent({ kind: 'guess', heat: Number(le.heat || 30), intensity: 1 });
@@ -14757,6 +15093,8 @@ function mtRenderArena() {
   const passHeat = Number(gs.pass_heat || 46);
   const wStrikes = Number(gs.word_strikes || 0);
   const sLimit = Number(gs.strikes_to_rotate || (alivePlayers.length <= 2 ? 2 : 3));
+  const wTurns = Number(gs.word_passes || 0) + wStrikes;
+  const maxTurns = Number(gs.max_word_turns || (alivePlayers.length >= 4 ? 6 : 7));
   const prevRev = (gs.prev_round_reveal && typeof gs.prev_round_reveal === 'object' && gs.prev_round_reveal.word) ? gs.prev_round_reveal : null;
   const showNewCat = Date.now() < mtNewCatBadgeUntil;
   const prevPillHtml = (showNewCat && prevRev)
@@ -14764,7 +15102,7 @@ function mtRenderArena() {
     : '';
   $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${showNewCat ? '<span class="mt-new-cat-pill">&#9733; NEW CATEGORY</span>' : ''}${prevPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
-  $('mt-pc-wave').textContent = `STRIKES ${wStrikes}/${sLimit}`;
+  $('mt-pc-wave').textContent = `TURN ${wTurns}/${maxTurns} · HIT ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
   $('mt-pc-clue').textContent = gs.clue ? `${gs.clue}` : '';
   const hints = Array.isArray(gs.hints) ? gs.hints : [];
@@ -14971,10 +15309,7 @@ function mtRenderArena() {
       const myT = Number((meRow && meRow.temper) || 0);
       const costLbl = hMode === 'free' ? 'FREE' : (myT >= 25 ? '-25T' : '-2s');
       $('mt-bellows-btn').disabled = bUsed >= bMax;
-      $('mt-bellows-btn').textContent = bUsed >= bMax
-        ? `${bMax}/${bMax}`
-        : (isMobile ? `HINT
-${costLbl}` : `HINT (${costLbl})`);
+      $('mt-bellows-btn').innerHTML = bUsed >= bMax ? `${bMax}/${bMax}` : (mtIsNarrowMobile() ? `HINT<span class="mt-b-sub">${esc(costLbl)}</span>` : `HINT (${esc(costLbl)})`);
     }
 
     if (isMyTurn && mtLastActiveTurnSeq !== tSeq) {
@@ -15374,6 +15709,7 @@ $('mt-ping-hammer').onclick = () => {
 // Wire Draggable & Pinnable Previous Words Drawer (#mt-word-log)
 $('mt-wlog-tog').onclick = () => {
   SoundFX.unlock();
+  mtWordLogUserTouched = true;
   if (mtWordLogPinned) {
     mtWordLogPinned = false;
     mtWordLogOpen = false;
@@ -15385,13 +15721,20 @@ $('mt-wlog-tog').onclick = () => {
 $('mt-wl-pin').onclick = e => {
   e.stopPropagation();
   SoundFX.unlock();
+  mtWordLogUserTouched = true;
   mtWordLogPinned = !mtWordLogPinned;
   if (mtWordLogPinned) mtWordLogOpen = true;
   mtSyncWordLogUI();
+  if (mtWordLogPinned && mtIsNarrowMobile()) {
+    if (typeof TutEngine !== 'undefined' && TutEngine.triggerMobilePinTip) {
+      TutEngine.triggerMobilePinTip('#mt-word-log');
+    }
+  }
 };
 $('mt-wl-close').onclick = e => {
   e.stopPropagation();
   SoundFX.unlock();
+  mtWordLogUserTouched = true;
   mtWordLogPinned = false;
   mtWordLogOpen = false;
   mtSyncWordLogUI();
@@ -15405,6 +15748,7 @@ $('mt-wl-close').onclick = e => {
   let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
 
   head.addEventListener('pointerdown', e => {
+    if (win.classList.contains('mobile-docked-bottom')) return;
     if (e.target && e.target.closest && e.target.closest('button')) return;
     dragging = true;
     const r = win.getBoundingClientRect();
@@ -15469,7 +15813,7 @@ if ($('mt-arena-stage')) {
 window.addEventListener('resize', () => {
   if (S && ['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase)) {
     requestAnimationFrame(mtAlignBackdropToMaster);
-    if (S.phase === 'trials_play') requestAnimationFrame(mtApplyWordLogPos);
+    if (S.phase === 'trials_play') mtSyncWordLogUI();
   }
 });
 

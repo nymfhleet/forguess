@@ -3177,6 +3177,11 @@ def _trials_push_feed(gs: dict, kind: str, text: str, ts_ms: int) -> None:
 
 
 
+def _trials_word_turn_cap(alive_cnt: int) -> int:
+    """Maximum total turns (passes + strikes) a single word/category may stay active."""
+    return 6 if int(alive_cnt or 2) >= 4 else 7
+
+
 def _trials_pick_free_hint(ctx: dict, gs: dict, badge: str) -> dict | None:
     """Pick a fresh non-duplicate free hint for MoltenTrials (Compass -> Riddle -> Pattern)."""
     target = str(ctx.get("target", "") or "")
@@ -3287,6 +3292,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
         "free_hint_90_given": False,
         "word_strikes": 0,
         "strikes_to_rotate": strikes_limit,
+        "max_word_turns": _trials_word_turn_cap(active_seats),
         "siblings_used": 0,
         "bellows_used": 0,
         "bellows_max": TRIALS_MAX_BELLOWS,
@@ -3468,13 +3474,15 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 rot_passers.append(actor_id)
             gs["word_rot_passers"] = rot_passers
 
-        # Trigger 1: Word completed 1 full successful rotation around all alive apprentices!
+        # Trigger 1: Word completed 1 full rotation (or 4 unique passers in 5+P lobbies)
         alive_ids_now = [p["player_id"] for p in players if p.get("alive")]
+        rot_passers_now = [pid for pid in (gs.get("word_rot_passers") or []) if pid in alive_ids_now]
+        rot_needed = min(len(alive_ids_now), 4)
         if (
             passed
             and not gs.get("free_hint_rot_given")
             and len(alive_ids_now) >= 2
-            and all(pid in (gs.get("word_rot_passers") or []) for pid in alive_ids_now)
+            and len(rot_passers_now) >= rot_needed
         ):
             fh = _trials_pick_free_hint(ctx, gs, "FREE · ROTATION")
             if fh:
@@ -3572,14 +3580,18 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         gs["turn_started_ms"] = now_ms
         gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 700
 
-        # Category/word switches ONLY when the word is answered (Exact Forge)!
-        if is_exact:
+        # Rotate category on Exact Forge OR when the word hits its lobby-scaled turn cap (prevents stale categories in large lobbies!)
+        max_turns = int(gs.get("max_word_turns") or _trials_word_turn_cap(alive_cnt))
+        total_word_turns = int(gs.get("word_passes", 0)) + int(gs.get("word_strikes", 0))
+        hit_turn_cap = (not is_exact) and (total_word_turns >= max_turns)
+
+        if is_exact or hit_turn_cap:
             prev_target = target
             gs["prev_round_reveal"] = {
                 "word": target,
                 "category": str(gs.get("category", "") or ""),
                 "clue": str(gs.get("clue", "") or ""),
-                "reason": "exact",
+                "reason": "exact" if is_exact else "rotate",
                 "by": actor["name"],
                 "round_idx": int(gs.get("round_idx", 1)),
             }
@@ -3603,6 +3615,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["free_hint_90_given"] = False
             gs["word_strikes"] = 0
             gs["strikes_to_rotate"] = 2 if alive_cnt <= 2 else 3
+            gs["max_word_turns"] = _trials_word_turn_cap(alive_cnt)
             gs["siblings_used"] = 0
             gs["bellows_used"] = 0
             gs["hints"] = []
@@ -3615,9 +3628,13 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["pass_heat"] = _trials_pass_heat(gs["level"], "easy", 0)
             gs["seen_targets"] = seen[-60:]
             gs["recent_cats"] = rcats[-20:]
-            ev_kind = "exact"
-            via_txt = f" (via “{word.upper()}”)" if not same_word(word, prev_target) else ""
-            ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl})!"
+            if is_exact:
+                ev_kind = "exact"
+                via_txt = f" (via “{word.upper()}”)" if not same_word(word, prev_target) else ""
+                ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl})!"
+            else:
+                ev_kind = "rotate"
+                ev_txt = f"{actor['name']} passed ({heat}°) · Word was “{prev_target.upper()}” · New Category!"
         else:
             prev_target = ""
             # Same word stays active! Gently climb pass_heat (+3° up to 64°)
@@ -3875,8 +3892,10 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         nxt = _trials_next_alive(players, victim_id) or alive_after[0]
         next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("wave", 0)))
         strikes_limit = int(gs.get("strikes_to_rotate") or (2 if len(alive_after) <= 2 else 3))
+        max_turns = int(gs.get("max_word_turns") or _trials_word_turn_cap(len(alive_after)))
         new_strikes = int(gs.get("word_strikes", 0)) + 1
-        should_rotate = new_strikes >= strikes_limit
+        total_turns_after = int(gs.get("word_passes", 0)) + new_strikes
+        should_rotate = (new_strikes >= strikes_limit) or (total_turns_after >= max_turns)
 
         new_status = "playing"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
@@ -3917,6 +3936,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
             gs["free_hint_90_given"] = False
             gs["word_strikes"] = 0
             gs["strikes_to_rotate"] = 2 if len(alive_after) <= 2 else 3
+            gs["max_word_turns"] = _trials_word_turn_cap(len(alive_after))
             gs["siblings_used"] = 0
             gs["bellows_used"] = 0
             gs["hints"] = []
@@ -4907,6 +4927,8 @@ def build_state() -> dict:
             "simple_buttons": is_simple_buttons(),
             "button_style_chosen": is_button_style_chosen(),
             "compact_home": is_compact_home(),
+            "seen_features": ss.player.get("seen_features", {}) if isinstance(ss.player.get("seen_features"), dict) else {},
+            "skip_feature_tips": bool(ss.player.get("skip_feature_tips", False)),
             "admin_unlocked": is_admin_unlocked(),
             "admin_mode": is_admin_active(),
             "auth_ready": bool(ss.auth.get("ready")),
