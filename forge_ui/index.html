@@ -6912,6 +6912,125 @@ body.mobile-mode #cardlabel {font-size:7px !important;}
 body.mobile-mode #cluetext {font-size:11.5px !important; line-height:1.3 !important; margin-bottom:2px !important;}
 body.mobile-mode #cardhint {font-size:7px !important; line-height:1.3 !important; margin-bottom:2px !important;}
 body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !important; gap:3px !important;}
+
+/* ============================================================================
+   v15.39: CLEAR SEPARATION BETWEEN TOP BAR & CATEGORY WINDOW
+   ============================================================================ */
+#mt-prompt-stage {
+  margin-top:10px !important;
+}
+@media (max-width: 720px) {
+  #trials-view.is-play .mt-topbar {
+    padding:8px 10px 4px !important;
+  }
+  #mt-prompt-stage {
+    margin:10px auto 0 !important;
+  }
+}
+
+/* ============================================================================
+   v15.40: FULL-HEIGHT TYPING BOX + TIMER SLOTTED BELOW + STICKY MOBILE CATEGORY
+   ============================================================================ */
+
+/* ---- 1. FULL-HEIGHT TYPING BOX + SLOTTED FUSE TIMER BELOW (ALL PLATFORMS) ---- */
+#trials-arena .mt-input-shell {
+  align-items:stretch !important;
+}
+#trials-arena .mt-inp-col {
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:stretch !important;
+  gap:0 !important;
+}
+#trials-arena #mt-guess-inp {
+  flex:0 0 auto !important;
+  width:100% !important;
+  height:66px !important;
+  box-sizing:border-box !important;
+}
+#trials-arena #mt-fuse-wrap {
+  width:100% !important;
+  height:6px !important;
+  margin-top:3px !important;
+  background:rgba(20, 10, 12, 0.90) !important;
+  box-shadow:0 2px 0 0 rgba(0, 0, 0, 0.65) !important;
+}
+#trials-arena #mt-fuse-wrap.hide {display:none !important;}
+
+@media (max-width: 720px) {
+  /* Tall, Chunky, Un-squished Mobile Typing Box matching HINT & STRIKE height! */
+  #trials-arena #mt-arena-dock {
+    gap:6px !important;
+  }
+  #trials-arena .mt-input-shell {
+    align-items:stretch !important;
+    gap:6px !important;
+  }
+  #trials-arena #mt-guess-inp {
+    flex:0 0 auto !important;
+    height:48px !important;
+    min-height:48px !important;
+    font-size:14px !important;
+    padding:0 11px !important;
+    line-height:48px !important;
+  }
+  #trials-arena #mt-guess-inp::placeholder {
+    font-size:9.8px !important;
+  }
+  #trials-arena .mt-dock-btn {
+    height:48px !important;
+    align-self:stretch !important;
+  }
+  #trials-arena .mt-dock-btn.bellows {
+    height:48px !important;
+    align-self:stretch !important;
+  }
+  #trials-arena #mt-fuse-wrap {
+    width:calc(100% - 4px) !important;
+    height:5px !important;
+    margin:1px auto 0 !important;
+  }
+
+  /* 2. PINNED / STICKY MOBILE CATEGORY WINDOW WHEN SCROLLING DOWN (MULTIPLAYER) */
+  #trials-view.is-play #mt-prompt-stage {
+    position:sticky !important;
+    top:max(6px, env(safe-area-inset-top)) !important;
+    z-index:38 !important;
+  }
+  #trials-view.is-play #mt-prompt-card {
+    background:rgba(22, 10, 13, 0.98) !important;
+    box-shadow:0 8px 22px rgba(0, 0, 0, 0.78), inset 0 0 20px rgba(255, 106, 43, 0.08) !important;
+  }
+}
+
+/* Match Tall Mobile Typing Box + Slotted Timer + Sticky Category Card in Solo Modes! */
+body.mobile-mode #m-inputrow {
+  align-items:stretch !important;
+  gap:6px !important;
+}
+body.mobile-mode #hintbtn {
+  height:46px !important;
+}
+body.mobile-mode #guess {
+  height:46px !important;
+  min-height:46px !important;
+  font-size:14px !important;
+  padding:0 11px !important;
+}
+body.mobile-mode #strike {
+  height:46px !important;
+}
+body.mobile-mode #timebar {
+  height:4.5px !important;
+  margin-top:2px !important;
+}
+body.mobile-mode #stage-inner #card {
+  position:sticky !important;
+  top:max(62px, calc(env(safe-area-inset-top) + 56px)) !important;
+  z-index:42 !important;
+  background:rgba(24, 11, 13, 0.98) !important;
+  box-shadow:0 8px 22px rgba(0, 0, 0, 0.76) !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -7639,10 +7758,10 @@ body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !import
         <button class="mt-dock-btn bellows hide" id="mt-bellows-btn">HINT</button>
         <div class="mt-inp-col" id="mt-inp-col">
           <input id="mt-guess-inp" maxlength="32" placeholder="waiting..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
-          <div class="mt-fuse-bar-wrap"><div id="mt-fuse-bar"></div></div>
         </div>
         <button class="mt-dock-btn" id="mt-strike-btn">STRIKE</button>
       </div>
+      <div class="mt-fuse-bar-wrap" id="mt-fuse-wrap"><div id="mt-fuse-bar"></div></div>
       <div class="mt-spec-pill hide" id="mt-watch-banner">SPECTATING...</div>
     </div>
   </div>
@@ -8259,7 +8378,7 @@ body.mobile-mode #cardhints {font-size:6.8px !important; line-height:1.3 !import
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.38</span>
+    <span>v15.40</span>
   </div>
 </div></div>
 
@@ -14875,16 +14994,16 @@ function mtRenderLobby() {
         };
       }
     } else {
-      // Dedicated CATEGORIES Tab with INSTANT optimistic clicks!
+      // Dedicated CATEGORIES Tab — "ALL REALMS" checks every category like a true Select All!
       const subPacks = packs.filter(pk => pk.id !== 'all');
       $('mt-cat-tab-body').innerHTML = `
         <button class="mt-cat-all-btn${isAllCats ? ' on' : ''}" id="mt-cat-all-btn">
           <span>ALL REALMS (EVERY CATEGORY)</span>
-          <span>${isAllCats ? '&#10003; ACTIVE' : 'SELECT ALL'}</span>
+          <span>${isAllCats ? '&#10003; ALL SELECTED' : 'SELECT ALL'}</span>
         </button>
         <div class="mt-cat-grid">
           ${subPacks.map(pk => {
-            const active = !isAllCats && selPacks.includes(pk.id);
+            const active = isAllCats || selPacks.includes(pk.id);
             return `
               <button class="mt-cat-chip${active ? ' on' : ''}" data-catid="${esc(pk.id)}">
                 <div class="mt-cat-chip-n">
@@ -14912,7 +15031,9 @@ function mtRenderLobby() {
         btn.onclick = () => {
           SoundFX.unlock();
           const cid = btn.dataset.catid;
-          let nextList = isAllCats ? [cid] : selPacks.filter(x => x !== 'all');
+          let nextList = isAllCats
+            ? subPacks.map(p => p.id).filter(id => id !== cid)
+            : selPacks.filter(x => x !== 'all');
           if (!isAllCats) {
             if (nextList.includes(cid)) nextList = nextList.filter(x => x !== cid);
             else nextList.push(cid);
@@ -15638,6 +15759,7 @@ function mtRenderArena() {
   // Standard-Game Chunky Typebox Dock
   const showInputDock = !isFinished && amAlive;
   show('mt-turn-controls', showInputDock);
+  show('mt-fuse-wrap', showInputDock);
   show('mt-watch-banner', !isFinished && !amAlive);
   show('mt-turn-hint', !isFinished && amAlive);
 
