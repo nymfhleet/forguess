@@ -7,7 +7,6 @@ create table if not exists public.scores (
   time double precision not null,
   rounds integer not null default 0,
   solved integer not null default 0,
-  attempts integer not null default 0,
   best_streak integer not null default 0,
   best_streak_tier text not null default 'COLD IRON',
   date text not null default '',
@@ -63,38 +62,3 @@ create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
-
--- Ensure existing tables have the attempts column & proper API role grants
-alter table public.scores add column if not exists attempts integer not null default 0;
-grant usage on schema public to anon, authenticated;
-grant select, insert on table public.scores to anon, authenticated;
-grant select, insert, update on table public.profiles to authenticated;
-
--- 3) Shared Hybrid Gemini Embedding 2 (768D) Vector Cache table
-create table if not exists public.word_embeddings (
-  phrase text primary key,
-  model text not null default 'gemini-embedding-2',
-  dims integer not null default 768,
-  vec jsonb not null,
-  created_at timestamptz not null default now()
-);
-
-alter table public.word_embeddings enable row level security;
-
-grant usage on schema public to anon, authenticated;
-grant select, insert on table public.word_embeddings to anon, authenticated;
-
-drop policy if exists "Public can read cached embeddings" on public.word_embeddings;
-create policy "Public can read cached embeddings"
-  on public.word_embeddings for select
-  to anon, authenticated
-  using (true);
-
-drop policy if exists "Public can insert cached embeddings" on public.word_embeddings;
-create policy "Public can insert cached embeddings"
-  on public.word_embeddings for insert
-  to anon, authenticated
-  with check (
-    char_length(phrase) between 1 and 80
-    and dims = 768
-  );

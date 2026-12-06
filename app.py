@@ -20,7 +20,6 @@ import streamlit.components.v1 as components
 import forge_data
 import hint_library
 import auth_store
-import embed_store
 import leaderboard_store
 import linalg_lab
 
@@ -867,11 +866,7 @@ def load_engine() -> dict:
         if w:
             by_first.setdefault(w[0], []).append(w)
 
-    gemini_on = embed_store.is_gemini_enabled()
-
     def _target_ok(t_str: str) -> bool:
-        if gemini_on and embed_store.normalize_cache_phrase(t_str):
-            return True
         ct = content_tokens(t_str)
         return bool(ct) and all(tok in w2i for tok in ct)
 
@@ -893,8 +888,6 @@ def load_engine() -> dict:
         for c in clues:
             for t in c["targets"]:
                 ct = content_tokens(t)
-                if not ct or not all(tok in w2i for tok in ct):
-                    continue
                 if len(ct) == 1:
                     t_vecs.append(V[w2i[ct[0]]])
                 else:
@@ -1147,80 +1140,20 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
             sim_mean=sim_mean,
             sim_std=sim_std,
         )
-
-    # Hybrid Gemini Embedding 2 (768D) Entity Card context (cached in RAM + Supabase)
-    g_ctx = embed_store.get_target_context(
-        category=cat_entry["category"],
-        target=target,
-        clue=info.get("clue", ""),
-        core=core,
-        desc=desc,
-        card_text=info.get("card", ""),
-    )
-    if g_ctx is not None:
-        ctx["g_ready"] = True
-        ctx["g_t"] = g_ctx["g_t"]
-        ctx["g_mean"] = g_ctx["g_mean"]
-        ctx["g_std"] = g_ctx["g_std"]
-        ctx["g_src"] = g_ctx["g_src"]
-    else:
-        ctx["g_ready"] = False
     return ctx
 
 
 def score_guess(engine: dict, ctx: dict, word: str) -> dict:
-    """
-    Calibrated Hybrid Semantic Heat Engine:
-      - Gemini Embedding 2 (768D, Entity-Card calibrated + Supabase-cached, Zero-OOV)
-      - Blended with local GloVe 100D CSLS rank + Z-score when both are available
-      - Plus WordNet trait dumbbells, direct antonyms, and sibling/facet logic.
-    """
+    """Calibrated 5-layer semantic heat engine (CSLS rank + empirical Z-score + WordNet dumbbell traits & antonyms)."""
     u, g_hb, _ = phrase_vector(engine, word)
-    v = ctx.get("v_t")
+    v = ctx["v_t"]
+    cos = cosine_similarity(u, v)
+    out = {
+        "word": word, "dot": dot_product(u, v), "nu": vector_norm(u), "nv": vector_norm(v),
+        "cos": cos, "angle": angle_degrees(cos), "dist": euclidean_distance(u, v), "rank_t": None,
+    }
 
-    g_u, g_src = (None, "none")
-    if ctx.get("g_ready") and ctx.get("g_t") is not None:
-        g_u, g_src = embed_store.get_phrase_vector(word)
-
-    has_glove_pair = (engine["status"] == "glove" and u is not None and v is not None and "v_c" in ctx)
-    has_gemini_pair = (g_u is not None and ctx.get("g_t") is not None)
-
-    if has_gemini_pair:
-        gv = ctx["g_t"]
-        g_cos = cosine_similarity(g_u, gv)
-        g_heat = embed_store.cos_to_heat(g_cos, ctx.get("g_mean", 0.46), ctx.get("g_std", 0.055))
-        out = {
-            "word": word,
-            "dot": dot_product(g_u, gv),
-            "nu": vector_norm(g_u),
-            "nv": vector_norm(gv),
-            "cos": g_cos,
-            "angle": angle_degrees(g_cos),
-            "dist": euclidean_distance(g_u, gv),
-            "rank_t": None,
-            "embed_src": g_src,
-        }
-    elif u is not None and v is not None:
-        cos = cosine_similarity(u, v)
-        out = {
-            "word": word,
-            "dot": dot_product(u, v),
-            "nu": vector_norm(u),
-            "nv": vector_norm(v),
-            "cos": cos,
-            "angle": angle_degrees(cos),
-            "dist": euclidean_distance(u, v),
-            "rank_t": None,
-            "embed_src": "glove",
-        }
-    else:
-        out = {
-            "word": word, "dot": 0.0, "nu": 1.0, "nv": 1.0,
-            "cos": 0.0, "angle": 90.0, "dist": 1.414, "rank_t": None, "embed_src": "fallback",
-        }
-
-    glove_heat = None
-    if has_glove_pair:
+    if engine["status"] == "glove":
         raw_c = float(np.dot(u, ctx["v_c"]))
         adj_c = raw_c - 0.35 * g_hb
         rank_t = rank_of(ctx["sorted_adj"], adj_c)
@@ -1228,14 +1161,7 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
         r_heat = rank_to_heat(rank_t, len(engine["V"]))
         z_val = (raw_c - ctx.get("sim_mean", 0.0)) / max(ctx.get("sim_std", 0.12), 1e-6)
         z_heat = zscore_to_heat(z_val)
-        glove_heat = 0.60 * r_heat + 0.40 * z_heat
-
-    if has_gemini_pair and glove_heat is not None:
-        vec_heat = 0.78 * g_heat + 0.22 * glove_heat
-    elif has_gemini_pair:
-        vec_heat = g_heat
-    elif glove_heat is not None:
-        vec_heat = glove_heat
+        vec_heat = 0.60 * r_heat + 0.40 * z_heat
     else:
         vec_heat = FALLBACK_VEC_HEAT
 
@@ -2256,30 +2182,20 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
     word = raw_word
     autocorrected_from = None
     target = r["target"]
-    gemini_oov_ready = bool(ss.ctx and ss.ctx.get("g_ready") and embed_store.is_gemini_enabled())
 
-    # Check if raw phrase already has a local vector (or matches target)
+    # Check if raw phrase already has a valid vector (or matches target)
     vec_u, _, _ = phrase_vector(engine, word)
-    if vec_u is None and not same_word(word, target) and not force_accept:
+    if vec_u is None and not same_word(word, target):
         fixed = autocorrect_phrase(word, engine, target=target)
         if fixed:
-            # When Gemini Zero-OOV is active:
-            # - If Answer Corrections preview is ON, offer USE IT or KEEP MY WORD.
-            # - If preview is OFF, only auto-apply if the fix matches the exact target (never mangle pop-culture names!).
-            if is_preview_corrections():
+            if is_preview_corrections() and not force_accept:
                 ss.corr_id += 1
-                ss.pending_correction = {
-                    "id": ss.corr_id,
-                    "raw": raw_word,
-                    "suggested": fixed,
-                    "can_keep_raw": bool(gemini_oov_ready and embed_store.is_valid_oov_guess(raw_word)),
-                }
+                ss.pending_correction = {"id": ss.corr_id, "raw": raw_word, "suggested": fixed}
                 trigger_sfx("hint")
                 return
-            elif (not gemini_oov_ready) or same_word(fixed, target):
-                autocorrected_from = word
-                word = fixed
-                vec_u, _, _ = phrase_vector(engine, word)
+            autocorrected_from = word
+            word = fixed
+            vec_u, _, _ = phrase_vector(engine, word)
 
     if any(same_word(word, g["word"]) for g in r["guesses"]):
         set_flash("info", f"You already tried “{word}”. No attempt used.")
@@ -2303,14 +2219,7 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
         finish_round("solved")
         return
 
-    # Zero-OOV Live Hybrid: if not in local GloVe words.txt, embed via Gemini-2 (cached in Supabase!)
-    has_live_oov = False
-    if vec_u is None and gemini_oov_ready and embed_store.is_valid_oov_guess(word):
-        g_vec, _ = embed_store.get_phrase_vector(word)
-        if g_vec is not None:
-            has_live_oov = True
-
-    if (vec_u is None and not has_live_oov) or len(word.replace(" ", "")) < 2:
+    if vec_u is None or len(word.replace(" ", "")) < 2:
         set_flash("warn", f"“{raw_word}” isn't in my word list. Try another word or phrase (no attempt used).")
         ss.rej_id += 1
         ss.last_rejected = {"id": ss.rej_id, "word": raw_word}
@@ -2764,12 +2673,6 @@ def handle_admin_cmd(cmd: str) -> None:
         save_player()
         set_flash("auto", "[ADMIN] Today's Daily Word & Daily Quickplay unlocked!")
         trigger_sfx("ready")
-    elif cmd == "test_gemini":
-        res = embed_store.test_connection()
-        set_home_toast("admin" if res["ok"] else "info", res["msg"])
-        if ss.phase == "play":
-            set_flash("auto" if res["ok"] else "warn", res["msg"])
-        trigger_sfx("powerup_pick" if res["ok"] else "invalid")
     elif cmd == "reset_tutorials":
         ss.player["seen_ui_tour"] = False
         ss.player["seen_features"] = {}
@@ -2993,10 +2896,6 @@ def handle_event(ev: dict) -> None:
         sugg = ss.pending_correction["suggested"]
         ss.pending_correction = None
         submit_guess(sugg, force_accept=True)
-    elif a == "keep_raw_correction" and ss.phase == "play" and ss.pending_correction:
-        raw_keep = ss.pending_correction["raw"]
-        ss.pending_correction = None
-        submit_guess(raw_keep, force_accept=True)
     elif a == "dismiss_correction":
         ss.pending_correction = None
     elif a == "hint":
@@ -3239,12 +3138,8 @@ def build_state() -> dict:
     all_packs_done = set(packs_done.keys()) | set(packs_unl_done.keys())
     pending_pk_obj = PACK_BY_ID.get(ss.pending_unl_pack_id) if ss.pending_unl_pack_id else None
 
-    emb_st = embed_store.get_status_summary()
-    if emb_st.get("last_err"):
-        note = f"Gemini-2 fallback active ({emb_st['last_err']})"
     state = {
         "phase": p,
-        "embed_status": emb_st,
         "now_ms": int(time.time() * 1000),
         "rounds": DAILY_ROUNDS,
         "name": ss.player.get("name", ""),
