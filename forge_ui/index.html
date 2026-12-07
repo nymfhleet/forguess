@@ -7387,6 +7387,51 @@ body.mobile-mode.kb-open #m-bottom-dock #m-docks {
 body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   margin-bottom:0 !important;
 }
+
+/* ============================================================================
+   v15.44: IDLE LOBBY CHECK MODAL & CRISP PUBLIC LOBBY JOIN BUTTON
+   ============================================================================ */
+#mt-idle-modal {
+  position:fixed; inset:0; z-index:95;
+  background:rgba(8, 3, 5, 0.84);
+  backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; padding:18px;
+}
+#mt-idle-modal.hide {display:none !important;}
+.mt-idle-card {
+  width:min(440px, 92vw);
+  padding:22px 20px 18px;
+  background-color:#1a0d0f;
+  background-image:url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:4px solid #6b382e;
+  box-shadow:0 0 0 3px #120607, 0 18px 46px rgba(0, 0, 0, 0.85), inset 0 0 32px rgba(255, 118, 28, 0.09);
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:11px;
+}
+.mt-idle-kicker {font-size:8px; color:#FFB733; letter-spacing:1.4px;}
+.mt-idle-title {font-size:17px; color:#FFF4E6; letter-spacing:1px; text-shadow:3px 3px 0 #090304;}
+.mt-idle-desc {font-size:8.5px; color:#CBB7AB; line-height:1.75;}
+.mt-idle-timer-row {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  font-size:8.5px; color:#E8CFC4; letter-spacing:1px; margin-top:2px;
+}
+.mt-idle-sec {font-size:12px; color:#FFB733;}
+.mt-idle-sec.low {color:#FF5A5A;}
+.mt-idle-bar-wrap {
+  width:100%; height:8px; background:#120708; border:2px solid #59312a; overflow:hidden;
+}
+#mt-idle-bar {
+  width:100%; height:100%;
+  background:linear-gradient(90deg, #FF5A1F 0%, #FFB733 100%);
+  transform-origin:left center;
+  transition:transform .25s linear;
+}
+#mt-idle-bar.low {background:#EF4444;}
+.mt-idle-acts {
+  width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;
+}
+.mt-idle-acts .mt-pill-btn {height:44px; font-size:9px; letter-spacing:.8px;}
 </style>
 </head>
 <body class="loading">
@@ -8042,6 +8087,24 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         <button class="mt-util-btn hide" id="mt-add-bot">+ ADD BOT</button>
         <button class="mt-util-btn hide" id="mt-toggle-vis">PUBLIC</button>
         <button class="mt-util-btn" id="mt-ping-hammer">&#9874; HAMMER PING</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDLE LOBBY CHECK MODAL (With Live Countdown Timer: KEEP LOBBY or EXIT LOBBY) -->
+  <div id="mt-idle-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mt-idle-title">
+    <div class="mt-idle-card">
+      <div class="mt-idle-kicker">&#9874; IDLE LOBBY CHECK &#9874;</div>
+      <div class="mt-idle-title" id="mt-idle-title">STILL IN THE FORGE?</div>
+      <div class="mt-idle-desc">You've been idle in this lobby for a while. Keep this lobby active or exit to the hub?</div>
+      <div class="mt-idle-timer-row">
+        <span>AUTO-EXIT IN</span>
+        <span class="mt-idle-sec" id="mt-idle-sec">30s</span>
+      </div>
+      <div class="mt-idle-bar-wrap"><div id="mt-idle-bar"></div></div>
+      <div class="mt-idle-acts">
+        <button class="mt-pill-btn hot" id="mt-idle-keep">KEEP LOBBY</button>
+        <button class="mt-pill-btn" id="mt-idle-exit">EXIT LOBBY</button>
       </div>
     </div>
   </div>
@@ -8738,7 +8801,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.43</span>
+    <span>v15.44</span>
   </div>
 </div></div>
 
@@ -14226,37 +14289,94 @@ const TrialsRT = (() => {
       return null;
     }
   }
+  async function touchRoomDirect(code, playerId, rtCfg) {
+    const cfg = rtCfg || curCfg || (S && S.trials_rt);
+    if (!cfg || !cfg.enabled || !cfg.rest_url || !cfg.anon_key || !code) return false;
+    try {
+      const nowIso = new Date().toISOString();
+      const h = {
+        apikey: cfg.anon_key,
+        Authorization: `Bearer ${cfg.anon_key}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      };
+      const cleanCode = String(code).trim().toUpperCase().slice(0, 4);
+      const c = encodeURIComponent(cleanCode);
+      await fetch(`${cfg.rest_url}/trial_rooms?code=eq.${c}`, {
+        method: 'PATCH', headers: h, body: JSON.stringify({ updated_at: nowIso }),
+      });
+      if (playerId) {
+        const pid = encodeURIComponent(`${cleanCode}:${playerId}`);
+        await fetch(`${cfg.rest_url}/trial_players?id=eq.${pid}`, {
+          method: 'PATCH', headers: h, body: JSON.stringify({ last_seen: nowIso }),
+        });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function fetchPublicRoomsDirect(rtCfg) {
     const cfg = rtCfg || curCfg || (S && S.trials_rt);
     if (!cfg || !cfg.enabled || !cfg.rest_url || !cfg.anon_key) return null;
     try {
       const h = { apikey: cfg.anon_key, Authorization: `Bearer ${cfg.anon_key}`, Accept: 'application/json' };
-      const cutoff = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+      const nowMs = Date.now();
+      const playCut = new Date(nowMs - 20 * 60 * 1000).toISOString();
+      const waitCutMs = nowMs - 4 * 60 * 1000;
       const r1 = await fetch(
-        `${cfg.rest_url}/trial_rooms?is_public=eq.true&status=in.(waiting,starting,playing)&updated_at=gte.${encodeURIComponent(cutoff)}&order=updated_at.desc&limit=24&select=code,host_name,status,max_seats,settings,updated_at`,
+        `${cfg.rest_url}/trial_rooms?is_public=eq.true&status=in.(waiting,starting,playing)&updated_at=gte.${encodeURIComponent(playCut)}&order=updated_at.desc&limit=24&select=code,host_id,host_name,status,max_seats,settings,updated_at`,
         { headers: h }
       );
       if (!r1.ok) return null;
-      const rooms = await r1.json();
-      if (!Array.isArray(rooms) || !rooms.length) return [];
+      const rawRooms = await r1.json();
+      if (!Array.isArray(rawRooms) || !rawRooms.length) return [];
+      const rooms = rawRooms.filter(rm => {
+        const st = String(rm.status || 'waiting');
+        if (st === 'waiting' || st === 'starting') {
+          const ts = Date.parse(rm.updated_at || '');
+          if (ts && ts < waitCutMs) return false;
+        }
+        return true;
+      });
+      if (!rooms.length) return [];
       const codes = rooms.map(x => x.code).filter(Boolean);
       const counts = {};
-      codes.forEach(c => { counts[c] = 0; });
+      const humans = {};
+      codes.forEach(c => { counts[c] = 0; humans[c] = 0; });
       const r2 = await fetch(
-        `${cfg.rest_url}/trial_players?room_code=in.(${codes.join(',')})&select=room_code`,
+        `${cfg.rest_url}/trial_players?room_code=in.(${codes.join(',')})&select=room_code,is_bot`,
         { headers: h }
       );
       if (r2.ok) {
         const prows = await r2.json();
-        if (Array.isArray(prows)) prows.forEach(p => { if (p.room_code in counts) counts[p.room_code] += 1; });
+        if (Array.isArray(prows)) {
+          prows.forEach(p => {
+            if (p.room_code in counts) {
+              counts[p.room_code] += 1;
+              if (!p.is_bot) humans[p.room_code] += 1;
+            }
+          });
+        }
       }
-      return rooms.map(rm => {
+      const seenWaitingHosts = new Set();
+      const out = [];
+      for (const rm of rooms) {
         const occ = counts[rm.code] || 0;
+        const hOcc = humans[rm.code] || 0;
+        if (occ <= 0 || hOcc <= 0) continue;
+        const st = rm.status || 'waiting';
+        const hKey = String(rm.host_id || rm.host_name || '').trim().toLowerCase();
+        if ((st === 'waiting' || st === 'starting') && hKey) {
+          if (seenWaitingHosts.has(hKey)) continue;
+          seenWaitingHosts.add(hKey);
+        }
         const sc = (rm.settings && typeof rm.settings === 'object') ? rm.settings : {};
-        return {
+        out.push({
           code: rm.code,
           host_name: rm.host_name || 'SMITH',
-          status: rm.status || 'waiting',
+          status: st,
           players_count: occ,
           max_seats: Number(rm.max_seats || 6),
           full: occ >= Number(rm.max_seats || 6),
@@ -14264,8 +14384,9 @@ const TrialsRT = (() => {
           difficulty: sc.difficulty || 'normal',
           start_hearts: Number(sc.start_hearts || 3),
           fuse_sec: Number(sc.fuse_sec || 16),
-        };
-      }).filter(rm => rm.players_count > 0);
+        });
+      }
+      return out;
     } catch (_) {
       return null;
     }
@@ -14274,7 +14395,7 @@ const TrialsRT = (() => {
     connect, disconnect, cancelSync, broadcast, sendTyping, sendHammer, sendStateBump, sendSfx,
     onEvent, getStatus, testRealtime,
     setKnownVersion, resetKnownVersion, markLocalWrite,
-    checkRoomVersionRemote, fetchPublicRoomsDirect,
+    checkRoomVersionRemote, fetchPublicRoomsDirect, touchRoomDirect,
   };
 })();
 window.TrialsRT = TrialsRT;
@@ -14940,6 +15061,7 @@ function mtStopTimers() {
   if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
   mtAutoStartSec = 0;
   mtAutoStartKey = '';
+  if (typeof mtStopLobbyIdleMonitor === 'function') mtStopLobbyIdleMonitor();
 }
 
 function mtRenderHub() {
@@ -14991,7 +15113,7 @@ function mtRenderHub() {
               <span class="${stCls}">${r.players_count}/${r.max_seats} · ${stTxt}</span>
             </div>
           </div>
-          <button class="mt-rr-join" data-jcode="${esc(r.code)}" ${canJoin ? '' : 'disabled'}>${canJoin ? 'JOIN &rarr;' : (r.full ? 'FULL' : 'BUSY')}</button>
+          <button class="mt-rr-join" data-jcode="${esc(r.code)}" ${canJoin ? '' : 'disabled'}>${canJoin ? 'JOIN &gt;' : (r.full ? 'FULL' : 'BUSY')}</button>
         </div>
       `;
     }).join('');
@@ -15025,7 +15147,7 @@ function mtRenderHub() {
         S.trials.public_rooms = fresh;
         mtRenderHub();
       }
-    }, 10000);
+    }, 6000);
   }
 }
 
@@ -15998,11 +16120,10 @@ function mtRenderArena() {
   const passHeat = Number(gs.pass_heat || 46);
   const wStrikes = Number(gs.word_strikes || 0);
   const sLimit = Number(gs.strikes_to_rotate || (alivePlayers.length <= 2 ? 2 : 3));
-  const wTurns = Number(gs.word_passes || 0) + wStrikes;
-  const rawMaxT = gs.max_word_turns;
-  const maxTurns = (alivePlayers.length <= 3)
-    ? 0
-    : (rawMaxT !== undefined && rawMaxT !== null ? Number(rawMaxT) : (alivePlayers.length === 4 ? 8 : 7));
+  const wPasses = Number(gs.word_passes || 0);
+  const rawMaxP = Number(gs.max_word_turns || 0);
+  const defPassCap = alivePlayers.length <= 2 ? 8 : (alivePlayers.length === 3 ? 9 : (alivePlayers.length === 4 ? 8 : 7));
+  const maxPasses = rawMaxP > 0 ? rawMaxP : defPassCap;
   const prevRev = (gs.prev_round_reveal && typeof gs.prev_round_reveal === 'object' && gs.prev_round_reveal.word) ? gs.prev_round_reveal : null;
   const showNewCat = Date.now() < mtNewCatBadgeUntil;
   const prevPillHtml = (showNewCat && prevRev)
@@ -16013,7 +16134,7 @@ function mtRenderArena() {
     : '';
   $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${newCatPillHtml}${prevPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
-  $('mt-pc-wave').textContent = maxTurns > 0 ? `TURN ${wTurns}/${maxTurns} · HIT ${wStrikes}/${sLimit}` : `STRIKES ${wStrikes}/${sLimit}`;
+  $('mt-pc-wave').textContent = `PASS ${wPasses}/${maxPasses} · HIT ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
   $('mt-pc-clue').textContent = gs.clue ? `${gs.clue}` : '';
   const hints = Array.isArray(gs.hints) ? gs.hints : [];
@@ -16330,6 +16451,9 @@ function renderTrials() {
     mtSettingsOpen = false;
     show('mt-lobby-sp-pop', false);
     show('mt-lobby-panel', false);
+    if (typeof mtStopLobbyIdleMonitor === 'function') mtStopLobbyIdleMonitor();
+  } else if (typeof mtStartLobbyIdleMonitor === 'function') {
+    mtStartLobbyIdleMonitor();
   }
   if (!isPlay) {
     if (mtFuseTickTimer) { clearInterval(mtFuseTickTimer); mtFuseTickTimer = null; }
@@ -16806,6 +16930,115 @@ document.querySelectorAll('.auth-eye-btn').forEach(btn => {
     updateKbPin();
   });
 })();
+
+
+/* ---------- Lobby Idle Check Prompt (90s Idle -> 30s Countdown: KEEP LOBBY / EXIT LOBBY) + Keepalive ---------- */
+const MT_IDLE_PROMPT_MS = 90000;
+const MT_IDLE_COUNTDOWN_SEC = 30;
+let mtLobbyLastActiveAt = Date.now();
+let mtLobbyLastHeartbeatAt = 0;
+let mtLobbyIdlePromptOpen = false;
+let mtLobbyIdleDeadline = 0;
+let mtLobbyIdleTimer = null;
+
+function mtResetLobbyIdle(sendBeat = false) {
+  mtLobbyLastActiveAt = Date.now();
+  if (mtLobbyIdlePromptOpen) {
+    mtLobbyIdlePromptOpen = false;
+    mtLobbyIdleDeadline = 0;
+    show('mt-idle-modal', false);
+  }
+  if (sendBeat && S && S.phase === 'trials_lobby' && S.trials && S.trials.code) {
+    mtLobbyLastHeartbeatAt = Date.now();
+    if (S.trials_rt && S.trials_rt.enabled) {
+      TrialsRT.touchRoomDirect(S.trials.code, S.trials.player_id, S.trials_rt);
+    } else {
+      send('trials_keepalive');
+    }
+  }
+}
+
+function mtStopLobbyIdleMonitor() {
+  if (mtLobbyIdleTimer) { clearInterval(mtLobbyIdleTimer); mtLobbyIdleTimer = null; }
+  mtLobbyIdlePromptOpen = false;
+  mtLobbyIdleDeadline = 0;
+  show('mt-idle-modal', false);
+}
+
+function mtStartLobbyIdleMonitor() {
+  if (mtLobbyIdleTimer) return;
+  mtLobbyLastActiveAt = Date.now();
+  mtLobbyLastHeartbeatAt = Date.now();
+  mtLobbyIdleTimer = setInterval(() => {
+    if (!S || S.phase !== 'trials_lobby' || !S.trials || !S.trials.code) {
+      mtStopLobbyIdleMonitor();
+      return;
+    }
+    const now = Date.now();
+    if (mtLobbyIdlePromptOpen) {
+      const remMs = Math.max(0, mtLobbyIdleDeadline - now);
+      const remSec = Math.ceil(remMs / 1000);
+      const secEl = $('mt-idle-sec');
+      const barEl = $('mt-idle-bar');
+      if (secEl) {
+        secEl.textContent = `${remSec}s`;
+        secEl.classList.toggle('low', remSec <= 8);
+      }
+      if (barEl) {
+        const frac = clamp(remMs / (MT_IDLE_COUNTDOWN_SEC * 1000), 0, 1);
+        barEl.style.transform = `scaleX(${frac.toFixed(3)})`;
+        barEl.classList.toggle('low', remSec <= 8);
+      }
+      if (remMs <= 0) {
+        mtStopLobbyIdleMonitor();
+        mtOptimisticExitToHub();
+      }
+      return;
+    }
+
+    const idleMs = now - mtLobbyLastActiveAt;
+    if (idleMs >= MT_IDLE_PROMPT_MS) {
+      mtLobbyIdlePromptOpen = true;
+      mtLobbyIdleDeadline = now + MT_IDLE_COUNTDOWN_SEC * 1000;
+      if ($('mt-idle-sec')) { $('mt-idle-sec').textContent = `${MT_IDLE_COUNTDOWN_SEC}s`; $('mt-idle-sec').classList.remove('low'); }
+      if ($('mt-idle-bar')) { $('mt-idle-bar').style.transform = 'scaleX(1)'; $('mt-idle-bar').classList.remove('low'); }
+      show('mt-idle-modal', true);
+      SoundFX.playUiClick('close');
+      return;
+    }
+
+    if ((now - mtLobbyLastHeartbeatAt) >= 55000) {
+      mtLobbyLastHeartbeatAt = now;
+      if (S.trials_rt && S.trials_rt.enabled) {
+        TrialsRT.touchRoomDirect(S.trials.code, S.trials.player_id, S.trials_rt);
+      } else {
+        send('trials_keepalive');
+      }
+    }
+  }, 500);
+}
+
+['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+  document.addEventListener(evtName, () => {
+    if (!S || S.phase !== 'trials_lobby') return;
+    if (mtLobbyIdlePromptOpen) return;
+    mtLobbyLastActiveAt = Date.now();
+  }, { passive: true });
+});
+
+if ($('mt-idle-keep')) {
+  $('mt-idle-keep').onclick = () => {
+    SoundFX.unlock();
+    mtResetLobbyIdle(true);
+  };
+}
+if ($('mt-idle-exit')) {
+  $('mt-idle-exit').onclick = () => {
+    SoundFX.unlock();
+    mtStopLobbyIdleMonitor();
+    mtOptimisticExitToHub();
+  };
+}
 
 </script>
 </body>

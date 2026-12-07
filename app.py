@@ -1373,8 +1373,13 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
     g_tokens = content_tokens(word)
     t_tokens = ctx.get("t_tokens", content_tokens(ctx["target"]))
 
-    # Reward guessing an exact word inside a multi-word target phrase
-    partial_match = (len(t_tokens) >= 2) and any(any(same_word(gt, tt) for tt in t_tokens) for gt in g_tokens)
+    # Reward guessing an exact word inside a multi-word target phrase (scaled by match ratio to prevent padding exploits!)
+    partial_hits = (
+        sum(1 for gt in g_tokens if any(same_word(gt, tt) for tt in t_tokens))
+        if len(t_tokens) >= 2 else 0
+    )
+    partial_match = partial_hits > 0
+    partial_ratio = (partial_hits / max(1, len(g_tokens))) if partial_match else 0.0
     desc_match = any(g_stems & word_stems(d) for d in ctx["desc"])
     core_match = any(g_stems & word_stems(c) for c in ctx["core"])
     loose_match = any(g_stems & word_stems(l) for l in ctx["loose"])
@@ -1406,7 +1411,10 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
     rel = None
 
     if partial_match:
-        heat = max(heat, min(91.0, max(vec_heat + 18.0, PARTIAL_WORD_HEAT + 0.14 * vec_heat)))
+        p_scale = 1.0 if partial_ratio >= 0.85 else (0.55 if partial_ratio >= 0.5 else 0.25)
+        p_cap = 91.0 if partial_ratio >= 0.85 else (76.0 if partial_ratio >= 0.5 else 60.0)
+        p_floor = PARTIAL_WORD_HEAT * p_scale + (0.28 * vec_heat if p_scale < 1.0 else 0.14 * vec_heat)
+        heat = max(heat, min(p_cap, max(vec_heat + 18.0 * p_scale, p_floor)))
         rel = "partial"
     if core_match:
         heat = max(heat, min(93.0, max(vec_heat + 18.0, CORE_HEAT + 0.18 * vec_heat)))
@@ -3187,15 +3195,18 @@ def _trials_push_feed(gs: dict, kind: str, text: str, ts_ms: int) -> None:
 
 def _trials_word_turn_cap(alive_cnt: int) -> int:
     """
-    Lobby-size-aware turn cap so categories never linger in large lobbies
-    AND never prematurely reveal/rotate in small lobbies:
-      - 2-3 alive players: 0 (no forced pass cap; rotates only on Exact Forge or 2/3 strikes)
-      - 4 alive players:   8 turns max (2 full table rounds)
-      - 5-8 alive players: 7 turns max (~1-1.4 table rounds)
+    Balanced lobby-size-aware PASS cap before revealing the word and advancing:
+      - 2 alive players:   8 passes (4 each)
+      - 3 alive players:   9 passes (3 full rotations)
+      - 4 alive players:   8 passes (2 full rotations)
+      - 5-8 alive players: 7 passes (~1-1.4 rotations)
+    Prevents categories from lingering endlessly when players keep trading passable words.
     """
     n = int(alive_cnt or 2)
-    if n <= 3:
-        return 0
+    if n <= 2:
+        return 8
+    if n == 3:
+        return 9
     if n == 4:
         return 8
     return 7
@@ -3424,14 +3435,36 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         return snap, f"“{clean}” isn't in the forge dictionary!"
 
     guesses = list(gs.get("guesses") or [])
-    if any(same_word(word, g.get("word", "")) for g in guesses):
+    is_exact = is_correct_answer(word, target)
+    if (not is_exact) and any(same_word(word, g.get("word", "")) for g in guesses):
         return snap, f"“{word}” was already struck on this prompt!"
+
+    # Anti-Multi-Word Exploit: prevent recycling already-struck words (e.g. "great ocean reef" after "great"/"reef")!
+    used_stems = set()
+    for prev_g in guesses:
+        pw = str(prev_g.get("word", "") or "")
+        for pt in content_tokens(pw):
+            used_stems |= word_stems(pt)
+
+    score_phrase = word
+    recycled_tokens = []
+    if not is_exact and used_stems:
+        g_toks = content_tokens(word)
+        fresh_toks = [t for t in g_toks if not (word_stems(t) & used_stems)]
+        recycled_tokens = [t for t in g_toks if (word_stems(t) & used_stems)]
+        if not fresh_toks:
+            return snap, f"“{word}” only reuses words already struck on this prompt! Try a new word."
+        if recycled_tokens:
+            fresh_cand = " ".join(fresh_toks)
+            fv, _, _ = phrase_vector(engine, fresh_cand)
+            if fv is None:
+                return snap, f"Add a valid new word — “{' '.join(recycled_tokens)}” was already struck!"
+            score_phrase = fresh_cand
 
     settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
     now_ms = int(time.time() * 1000)
     pass_h = int(gs.get("pass_heat", 46))
     prev_heat = int(guesses[-1]["heat"]) if guesses else None
-    is_exact = is_correct_answer(word, target)
 
     badges = []
     if is_exact:
@@ -3440,7 +3473,9 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         tip = "Perfectly forged!"
         badges.append({"kind": "exact", "text": "EXACT FORGE"})
     else:
-        sc = score_guess(engine, ctx, word)
+        sc = score_guess(engine, ctx, score_phrase)
+        if recycled_tokens:
+            badges.append({"kind": "sibling", "text": f"SCORED “{score_phrase.upper()}” ONLY"})
         heat = int(sc["heat"])
         tier = int(sc["tier"])
         tip = str(sc.get("tip", "") or "")
@@ -3622,12 +3657,8 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
 
         # Rotate category on Exact Forge OR when the word hits its lobby-scaled turn cap (prevents stale categories in large lobbies!)
         raw_cap = gs.get("max_word_turns")
-        max_turns = int(raw_cap) if raw_cap is not None else _trials_word_turn_cap(alive_cnt)
-        # If lobby shrank to <= 3 alive players mid-word, drop any large-lobby pass cap!
-        if alive_cnt <= 3:
-            max_turns = 0
-        total_word_turns = int(gs.get("word_passes", 0)) + int(gs.get("word_strikes", 0))
-        hit_turn_cap = (not is_exact) and (max_turns > 0) and (total_word_turns >= max_turns)
+        max_passes = int(raw_cap) if (raw_cap is not None and int(raw_cap) > 0) else _trials_word_turn_cap(alive_cnt)
+        hit_turn_cap = (not is_exact) and (int(gs.get("word_passes", 0)) >= max_passes)
 
         if is_exact or hit_turn_cap:
             prev_target = target
@@ -3974,13 +4005,8 @@ def _trials_resolve_timeout(
         nxt = _trials_next_alive(players, victim_id) or alive_after[0]
         next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("wave", 0)))
         strikes_limit = int(gs.get("strikes_to_rotate") or (2 if len(alive_after) <= 2 else 3))
-        raw_cap = gs.get("max_word_turns")
-        max_turns = int(raw_cap) if raw_cap is not None else _trials_word_turn_cap(len(alive_after))
-        if len(alive_after) <= 3:
-            max_turns = 0
         new_strikes = int(gs.get("word_strikes", 0)) + 1
-        total_turns_after = int(gs.get("word_passes", 0)) + new_strikes
-        should_rotate = (new_strikes >= strikes_limit) or (max_turns > 0 and total_turns_after >= max_turns)
+        should_rotate = (new_strikes >= strikes_limit)
 
         new_status = "playing"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
@@ -4868,6 +4894,9 @@ def handle_event(ev: dict) -> None:
         ss.phase = "trials_hub"
         ss.trials_feedback = None
         trigger_sfx("ready")
+    elif a == "trials_keepalive":
+        if ss.trials_code:
+            trials_store.touch_room(ss.trials_code, get_trials_player_id())
     elif a == "trials_sync":
         if ss.trials_code:
             snap, err = trials_store.get_room_state(ss.trials_code)

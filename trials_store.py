@@ -46,6 +46,8 @@ def _get_session():
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 STALE_ROOM_HOURS = 2
+STALE_WAITING_MINUTES = 4
+STALE_PLAYING_MINUTES = 20
 BOT_NAMES = ["CINDER-BOT", "SLAG-BOT", "ANVIL-BOT", "SPARK-BOT", "BELLOWS-BOT", "MAGMA-BOT"]
 
 # 8-bit Chibi Apprentice Sprite Catalog (Basic Brown Starter + 7 Daily-Streak Skins!)
@@ -370,13 +372,34 @@ def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
 # CORE SUPABASE CRUD FOR trial_rooms & trial_players
 # ===========================================================================
 def cleanup_stale_rooms() -> None:
-    """Opportunistically prune abandoned rooms older than STALE_ROOM_HOURS."""
+    """Opportunistically prune abandoned waiting rooms (>5m idle) and dead rooms (>STALE_ROOM_HOURS)."""
     url, key = _creds()
     if not url or not key:
         return
+    cut_wait = (datetime.now(timezone.utc) - timedelta(minutes=STALE_WAITING_MINUTES + 1)).isoformat()
+    q_w = urllib.parse.quote(cut_wait, safe="")
+    _http("DELETE", f"{url}/rest/v1/trial_rooms?status=in.(waiting,starting)&updated_at=lt.{q_w}", key, timeout=3.5)
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=STALE_ROOM_HOURS)).isoformat()
     q = urllib.parse.quote(cutoff, safe="")
-    _http("DELETE", f"{url}/rest/v1/trial_rooms?updated_at=lt.{q}", key, timeout=4.0)
+    _http("DELETE", f"{url}/rest/v1/trial_rooms?updated_at=lt.{q}", key, timeout=3.5)
+
+
+def touch_room(code: str, player_id: str) -> bool:
+    """Lightweight keepalive heartbeat so active lobbies stay fresh in the Public directory."""
+    url, key = _creds()
+    if not url or not key:
+        return False
+    c = normalize_code(code)
+    pid = str(player_id or "").strip()[:48]
+    if len(c) != 4:
+        return False
+    now_iso = _iso_now()
+    q_c = urllib.parse.quote(c, safe="")
+    ok, _, _ = _http("PATCH", f"{url}/rest/v1/trial_rooms?code=eq.{q_c}", key, payload={"updated_at": now_iso}, timeout=4.0)
+    if pid:
+        q_id = urllib.parse.quote(f"{c}:{pid}", safe="")
+        _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key, payload={"last_seen": now_iso}, timeout=3.5)
+    return bool(ok)
 
 
 def get_room_state(code: str) -> tuple:
@@ -411,17 +434,31 @@ def get_room_state(code: str) -> tuple:
     return {"room": rooms[0], "players": players if isinstance(players, list) else []}, ""
 
 
+def _parse_iso_ts(val: str) -> float:
+    try:
+        s = str(val or "").strip()
+        if not s:
+            return 0.0
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        return datetime.fromisoformat(s).timestamp()
+    except Exception:
+        return 0.0
+
+
 def list_public_rooms(limit: int = 24) -> tuple:
-    """Return open Public MoltenTrials rooms with live player counts for the Hub directory."""
+    """Return active Public MoltenTrials rooms (filters out idle/ghost/bot-only/duplicate lobbies)."""
     url, key = _creds()
     if not url or not key:
         return [], "Supabase cloud is not configured."
 
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=STALE_ROOM_HOURS)).isoformat()
-    q_cut = urllib.parse.quote(cutoff, safe="")
+    now_utc = datetime.now(timezone.utc)
+    play_cut = (now_utc - timedelta(minutes=STALE_PLAYING_MINUTES)).isoformat()
+    wait_cut_ts = (now_utc - timedelta(minutes=STALE_WAITING_MINUTES)).timestamp()
+    q_cut = urllib.parse.quote(play_cut, safe="")
     ok_r, rooms, _ = _http(
         "GET",
-        f"{url}/rest/v1/trial_rooms?is_public=eq.true&status=in.(waiting,starting,playing)&updated_at=gte.{q_cut}&order=updated_at.desc&limit={int(limit)}&select=code,host_name,status,max_seats,settings,updated_at",
+        f"{url}/rest/v1/trial_rooms?is_public=eq.true&status=in.(waiting,starting,playing)&updated_at=gte.{q_cut}&order=updated_at.desc&limit={int(limit)}&select=code,host_id,host_name,status,max_seats,settings,updated_at",
         key,
     )
     if not ok_r:
@@ -429,14 +466,26 @@ def list_public_rooms(limit: int = 24) -> tuple:
     if not isinstance(rooms, list) or not rooms:
         return [], ""
 
-    codes = [str(r.get("code", "")) for r in rooms if r.get("code")]
+    live_rooms = []
+    for r in rooms:
+        st_val = str(r.get("status", "waiting"))
+        upd_ts = _parse_iso_ts(r.get("updated_at", ""))
+        if st_val in ("waiting", "starting") and upd_ts > 0 and upd_ts < wait_cut_ts:
+            continue
+        live_rooms.append(r)
+
+    if not live_rooms:
+        return [], ""
+
+    codes = [str(r.get("code", "")) for r in live_rooms if r.get("code")]
     counts = {c: 0 for c in codes}
+    human_counts = {c: 0 for c in codes}
     if codes:
         in_list = ",".join(codes)
         q_in = urllib.parse.quote(f"in.({in_list})", safe="(),")
         ok_p, p_rows, _ = _http(
             "GET",
-            f"{url}/rest/v1/trial_players?room_code={q_in}&select=room_code",
+            f"{url}/rest/v1/trial_players?room_code={q_in}&select=room_code,is_bot",
             key,
         )
         if ok_p and isinstance(p_rows, list):
@@ -444,18 +493,28 @@ def list_public_rooms(limit: int = 24) -> tuple:
                 rc = str(pr.get("room_code", ""))
                 if rc in counts:
                     counts[rc] += 1
+                    if not pr.get("is_bot"):
+                        human_counts[rc] += 1
 
     out = []
-    for r in rooms:
+    seen_waiting_hosts = set()
+    for r in live_rooms:
         c = str(r.get("code", ""))
         occ = counts.get(c, 0)
-        if occ <= 0:
+        h_occ = human_counts.get(c, 0)
+        if occ <= 0 or h_occ <= 0:
             continue
+        st_val = str(r.get("status", "waiting"))
+        h_key = str(r.get("host_id") or r.get("host_name") or "").strip().lower()
+        if st_val in ("waiting", "starting") and h_key:
+            if h_key in seen_waiting_hosts:
+                continue
+            seen_waiting_hosts.add(h_key)
         st_cfg = r.get("settings") if isinstance(r.get("settings"), dict) else {}
         out.append({
             "code": c,
             "host_name": str(r.get("host_name", "SMITH")),
-            "status": str(r.get("status", "waiting")),
+            "status": st_val,
             "players_count": occ,
             "max_seats": int(r.get("max_seats", 6)),
             "full": occ >= int(r.get("max_seats", 6)),
@@ -485,6 +544,14 @@ def create_room(
     hname = sanitize_name(host_name, "SMITH")
     clean_cfg = sanitize_settings(settings, is_public=bool(is_public))
     sp = sprite if sprite in SPRITE_BY_ID else "classic_brown"
+
+    # Clean up any prior waiting lobbies hosted by this same player so duplicate ghost lobbies never pile up!
+    try:
+        q_hid = urllib.parse.quote(hid, safe="")
+        _http("DELETE", f"{url}/rest/v1/trial_rooms?host_id=eq.{q_hid}&status=in.(waiting,starting)", key, timeout=3.5)
+        cleanup_stale_rooms()
+    except Exception:
+        pass
 
     # Try up to 6 unique 4-char codes
     room_row = None
