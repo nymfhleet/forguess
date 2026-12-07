@@ -730,7 +730,7 @@ body.colorblind .st-desc, body.colorblind .mnote, body.colorblind .k-sub {color:
   display:flex; flex-direction:column; justify-content:space-between; text-align:left; min-height:178px;
   box-shadow:6px 6px 0 #090304; transition:transform .14s, filter .15s;}
 .pack-card:hover {transform:translateY(-4px); filter:brightness(1.14);}
-.pk-art {width:100%; height:72px; background-size:cover; background-position:center; image-rendering:pixelated;
+.pk-art {width:100%; height:72px; background-color:#1c0e18; background-size:cover; background-position:center; image-rendering:pixelated;
   border-bottom:3px solid var(--pk-c, #FFB733); position:relative;}
 .pk-art::after {content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, rgba(16,7,9,0.72) 100%);}
 .pk-body {padding:12px 14px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; flex:1;}
@@ -9343,7 +9343,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.49</span>
+    <span>v15.51</span>
   </div>
 </div></div>
 
@@ -11709,7 +11709,7 @@ function render() {
   $('bg-cold').style.opacity = (onStart || catId) ? 0 : 1;
   if (onStart || catId) $('bg-hot').style.opacity = 0;
   if (catId) {
-    $('bg-cat').style.backgroundImage = `url(assets/bg_cat_${catId}.png)`;
+    $('bg-cat').style.backgroundImage = `url(assets/bg_cat_${catId}.png), radial-gradient(ellipse at center, #2e122c 0%, #140812 68%, #0a0408 100%)`;
     $('bg-cat').style.opacity = 1;
   } else {
     $('bg-cat').style.opacity = 0;
@@ -13086,7 +13086,7 @@ function renderMenu() {
     const unlTxt = pk.best_unl > 0 ? `UNL ${Math.round(pk.best_unl)}` : 'UNL —';
     return `
       <div class="pack-card" style="--pk-c:${pk.color}">
-        <div class="pk-art" style="background-image:url(${esc(pk.bg || ('assets/bg_cat_' + pk.id + '.png'))})"></div>
+        <div class="pk-art" style="background-image:url(${esc(pk.bg || ('assets/bg_cat_' + pk.id + '.png'))}), linear-gradient(135deg, ${esc(pk.color || '#F472B6')}44 0%, #261024 55%, #120610 100%)"></div>
         <div class="pk-body">
           <div>
             <div class="pk-n">${esc(pk.name)}</div>

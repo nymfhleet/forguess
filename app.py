@@ -207,6 +207,20 @@ THEMED_PACKS = [
             "A sport, game, or ride", "An iconic object or creation",
         },
     },
+    {
+        "id": "pop",
+        "name": "POP CULTURE & MEDIA",
+        "desc": "Movies, TV, superheroes, games, anime, music & internet",
+        "color": "#F472B6",
+        "categories": {
+            "A movie or TV series",
+            "A superhero or fictional character",
+            "A video game or franchise",
+            "A music icon or band",
+            "An anime or animated classic",
+            "Fictional worlds, items & internet",
+        },
+    },
 ]
 PACK_BY_ID = {p["id"]: p for p in THEMED_PACKS}
 
@@ -877,6 +891,11 @@ def load_engine() -> dict:
                 for grp in (info["desc"], info["core"], info["loose"]):
                     for w in grp:
                         req_set.update(content_tokens(w))
+        for s_term, s_anchors in getattr(word_expansion, "SYNTHETIC_VOCAB", {}).items():
+            req_set.update(content_tokens(s_term))
+            for a_item in s_anchors:
+                a_w = a_item[0] if isinstance(a_item, (tuple, list)) else a_item
+                req_set.update(content_tokens(str(a_w)))
         words = sorted(req_set)
         idx = {w: i for i, w in enumerate(words)}
         V = np.zeros((len(words), len(targets)), dtype=np.float32)
@@ -893,6 +912,44 @@ def load_engine() -> dict:
         V = V / np.where(nrms == 0, 1.0, nrms)
 
     w2i = {w: i for i, w in enumerate(words)}
+    synthetic_words = set()
+    # Hybrid Synthetic Vector Injection: project OOV modern/pop-culture terms onto the 100D unit sphere
+    # from weighted in-vocab anchors without modifying or invalidating data/vectors.npy or data/meta.json!
+    synth_spec = getattr(word_expansion, "SYNTHETIC_VOCAB", None)
+    if status == "glove" and isinstance(synth_spec, dict) and synth_spec:
+        base_n = len(words)
+        synth_words_new = []
+        synth_vecs_new = []
+        for raw_term, anchors in synth_spec.items():
+            term = normalize_phrase(str(raw_term))
+            if not term or " " in term or term in w2i:
+                continue
+            acc = np.zeros(V.shape[1], dtype=np.float64)
+            used_a = 0
+            for idx_a, item in enumerate(anchors or []):
+                if isinstance(item, (tuple, list)) and len(item) >= 2:
+                    aw = normalize_phrase(str(item[0]))
+                    wt = float(item[1])
+                else:
+                    aw = normalize_phrase(str(item))
+                    wt = max(0.7, 1.5 - idx_a * 0.08)
+                if aw in w2i and wt > 0:
+                    a_idx = w2i[aw]
+                    a_vec = V[a_idx] if a_idx < base_n else synth_vecs_new[a_idx - base_n]
+                    acc += wt * a_vec.astype(np.float64)
+                    used_a += 1
+            if used_a >= 2:
+                nrm = float(np.linalg.norm(acc))
+                if nrm > 1e-8:
+                    unit_v = (acc / nrm).astype(np.float32)
+                    w2i[term] = base_n + len(synth_words_new)
+                    synth_words_new.append(term)
+                    synth_vecs_new.append(unit_v)
+                    synthetic_words.add(term)
+        if synth_vecs_new:
+            words = list(words) + synth_words_new
+            V = np.vstack([V, np.vstack(synth_vecs_new).astype(np.float32)])
+
     by_first = {}
     for w in words:
         if w:
@@ -981,6 +1038,7 @@ def load_engine() -> dict:
     return {
         "words": words, "w2i": w2i, "by_first": by_first, "V": V,
         "hub_bias": hub_bias, "corpus_svd": corpus_svd,
+        "synthetic_count": len(synthetic_words), "synthetic_words": synthetic_words,
         "status": status, "clues": clues, "missing": missing,
     }
 

@@ -3,7 +3,7 @@
 #
 # Explicitly implements and visualizes core Linear Algebra concepts for MATH 018 LE2
 # and documents every active mathematical equation across Solo, One Word Challenge,
-# MoltenTrials Multiplayer, and Forge Vault Gacha (synced to Forguess v15.50):
+# MoltenTrials Multiplayer, and Forge Vault Gacha (synced to Forguess v15.51):
 #   1. Vectors & Vector Operations (dot product, L2 norm, cosine, angle, distance, centroid)
 #   2. Matrices & Matrix Operations (matrix-vector product, transpose, Gram matrix G = A^T A)
 #   3. Determinants & Inverses (Gaussian elimination determinant, Gauss-Jordan matrix inverse)
@@ -474,20 +474,22 @@ def build_sample_computation_md(target_label: str, category: str, guess_rows: li
 # ===========================================================================
 # 3. STREAMLIT 5-TAB LINEAR ALGEBRA INSPECTOR & COMPLETE FORMULA REFERENCE
 # ===========================================================================
-def render_formulas_tab(n_vocab: int, n_targets: int) -> None:
-    st.subheader("Complete Linear Algebra & Game-Engine Formula Reference (v15.50)")
+def render_formulas_tab(n_vocab: int, n_targets: int, n_synth: int = 0) -> None:
+    st.subheader("Complete Linear Algebra & Game-Engine Formula Reference (v15.51)")
     st.caption(
         "Every linear-algebraic and scoring equation currently executed across Solo, One Word Challenge, "
         "MoltenTrials Multiplayer, and Forge Vault Gacha — mapped to exact source files and functions."
     )
 
     with st.expander("1. Vectors & Vector Operations  (`app.py` → `dot_product`, `vector_norm`, `cosine_similarity`, `phrase_vector`, `build_ctx`)", expanded=True):
-        st.markdown(f"Each word in the vocabulary ($N = {n_vocab:,}$) is a unit-normalized 100-dimensional real column vector $\\mathbf{{u}}, \\mathbf{{v}} \\in \\mathbb{{R}}^{{100}}$.")
+        synth_note = f" (including {n_synth:,} hybrid synthetic pop-culture vectors)" if n_synth > 0 else ""
+        st.markdown(f"Each word in the vocabulary ($N = {n_vocab:,}${synth_note}) is a unit-normalized 100-dimensional real column vector $\\mathbf{{u}}, \\mathbf{{v}} \\in \\mathbb{{R}}^{{100}}$.")
         st.latex(r"\text{Dot Product (Inner Product):} \quad \mathbf{u} \cdot \mathbf{v} = \sum_{i=1}^{100} u_i v_i = \mathbf{u}^T \mathbf{v}")
         st.latex(r"\text{Euclidean } (L_2) \text{ Norm:} \quad \|\mathbf{u}\|_2 = \sqrt{\mathbf{u} \cdot \mathbf{u}} = \sqrt{\sum_{i=1}^{100} u_i^2}")
         st.latex(r"\text{Cosine Similarity \& Angle:} \quad \cos\theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2}, \qquad \theta = \arccos(\cos\theta)")
         st.latex(r"\text{Euclidean Distance:} \quad d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|_2 = \sqrt{\|\mathbf{u}\|_2^2 + \|\mathbf{v}\|_2^2 - 2(\mathbf{u}\cdot\mathbf{v})}")
         st.latex(r"\text{Composite Multi-Word Phrase Vector } (m \le 4): \quad \mathbf{v}_{\text{phrase}} = \frac{\sum_{j=1}^{m}\mathbf{v}_{w_j}}{\left\|\sum_{j=1}^{m}\mathbf{v}_{w_j}\right\|_2} \in \mathbb{R}^{100}")
+        st.latex(r"\text{Hybrid Synthetic Anchor Vector (OOV Pop Culture):} \quad \mathbf{v}_{\text{synth}} = \frac{\sum_{j=1}^{k} w_j\,\mathbf{v}_{a_j}}{\left\|\sum_{j=1}^{k} w_j\,\mathbf{v}_{a_j}\right\|_2} \in \mathbb{R}^{100}")
         st.latex(r"\text{Target-Dominant Concept Centroid:} \quad \mathbf{v}_c = \frac{0.84\,\mathbf{v}_t + 0.10\,\hat{\mathbf{m}}_{\text{core}} + 0.06\,\hat{\mathbf{m}}_{\text{desc}}}{\left\|0.84\,\mathbf{v}_t + 0.10\,\hat{\mathbf{m}}_{\text{core}} + 0.06\,\hat{\mathbf{m}}_{\text{desc}}\right\|_2}")
         st.caption("Where $\\hat{\\mathbf{m}}_{\\text{core}}$ and $\\hat{\\mathbf{m}}_{\\text{desc}}$ are unit-normalized mean vectors of the target's core and non-generic descriptor terms.")
 
@@ -553,7 +555,7 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
     top_l, top_r = st.columns([5, 1.8])
     with top_l:
         st.title("FORGUESS · LINEAR ALGEBRA LAB")
-        st.caption("Live matrix, determinant, RREF stepper, corpus SVD, 2D PCA, and v15.50 scoring formula inspector (MATH 018 LE2).")
+        st.caption("Live matrix, determinant, RREF stepper, corpus SVD, 2D PCA, and v15.51 scoring formula inspector (MATH 018 LE2).")
     with top_r:
         if st.button("⬅ BACK TO FORGE", type="primary", use_container_width=True):
             elapsed_pause = max(0.0, time.time() - ss.lab_entered_ts) if ss.get("lab_entered_ts") else 0.0
@@ -687,7 +689,7 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
 
     with t_form:
         n_targets_total = sum(len(c["targets"]) for c in engine["clues"])
-        render_formulas_tab(len(engine["words"]), n_targets_total)
+        render_formulas_tab(len(engine["words"]), n_targets_total, int(engine.get("synthetic_count", 0)))
 
     with t_vec:
         st.subheader(f"Vector Operations & Concept Centroid — {target_display}")
