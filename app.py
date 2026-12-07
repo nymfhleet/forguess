@@ -225,6 +225,8 @@ MIN_TARGETS_PER_CLUE = 4
 DATA_DIR = os.path.join(HERE, "data")
 PLAYER_FILE = os.path.join(HERE, "player.json")
 ADMIN_CODES_FILE = os.path.join(HERE, "admin_codes.json")
+SUPER_ADMIN_CODES_FILE = os.path.join(HERE, "super_admin_codes.json")
+SKIN_RESET_QUEUE_FILE = os.path.join(HERE, "skin_reset_queue.json")
 DEFAULT_ADMIN_CODE = "admin-nym"
 ALPHA = "abcdefghijklmnopqrstuvwxyz"
 STOP_WORDS = forge_data.STOP_WORDS
@@ -1722,9 +1724,38 @@ def sanitize_admin_code(raw: str) -> str:
     return f"admin-{suffix}"
 
 
-def load_admin_codes() -> list:
-    """Return active admin trigger words (always includes DEFAULT_ADMIN_CODE)."""
+def load_super_admin_codes() -> list:
+    """Return active Higher Admin (Tier II) trigger words (always includes DEFAULT_ADMIN_CODE)."""
     codes = [DEFAULT_ADMIN_CODE]
+    disk = _read_json(SUPER_ADMIN_CODES_FILE, [])
+    if isinstance(disk, list):
+        for c in disk:
+            sc = sanitize_admin_code(str(c))
+            if sc and sc not in codes:
+                codes.append(sc)
+    sess_codes = ss.get("super_admin_codes", []) if "ss" in globals() else []
+    if isinstance(sess_codes, list):
+        for c in sess_codes:
+            sc = sanitize_admin_code(str(c))
+            if sc and sc not in codes:
+                codes.append(sc)
+    return codes
+
+
+def save_super_admin_codes(codes: list) -> list:
+    clean = [DEFAULT_ADMIN_CODE]
+    for c in codes:
+        sc = sanitize_admin_code(str(c))
+        if sc and sc not in clean:
+            clean.append(sc)
+    ss.super_admin_codes = list(clean)
+    _write_json(SUPER_ADMIN_CODES_FILE, clean)
+    return clean
+
+
+def load_admin_codes() -> list:
+    """Return all active admin trigger words (always includes Higher Admin codes & DEFAULT_ADMIN_CODE)."""
+    codes = list(load_super_admin_codes())
     disk = _read_json(ADMIN_CODES_FILE, [])
     if isinstance(disk, list):
         for c in disk:
@@ -1741,7 +1772,7 @@ def load_admin_codes() -> list:
 
 
 def save_admin_codes(codes: list) -> list:
-    clean = [DEFAULT_ADMIN_CODE]
+    clean = list(load_super_admin_codes())
     for c in codes:
         sc = sanitize_admin_code(str(c))
         if sc and sc not in clean:
@@ -1749,6 +1780,15 @@ def save_admin_codes(codes: list) -> list:
     ss.admin_codes = list(clean)
     _write_json(ADMIN_CODES_FILE, clean)
     return clean
+
+
+def load_skin_reset_queue() -> dict:
+    raw = _read_json(SKIN_RESET_QUEUE_FILE, {})
+    return raw if isinstance(raw, dict) else {}
+
+
+def save_skin_reset_queue(q: dict) -> None:
+    _write_json(SKIN_RESET_QUEUE_FILE, q if isinstance(q, dict) else {})
 
 
 def load_player() -> dict:
@@ -1964,6 +2004,7 @@ for key, default in {
     "data_feedback": None, "data_fb_id": 0,
     "admin_code_feedback": None, "admin_code_fb_id": 0,
     "admin_codes": [],
+    "super_admin_codes": [],
     "trials_client_id": "",
     "trials_code": "",
     "trials_room": None,
@@ -2065,6 +2106,75 @@ def is_admin_unlocked() -> bool:
 
 def is_admin_active() -> bool:
     return is_admin_unlocked() and bool(ss.player.get("admin_mode", False))
+
+
+def is_super_admin_unlocked() -> bool:
+    if not is_admin_unlocked():
+        return False
+    super_codes = load_super_admin_codes()
+    used = str(ss.player.get("admin_code_used", "") or "").strip().lower()
+    if used:
+        return used in super_codes
+    if bool(ss.player.get("admin_super", False)):
+        return True
+    # Seamless upgrade for existing admin-nym sessions unlocked prior to v15.49
+    if len(load_admin_codes()) == 1:
+        return True
+    return False
+
+
+def is_super_admin_active() -> bool:
+    return is_admin_active() and is_super_admin_unlocked()
+
+
+def _wipe_player_skin_progress(scope: str = "all") -> str:
+    """Reset skin progress on the current session's player profile (gacha-only or all skins)."""
+    sc = "gacha" if str(scope or "all").strip().lower() == "gacha" else "all"
+    ss.player["gacha_skins"] = []
+    ss.player["gacha_spins"] = 0
+    ss.player["gacha_pity"] = 0
+    ss.player["gacha_daily_claimed"] = {}
+    ss.player["mp_win_streak"] = 0
+    ss.player["mp_last_match_key"] = ""
+    ss.gacha_last_roll = None
+    ss.gacha_open = False
+    cur_sp = str(ss.player.get("trials_sprite", ss.trials_sprite) or "classic_brown")
+    if sc == "all":
+        ss.player["daily_streak"] = 0
+        ss.player["best_daily_streak"] = 0
+        ss.player["daily_forged_last"] = 0
+        ss.player["daily_perfect_total"] = 0
+        ss.player["trials_sprite"] = "classic_brown"
+        ss.player["smith_skin"] = "classic"
+        ss.trials_sprite = "classic_brown"
+    elif cur_sp in trials_store.GACHA_SPRITE_IDS:
+        ss.player["trials_sprite"] = "classic_brown"
+        ss.trials_sprite = "classic_brown"
+    save_player()
+    if ss.trials_code and ss.phase in ("trials_lobby", "trials_play"):
+        try:
+            trials_store.update_player_game_state(ss.trials_code, get_trials_player_id(), {"sprite": ss.trials_sprite})
+        except Exception:
+            pass
+    return "Gacha skin progress" if sc == "gacha" else "all skin progress (Gacha + Streak + Smithy)"
+
+
+def _apply_pending_skin_reset_if_any() -> None:
+    """If a Higher Admin queued a skin reset for this player's nickname, execute it & sync cloud profile."""
+    pname = str(ss.player.get("name", "") or "").strip()
+    if not pname:
+        return
+    key = pname.lower()
+    q = load_skin_reset_queue()
+    item = q.get(key)
+    if not isinstance(item, dict):
+        return
+    scope = str(item.get("scope", "all") or "all")
+    q.pop(key, None)
+    save_skin_reset_queue(q)
+    lbl = _wipe_player_skin_progress(scope)
+    set_home_toast("info", f"An admin reset your {lbl}.")
+    set_trials_feedback("info", f"An admin reset your {lbl}.")
 
 
 def save_player() -> None:
@@ -2639,12 +2749,16 @@ def submit_guess(raw: str, force_accept: bool = False, ignore_timer: bool = Fals
     # Check secret admin access word (e.g. 'admin-nym') on ANY game mode -> grant admin & return to Main Menu!
     raw_trimmed = (raw or "").strip().lower()
     if raw_trimmed.startswith("admin-") and raw_trimmed in load_admin_codes():
+        is_sup = raw_trimmed in load_super_admin_codes()
         ss.player["admin_unlocked"] = True
         ss.player["admin_mode"] = True
+        ss.player["admin_super"] = bool(is_sup)
+        ss.player["admin_code_used"] = raw_trimmed
         save_player()
         reset_to_home()
         trigger_sfx("powerup_pick")
-        set_home_toast("admin", f"ADMIN ACCESS UNLOCKED ({raw_trimmed}) · OPEN SETTINGS OR ADM")
+        tier_lbl = "HIGHER ADMIN (TIER II)" if is_sup else "ADMIN ACCESS"
+        set_home_toast("admin", f"{tier_lbl} UNLOCKED ({raw_trimmed}) · OPEN SETTINGS OR ADM")
         return
 
     raw_word = normalize_phrase(raw)
@@ -2989,9 +3103,9 @@ ALLOWED_PROFILE_KEYS = {
     "trials_sprite", "smith_skin", "recent_words",
     "gacha_skins", "gacha_spins", "gacha_pity", "gacha_daily_claimed",
     "mp_win_streak", "mp_last_match_key",
-    "admin_mode", "admin_unlocked",
+    "admin_mode", "admin_unlocked", "admin_super", "admin_code_used",
 }
-IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked"}
+IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked", "admin_super", "admin_code_used"}
 
 
 def apply_profile_blob(blob: dict, fallback_name: str = "") -> None:
@@ -4733,15 +4847,22 @@ def import_local_record(payload) -> None:
     # Preserve current session's admin status (never allow JSON import to escalate or strip admin!)
     prev_adm_u = bool(ss.player.get("admin_unlocked", False))
     prev_adm_m = bool(ss.player.get("admin_mode", False))
+    prev_adm_s = bool(ss.player.get("admin_super", False))
+    prev_adm_c = str(ss.player.get("admin_code_used", "") or "")
     prev_name = str(ss.player.get("name", "") or "SMITH")
 
     apply_profile_blob(matched, fallback_name=prev_name)
     if prev_adm_u:
         ss.player["admin_unlocked"] = True
         ss.player["admin_mode"] = prev_adm_m
+        ss.player["admin_super"] = prev_adm_s
+        if prev_adm_c:
+            ss.player["admin_code_used"] = prev_adm_c
     else:
         ss.player.pop("admin_unlocked", None)
         ss.player.pop("admin_mode", None)
+        ss.player.pop("admin_super", None)
+        ss.player.pop("admin_code_used", None)
 
     # Ensure guest session becomes ready if not already signed in
     if not ss.auth.get("ready"):
@@ -5018,17 +5139,111 @@ def handle_event(ev: dict) -> None:
             return
         code = sanitize_admin_code(str(ev.get("word", "")))
         if not code or code == DEFAULT_ADMIN_CODE:
-            set_admin_code_feedback("error", f"Default code “{DEFAULT_ADMIN_CODE}” cannot be removed.")
+            set_admin_code_feedback("error", f"Owner code “{DEFAULT_ADMIN_CODE}” cannot be removed.")
             trigger_sfx("invalid")
             return
+        sup_codes = load_super_admin_codes()
+        if code in sup_codes:
+            if not is_super_admin_active():
+                set_admin_code_feedback("error", f"Only a Higher Admin can remove “{code}”.")
+                trigger_sfx("invalid")
+                return
+            save_super_admin_codes([c for c in sup_codes if c != code])
         codes = [c for c in load_admin_codes() if c != code]
         save_admin_codes(codes)
         trigger_sfx("ready")
         set_admin_code_feedback("info", f"Removed admin code “{code}”.")
+    elif a == "admin_add_super":
+        if not is_super_admin_active():
+            set_admin_code_feedback("error", "Higher Admin (Tier II) access required.")
+            trigger_sfx("invalid")
+            return
+        code = sanitize_admin_code(str(ev.get("word", "")))
+        if not code:
+            set_admin_code_feedback("error", "Enter 2-24 letters/numbers (e.g. 'alex' -> admin-alex).")
+            trigger_sfx("invalid")
+            return
+        sup = load_super_admin_codes()
+        if code in sup:
+            set_admin_code_feedback("info", f"“{code}” already has Higher Admin power.")
+            return
+        sup.append(code)
+        save_super_admin_codes(sup)
+        all_c = load_admin_codes()
+        if code not in all_c:
+            all_c.append(code)
+        save_admin_codes(all_c)
+        trigger_sfx("powerup_pick")
+        set_admin_code_feedback("ok", f"Granted HIGHER ADMIN power to “{code}”!")
+        set_home_toast("admin", f"[HIGHER ADMIN] Granted Tier II access to {code}!")
+    elif a == "admin_del_super":
+        if not is_super_admin_active():
+            set_admin_code_feedback("error", "Higher Admin (Tier II) access required.")
+            trigger_sfx("invalid")
+            return
+        code = sanitize_admin_code(str(ev.get("word", "")))
+        if not code or code == DEFAULT_ADMIN_CODE:
+            set_admin_code_feedback("error", f"Owner code “{DEFAULT_ADMIN_CODE}” cannot be demoted.")
+            trigger_sfx("invalid")
+            return
+        sup = [c for c in load_super_admin_codes() if c != code]
+        save_super_admin_codes(sup)
+        trigger_sfx("ready")
+        set_admin_code_feedback("info", f"Demoted “{code}” from Higher Admin to standard Admin.")
+    elif a == "admin_reset_skins":
+        if not is_super_admin_active():
+            set_admin_code_feedback("error", "Higher Admin (Tier II) access required to reset skins.")
+            trigger_sfx("invalid")
+            return
+        raw_target = str(ev.get("nickname", "") or "").strip()[:24]
+        scope = "gacha" if str(ev.get("scope", "all") or "all").strip().lower() == "gacha" else "all"
+        my_nick = str(ss.player.get("name", "") or "").strip()
+        is_self = (not raw_target) or (raw_target.lower() in ("self", "me", my_nick.lower()))
+        if is_self:
+            lbl = _wipe_player_skin_progress(scope)
+            msg = f"Reset YOUR {lbl}!"
+            set_admin_code_feedback("ok", msg)
+            set_home_toast("admin", f"[HIGHER ADMIN] {msg}")
+            set_trials_feedback("ok", msg)
+            trigger_sfx("quench", 15)
+        else:
+            q = load_skin_reset_queue()
+            q[raw_target.lower()] = {
+                "nickname": raw_target,
+                "scope": scope,
+                "by": my_nick or "ADMIN",
+                "ts": int(time.time() * 1000),
+            }
+            save_skin_reset_queue(q)
+            if ss.trials_code and isinstance(ss.trials_players, list):
+                for pl in ss.trials_players:
+                    if str(pl.get("name", "") or "").strip().lower() == raw_target.lower():
+                        try:
+                            trials_store.update_player_game_state(ss.trials_code, pl["player_id"], {"sprite": "classic_brown"})
+                        except Exception:
+                            pass
+            lbl = "Gacha skins" if scope == "gacha" else "ALL skin progress"
+            msg = f"Queued reset of {lbl} for “{raw_target}” (applies on their next load/sync)!"
+            set_admin_code_feedback("ok", msg)
+            set_home_toast("admin", f"[HIGHER ADMIN] {msg}")
+            set_trials_feedback("ok", msg)
+            trigger_sfx("quench", 15)
+    elif a == "admin_cancel_reset":
+        if not is_super_admin_active():
+            return
+        raw_target = str(ev.get("nickname", "") or "").strip().lower()
+        q = load_skin_reset_queue()
+        if raw_target in q:
+            q.pop(raw_target, None)
+            save_skin_reset_queue(q)
+            set_admin_code_feedback("info", f"Cancelled pending skin reset for “{raw_target}”.")
+            trigger_sfx("ready")
     elif a == "admin_lock":
         if is_admin_unlocked():
             ss.player["admin_mode"] = False
             ss.player["admin_unlocked"] = False
+            ss.player["admin_super"] = False
+            ss.player.pop("admin_code_used", None)
             save_player()
             trigger_sfx("ready")
             set_home_toast("info", "Admin access locked. Type an admin code in-game to re-enter.")
@@ -5441,6 +5656,8 @@ def difficulties_summary() -> list:
 
 
 def build_state() -> dict:
+    if ss.profile_synced:
+        _apply_pending_skin_reset_if_any()
     p = ss.phase
     # ULTRA-FAST SLIM PAYLOAD FOR MOLTENTRIALS (skips 4x load_scores, packs, archive & large player_blob!)
     if p in ("trials_hub", "trials_lobby", "trials_play"):
@@ -5458,6 +5675,12 @@ def build_state() -> dict:
             "skip_feature_tips": bool(ss.player.get("skip_feature_tips", False)),
             "admin_unlocked": is_admin_unlocked(),
             "admin_mode": is_admin_active(),
+            "admin_super": is_super_admin_active(),
+            "admin_codes": load_admin_codes() if is_admin_active() else [],
+            "super_admin_codes": load_super_admin_codes() if is_super_admin_active() else [],
+            "pending_skin_resets": list(load_skin_reset_queue().values()) if is_super_admin_active() else [],
+            "default_admin_code": DEFAULT_ADMIN_CODE if is_admin_active() else "",
+            "admin_code_feedback": ss.admin_code_feedback,
             "auth_ready": bool(ss.auth.get("ready")),
             "auth_mode": str(ss.auth.get("mode", "")),
             "auth_rev": ss.auth_rev,
@@ -5467,8 +5690,7 @@ def build_state() -> dict:
             "sfx": ss.sfx_event,
             "fx": ss.fx_event,
             "gacha": _build_gacha_state(),
-            "gacha": _build_gacha_state(),
-        "trials_rt": trials_store.get_realtime_config(),
+            "trials_rt": trials_store.get_realtime_config(),
             "trials": {
                 "cloud_ready": trials_store.is_cloud_ready(),
                 "player_id": get_trials_player_id(),
@@ -5528,7 +5750,10 @@ def build_state() -> dict:
         "blur_bg": is_blur_bg(),
         "admin_unlocked": is_admin_unlocked(),
         "admin_mode": is_admin_active(),
+        "admin_super": is_super_admin_active(),
         "admin_codes": load_admin_codes() if is_admin_active() else [],
+        "super_admin_codes": load_super_admin_codes() if is_super_admin_active() else [],
+        "pending_skin_resets": list(load_skin_reset_queue().values()) if is_super_admin_active() else [],
         "default_admin_code": DEFAULT_ADMIN_CODE if is_admin_active() else "",
         "daily_locked": is_daily_locked(),
         "home_toast": ss.home_toast,
@@ -5593,6 +5818,7 @@ def build_state() -> dict:
         "fx": ss.fx_event,
         "pending_correction": ss.pending_correction,
         "last_rejected": ss.last_rejected,
+        "gacha": _build_gacha_state(),
         "trials_rt": trials_store.get_realtime_config(),
         "trials": {
             "cloud_ready": trials_store.is_cloud_ready(),

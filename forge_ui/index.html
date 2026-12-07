@@ -7886,6 +7886,39 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   .gc-vault-grid {grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;}
   .gc-win-banner {flex-wrap:wrap; justify-content:center; text-align:center;}
 }
+
+/* ============================================================================
+   v15.49: HIGHER ADMIN (TIER II) PANEL, PROMOTE CHIPS & SKIN RESET CONTROLS
+   ============================================================================ */
+.adm-super-box {
+  margin-top:8px;
+  padding:9px 9px 10px;
+  background:rgba(44, 18, 12, 0.72);
+  border:2px solid rgba(255, 215, 0, 0.55);
+  box-shadow:inset 0 0 18px rgba(255, 183, 51, 0.12);
+  display:flex; flex-direction:column; gap:5px;
+}
+.adm-super-box.hide {display:none !important;}
+.adm-sec.super {color:#FFD700 !important; letter-spacing:1.1px;}
+.adm-super-sub {
+  font-size:6.5px; color:#F5D0A9; letter-spacing:.6px; margin-top:2px;
+}
+.adm-chip.super {
+  border-color:#FFD700 !important;
+  background:rgba(68, 36, 8, 0.85) !important;
+  color:#FFF3A8 !important;
+}
+.adm-chip-pro {
+  background:transparent; border:none; color:#FFD700; font-family:inherit;
+  font-size:9px; cursor:pointer; padding:0 3px; line-height:1;
+}
+.adm-chip-pro:hover {color:#FFFFFF; transform:translateY(-1px);}
+.adm-chip.pend {
+  border-color:#F87171 !important;
+  background:rgba(64, 14, 18, 0.82) !important;
+  color:#FECACA !important;
+}
+#adm-title.is-super {color:#FFD700 !important;}
 </style>
 </head>
 <body class="loading">
@@ -8771,6 +8804,24 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <input id="adm-dock-inp" class="adm-inp" maxlength="24" placeholder="word -> admin-word" autocomplete="off">
       <button class="adm-btn go" id="adm-dock-add" style="flex-shrink:0;padding:6px 8px">ADD</button>
     </div>
+
+    <!-- HIGHER ADMIN (TIER II) — OWNER / PROMOTED ADMINS ONLY -->
+    <div id="adm-dock-super" class="adm-super-box hide">
+      <div class="adm-sec super">&#9733; HIGHER ADMIN (TIER II)</div>
+      <div class="adm-super-sub">RESET SKIN PROGRESS (BLANK = SELF)</div>
+      <div class="adm-code-row">
+        <input id="adm-dock-rst-nick" class="adm-inp" maxlength="20" placeholder="nickname or blank=self" autocomplete="off">
+      </div>
+      <div class="adm-grid" style="margin-top:4px">
+        <button class="adm-btn bad" id="adm-dock-rst-all">RESET ALL SKINS</button>
+        <button class="adm-btn gold" id="adm-dock-rst-gacha">RESET GACHA</button>
+      </div>
+      <div class="adm-super-sub" style="margin-top:6px">GRANT HIGHER ADMIN CODE</div>
+      <div class="adm-code-row">
+        <input id="adm-dock-sup-inp" class="adm-inp" maxlength="24" placeholder="word -> higher admin" autocomplete="off">
+        <button class="adm-btn gold" id="adm-dock-sup-add" style="flex-shrink:0;padding:6px 8px">GRANT</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -9255,6 +9306,31 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         <input id="adm-new-code" class="adm-inp" maxlength="24" placeholder="new word (e.g. forge -> admin-forge)" autocomplete="off">
         <button class="adm-btn go" id="adm-add-btn" style="flex-shrink:0;padding:8px 11px">ADD WORD</button>
       </div>
+      <!-- HIGHER ADMIN (TIER II) CONTROLS (ONLY VISIBLE TO HIGHER ADMINS) -->
+      <div id="adm-super-sec" class="adm-super-box hide">
+        <div class="adm-s-head" style="color:#FFD700">
+          <span>&#9733; HIGHER ADMIN (TIER II)</span>
+          <span style="font-size:6.8px;color:#FDE68A">MASTER POWER</span>
+        </div>
+
+        <div class="adm-super-sub">RESET PLAYER SKIN PROGRESS (LEAVE BLANK FOR SELF)</div>
+        <div class="adm-code-row">
+          <input id="adm-rst-nick" class="adm-inp" maxlength="20" placeholder="player nickname (blank = yourself)" autocomplete="off">
+        </div>
+        <div class="adm-grid" style="margin-top:4px">
+          <button class="adm-btn bad" id="adm-rst-all-btn">RESET ALL SKINS</button>
+          <button class="adm-btn gold" id="adm-rst-gacha-btn">RESET GACHA ONLY</button>
+        </div>
+        <div id="adm-pending-rst" class="adm-chips" style="margin-top:4px"></div>
+
+        <div class="adm-super-sub" style="margin-top:8px">HIGHER ADMIN ACCESS CODES</div>
+        <div id="adm-super-list" class="adm-chips"></div>
+        <div class="adm-code-row">
+          <input id="adm-new-super" class="adm-inp" maxlength="24" placeholder="new higher admin word (e.g. alex)" autocomplete="off">
+          <button class="adm-btn gold" id="adm-add-super-btn" style="flex-shrink:0;padding:8px 11px">+ GRANT</button>
+        </div>
+      </div>
+
       <div id="adm-code-msg" class="auth-msg hide" style="margin:0;padding:7px 9px;font-size:8px"></div>
       <button class="adm-btn bad" id="adm-lock-btn" style="margin-top:4px;padding:8px">LOCK &amp; HIDE ADMIN ACCESS</button>
     </div>
@@ -9267,7 +9343,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.48</span>
+    <span>v15.49</span>
   </div>
 </div></div>
 
@@ -11696,6 +11772,14 @@ function render() {
     renderFinal();
   }
   if (typeof renderGacha === 'function') renderGacha();
+  if (inTrials) {
+    const isSupT = !!(S.admin_unlocked && S.admin_mode && S.admin_super);
+    show('adm-dock-super', isSupT);
+    if ($('adm-title')) {
+      $('adm-title').textContent = isSupT ? '★ HIGHER ADMIN' : 'ADMIN EVENTS';
+      $('adm-title').classList.toggle('is-super', isSupT);
+    }
+  }
   if (!inTrials) {
     renderMenu();
     SmithTalk.onStateUpdate();
@@ -12899,22 +12983,67 @@ function renderMenu() {
   setToggleUI('tog-compacthome', 'row-compacthome', getEffectiveCompactHome());
   const isAdmUnlocked = !!S.admin_unlocked;
   const isAdm = isAdmUnlocked && !!S.admin_mode;
+  const isSuperAdm = isAdm && !!S.admin_super;
   show('admin-settings-sec', isAdmUnlocked);
   setToggleUI('tog-admin', 'row-admin', isAdm);
   show('admin-panel', isAdm);
   show('adminbtn', isAdm);
   if (!isAdm) adminDockOpen = false;
   show('admin-dock', isAdm && adminDockOpen);
+  show('adm-dock-super', isSuperAdm);
+  show('adm-super-sec', isSuperAdm);
+  if ($('adm-title')) {
+    $('adm-title').textContent = isSuperAdm ? '★ HIGHER ADMIN' : 'ADMIN EVENTS';
+    $('adm-title').classList.toggle('is-super', isSuperAdm);
+  }
   if (isAdm) {
     const codes = S.admin_codes || [];
+    const supCodes = S.super_admin_codes || [];
+    const supSet = new Set(supCodes);
     const defC = S.default_admin_code || 'admin-nym';
     $('adm-codes-list').innerHTML = codes.map(c => {
       const isDef = c === defC;
-      return `<span class="adm-chip${isDef ? ' def' : ''}"><span>${esc(c)}</span>${isDef ? '<span style="font-size:6.5px;opacity:.75">DEFAULT</span>' : `<button class="adm-chip-del" data-delcode="${esc(c)}" title="Remove ${esc(c)}">&times;</button>`}</span>`;
+      const isSupC = supSet.has(c);
+      const promoBtn = (isSuperAdm && !isSupC)
+        ? `<button class="adm-chip-pro" data-procode="${esc(c)}" title="Promote ${esc(c)} to Higher Admin">&#8593;</button>`
+        : '';
+      const delBtn = (!isDef && (!isSupC || isSuperAdm))
+        ? `<button class="adm-chip-del" data-delcode="${esc(c)}" title="Remove ${esc(c)}">&times;</button>`
+        : '';
+      const tag = isDef
+        ? '<span style="font-size:6px;opacity:.85">OWNER</span>'
+        : (isSupC ? '<span style="font-size:6px;color:#FFD700">TIER II</span>' : '');
+      return `<span class="adm-chip${isDef ? ' def' : ''}${isSupC ? ' super' : ''}"><span>${esc(c)}</span>${tag}${promoBtn}${delBtn}</span>`;
     }).join('');
     $('adm-codes-list').querySelectorAll('.adm-chip-del').forEach(b => {
       b.onclick = () => { SoundFX.unlock(); send('admin_del_code', {word: b.dataset.delcode}); };
     });
+    $('adm-codes-list').querySelectorAll('.adm-chip-pro').forEach(b => {
+      b.onclick = () => { SoundFX.unlock(); send('admin_add_super', {word: b.dataset.procode}); };
+    });
+
+    if (isSuperAdm) {
+      if ($('adm-super-list')) {
+        $('adm-super-list').innerHTML = supCodes.map(c => {
+          const isDef = c === defC;
+          return `<span class="adm-chip super${isDef ? ' def' : ''}"><span>${esc(c)}</span>${isDef ? '<span style="font-size:6px;opacity:.85">OWNER</span>' : `<button class="adm-chip-del" data-delsup="${esc(c)}" title="Demote ${esc(c)} from Higher Admin">&times;</button>`}</span>`;
+        }).join('');
+        $('adm-super-list').querySelectorAll('.adm-chip-del').forEach(b => {
+          b.onclick = () => { SoundFX.unlock(); send('admin_del_super', {word: b.dataset.delsup}); };
+        });
+      }
+      if ($('adm-pending-rst')) {
+        const pend = Array.isArray(S.pending_skin_resets) ? S.pending_skin_resets : [];
+        $('adm-pending-rst').innerHTML = pend.map(it => {
+          const nm = String(it.nickname || '');
+          const sc = it.scope === 'gacha' ? 'GACHA' : 'ALL';
+          return `<span class="adm-chip pend"><span>PENDING: ${esc(nm.toUpperCase())} (${sc})</span><button class="adm-chip-del" data-canrst="${esc(nm)}" title="Cancel reset">&times;</button></span>`;
+        }).join('');
+        $('adm-pending-rst').querySelectorAll('.adm-chip-del').forEach(b => {
+          b.onclick = () => { SoundFX.unlock(); send('admin_cancel_reset', {nickname: b.dataset.canrst}); };
+        });
+      }
+    }
   }
   setToggleUI('tog-corr', 'row-corr', S.preview_corrections !== false);
   setToggleUI('tog-clear', 'row-clear', !!S.clear_rejected);
@@ -14305,11 +14434,39 @@ $('adm-lock-btn').onclick = () => {
   send('admin_lock');
 };
 
+// HIGHER ADMIN (TIER II) handlers: grant Higher Admin & reset player skin progress (v15.49)
+function submitNewSuperAdmin(inpId) {
+  const inp = $(inpId);
+  if (!inp) return;
+  const w = inp.value.trim();
+  if (!w) { inp.focus(); return; }
+  SoundFX.unlock();
+  send('admin_add_super', {word: w});
+  inp.value = '';
+}
+function submitResetSkins(inpId, scope) {
+  const inp = $(inpId);
+  const nick = inp ? inp.value.trim() : '';
+  SoundFX.unlock();
+  send('admin_reset_skins', {nickname: nick, scope});
+  if (inp) inp.value = '';
+}
+if ($('adm-add-super-btn')) $('adm-add-super-btn').onclick = () => submitNewSuperAdmin('adm-new-super');
+if ($('adm-new-super')) $('adm-new-super').addEventListener('keydown', e => { if (e.key === 'Enter') submitNewSuperAdmin('adm-new-super'); });
+if ($('adm-dock-sup-add')) $('adm-dock-sup-add').onclick = () => submitNewSuperAdmin('adm-dock-sup-inp');
+if ($('adm-dock-sup-inp')) $('adm-dock-sup-inp').addEventListener('keydown', e => { if (e.key === 'Enter') submitNewSuperAdmin('adm-dock-sup-inp'); });
+if ($('adm-rst-all-btn')) $('adm-rst-all-btn').onclick = () => submitResetSkins('adm-rst-nick', 'all');
+if ($('adm-rst-gacha-btn')) $('adm-rst-gacha-btn').onclick = () => submitResetSkins('adm-rst-nick', 'gacha');
+if ($('adm-dock-rst-all')) $('adm-dock-rst-all').onclick = () => submitResetSkins('adm-dock-rst-nick', 'all');
+if ($('adm-dock-rst-gacha')) $('adm-dock-rst-gacha').onclick = () => submitResetSkins('adm-dock-rst-nick', 'gacha');
+
 // LOCAL RECORD IMPORT / EXPORT handlers (v15.11)
 function buildExportPayload() {
   const rawBlob = (S && S.player_blob) ? Object.assign({}, S.player_blob) : {};
   delete rawBlob.admin_mode;
   delete rawBlob.admin_unlocked;
+  delete rawBlob.admin_super;
+  delete rawBlob.admin_code_used;
   return {
     forguess_backup: 1,
     version: '15.11',
