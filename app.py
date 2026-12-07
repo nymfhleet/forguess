@@ -1970,6 +1970,10 @@ for key, default in {
     "trials_players": [],
     "trials_public_rooms": [],
     "trials_feedback": None,
+    "gacha_open": False,
+    "gacha_reason": "",
+    "gacha_last_roll": None,
+    "gacha_roll_id": 0,
     "trials_fb_id": 0,
     "trials_sprite": "classic_brown",
     "session_recent_words": [],
@@ -2886,6 +2890,18 @@ def finalize_game() -> None:
         pks_u = ss.player.setdefault("packs_unl_done", {})
         pid = g["pack_id"]
         pks_u[pid] = max(float(pks_u.get(pid, 0.0)), final)
+    if g_mode in ("daily", "daily_word"):
+        claimed_g = ss.player.get("gacha_daily_claimed")
+        if not isinstance(claimed_g, dict):
+            claimed_g = {}
+        if claimed_g.get(g_mode) != day:
+            claimed_g[g_mode] = day
+            ss.player["gacha_daily_claimed"] = claimed_g
+            lbl_d = "DAILY WORD COMPLETE!" if g_mode == "daily_word" else "DAILY FORGE COMPLETE!"
+            ss.player["gacha_spins"] = int(ss.player.get("gacha_spins", 0) or 0) + 1
+            ss.gacha_reason = lbl_d
+            ss.gacha_last_roll = None
+            ss.gacha_open = True
     save_player()
 
     rec = record_longest_streak(ss.player)
@@ -2971,6 +2987,8 @@ ALLOWED_PROFILE_KEYS = {
     "fast_pace", "low_power", "blur_bg", "colorblind", "simple_buttons", "button_style_chosen", "compact_home", "preview_corrections",
     "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
     "trials_sprite", "smith_skin", "recent_words",
+    "gacha_skins", "gacha_spins", "gacha_pity", "gacha_daily_claimed",
+    "mp_win_streak", "mp_last_match_key",
     "admin_mode", "admin_unlocked",
 }
 IMPORTABLE_PROFILE_KEYS = ALLOWED_PROFILE_KEYS - {"admin_mode", "admin_unlocked"}
@@ -3054,6 +3072,107 @@ def set_trials_feedback(kind: str, text: str) -> None:
     ss.trials_feedback = {"id": ss.trials_fb_id, "kind": kind, "text": text}
 
 
+# ===========================================================================
+# FORGE VAULT SLOTS GACHA ENGINE (5x MP Win Streak · Daily Finish · Admin)
+# ===========================================================================
+GACHA_TIER_WEIGHTS = {"S": 18, "SS": 12, "SSS": 7}
+
+
+def _player_gacha_owned() -> list:
+    raw = ss.player.get("gacha_skins")
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for x in raw:
+        sx = str(x or "").strip().lower()
+        if sx in trials_store.GACHA_SPRITE_IDS and sx not in out:
+            out.append(sx)
+    return out
+
+
+def award_gacha_spin(reason: str = "FORGE VAULT SPIN!", auto_open: bool = True) -> None:
+    ss.player["gacha_spins"] = int(ss.player.get("gacha_spins", 0) or 0) + 1
+    ss.gacha_reason = str(reason or "FORGE VAULT SPIN!")[:80]
+    ss.gacha_last_roll = None
+    if auto_open:
+        ss.gacha_open = True
+    save_player()
+
+
+def resolve_gacha_spin() -> dict | None:
+    """Authoritative 3-reel classic Slots Gacha spin. Match all 3 of the same skin to unlock it!"""
+    spins = int(ss.player.get("gacha_spins", 0) or 0)
+    if spins <= 0:
+        return None
+    ss.player["gacha_spins"] = spins - 1
+
+    pool = list(trials_store.GACHA_SPRITES)
+    ids = [s["id"] for s in pool]
+    owned = _player_gacha_owned()
+    owned_set = set(owned)
+    unowned = [s for s in pool if s["id"] not in owned_set]
+    pity = int(ss.player.get("gacha_pity", 0) or 0)
+
+    win_prob = 1.0 if pity >= 4 else min(0.85, 0.30 + max(0, pity - 1) * 0.14)
+    is_jackpot = random.random() < win_prob
+
+    if is_jackpot:
+        cand_pool = unowned if (unowned and random.random() < 0.88) else pool
+        weights = [GACHA_TIER_WEIGHTS.get(str(s.get("tier", "S")), 12) for s in cand_pool]
+        chosen = random.choices(cand_pool, weights=weights, k=1)[0]
+        win_id = chosen["id"]
+        reels = [win_id, win_id, win_id]
+        ss.player["gacha_pity"] = 0
+        if win_id not in owned_set:
+            owned.append(win_id)
+            ss.player["gacha_skins"] = owned
+            outcome = "unlock"
+        else:
+            ss.player["gacha_spins"] = int(ss.player.get("gacha_spins", 0) or 0) + 1
+            outcome = "duplicate_refund"
+    else:
+        ss.player["gacha_pity"] = pity + 1
+        win_id = ""
+        if random.random() < 0.48:
+            first = random.choice(ids)
+            other = random.choice([x for x in ids if x != first])
+            reels = [first, first, other]
+            outcome = "near_miss"
+        else:
+            r0 = random.choice(ids)
+            r1 = random.choice([x for x in ids if x != r0])
+            r2 = random.choice(ids)
+            reels = [r0, r1, r2]
+            outcome = "miss"
+
+    ss.gacha_roll_id = int(ss.get("gacha_roll_id", 0) or 0) + 1
+    roll = {
+        "id": ss.gacha_roll_id,
+        "reels": reels,
+        "won": bool(is_jackpot),
+        "skin_id": win_id,
+        "outcome": outcome,
+        "ts": int(time.time() * 1000),
+    }
+    ss.gacha_last_roll = roll
+    save_player()
+    return roll
+
+
+def _build_gacha_state() -> dict:
+    owned = _player_gacha_owned()
+    return {
+        "open": bool(ss.get("gacha_open", False)),
+        "spins": int(ss.player.get("gacha_spins", 0) or 0),
+        "reason": str(ss.get("gacha_reason", "") or ""),
+        "owned": owned,
+        "pity": int(ss.player.get("gacha_pity", 0) or 0),
+        "mp_win_streak": int(ss.player.get("mp_win_streak", 0) or 0),
+        "last_roll": ss.get("gacha_last_roll"),
+        "catalog": list(trials_store.GACHA_SPRITES),
+    }
+
+
 def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
     if not snap or not isinstance(snap, dict):
         ss.trials_code = ""
@@ -3071,6 +3190,24 @@ def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
             ss.phase = "trials_play"
         else:
             ss.phase = "trials_lobby"
+        if st_r == "finished":
+            gs_f = room.get("game_state") if isinstance(room.get("game_state"), dict) else {}
+            m_id = int(gs_f.get("match_id", 0) or 0)
+            m_key = f"{ss.trials_code}:{m_id}"
+            my_pid = get_trials_player_id()
+            in_match = any(p.get("player_id") == my_pid for p in players)
+            if m_id > 0 and in_match and str(ss.player.get("mp_last_match_key", "") or "") != m_key:
+                ss.player["mp_last_match_key"] = m_key
+                if str(gs_f.get("winner_id", "") or "") == my_pid:
+                    new_ws = int(ss.player.get("mp_win_streak", 0) or 0) + 1
+                    ss.player["mp_win_streak"] = new_ws
+                    if new_ws > 0 and (new_ws % 5 == 0):
+                        award_gacha_spin(f"5x MULTIPLAYER WIN STREAK! ({new_ws} WINS)", auto_open=True)
+                    else:
+                        save_player()
+                else:
+                    ss.player["mp_win_streak"] = 0
+                    save_player()
 
 
 # ===========================================================================
@@ -4540,9 +4677,13 @@ def handle_admin_cmd(cmd: str) -> None:
     elif cmd == "reset_dailies":
         ss.player.pop("daily", None)
         ss.player.pop("daily_word", None)
+        ss.player.pop("gacha_daily_claimed", None)
         save_player()
         set_flash("auto", "[ADMIN] Today's Daily Word & Daily Quickplay unlocked!")
         trigger_sfx("ready")
+    elif cmd == "trigger_gacha":
+        award_gacha_spin("ADMIN FORGE VAULT SPIN", auto_open=True)
+        trigger_sfx("powerup_ready")
     elif cmd == "test_trials":
         res = trials_store.run_diagnostics()
         set_home_toast("admin" if res["ok"] else "info", res["msg"])
@@ -5154,6 +5295,29 @@ def handle_event(ev: dict) -> None:
                     trigger_sfx("hint")
                 else:
                     trigger_sfx("guess", int(le.get("heat", 30)))
+    elif a == "gacha_open":
+        ss.gacha_open = True
+        ss.gacha_last_roll = None
+        if not ss.gacha_reason:
+            ss.gacha_reason = "FORGE VAULT SLOTS"
+        trigger_sfx("ready")
+    elif a == "gacha_close":
+        ss.gacha_open = False
+    elif a == "gacha_spin":
+        roll = resolve_gacha_spin()
+        if not roll:
+            trigger_sfx("invalid")
+    elif a == "gacha_equip":
+        sp = trials_store.sanitize_sprite(ev.get("sprite") or "classic_brown", ss.player, is_admin=is_admin_active())
+        ss.trials_sprite = sp
+        ss.player["trials_sprite"] = sp
+        save_player()
+        if ss.trials_code and ss.phase == "trials_lobby":
+            cached = {"room": ss.trials_room, "players": ss.trials_players} if ss.trials_room else None
+            snap, err = trials_store.set_player_sprite(ss.trials_code, get_trials_player_id(), sp, cached_snap=cached)
+            if snap:
+                _apply_trials_snapshot(snap)
+        trigger_sfx("powerup_pick")
     elif a == "trials_rematch":
         if ss.trials_code:
             snap, err = _trials_rematch(ss.trials_code, get_trials_player_id())
@@ -5302,7 +5466,9 @@ def build_state() -> dict:
             "tiers": [{"emoji": t[2], "name": t[3], "tagline": t[4]} for t in TIERS],
             "sfx": ss.sfx_event,
             "fx": ss.fx_event,
-            "trials_rt": trials_store.get_realtime_config(),
+            "gacha": _build_gacha_state(),
+            "gacha": _build_gacha_state(),
+        "trials_rt": trials_store.get_realtime_config(),
             "trials": {
                 "cloud_ready": trials_store.is_cloud_ready(),
                 "player_id": get_trials_player_id(),

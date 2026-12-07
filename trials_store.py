@@ -181,6 +181,101 @@ TRIAL_SPRITES = [
         "unlock": {"label": "14-day Daily Streak", "short": "14D", "min_streak": 14},
     },
 ]
+
+# 8 Gacha-Exclusive Mythic Skins (ONLY unlockable via Forge Vault Slots Gacha!)
+GACHA_SPRITES = [
+    {
+        "id": "forge_princess",
+        "name": "Forge Princess",
+        "gender": "female",
+        "gacha": True,
+        "tier": "S",
+        "effect": "Royal Sparkles",
+        "color": "#C2185B",
+        "accent": "#FFD166",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "crown_smith",
+        "name": "Crown Smith",
+        "gender": "male",
+        "gacha": True,
+        "tier": "S",
+        "effect": "Regal Shimmer",
+        "color": "#1D4ED8",
+        "accent": "#FDE047",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "iron_warrior",
+        "name": "Iron Warrior",
+        "gender": "male",
+        "gacha": True,
+        "tier": "S",
+        "effect": "Steel Sparks",
+        "color": "#64748B",
+        "accent": "#EF4444",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "paladin_smith",
+        "name": "Paladin Smith",
+        "gender": "male",
+        "gacha": True,
+        "tier": "SS",
+        "effect": "Holy Sunbeams",
+        "color": "#F8FAFC",
+        "accent": "#FFD700",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "astral_smith",
+        "name": "Astral Smith",
+        "gender": "female",
+        "gacha": True,
+        "tier": "SS",
+        "effect": "Cosmic Stars",
+        "color": "#6D28D9",
+        "accent": "#E879F9",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "frost_smith",
+        "name": "Frost Smith",
+        "gender": "male",
+        "gacha": True,
+        "tier": "SS",
+        "effect": "Frost Shards",
+        "color": "#0284C7",
+        "accent": "#67E8F9",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "dragon_smith",
+        "name": "Dragon Smith",
+        "gender": "male",
+        "gacha": True,
+        "tier": "SSS",
+        "effect": "Dragon Flames",
+        "color": "#1E222A",
+        "accent": "#FF5A1F",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+    {
+        "id": "forge_emperor",
+        "name": "Forge Emperor",
+        "gender": "male",
+        "gacha": True,
+        "tier": "SSS",
+        "effect": "Emperor Inferno",
+        "color": "#B91C1C",
+        "accent": "#FFB733",
+        "unlock": {"label": "Forge Vault Gacha", "short": "GACHA", "gacha": True},
+    },
+]
+
+TRIAL_SPRITES = TRIAL_SPRITES + GACHA_SPRITES
+GACHA_SPRITE_IDS = {s["id"] for s in GACHA_SPRITES}
 SPRITE_BY_ID = {s["id"]: s for s in TRIAL_SPRITES}
 
 # Quick Presets for the Unified Private Lobby Settings Panel
@@ -352,15 +447,19 @@ def sanitize_name(name: str, fallback: str = "SMITH") -> str:
 
 
 def unlocked_sprites_for_player(player_blob: dict | None = None, is_admin: bool = False) -> list:
-    """Return full multiplayer Apprentice sprite catalog unlocked strictly via Daily Streak (permanent via best_daily_streak)."""
+    """Return full Apprentice sprite catalog (Daily-Streak skins + Gacha-exclusive Mythic skins)."""
     pb = player_blob if isinstance(player_blob, dict) else {}
     cur_st = int(pb.get("daily_streak", 0) or 0)
     best_st = int(pb.get("best_daily_streak", 0) or 0)
     eff_streak = max(cur_st, best_st)
+    raw_gacha = pb.get("gacha_skins")
+    gacha_owned = {str(x).strip().lower() for x in raw_gacha if isinstance(x, str)} if isinstance(raw_gacha, list) else set()
     out = []
     for sp in TRIAL_SPRITES:
         req = sp.get("unlock")
-        if is_admin or not req:
+        if sp.get("gacha"):
+            is_open = sp["id"] in gacha_owned
+        elif is_admin or not req:
             is_open = True
         else:
             is_open = eff_streak >= int(req.get("min_streak", 999))
@@ -954,7 +1053,7 @@ def add_bot(code: str, host_id: str, cached_snap: dict | None = None) -> tuple:
     existing_names = {str(p.get("name", "")) for p in (snap.get("players") or [])}
     bot_name = next((bn for bn in BOT_NAMES if bn not in existing_names), f"BOT-{random.randint(10, 99)}")
     bot_id = f"bot_{int(time.time() * 1000) % 100000}_{random.randint(10, 99)}"
-    starter_sprites = [s["id"] for s in TRIAL_SPRITES]
+    starter_sprites = [s["id"] for s in TRIAL_SPRITES if not s.get("gacha")]
     return join_room(c, bot_id, bot_name, sprite=random.choice(starter_sprites), is_bot=True, prefetched_snap=snap)
 
 

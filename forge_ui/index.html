@@ -7629,6 +7629,263 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   grid-template-columns:repeat(4, minmax(0, 1fr)) !important;
   max-height:240px;
 }
+
+/* ============================================================================
+   v15.48: MYTHIC GACHA SPRITE EFFECTS + CLASSIC 3-REEL FORGE VAULT SLOTS
+   ============================================================================ */
+@keyframes spTwinkle {
+  0%, 100% {opacity:0.25; transform:scale(0.85);}
+  50%      {opacity:1;    transform:scale(1.2);}
+}
+@keyframes spEmberRise {
+  0%   {opacity:0; transform:translateY(3px);}
+  25%  {opacity:1;}
+  100% {opacity:0; transform:translateY(-6px);}
+}
+@keyframes spSnowFall {
+  0%   {opacity:0; transform:translateY(-3px);}
+  30%  {opacity:1;}
+  100% {opacity:0; transform:translateY(6px);}
+}
+@keyframes spFlameFlicker {
+  0%, 100% {transform:translateY(0) scaleY(1);}
+  50%      {transform:translateY(-1.2px) scaleY(1.12);}
+}
+@keyframes spAuraPulse {
+  0%, 100% {opacity:0.14;}
+  50%      {opacity:0.30;}
+}
+.sp-fx-star   {animation:spTwinkle 1.3s ease-in-out infinite; transform-box:fill-box; transform-origin:center;}
+.sp-fx-star2  {animation:spTwinkle 1.6s ease-in-out 0.55s infinite; transform-box:fill-box; transform-origin:center;}
+.sp-fx-twinkle{animation:spTwinkle 1.1s steps(2) infinite;}
+.sp-fx-ray    {animation:spTwinkle 1.2s ease-in-out infinite;}
+.sp-fx-ember  {animation:spEmberRise 1.35s linear infinite;}
+.sp-fx-ember2 {animation:spEmberRise 1.65s linear 0.6s infinite;}
+.sp-fx-snow   {animation:spSnowFall 1.8s linear infinite;}
+.sp-fx-snow2  {animation:spSnowFall 2.1s linear 0.75s infinite;}
+.sp-fx-flame  {animation:spFlameFlicker 0.55s ease-in-out infinite; transform-box:fill-box; transform-origin:bottom center;}
+.sp-fx-flame2 {animation:spFlameFlicker 0.45s ease-in-out 0.2s infinite; transform-box:fill-box; transform-origin:bottom center;}
+.sp-fx-aura   {animation:spAuraPulse 2.0s ease-in-out infinite;}
+
+.sp-mythic-svg.sp-dragon_smith  {filter:drop-shadow(0 0 6px rgba(255, 90, 31, 0.72));}
+.sp-mythic-svg.sp-forge_emperor {filter:drop-shadow(0 0 7px rgba(255, 183, 51, 0.80));}
+.sp-mythic-svg.sp-paladin_smith {filter:drop-shadow(0 0 6px rgba(253, 224, 71, 0.65));}
+.sp-mythic-svg.sp-astral_smith  {filter:drop-shadow(0 0 6px rgba(192, 132, 252, 0.72));}
+.sp-mythic-svg.sp-frost_smith   {filter:drop-shadow(0 0 6px rgba(56, 189, 248, 0.70));}
+.sp-mythic-svg.sp-forge_princess{filter:drop-shadow(0 0 5px rgba(244, 114, 182, 0.60));}
+.sp-mythic-svg.sp-crown_smith   {filter:drop-shadow(0 0 5px rgba(250, 204, 21, 0.55));}
+.sp-mythic-svg.sp-iron_warrior  {filter:drop-shadow(0 0 4px rgba(203, 213, 225, 0.48));}
+
+.mt-sp-tier, .gc-tbadge {
+  display:inline-block; padding:1px 4px; font-size:5.4px; letter-spacing:.4px; line-height:1.2;
+  border:1px solid #FFD700; background:#3b2606; color:#FFF3A8;
+}
+.mt-sp-tier {position:absolute; left:3px; top:3px; pointer-events:none; z-index:2;}
+.mt-sp-tier.t-s, .gc-tbadge.t-s     {border-color:#F472B6; background:#3d1026; color:#FBCFE8;}
+.mt-sp-tier.t-ss, .gc-tbadge.t-ss   {border-color:#C084FC; background:#2b1046; color:#F3E8FF;}
+.mt-sp-tier.t-sss, .gc-tbadge.t-sss {border-color:#FFD700; background:#4a2604; color:#FFE066; box-shadow:0 0 8px rgba(255, 196, 0, 0.45);}
+.mt-sp-btn.gacha-skin {border-color:#693c2a !important;}
+.mt-sp-btn.gacha-skin:not(.locked) {border-color:#FFB733 !important; background:rgba(46, 22, 14, 0.85) !important;}
+.mt-sp-lock.gacha-lock {background:#3b1426 !important; border-color:#E879F9 !important; color:#F5D0FE !important;}
+
+.mt-avatar-tier {
+  font-size:6.2px; color:#F5D0A9; letter-spacing:.5px; margin-top:2px;
+  display:flex; align-items:center; gap:5px; flex-wrap:wrap;
+}
+.mt-avatar-tier.hide {display:none !important;}
+.mt-gacha-strip {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  margin:2px 0 6px;
+}
+.mt-mp-streak-pill {
+  font-size:6px; color:#D8C4B6; letter-spacing:.6px;
+  padding:4px 6px; background:rgba(20, 10, 12, 0.85); border:1.5px solid #4e2b26;
+  white-space:nowrap;
+}
+.mt-gacha-open-btn {
+  flex:1; min-width:0; height:26px; padding:0 8px;
+  font-family:inherit; font-size:6.2px; letter-spacing:.5px;
+  background:#2a1514; border:2px solid #7c4a28; color:#FFD9A8;
+  cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:transform .12s, border-color .14s, background-color .14s;
+}
+.mt-gacha-open-btn:hover {border-color:#FFB733; color:#FFF; background:#3d1d16;}
+.mt-gacha-open-btn.has-spins {
+  background:linear-gradient(180deg, #59260a, #3b1708);
+  border-color:#FFD700; color:#FFF7C2;
+  box-shadow:0 0 14px rgba(255, 183, 51, 0.48);
+  animation:mtPulseLava 1.6s ease-in-out infinite;
+}
+
+#gacha-overlay {
+  position:fixed; inset:0; z-index:260;
+  background:radial-gradient(ellipse 70% 60% at 50% 42%, rgba(64, 22, 14, 0.90) 0%, rgba(10, 4, 6, 0.96) 74%);
+  backdrop-filter:blur(5px);
+  display:flex; align-items:center; justify-content:center;
+  padding:14px; overflow-y:auto;
+}
+#gacha-overlay.hide {display:none !important;}
+#gc-confetti {position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;}
+
+.gc-cabinet {
+  position:relative; z-index:2;
+  width:min(680px, 96vw);
+  max-height:94dvh; overflow-y:auto;
+  padding:18px 18px 16px;
+  background-color:#1a0c0e;
+  background-image:url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:4px solid #8a4b2a;
+  box-shadow:0 0 0 3px #120607, 0 20px 54px rgba(0, 0, 0, 0.88), inset 0 0 40px rgba(255, 138, 36, 0.10);
+  display:flex; flex-direction:column; gap:12px;
+}
+.gc-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding-bottom:10px; border-bottom:2px solid rgba(255, 183, 51, 0.22);
+}
+.gc-title-grp {display:flex; flex-direction:column; gap:4px; min-width:0;}
+.gc-kicker {font-size:7.5px; color:#FFB733; letter-spacing:1.3px;}
+.gc-title {font-size:clamp(12px, 2.6vw, 17px); color:#FFF5E0; text-shadow:3px 3px 0 #090304; letter-spacing:1px;}
+.gc-head-right {display:flex; align-items:center; gap:8px; flex-shrink:0;}
+.gc-spins-pill {
+  padding:6px 10px; font-size:8.5px; color:#FFF3A8; letter-spacing:.8px;
+  background:#3b1b0a; border:2px solid #FFB733; box-shadow:0 0 12px rgba(255, 183, 51, 0.30);
+}
+.gc-head .k-close {position:static !important; width:34px; height:34px; flex-shrink:0;}
+
+.gc-machine {
+  position:relative;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 12px;
+  background:linear-gradient(180deg, #120708 0%, #221012 50%, #120708 100%);
+  border:3px solid #6b382e;
+  box-shadow:inset 0 0 24px rgba(0, 0, 0, 0.85), 0 6px 0 #090304;
+}
+.gc-payline-arrow {
+  font-size:14px; color:#FFD700; text-shadow:0 0 10px rgba(255, 215, 0, 0.75);
+  flex-shrink:0;
+}
+.gc-payline-bar {
+  position:absolute; left:24px; right:24px; top:50%; transform:translateY(-50%);
+  height:4px; pointer-events:none; z-index:4;
+  border-top:2px dashed rgba(255, 215, 0, 0.32);
+}
+.gc-payline-bar.jackpot {
+  border-top:3px solid #FFD700;
+  box-shadow:0 0 18px #FFD700;
+}
+.gc-reels {
+  flex:1;
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px;
+  z-index:2;
+}
+.gc-reel-win {
+  height:114px; overflow:hidden; position:relative;
+  background:radial-gradient(ellipse 80% 70% at 50% 50%, #2c1517 0%, #14080a 100%);
+  border:3px solid #5c332c;
+  box-shadow:inset 0 10px 14px rgba(0, 0, 0, 0.72), inset 0 -10px 14px rgba(0, 0, 0, 0.72);
+}
+.gc-reels.jackpot .gc-reel-win {
+  border-color:#FFD700;
+  box-shadow:0 0 20px rgba(255, 215, 0, 0.55), inset 0 0 18px rgba(255, 196, 0, 0.25);
+}
+@keyframes gcReelLand {
+  0%   {transform:scale(1);}
+  40%  {transform:scale(1.04);}
+  100% {transform:scale(1);}
+}
+.gc-reel-win.landed {animation:gcReelLand 0.24s ease-out 1;}
+.gc-strip {display:flex; flex-direction:column; will-change:transform;}
+.gc-cell {
+  height:114px; flex-shrink:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  padding:6px 4px; box-sizing:border-box;
+}
+.gc-cell-art {width:62px; height:62px; display:flex; align-items:center; justify-content:center;}
+.gc-cell-art svg {width:58px; height:58px; display:block;}
+.gc-cell-name {
+  font-size:6.2px; color:#FFF4E6; letter-spacing:.3px; text-align:center;
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+.gc-status {
+  text-align:center; font-size:8px; color:#F5DFC8; letter-spacing:.7px; line-height:1.55;
+  padding:6px 10px; background:rgba(16, 8, 10, 0.85); border:1.5px solid #4e2b26;
+}
+
+.gc-win-banner {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 14px;
+  background:linear-gradient(90deg, rgba(64, 34, 8, 0.96), rgba(38, 16, 12, 0.96));
+  border:2.5px solid #FFD700;
+  box-shadow:0 0 24px rgba(255, 215, 0, 0.35);
+}
+.gc-win-banner.hide {display:none !important;}
+.gc-win-art {width:60px; height:60px; flex-shrink:0;}
+.gc-win-art svg {width:60px; height:60px; display:block;}
+.gc-win-info {flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+.gc-win-kicker {font-size:7px; color:#FFD700; letter-spacing:1px;}
+.gc-win-name {font-size:13px; color:#FFF; text-shadow:2px 2px 0 #000;}
+.gc-win-meta {font-size:6.8px; color:#E8CFC4; display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
+
+.gc-controls {display:flex; flex-direction:column; align-items:center; gap:6px;}
+.gc-spin-btn {
+  width:100%; height:50px;
+  font-family:inherit; font-size:12px; letter-spacing:1.4px;
+  background:linear-gradient(180deg, #D9531E 0%, #9E2A12 100%);
+  color:#FFF7E0;
+  border:3px solid #FFD166;
+  box-shadow:0 0 0 2px #120607, 0 6px 0 #4a1208, 0 0 20px rgba(255, 130, 36, 0.42);
+  cursor:pointer;
+  transition:transform .1s, filter .12s;
+}
+.gc-spin-btn:hover:not(:disabled) {filter:brightness(1.14); transform:translateY(-1px);}
+.gc-spin-btn:active:not(:disabled) {transform:translateY(2px);}
+.gc-spin-btn:disabled {
+  background:#281617; border-color:#54322d; color:#8A7670;
+  box-shadow:0 0 0 2px #120607; cursor:not-allowed;
+}
+.gc-rule-hint {font-size:6.2px; color:#9E8B82; text-align:center; letter-spacing:.5px;}
+
+.gc-vault-hdr {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:7px; color:#D4A58C; letter-spacing:.9px; margin-top:2px;
+}
+.gc-vault-grid {
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px;
+}
+.gc-vcard {
+  position:relative; padding:18px 5px 7px;
+  background:rgba(20, 10, 12, 0.90); border:2px solid #472724;
+  display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center;
+  opacity:.72;
+}
+.gc-vcard.owned {
+  opacity:1; border-color:#FFB733; background:rgba(44, 21, 14, 0.92);
+  cursor:pointer; box-shadow:0 0 12px rgba(255, 183, 51, 0.20);
+}
+.gc-vcard.owned:hover {border-color:#FFE066; transform:translateY(-2px);}
+.gc-vcard .gc-tbadge {position:absolute; left:4px; top:4px;}
+.gc-vown {position:absolute; right:5px; top:4px; font-size:7px; color:#A8968E;}
+.gc-vcard.owned .gc-vown {color:#4ADE80;}
+.gc-vart {width:44px; height:44px;}
+.gc-vart svg {width:44px; height:44px; display:block;}
+.gc-vname {font-size:5.6px; color:#FFF; line-height:1.25;}
+.gc-vefx {font-size:4.8px; color:#C2A89C; letter-spacing:.3px;}
+
+@media (max-width: 640px) {
+  .gc-cabinet {padding:12px 10px 12px; gap:9px;}
+  .gc-machine {padding:10px 6px; gap:4px;}
+  .gc-reels {gap:6px;}
+  .gc-reel-win, .gc-cell {height:94px;}
+  .gc-cell-art {width:48px; height:48px;}
+  .gc-cell-art svg {width:46px; height:46px;}
+  .gc-cell-name {font-size:5.2px;}
+  .gc-spin-btn {height:44px; font-size:9.5px;}
+  .gc-vault-grid {grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;}
+  .gc-win-banner {flex-wrap:wrap; justify-content:center; text-align:center;}
+}
 </style>
 </head>
 <body class="loading">
@@ -8183,8 +8440,13 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
           <div class="mt-avatar-stage" id="mt-avatar-preview" title="Click to swing hammer!"></div>
           <div class="mt-avatar-meta">
             <div class="mt-avatar-name" id="mt-hub-name">SMITH</div>
-            <div class="mt-avatar-sp" id="mt-hub-sp-name">CLASSIC BROWN</div>
+            <div class="mt-avatar-sp" id="mt-hub-sp-name">FORGE BOY</div>
+            <div class="mt-avatar-tier hide" id="mt-hub-sp-tier"></div>
           </div>
+        </div>
+        <div class="mt-gacha-strip">
+          <span class="mt-mp-streak-pill" id="mt-mp-streak-pill">WIN STREAK 0/5</span>
+          <button class="mt-gacha-open-btn" id="mt-open-gacha-btn">&#9733; VAULT SLOTS (<span id="mt-gacha-spins-lbl">0</span>)</button>
         </div>
         <div class="mt-sprite-grid" id="mt-hub-sprites"></div>
       </div>
@@ -8499,6 +8761,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="adm-btn" data-afx="quench">QUENCH FX</button>
       <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
       <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+      <button class="adm-btn gold" data-acmd="trigger_gacha">TRIGGER GACHA</button>
       <button class="adm-btn go" data-acmd="test_trials">TEST TRIALS</button>
       <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
       <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
@@ -8977,6 +9240,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         <button class="adm-btn" data-afx="quench">QUENCH FX</button>
         <button class="adm-btn" data-afx="fan">FAN FLAMES</button>
         <button class="adm-btn" data-afx="chat">SMITH CHAT</button>
+        <button class="adm-btn gold" data-acmd="trigger_gacha">TRIGGER GACHA</button>
         <button class="adm-btn go" data-acmd="test_trials">TEST TRIALS</button>
         <button class="adm-btn" data-acmd="reset_tutorials">RESET TOURS</button>
         <button class="adm-btn bad" data-acmd="force_home">EXIT TO MENU</button>
@@ -9003,7 +9267,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.47</span>
+    <span>v15.48</span>
   </div>
 </div></div>
 
@@ -9186,6 +9450,60 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   </div>
 </div>
 
+
+<!-- ==========================================================================
+     FORGE VAULT CLASSIC SLOTS GACHA OVERLAY (#gacha-overlay)
+     ========================================================================== -->
+<div id="gacha-overlay" class="hide" role="dialog" aria-modal="true" aria-labelledby="gc-title">
+  <div id="gc-confetti" aria-hidden="true"></div>
+  <div class="gc-cabinet">
+    <div class="gc-head">
+      <div class="gc-title-grp">
+        <div class="gc-kicker" id="gc-reason">FORGE VAULT GACHA</div>
+        <div class="gc-title" id="gc-title">&#9874; FORGE VAULT SLOTS &#9874;</div>
+      </div>
+      <div class="gc-head-right">
+        <span class="gc-spins-pill" id="gc-spins-pill">SPINS: 0</span>
+        <button class="k-close" id="gc-close" title="Close Gacha">X</button>
+      </div>
+    </div>
+
+    <div class="gc-machine">
+      <div class="gc-payline-arrow left" aria-hidden="true">&#9654;</div>
+      <div class="gc-reels" id="gc-reels">
+        <div class="gc-reel-win" id="gc-reel-0"><div class="gc-strip" id="gc-strip-0"></div></div>
+        <div class="gc-reel-win" id="gc-reel-1"><div class="gc-strip" id="gc-strip-1"></div></div>
+        <div class="gc-reel-win" id="gc-reel-2"><div class="gc-strip" id="gc-strip-2"></div></div>
+      </div>
+      <div class="gc-payline-arrow right" aria-hidden="true">&#9664;</div>
+      <div class="gc-payline-bar" id="gc-payline-bar"></div>
+    </div>
+
+    <div class="gc-status" id="gc-status">MATCH ALL 3 OF THE SAME SKIN IN A ROW TO UNLOCK IT!</div>
+
+    <div class="gc-win-banner hide" id="gc-win-banner">
+      <div class="gc-win-art" id="gc-win-art"></div>
+      <div class="gc-win-info">
+        <div class="gc-win-kicker" id="gc-win-kicker">&#9733; JACKPOT UNLOCKED! &#9733;</div>
+        <div class="gc-win-name" id="gc-win-name">DRAGON SMITH</div>
+        <div class="gc-win-meta" id="gc-win-meta">SSS TIER · DRAGON FLAMES</div>
+      </div>
+      <button class="mt-pill-btn hot" id="gc-equip-btn">EQUIP NOW</button>
+    </div>
+
+    <div class="gc-controls">
+      <button class="gc-spin-btn" id="gc-spin-btn">&#9660; PULL LEVER · SPIN &#9660;</button>
+      <div class="gc-rule-hint">EARN SPINS: WIN 5x IN A ROW IN MULTIPLAYER OR FINISH A DAILY CHALLENGE</div>
+    </div>
+
+    <div class="gc-vault-hdr">
+      <span>MYTHIC VAULT ROSTER (GACHA ONLY)</span>
+      <span id="gc-owned-cnt">0/8 UNLOCKED</span>
+    </div>
+    <div class="gc-vault-grid" id="gc-vault-grid"></div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -9222,7 +9540,7 @@ function getEffectiveCompactHome() {
 }
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
 function isBtnStyleOpen() { return $('btn-style-overlay') && !$('btn-style-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || ($('gacha-overlay') && !$('gacha-overlay').classList.contains('hide')) || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -11377,6 +11695,7 @@ function render() {
     ForgeFX.setAmbient(false, 0, 0, 0, '#00E8FF');
     renderFinal();
   }
+  if (typeof renderGacha === 'function') renderGacha();
   if (!inTrials) {
     renderMenu();
     SmithTalk.onStateUpdate();
@@ -14637,7 +14956,349 @@ const TrialsArt = (() => {
     ash_white:          { gender: 'male',   style: 'classic',  main: '#CFD8DC', dark: '#78909C', hi: '#FFFFFF', hair: '#455A64', hairHi: '#78909C', apron: '#546E7A', apronDark: '#37474F', skin: '#F2C094', skinShade: '#D69A6B', eye: '#140C0C', gog: '#D4A024', lens: '#B8D4E3', acc: '#CFD8DC', crown: null },
   };
 
+
+  // 8 Gacha-Exclusive Mythic Skins — each with custom detailed pixel model & live animated sprite effects!
+  function gachaMythicParts(spriteId, pose = 'idle') {
+    const isHammer = pose === 'hammer';
+    const isVictor = pose === 'victor';
+    const happyEyes = (pose === 'clap' || pose === 'cheer' || isVictor);
+    const bodyShiftY = pose === 'bow' ? 1 : 0;
+    const hammerShift = isHammer ? 'translate(0, -2) rotate(14 19 14)' : (isVictor ? 'translate(0, -5)' : '');
+
+    const drawHammer = (handleCol, headDark, headMain, headHi, glowCol, runeCol, flames = false, rays = false) => `
+      <g transform="${hammerShift}">
+        ${rays ? `
+          <rect class="sp-fx-ray" x="19" y="4" width="1" height="3" fill="${glowCol}"/>
+          <rect class="sp-fx-ray" x="23" y="7" width="3" height="1" fill="${glowCol}"/>
+          <rect class="sp-fx-ray" x="23" y="13" width="2" height="1" fill="${glowCol}"/>
+          <rect class="sp-fx-ray" x="16" y="6" width="2" height="1" fill="${glowCol}"/>
+        ` : ''}
+        ${flames ? `
+          <rect class="sp-fx-flame" x="18" y="6" width="5" height="4" fill="#FF5A1F"/>
+          <rect class="sp-fx-flame2" x="19" y="5" width="3" height="3" fill="#FFB733"/>
+          <rect class="sp-fx-flame" x="20" y="4" width="2" height="2" fill="#FFF3A8"/>
+        ` : ''}
+        <rect x="17" y="13" width="2" height="6" fill="#120C0C"/>
+        <rect x="17" y="14" width="1" height="4" fill="${handleCol}"/>
+        <rect x="16" y="8" width="8" height="6" fill="#120C0C"/>
+        <rect x="17" y="9" width="6" height="4" fill="${headMain}"/>
+        <rect x="17" y="9" width="6" height="1" fill="${headHi}"/>
+        <rect x="17" y="12" width="6" height="1" fill="${headDark}"/>
+        ${runeCol ? `<rect x="19" y="10" width="2" height="2" fill="${runeCol}"/>` : ''}
+        ${glowCol ? `<rect class="sp-fx-twinkle" x="22" y="8" width="1" height="1" fill="${glowCol}"/>` : ''}
+      </g>
+    `;
+
+    const drawPoseArms = (sleeveCol, darkCol, skinCol, gloveCol) => {
+      if (pose === 'clap') {
+        return `<rect x="6" y="14" width="4" height="2" fill="${sleeveCol}"/><rect x="14" y="14" width="4" height="2" fill="${sleeveCol}"/><rect x="10" y="14" width="4" height="2" fill="${skinCol}"/><rect x="11" y="12" width="2" height="1" fill="#FFE066"/>`;
+      }
+      if (pose === 'salute') {
+        return `<rect x="4" y="14" width="2" height="4" fill="${sleeveCol}"/><rect x="18" y="10" width="2" height="5" fill="${sleeveCol}"/><rect x="16" y="8" width="3" height="3" fill="${sleeveCol}"/><rect x="15" y="8" width="2" height="2" fill="${skinCol}"/>`;
+      }
+      if (pose === 'flex') {
+        return `<rect x="2" y="10" width="4" height="5" fill="${sleeveCol}"/><rect x="2" y="9" width="2" height="2" fill="${skinCol}"/><rect x="18" y="10" width="4" height="5" fill="${sleeveCol}"/><rect x="20" y="9" width="2" height="2" fill="${skinCol}"/>`;
+      }
+      if (pose === 'crossed') {
+        return `<rect x="5" y="14" width="14" height="3" fill="${darkCol}"/><rect x="6" y="14" width="12" height="2" fill="${sleeveCol}"/><rect x="9" y="14" width="2" height="2" fill="${gloveCol}"/><rect x="13" y="14" width="2" height="2" fill="${gloveCol}"/>`;
+      }
+      if (pose === 'cheer') {
+        return `<rect x="3" y="8" width="3" height="6" fill="${sleeveCol}"/><rect x="3" y="7" width="2" height="2" fill="${skinCol}"/><rect x="18" y="8" width="3" height="6" fill="${sleeveCol}"/><rect x="19" y="7" width="2" height="2" fill="${skinCol}"/>`;
+      }
+      if (pose === 'bow') {
+        return `<rect x="4" y="14" width="2" height="4" fill="${sleeveCol}"/><rect x="10" y="14" width="8" height="2" fill="${sleeveCol}"/><rect x="9" y="14" width="2" height="2" fill="${skinCol}"/>`;
+      }
+      if (isVictor) {
+        return `
+          <rect x="3" y="5" width="3" height="9" fill="${sleeveCol}"/>
+          <rect x="3" y="4" width="3" height="2" fill="${skinCol}"/>
+          <rect x="18" y="9" width="3" height="6" fill="${sleeveCol}"/>
+          <rect x="14" y="2" width="10" height="2" fill="#120C0C"/><rect x="15" y="4" width="8" height="2" fill="#120C0C"/><rect x="16" y="6" width="6" height="2" fill="#120C0C"/>
+          <rect x="15" y="3" width="8" height="1" fill="#FFF3A8"/><rect x="16" y="4" width="6" height="2" fill="#94A3B8"/>`;
+      }
+      return '';
+    };
+
+    const customArms = drawPoseArms;
+
+    if (spriteId === 'forge_princess') {
+      const alt = customArms('#B91C4A', '#7A1030', '#FAD1AF', '#7A1030');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#B91C4A"/><rect x="4" y="17" width="2" height="2" fill="#FAD1AF"/>
+        <rect x="18" y="13" width="2" height="5" fill="#B91C4A"/><rect x="18" y="17" width="2" height="2" fill="#FAD1AF"/>
+        ${drawHammer('#A16236', '#BE185D', '#F472B6', '#FBCFE8', '#FFE066', '#FFF3A8', false, false)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <g class="sp-fx-star">
+          <rect x="1" y="3" width="1" height="3" fill="#FFE066"/><rect x="0" y="4" width="3" height="1" fill="#FFE066"/>
+          <rect x="21" y="2" width="1" height="3" fill="#FBCFE8"/><rect x="20" y="3" width="3" height="1" fill="#FBCFE8"/>
+        </g>
+        <g class="sp-fx-star2">
+          <rect x="2" y="11" width="1" height="2" fill="#FFF3A8"/><rect x="1" y="11" width="3" height="1" fill="#FFF3A8"/>
+          <rect x="22" y="16" width="1" height="2" fill="#FFE066"/>
+        </g>
+        <rect x="3" y="5" width="18" height="14" fill="#120C0C"/>
+        <rect x="4" y="6" width="16" height="12" fill="#D99426"/>
+        <rect x="5" y="7" width="3" height="10" fill="#F5C342"/>
+        <rect x="16" y="7" width="3" height="10" fill="#F5C342"/>
+        <rect x="4" y="13" width="16" height="7" fill="#881337"/>
+        <rect x="6" y="1" width="12" height="3" fill="#120C0C"/>
+        <rect x="7" y="1" width="2" height="3" fill="#FFD700"/><rect x="10" y="0" width="4" height="4" fill="#FFD700"/><rect x="15" y="1" width="2" height="3" fill="#FFD700"/>
+        <rect x="11" y="2" width="2" height="1" fill="#EF4444"/>
+        <rect x="5" y="4" width="14" height="8" fill="#120C0C"/>
+        <rect x="6" y="4" width="12" height="3" fill="#F5C342"/>
+        <rect x="7" y="7" width="10" height="5" fill="#FAD1AF"/>
+        <rect x="6" y="6" width="12" height="3" fill="#9D174D"/>
+        <rect x="7" y="6" width="4" height="3" fill="#F472B6"/><rect x="13" y="6" width="4" height="3" fill="#F472B6"/>
+        <rect x="8" y="7" width="2" height="1" fill="#FCE7F3"/><rect x="14" y="7" width="2" height="1" fill="#FCE7F3"/>
+        ${happyEyes ? `<rect x="8" y="10" width="3" height="1" fill="#180D12"/><rect x="13" y="10" width="3" height="1" fill="#180D12"/>` : `<rect x="9" y="9" width="2" height="2" fill="#180D12"/><rect x="13" y="9" width="2" height="2" fill="#180D12"/><rect x="7" y="10" width="2" height="1" fill="#FB7185" opacity="0.65"/><rect x="15" y="10" width="2" height="1" fill="#FB7185" opacity="0.65"/>`}
+        <rect x="5" y="12" width="14" height="9" fill="#120C0C"/>
+        <rect x="6" y="12" width="12" height="8" fill="#B91C4A"/>
+        <rect x="8" y="12" width="8" height="2" fill="#FFF7ED"/>
+        <rect x="10" y="13" width="4" height="7" fill="#FFF1F2"/>
+        <rect x="9" y="13" width="1" height="7" fill="#FFD700"/><rect x="14" y="13" width="1" height="7" fill="#FFD700"/>
+        <rect x="7" y="16" width="10" height="1" fill="#FFD700"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#7A1030"/><rect x="14" y="20" width="3" height="2" fill="#7A1030"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'crown_smith') {
+      const alt = customArms('#1D4ED8', '#1E3A8A', '#F2C094', '#1E3A8A');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#1D4ED8"/><rect x="4" y="17" width="2" height="2" fill="#E5E7EB"/>
+        <rect x="18" y="13" width="2" height="5" fill="#1D4ED8"/><rect x="18" y="17" width="2" height="2" fill="#E5E7EB"/>
+        ${drawHammer('#6E4427', '#64748B', '#CBD5E1', '#F8FAFC', '#FDE047', '#38BDF8', false, false)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <rect class="sp-fx-star" x="2" y="2" width="2" height="2" fill="#FDE047"/>
+        <rect class="sp-fx-star2" x="20" y="3" width="2" height="2" fill="#93C5FD"/>
+        <rect class="sp-fx-twinkle" x="1" y="12" width="1" height="3" fill="#F8FAFC"/>
+        <rect x="5" y="1" width="14" height="3" fill="#120C0C"/>
+        <rect x="6" y="1" width="12" height="3" fill="#FACC15"/>
+        <rect x="6" y="0" width="2" height="2" fill="#FEF08A"/><rect x="11" y="0" width="2" height="2" fill="#FEF08A"/><rect x="16" y="0" width="2" height="2" fill="#FEF08A"/>
+        <rect x="11" y="2" width="2" height="1" fill="#2563EB"/>
+        <rect x="5" y="4" width="14" height="8" fill="#120C0C"/>
+        <rect x="6" y="4" width="12" height="3" fill="#94A3B8"/>
+        <rect x="7" y="7" width="10" height="5" fill="#F2C094"/>
+        <rect x="6" y="6" width="12" height="3" fill="#475569"/>
+        <rect x="7" y="6" width="4" height="3" fill="#CBD5E1"/><rect x="13" y="6" width="4" height="3" fill="#CBD5E1"/>
+        <rect x="8" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="14" y="7" width="2" height="1" fill="#FFFFFF"/>
+        ${happyEyes ? `<rect x="8" y="10" width="3" height="1" fill="#140C0C"/><rect x="13" y="10" width="3" height="1" fill="#140C0C"/>` : `<rect x="9" y="9" width="2" height="2" fill="#140C0C"/><rect x="13" y="9" width="2" height="2" fill="#140C0C"/>`}
+        <rect x="4" y="12" width="16" height="9" fill="#120C0C"/>
+        <rect x="5" y="12" width="14" height="8" fill="#1D4ED8"/>
+        <rect x="5" y="12" width="3" height="2" fill="#FACC15"/><rect x="16" y="12" width="3" height="2" fill="#FACC15"/>
+        <rect x="8" y="13" width="8" height="7" fill="#1E3A8A"/>
+        <rect x="11" y="13" width="2" height="7" fill="#FACC15"/>
+        <rect x="6" y="16" width="12" height="1" fill="#2B1A12"/><rect x="11" y="16" width="2" height="1" fill="#FEF08A"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#334155"/><rect x="14" y="20" width="3" height="2" fill="#334155"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'iron_warrior') {
+      const alt = customArms('#64748B', '#334155', '#CBD5E1', '#334155');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#64748B"/><rect x="4" y="17" width="2" height="2" fill="#334155"/>
+        <rect x="18" y="13" width="2" height="5" fill="#64748B"/><rect x="18" y="17" width="2" height="2" fill="#334155"/>
+        ${drawHammer('#475569', '#334155', '#94A3B8', '#E2E8F0', '#FDE047', '#F59E0B', false, false)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <rect class="sp-fx-ember" x="2" y="10" width="2" height="1" fill="#FFE066"/>
+        <rect class="sp-fx-ember2" x="22" y="6" width="2" height="1" fill="#E2E8F0"/>
+        <rect class="sp-fx-twinkle" x="3" y="4" width="1" height="2" fill="#FFFFFF"/>
+        <rect x="9" y="0" width="5" height="4" fill="#120C0C"/>
+        <rect x="10" y="0" width="3" height="3" fill="#DC2626"/><rect x="10" y="0" width="2" height="1" fill="#F87171"/>
+        <rect x="5" y="3" width="14" height="9" fill="#120C0C"/>
+        <rect x="6" y="4" width="12" height="7" fill="#94A3B8"/>
+        <rect x="7" y="4" width="6" height="2" fill="#CBD5E1"/>
+        <rect x="11" y="4" width="2" height="7" fill="#64748B"/>
+        <rect x="7" y="7" width="10" height="3" fill="#1E293B"/>
+        <rect x="7" y="7" width="4" height="3" fill="#D97706"/><rect x="13" y="7" width="4" height="3" fill="#D97706"/>
+        <rect x="8" y="8" width="2" height="1" fill="#FEF08A"/><rect x="14" y="8" width="2" height="1" fill="#FEF08A"/>
+        <rect x="4" y="12" width="16" height="9" fill="#120C0C"/>
+        <rect x="5" y="12" width="14" height="8" fill="#64748B"/>
+        <rect x="5" y="12" width="3" height="3" fill="#94A3B8"/><rect x="16" y="12" width="3" height="3" fill="#94A3B8"/>
+        <rect x="8" y="13" width="8" height="6" fill="#94A3B8"/>
+        <rect x="9" y="14" width="6" height="2" fill="#CBD5E1"/>
+        <rect x="7" y="17" width="10" height="1" fill="#334155"/><rect x="11" y="17" width="2" height="1" fill="#F59E0B"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#475569"/><rect x="14" y="20" width="3" height="2" fill="#475569"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'paladin_smith') {
+      const alt = customArms('#F1F5F9', '#CBD5E1', '#F5C69E', '#EAB308');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#F1F5F9"/><rect x="4" y="17" width="2" height="2" fill="#FACC15"/>
+        <rect x="18" y="13" width="2" height="5" fill="#F1F5F9"/><rect x="18" y="17" width="2" height="2" fill="#FACC15"/>
+        ${drawHammer('#B45309', '#CA8A04', '#FACC15', '#FEF9C3', '#FFF7C2', '#FFFFFF', false, true)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <ellipse class="sp-fx-aura" cx="12" cy="12" rx="11" ry="10" fill="#FDE047" opacity="0.16"/>
+        <rect class="sp-fx-star" x="11" y="0" width="2" height="2" fill="#FFF7C2"/>
+        <rect x="1" y="2" width="4" height="6" fill="#120C0C"/><rect x="2" y="3" width="3" height="4" fill="#F8FAFC"/><rect x="2" y="3" width="2" height="2" fill="#FEF08A"/>
+        <rect x="19" y="2" width="4" height="6" fill="#120C0C"/><rect x="19" y="3" width="3" height="4" fill="#F8FAFC"/><rect x="20" y="3" width="2" height="2" fill="#FEF08A"/>
+        <rect x="5" y="3" width="14" height="9" fill="#120C0C"/>
+        <rect x="6" y="4" width="12" height="4" fill="#F8FAFC"/>
+        <rect x="11" y="3" width="2" height="5" fill="#FACC15"/>
+        <rect x="7" y="7" width="10" height="5" fill="#F5C69E"/>
+        <rect x="6" y="6" width="12" height="3" fill="#B45309"/>
+        <rect x="7" y="6" width="4" height="3" fill="#FACC15"/><rect x="13" y="6" width="4" height="3" fill="#FACC15"/>
+        <rect x="8" y="7" width="2" height="1" fill="#FEF9C3"/><rect x="14" y="7" width="2" height="1" fill="#FEF9C3"/>
+        ${happyEyes ? `<rect x="8" y="10" width="3" height="1" fill="#140C0C"/><rect x="13" y="10" width="3" height="1" fill="#140C0C"/>` : `<rect x="9" y="9" width="2" height="2" fill="#140C0C"/><rect x="13" y="9" width="2" height="2" fill="#140C0C"/>`}
+        <rect x="4" y="12" width="16" height="9" fill="#120C0C"/>
+        <rect x="5" y="12" width="14" height="8" fill="#F1F5F9"/>
+        <rect x="5" y="12" width="3" height="3" fill="#FACC15"/><rect x="16" y="12" width="3" height="3" fill="#FACC15"/>
+        <rect x="8" y="13" width="8" height="6" fill="#FFFFFF"/>
+        <rect x="11" y="13" width="2" height="6" fill="#FACC15"/><rect x="9" y="15" width="6" height="2" fill="#FACC15"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#EAB308"/><rect x="14" y="20" width="3" height="2" fill="#EAB308"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'astral_smith') {
+      const alt = customArms('#5B21B6', '#3B0764', '#E9D5FF', '#7C3AED');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#5B21B6"/><rect x="4" y="17" width="2" height="2" fill="#C084FC"/>
+        <rect x="18" y="13" width="2" height="5" fill="#5B21B6"/><rect x="18" y="17" width="2" height="2" fill="#C084FC"/>
+        ${drawHammer('#4C1D95', '#581C87', '#9333EA', '#E879F9', '#F0ABFC', '#FEF08A', false, false)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <ellipse class="sp-fx-aura" cx="12" cy="12" rx="11" ry="10" fill="#A855F7" opacity="0.18"/>
+        <rect class="sp-fx-star" x="1" y="3" width="2" height="2" fill="#FDE047"/>
+        <rect class="sp-fx-star2" x="21" y="2" width="1" height="3" fill="#E879F9"/><rect class="sp-fx-star2" x="20" y="3" width="3" height="1" fill="#E879F9"/>
+        <rect class="sp-fx-twinkle" x="2" y="14" width="1" height="1" fill="#C084FC"/>
+        <rect class="sp-fx-twinkle" x="22" y="17" width="1" height="1" fill="#FDE047"/>
+        <rect x="4" y="2" width="16" height="10" fill="#120C0C"/>
+        <rect x="6" y="1" width="12" height="2" fill="#120C0C"/>
+        <rect x="5" y="3" width="14" height="8" fill="#4C1D95"/>
+        <rect x="7" y="2" width="10" height="2" fill="#6D28D9"/>
+        <rect x="10" y="2" width="4" height="4" fill="#FACC15"/>
+        <rect x="12" y="2" width="2" height="3" fill="#4C1D95"/>
+        <rect x="7" y="7" width="10" height="5" fill="#1E1033"/>
+        <rect x="7" y="7" width="4" height="3" fill="#C026D3"/><rect x="13" y="7" width="4" height="3" fill="#C026D3"/>
+        <rect x="8" y="8" width="2" height="1" fill="#F5D0FE"/><rect x="14" y="8" width="2" height="1" fill="#F5D0FE"/>
+        <rect x="4" y="12" width="16" height="9" fill="#120C0C"/>
+        <rect x="5" y="12" width="14" height="8" fill="#3B0764"/>
+        <rect x="7" y="13" width="10" height="6" fill="#581C87"/>
+        <rect x="8" y="14" width="1" height="1" fill="#FDE047"/><rect x="14" y="15" width="1" height="1" fill="#FDE047"/><rect x="11" y="17" width="1" height="1" fill="#E879F9"/>
+        <rect x="6" y="18" width="12" height="1" fill="#FACC15"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#4C1D95"/><rect x="14" y="20" width="3" height="2" fill="#4C1D95"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'frost_smith') {
+      const alt = customArms('#0284C7', '#0369A1', '#E0F2FE', '#E0F2FE');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#0284C7"/><rect x="4" y="17" width="2" height="2" fill="#E0F2FE"/>
+        <rect x="18" y="13" width="2" height="5" fill="#0284C7"/><rect x="18" y="17" width="2" height="2" fill="#E0F2FE"/>
+        ${drawHammer('#075985', '#0284C7', '#38BDF8', '#E0F2FE', '#FFFFFF', '#BAE6FD', false, false)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <ellipse class="sp-fx-aura" cx="12" cy="12" rx="11" ry="10" fill="#38BDF8" opacity="0.16"/>
+        <rect class="sp-fx-snow" x="2" y="3" width="2" height="2" fill="#E0F2FE"/>
+        <rect class="sp-fx-snow2" x="21" y="4" width="2" height="2" fill="#67E8F9"/>
+        <rect class="sp-fx-snow" x="1" y="12" width="1" height="2" fill="#BAE6FD"/>
+        <rect class="sp-fx-snow2" x="22" y="14" width="2" height="1" fill="#FFFFFF"/>
+        <rect x="5" y="1" width="14" height="4" fill="#120C0C"/>
+        <rect x="6" y="1" width="2" height="4" fill="#7DD3FC"/>
+        <rect x="9" y="0" width="2" height="5" fill="#E0F2FE"/>
+        <rect x="12" y="0" width="2" height="5" fill="#38BDF8"/>
+        <rect x="16" y="1" width="2" height="4" fill="#7DD3FC"/>
+        <rect x="5" y="5" width="14" height="7" fill="#120C0C"/>
+        <rect x="7" y="6" width="10" height="6" fill="#E0F2FE"/>
+        <rect x="6" y="6" width="12" height="3" fill="#0369A1"/>
+        <rect x="7" y="6" width="4" height="3" fill="#38BDF8"/><rect x="13" y="6" width="4" height="3" fill="#38BDF8"/>
+        <rect x="8" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="14" y="7" width="2" height="1" fill="#FFFFFF"/>
+        ${happyEyes ? `<rect x="8" y="10" width="3" height="1" fill="#0C4A6E"/><rect x="13" y="10" width="3" height="1" fill="#0C4A6E"/>` : `<rect x="9" y="9" width="2" height="2" fill="#0C4A6E"/><rect x="13" y="9" width="2" height="2" fill="#0C4A6E"/>`}
+        <rect x="4" y="12" width="16" height="9" fill="#120C0C"/>
+        <rect x="4" y="12" width="16" height="3" fill="#F0F9FF"/>
+        <rect x="5" y="14" width="14" height="6" fill="#0284C7"/>
+        <rect x="8" y="14" width="8" height="6" fill="#38BDF8"/>
+        <rect x="7" y="17" width="10" height="1" fill="#075985"/><rect x="11" y="17" width="2" height="1" fill="#E0F2FE"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#BAE6FD"/><rect x="14" y="20" width="3" height="2" fill="#BAE6FD"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'dragon_smith') {
+      const alt = customArms('#262B34', '#14171D', '#FF8C24', '#14171D');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#262B34"/><rect x="4" y="17" width="2" height="2" fill="#14171D"/>
+        <rect x="18" y="13" width="2" height="5" fill="#262B34"/><rect x="18" y="17" width="2" height="2" fill="#14171D"/>
+        ${drawHammer('#4A2516', '#991B1B', '#EA580C', '#FFE066', '#FFF3A8', '#FFE066', true, false)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <ellipse class="sp-fx-aura" cx="12" cy="13" rx="11" ry="10" fill="#FF5A1F" opacity="0.22"/>
+        <rect class="sp-fx-ember" x="2" y="12" width="2" height="2" fill="#FF6A2B"/>
+        <rect class="sp-fx-ember2" x="1" y="6" width="1" height="2" fill="#FFE066"/>
+        <rect class="sp-fx-ember" x="22" y="11" width="2" height="2" fill="#FFB733"/>
+        <rect x="3" y="0" width="3" height="5" fill="#120C0C"/><rect x="4" y="1" width="2" height="3" fill="#3F4756"/><rect x="4" y="1" width="1" height="1" fill="#64748B"/>
+        <rect x="18" y="0" width="3" height="5" fill="#120C0C"/><rect x="18" y="1" width="2" height="3" fill="#3F4756"/><rect x="19" y="1" width="1" height="1" fill="#64748B"/>
+        <rect x="5" y="3" width="14" height="9" fill="#120C0C"/>
+        <rect x="6" y="4" width="12" height="7" fill="#262B34"/>
+        <rect x="7" y="4" width="10" height="2" fill="#3F4756"/>
+        <rect x="11" y="3" width="2" height="4" fill="#FF5A1F"/>
+        <rect x="7" y="7" width="10" height="4" fill="#120C0C"/>
+        <rect x="8" y="8" width="3" height="2" fill="#FF6A2B"/><rect x="9" y="8" width="1" height="1" fill="#FFF3A8"/>
+        <rect x="13" y="8" width="3" height="2" fill="#FF6A2B"/><rect x="14" y="8" width="1" height="1" fill="#FFF3A8"/>
+        <rect x="3" y="12" width="18" height="9" fill="#120C0C"/>
+        <rect x="4" y="12" width="4" height="4" fill="#343B48"/><rect x="16" y="12" width="4" height="4" fill="#343B48"/>
+        <rect x="5" y="13" width="2" height="1" fill="#FF6A2B"/><rect x="17" y="13" width="2" height="1" fill="#FF6A2B"/>
+        <rect x="8" y="12" width="8" height="8" fill="#6E3B23"/>
+        <rect x="9" y="14" width="6" height="4" fill="#4D2615"/>
+        <rect x="7" y="17" width="10" height="1" fill="#1C1917"/><rect x="11" y="17" width="2" height="1" fill="#FF8C24"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#262B34"/><rect x="14" y="20" width="3" height="2" fill="#262B34"/>
+        ${wep}
+      </g>`;
+    }
+
+    if (spriteId === 'forge_emperor') {
+      const alt = customArms('#B91C1C', '#7F1D1D', '#F5C294', '#F59E0B');
+      const wep = alt || `
+        <rect x="4" y="13" width="2" height="5" fill="#B91C1C"/><rect x="4" y="17" width="2" height="2" fill="#FACC15"/>
+        <rect x="18" y="13" width="2" height="5" fill="#B91C1C"/><rect x="18" y="17" width="2" height="2" fill="#FACC15"/>
+        ${drawHammer('#451A03', '#7F1D1D', '#B91C1C', '#FACC15', '#FFF3A8', '#FFE066', true, true)}`;
+      return `<g transform="translate(0,${bodyShiftY})">
+        <ellipse class="sp-fx-aura" cx="12" cy="12" rx="12" ry="11" fill="#FF6A2B" opacity="0.24"/>
+        <g class="sp-fx-flame">
+          <rect x="6" y="0" width="12" height="4" fill="#EF4444"/>
+          <rect x="8" y="-1" width="8" height="4" fill="#FF7A1A"/>
+          <rect x="10" y="-2" width="4" height="4" fill="#FFD43B"/>
+          <rect x="11" y="0" width="2" height="2" fill="#FFF7C2"/>
+        </g>
+        <rect class="sp-fx-ember" x="2" y="9" width="2" height="2" fill="#FFD700"/>
+        <rect class="sp-fx-ember2" x="21" y="5" width="2" height="2" fill="#FF5A1F"/>
+        <rect x="5" y="2" width="14" height="3" fill="#120C0C"/>
+        <rect x="6" y="2" width="12" height="3" fill="#FFD700"/>
+        <rect x="7" y="2" width="2" height="2" fill="#FFF3A8"/><rect x="11" y="1" width="2" height="3" fill="#FFF3A8"/><rect x="15" y="2" width="2" height="2" fill="#FFF3A8"/>
+        <rect x="5" y="5" width="14" height="7" fill="#120C0C"/>
+        <rect x="7" y="6" width="10" height="6" fill="#F5C294"/>
+        <rect x="6" y="6" width="12" height="3" fill="#7C2D12"/>
+        <rect x="7" y="6" width="4" height="3" fill="#FF6A2B"/><rect x="13" y="6" width="4" height="3" fill="#FF6A2B"/>
+        <rect x="8" y="7" width="2" height="1" fill="#FFF3A8"/><rect x="14" y="7" width="2" height="1" fill="#FFF3A8"/>
+        ${happyEyes ? `<rect x="8" y="10" width="3" height="1" fill="#140C0C"/><rect x="13" y="10" width="3" height="1" fill="#140C0C"/>` : `<rect x="9" y="9" width="2" height="2" fill="#140C0C"/><rect x="13" y="9" width="2" height="2" fill="#140C0C"/>`}
+        <rect x="4" y="12" width="16" height="9" fill="#120C0C"/>
+        <rect x="5" y="12" width="14" height="8" fill="#B91C1C"/>
+        <rect x="4" y="12" width="4" height="3" fill="#FFD700"/><rect x="16" y="12" width="4" height="3" fill="#FFD700"/>
+        <rect x="8" y="13" width="8" height="7" fill="#991B1B"/>
+        <rect x="9" y="14" width="6" height="4" fill="#FFD700"/>
+        <rect class="sp-fx-twinkle" x="11" y="15" width="2" height="2" fill="#FFF3A8"/>
+        <rect x="6" y="18" width="12" height="1" fill="#F59E0B"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/><rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="7" y="20" width="3" height="2" fill="#D97706"/><rect x="14" y="20" width="3" height="2" fill="#D97706"/>
+        ${wep}
+      </g>`;
+    }
+
+    return '';
+  }
+
   function apprenticeParts(spriteId = 'classic_brown', pose = 'idle') {
+    const mythic = gachaMythicParts(spriteId, pose);
+    if (mythic) return mythic;
     const p = PALETTES[spriteId] || PALETTES.classic_brown;
     const isF = p.gender === 'female';
     const st = p.style || 'classic';
@@ -14947,7 +15608,9 @@ const TrialsArt = (() => {
   }
 
   function apprentice(spriteId = 'classic_brown', pose = 'idle') {
-    return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${apprenticeParts(spriteId, pose)}</svg>`;
+    const isGacha = ['forge_princess','crown_smith','iron_warrior','paladin_smith','astral_smith','frost_smith','dragon_smith','forge_emperor'].includes(spriteId);
+    const cls = isGacha ? ` class="sp-mythic-svg sp-${spriteId}"` : '';
+    return `<svg${cls} viewBox="0 0 24 24" overflow="visible" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${apprenticeParts(spriteId, pose)}</svg>`;
   }
 
   // Grand Victory Duo: Master Blacksmith standing beside Champion, raising Champion's hand while Champion hoists a Forged Anvil!
@@ -15601,9 +16264,11 @@ function mtRenderSpriteGrid(containerId, currentId, onPick) {
     const reqShort = (sp.unlock && sp.unlock.short) ? sp.unlock.short : (sp.unlock && sp.unlock.min_streak ? `${sp.unlock.min_streak}D` : '');
     const tip = locked && sp.unlock ? `Unlock ${sp.name} with a ${sp.unlock.label}!` : sp.name;
     return `
-      <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
-        <span class="mt-sp-g ${sp.gender === 'female' ? 'f' : 'm'}">${sp.gender === 'female' ? 'F' : 'M'}</span>
-        ${locked ? `<span class="mt-sp-lock">&#128274;${esc(reqShort)}</span>` : ''}
+      <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}${sp.gacha ? ' gacha-skin' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
+        ${sp.tier
+          ? `<span class="mt-sp-tier t-${esc(sp.tier.toLowerCase())}">${esc(sp.tier)}</span>`
+          : `<span class="mt-sp-g ${sp.gender === 'female' ? 'f' : 'm'}">${sp.gender === 'female' ? 'F' : 'M'}</span>`}
+        ${locked ? `<span class="mt-sp-lock${sp.gacha ? ' gacha-lock' : ''}">&#128274;${esc(reqShort)}</span>` : ''}
         ${TrialsArt.apprentice(sp.id, 'idle')}
         <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
       </button>
@@ -15612,6 +16277,16 @@ function mtRenderSpriteGrid(containerId, currentId, onPick) {
   box.querySelectorAll('.mt-sp-btn').forEach(btn => {
     btn.onclick = () => {
       if (btn.classList.contains('locked')) {
+        if (btn.classList.contains('gacha-skin')) {
+          const spCnt = (S && S.gacha && Number(S.gacha.spins || 0)) || 0;
+          if (spCnt > 0) {
+            send('gacha_open');
+          } else {
+            mtShowFeedback('error', 'GACHA ONLY! Win 5x in a row in Multiplayer or finish a Daily to spin.');
+            SoundFX.playEvent({ kind: 'invalid' });
+          }
+          return;
+        }
         mtShowFeedback('error', btn.title || 'Grow your Daily Streak to unlock this skin!');
         SoundFX.playEvent({ kind: 'invalid' });
         return;
@@ -15644,6 +16319,23 @@ function mtRenderHub() {
   $('mt-sp-count').textContent = `${unlockedCnt}/${sprites.length || 8}`;
   $('mt-hub-name').textContent = (S.name || 'SMITH').toUpperCase();
   $('mt-hub-sp-name').textContent = mtGetSpriteName(mySprite);
+  const mySpObj = sprites.find(s => s.id === mySprite);
+  if ($('mt-hub-sp-tier')) {
+    if (mySpObj && mySpObj.tier) {
+      $('mt-hub-sp-tier').innerHTML = `<span class="gc-tbadge t-${esc(mySpObj.tier.toLowerCase())}">${esc(mySpObj.tier)}</span> TIER ${esc(mySpObj.tier)} · ${esc((mySpObj.effect || '').toUpperCase())}`;
+      show('mt-hub-sp-tier', true);
+    } else {
+      show('mt-hub-sp-tier', false);
+    }
+  }
+  const gc = (S && S.gacha) || {};
+  const mpWs = Number(gc.mp_win_streak || 0);
+  const gcSpins = Number(gc.spins || 0);
+  if ($('mt-mp-streak-pill')) {
+    $('mt-mp-streak-pill').textContent = `WIN STREAK ${mpWs % 5}/5${mpWs >= 5 ? ` (${mpWs})` : ''}`;
+  }
+  if ($('mt-gacha-spins-lbl')) $('mt-gacha-spins-lbl').textContent = String(gcSpins);
+  if ($('mt-open-gacha-btn')) $('mt-open-gacha-btn').classList.toggle('has-spins', gcSpins > 0);
   $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(mySprite, 'idle');
 
   const mPose = Date.now() < mtMasterSlamUntil ? 'slam' : 'idle';
@@ -17684,6 +18376,292 @@ if ($('mt-idle-exit')) {
     SoundFX.unlock();
     mtStopLobbyIdleMonitor();
     mtOptimisticExitToHub();
+  };
+}
+
+
+/* ============================================================================
+   FORGE VAULT CLASSIC 3-REEL SLOTS GACHA ENGINE (v15.48)
+   ============================================================================ */
+let gcSpinning = false;
+let gcLastAnimRollId = 0;
+let gcStopTimers = [];
+let gcTickSoundTimer = null;
+let gcInitializedReels = false;
+
+function gcClearTimers() {
+  gcStopTimers.forEach(t => clearTimeout(t));
+  gcStopTimers = [];
+  if (gcTickSoundTimer) { clearInterval(gcTickSoundTimer); gcTickSoundTimer = null; }
+}
+
+function gcCatalog() {
+  return (S && S.gacha && Array.isArray(S.gacha.catalog) && S.gacha.catalog.length)
+    ? S.gacha.catalog
+    : [
+        { id: 'forge_princess', name: 'Forge Princess', tier: 'S', effect: 'Royal Sparkles' },
+        { id: 'crown_smith', name: 'Crown Smith', tier: 'S', effect: 'Regal Shimmer' },
+        { id: 'iron_warrior', name: 'Iron Warrior', tier: 'S', effect: 'Steel Sparks' },
+        { id: 'paladin_smith', name: 'Paladin Smith', tier: 'SS', effect: 'Holy Sunbeams' },
+        { id: 'astral_smith', name: 'Astral Smith', tier: 'SS', effect: 'Cosmic Stars' },
+        { id: 'frost_smith', name: 'Frost Smith', tier: 'SS', effect: 'Frost Shards' },
+        { id: 'dragon_smith', name: 'Dragon Smith', tier: 'SSS', effect: 'Dragon Flames' },
+        { id: 'forge_emperor', name: 'Forge Emperor', tier: 'SSS', effect: 'Emperor Inferno' },
+      ];
+}
+
+function gcCellHtml(sp) {
+  const tCls = String(sp.tier || 'S').toLowerCase();
+  return `
+    <div class="gc-cell" data-gid="${esc(sp.id)}">
+      <div class="gc-cell-art">${TrialsArt.apprentice(sp.id, 'idle')}</div>
+      <div class="gc-cell-name">${esc(String(sp.name || sp.id).toUpperCase())}</div>
+      <span class="gc-tbadge t-${tCls}">${esc(sp.tier || 'S')}</span>
+    </div>
+  `;
+}
+
+function gcCellHeight() {
+  return (window.innerWidth || 1280) <= 640 ? 94 : 114;
+}
+
+function gcPopulateIdleReels() {
+  const cat = gcCatalog();
+  const h = gcCellHeight();
+  const defaults = [cat[6] || cat[0], cat[3] || cat[1], cat[7] || cat[2]];
+  for (let r = 0; r < 3; r++) {
+    const strip = $(`gc-strip-${r}`);
+    if (!strip) continue;
+    strip.style.transition = 'none';
+    strip.innerHTML = gcCellHtml(defaults[r]);
+    strip.style.transform = `translateY(0px)`;
+    const win = $(`gc-reel-${r}`);
+    if (win) win.style.height = `${h}px`;
+  }
+  gcInitializedReels = true;
+}
+
+function gcSpawnConfetti() {
+  const box = $('gc-confetti');
+  if (!box) return;
+  box.innerHTML = '';
+  const cols = ['#FFD700', '#FF6A2B', '#E879F9', '#67E8F9', '#F472B6', '#FFE066', '#FFFFFF'];
+  const n = isLowPower ? 20 : 48;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
+    const dist = 100 + Math.random() * 220;
+    const bx = Math.round(Math.cos(ang) * dist);
+    const by = Math.round(Math.sin(ang) * dist - 60);
+    const br = Math.round((Math.random() - 0.5) * 720);
+    const dur = (1.3 + Math.random() * 1.1).toFixed(2);
+    const col = cols[i % cols.length];
+    const sz = i % 2 === 0 ? 9 : 6;
+    out += `<span class="mt-cf-burst" style="--bx:${bx}px;--by:${by}px;--br:${br}deg;width:${sz}px;height:${sz}px;background:${col};animation-duration:${dur}s"></span>`;
+  }
+  box.innerHTML = out;
+}
+
+function gcAnimateRoll(roll) {
+  if (!roll || !Array.isArray(roll.reels) || roll.reels.length !== 3) return;
+  gcClearTimers();
+  gcSpinning = true;
+
+  const cat = gcCatalog();
+  const byId = {};
+  cat.forEach(c => { byId[c.id] = c; });
+  const h = gcCellHeight();
+  const nearMatch = roll.reels[0] === roll.reels[1];
+
+  show('gc-win-banner', false);
+  if ($('gc-confetti')) $('gc-confetti').innerHTML = '';
+  if ($('gc-reels')) $('gc-reels').classList.remove('jackpot');
+  if ($('gc-payline-bar')) $('gc-payline-bar').classList.remove('jackpot');
+  if ($('gc-spin-btn')) { $('gc-spin-btn').disabled = true; $('gc-spin-btn').textContent = 'SPINNING...'; }
+  if ($('gc-status')) $('gc-status').textContent = 'REELS SPINNING — STRIKE 3 OF A KIND!';
+
+  const stopDurs = [950, 1550, nearMatch ? 2450 : 2100];
+  const counts = [14, 20, nearMatch ? 29 : 25];
+
+  for (let r = 0; r < 3; r++) {
+    const strip = $(`gc-strip-${r}`);
+    const win = $(`gc-reel-${r}`);
+    if (!strip || !win) continue;
+    win.style.height = `${h}px`;
+    const total = counts[r];
+    let cells = '';
+    for (let i = 0; i < total; i++) {
+      const sp = cat[Math.floor(Math.random() * cat.length)];
+      cells += gcCellHtml(sp);
+    }
+    const targetSp = byId[roll.reels[r]] || cat[0];
+    cells += gcCellHtml(targetSp);
+
+    strip.style.transition = 'none';
+    strip.innerHTML = cells;
+    strip.style.transform = 'translateY(0px)';
+    void strip.offsetHeight;
+
+    const targetY = -total * h;
+    strip.style.transition = `transform ${stopDurs[r]}ms cubic-bezier(0.14, 0.85, 0.22, 1)`;
+    strip.style.transform = `translateY(${targetY}px)`;
+
+    gcStopTimers.push(setTimeout(() => {
+      SoundFX.playAnvilPing(65 + r * 14);
+      win.classList.remove('landed');
+      void win.offsetWidth;
+      win.classList.add('landed');
+    }, stopDurs[r] - 40));
+  }
+
+  gcTickSoundTimer = setInterval(() => {
+    SoundFX.playUiClick('tap');
+  }, 115);
+  gcStopTimers.push(setTimeout(() => {
+    if (gcTickSoundTimer) { clearInterval(gcTickSoundTimer); gcTickSoundTimer = null; }
+  }, stopDurs[2] - 280));
+
+  gcStopTimers.push(setTimeout(() => {
+    gcSpinning = false;
+    const gcNow = (S && S.gacha) || {};
+    const spinsLeft = Number(gcNow.spins || 0);
+    if (roll.won && roll.skin_id && byId[roll.skin_id]) {
+      const sp = byId[roll.skin_id];
+      if ($('gc-reels')) $('gc-reels').classList.add('jackpot');
+      if ($('gc-payline-bar')) $('gc-payline-bar').classList.add('jackpot');
+      gcSpawnConfetti();
+      SoundFX.playEvent({ kind: 'crit_strike', heat: 100, intensity: 4 });
+      const isDup = roll.outcome === 'duplicate_refund';
+      if ($('gc-status')) {
+        $('gc-status').textContent = isDup
+          ? `3x ${sp.name.toUpperCase()}! ALREADY OWNED — FREE BONUS SPIN REFUNDED!`
+          : `JACKPOT! 3x ${sp.name.toUpperCase()} UNLOCKED!`;
+      }
+      if ($('gc-win-art')) $('gc-win-art').innerHTML = TrialsArt.apprentice(sp.id, 'hammer');
+      if ($('gc-win-kicker')) $('gc-win-kicker').innerHTML = isDup ? '&#9733; DUPLICATE JACKPOT · +1 FREE SPIN! &#9733;' : '&#9733; NEW MYTHIC SKIN UNLOCKED! &#9733;';
+      if ($('gc-win-name')) $('gc-win-name').textContent = sp.name.toUpperCase();
+      if ($('gc-win-meta')) $('gc-win-meta').innerHTML = `<span class="gc-tbadge t-${esc(String(sp.tier || 'S').toLowerCase())}">${esc(sp.tier || 'S')}</span> TIER ${esc(sp.tier || 'S')} · ${esc((sp.effect || '').toUpperCase())}`;
+      if ($('gc-equip-btn')) {
+        $('gc-equip-btn').dataset.skinId = sp.id;
+        $('gc-equip-btn').textContent = 'EQUIP SKIN';
+        $('gc-equip-btn').disabled = false;
+      }
+      show('gc-win-banner', true);
+    } else if (roll.outcome === 'near_miss') {
+      SoundFX.playEvent({ kind: 'guess', heat: 55, intensity: 1 });
+      if ($('gc-status')) $('gc-status').textContent = 'SO CLOSE! 2/3 MATCHED — TRY AGAIN!';
+    } else {
+      SoundFX.playEvent({ kind: 'guess', heat: 20, intensity: 1 });
+      if ($('gc-status')) $('gc-status').textContent = 'NO 3-OF-A-KIND MATCH — BETTER LUCK NEXT SPIN!';
+    }
+    renderGachaVaultGrid();
+    if ($('gc-spins-pill')) $('gc-spins-pill').textContent = `SPINS: ${spinsLeft}`;
+    if ($('gc-spin-btn')) {
+      $('gc-spin-btn').disabled = spinsLeft <= 0;
+      $('gc-spin-btn').innerHTML = spinsLeft > 0
+        ? `&#9660; PULL LEVER · SPIN (${spinsLeft}) &#9660;`
+        : 'NO SPINS LEFT';
+    }
+  }, stopDurs[2] + 90));
+}
+
+function renderGachaVaultGrid() {
+  const grid = $('gc-vault-grid');
+  if (!grid) return;
+  const gc = (S && S.gacha) || {};
+  const ownedSet = new Set(Array.isArray(gc.owned) ? gc.owned : []);
+  const cat = gcCatalog();
+  if ($('gc-owned-cnt')) $('gc-owned-cnt').textContent = `${ownedSet.size}/${cat.length} UNLOCKED`;
+  grid.innerHTML = cat.map(sp => {
+    const isOwned = ownedSet.has(sp.id);
+    const tCls = String(sp.tier || 'S').toLowerCase();
+    return `
+      <div class="gc-vcard${isOwned ? ' owned' : ''}" data-gs="${esc(sp.id)}" title="${esc(sp.name)} · ${esc(sp.effect || '')}">
+        <span class="gc-tbadge t-${tCls}">${esc(sp.tier || 'S')}</span>
+        <span class="gc-vown">${isOwned ? '&#10003;' : '&#128274;'}</span>
+        <div class="gc-vart">${TrialsArt.apprentice(sp.id, 'idle')}</div>
+        <div class="gc-vname">${esc(sp.name.toUpperCase())}</div>
+        <div class="gc-vefx">${esc((sp.effect || '').toUpperCase())}</div>
+      </div>
+    `;
+  }).join('');
+  grid.querySelectorAll('.gc-vcard.owned').forEach(el => {
+    el.onclick = () => {
+      SoundFX.unlock();
+      send('gacha_equip', { sprite: el.dataset.gs });
+      if ($('gc-status')) $('gc-status').textContent = `EQUIPPED ${el.querySelector('.gc-vname').textContent}!`;
+    };
+  });
+}
+
+function renderGacha() {
+  const gc = (S && S.gacha) || null;
+  const ov = $('gacha-overlay');
+  if (!ov || !gc) return;
+  const isOpen = !!gc.open;
+  show('gacha-overlay', isOpen);
+  if (!isOpen) {
+    if (gcSpinning) { gcClearTimers(); gcSpinning = false; }
+    return;
+  }
+  if (!gcInitializedReels) gcPopulateIdleReels();
+  if ($('gc-reason')) $('gc-reason').textContent = String(gc.reason || 'FORGE VAULT GACHA').toUpperCase();
+  const spins = Number(gc.spins || 0);
+  if ($('gc-spins-pill')) $('gc-spins-pill').textContent = `SPINS: ${spins}`;
+
+  const roll = gc.last_roll;
+  if (roll && roll.id && roll.id !== gcLastAnimRollId) {
+    gcLastAnimRollId = roll.id;
+    gcAnimateRoll(roll);
+    return;
+  }
+  if (!gcSpinning) {
+    renderGachaVaultGrid();
+    if ($('gc-spin-btn')) {
+      $('gc-spin-btn').disabled = spins <= 0;
+      $('gc-spin-btn').innerHTML = spins > 0
+        ? `&#9660; PULL LEVER · SPIN (${spins}) &#9660;`
+        : 'NO SPINS LEFT';
+    }
+  }
+}
+
+if ($('gc-close')) {
+  $('gc-close').onclick = () => {
+    SoundFX.unlock();
+    gcClearTimers();
+    gcSpinning = false;
+    show('gacha-overlay', false);
+    send('gacha_close');
+  };
+}
+if ($('gc-spin-btn')) {
+  $('gc-spin-btn').onclick = () => {
+    if (gcSpinning) return;
+    const spins = (S && S.gacha) ? Number(S.gacha.spins || 0) : 0;
+    if (spins <= 0) return;
+    SoundFX.unlock();
+    SoundFX.playStrikeSwing();
+    $('gc-spin-btn').disabled = true;
+    $('gc-spin-btn').textContent = 'PULLING LEVER...';
+    send('gacha_spin');
+  };
+}
+if ($('gc-equip-btn')) {
+  $('gc-equip-btn').onclick = () => {
+    const sid = $('gc-equip-btn').dataset.skinId;
+    if (!sid) return;
+    SoundFX.unlock();
+    $('gc-equip-btn').textContent = 'EQUIPPED!';
+    $('gc-equip-btn').disabled = true;
+    if (S && S.trials) S.trials.sprite = sid;
+    send('gacha_equip', { sprite: sid });
+  };
+}
+if ($('mt-open-gacha-btn')) {
+  $('mt-open-gacha-btn').onclick = () => {
+    SoundFX.unlock();
+    send('gacha_open');
   };
 }
 
