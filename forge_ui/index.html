@@ -7031,6 +7031,278 @@ body.mobile-mode #stage-inner #card {
   background:rgba(24, 11, 13, 0.98) !important;
   box-shadow:0 8px 22px rgba(0, 0, 0, 0.76) !important;
 }
+
+/* ============================================================================
+   v15.41: REVERT ALWAYS-STICKY + KEYBOARD-ONLY PIN (CATEGORY + HEAT METER) +
+           MULTIPLAYER CATEGORY BOX & TYPEBAR MATCHED TO SINGLE PLAYER
+   ============================================================================ */
+
+/* ---- 1. REVERT PERMANENT STICKY CATEGORY (Zero Obstruction During Normal Play!) ---- */
+body.mobile-mode #stage-inner #card {
+  position:relative !important;
+  top:auto !important;
+  z-index:20 !important;
+}
+#trials-view.is-play #mt-prompt-stage {
+  position:relative !important;
+  top:auto !important;
+  z-index:8 !important;
+}
+#mt-cat-heat-wrap {
+  width:100%;
+  display:flex; flex-direction:column; align-items:center;
+  flex-shrink:0;
+  z-index:9;
+}
+
+/* ---- 2. MOBILE KEYBOARD-ONLY PINNED CATEGORY + HEAT METER (body.kb-open) ---- */
+@media (max-width: 720px) {
+  body.kb-open #trials-view.is-play #mt-cat-heat-wrap {
+    position:fixed !important;
+    top:var(--vv-top, 0px) !important;
+    left:0 !important; right:0 !important;
+    z-index:65 !important;
+    padding:6px 8px 8px !important;
+    background:rgba(14, 7, 9, 0.96) !important;
+    border-bottom:2px solid rgba(255, 148, 86, 0.45) !important;
+    box-shadow:0 10px 26px rgba(0, 0, 0, 0.82) !important;
+  }
+  body.kb-open #trials-view.is-play #mt-prompt-stage {
+    margin:0 auto !important;
+    width:100% !important;
+  }
+  body.kb-open #trials-view.is-play #mt-univ-meter {
+    width:100% !important;
+    margin:5px auto 0 !important;
+  }
+  body.kb-open #trials-view.is-play #trials-arena {
+    padding-top:118px !important;
+  }
+}
+
+body.mobile-mode.kb-open #solo-cat-heat-wrap {
+  position:fixed !important;
+  top:var(--vv-top, 0px) !important;
+  left:0 !important; right:0 !important;
+  z-index:125 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  gap:5px !important;
+  padding:6px 10px 8px !important;
+  background:rgba(14, 7, 9, 0.96) !important;
+  border-bottom:2px solid rgba(255, 148, 86, 0.35) !important;
+  box-shadow:0 10px 26px rgba(0, 0, 0, 0.82) !important;
+}
+body.mobile-mode.kb-open #solo-cat-heat-wrap #card,
+body.mobile-mode.kb-open #solo-cat-heat-wrap #track {
+  width:100% !important;
+  max-width:520px !important;
+  margin:0 !important;
+}
+body.mobile-mode.kb-open #stage-inner.in-game-scroll {
+  padding-top:138px !important;
+}
+
+/* ---- 3. MULTIPLAYER CATEGORY BOX MATCHED TO SINGLE-PLAYER #card DESIGN & MOBILE SIZE ---- */
+#trials-arena #mt-prompt-card {
+  background-color:#1c0e10 !important;
+  background-image:linear-gradient(rgba(24, 12, 14, 0.50), rgba(16, 8, 10, 0.62)), url(assets/forge_plate.png) !important;
+  background-size:64px 64px !important;
+  image-rendering:pixelated;
+  border:none !important;
+  box-shadow:0 -4px 0 0 #FF8C38, 0 4px 0 0 #FF8C38, -4px 0 0 0 #FF8C38, 4px 0 0 0 #FF8C38, 10px 10px 0 0 rgba(0, 0, 0, 0.45) !important;
+}
+#trials-arena .mt-pc-top {
+  padding-bottom:7px !important;
+  margin-bottom:4px !important;
+  border-bottom:2px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+@media (max-width: 720px) {
+  #mt-prompt-stage {
+    width:95vw !important;
+    margin:10px auto 0 !important;
+  }
+  #trials-arena #mt-prompt-card {
+    min-height:80px !important;
+    padding:9px 11px 8px !important;
+    gap:4px !important;
+    text-align:left !important;
+    box-shadow:0 -3px 0 0 #FF8C38, 0 3px 0 0 #FF8C38, -3px 0 0 0 #FF8C38, 3px 0 0 0 #FF8C38, 6px 6px 0 0 rgba(0, 0, 0, 0.45) !important;
+  }
+  #trials-arena .mt-pc-top {
+    font-size:7.6px !important;
+    padding-bottom:5px !important;
+    margin-bottom:2px !important;
+    border-bottom:2px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  #trials-arena .mt-pass-pill,
+  #trials-arena .mt-wave-pill {
+    padding:2.5px 6px !important;
+    font-size:6.8px !important;
+    background:#140808 !important;
+  }
+  #trials-arena .mt-pc-cat {
+    font-size:12.5px !important;
+    line-height:1.36 !important;
+    letter-spacing:.35px !important;
+    text-align:left !important;
+    margin-bottom:2px !important;
+  }
+  #trials-arena .mt-pc-clue {
+    font-size:8px !important;
+    line-height:1.45 !important;
+    color:#C8B6A8 !important;
+    text-align:left !important;
+  }
+  #trials-arena .mt-pc-hints {
+    margin-top:3px !important;
+    gap:3px !important;
+  }
+  #trials-arena .mt-pc-hline,
+  #trials-arena .mt-pc-hline.free-hint {
+    font-size:7.5px !important;
+    line-height:1.38 !important;
+    padding:2px 4px !important;
+    justify-content:flex-start !important;
+  }
+  #trials-arena .mt-pc-htag,
+  #trials-arena .mt-pc-hline.free-hint .mt-pc-htag {
+    font-size:6px !important;
+    padding:2px 5px !important;
+  }
+  #trials-arena #mt-univ-meter {
+    width:95vw !important;
+    height:26px !important;
+    margin:6px auto 0 !important;
+    border-radius:6px !important;
+    background-color:#160a0b !important;
+    background-image:linear-gradient(rgba(12, 5, 6, 0.55), rgba(18, 8, 9, 0.65)), url(assets/forge_plate.png) !important;
+    background-size:64px 64px !important;
+    border:none !important;
+    box-shadow:0 -3px 0 0 #4f2c24, 0 3px 0 0 #4f2c24, -3px 0 0 0 #4f2c24, 3px 0 0 0 #4f2c24, 5px 5px 0 0 rgba(0,0,0,.38) !important;
+  }
+  #mt-univ-hud {
+    padding:0 9px !important;
+    font-size:7.2px !important;
+  }
+  #mt-univ-heat {font-size:8px !important;}
+}
+
+/* ---- 4. MULTIPLAYER TYPEBAR MATCHED TO SINGLE-PLAYER #m-inputrow (DESKTOP + MOBILE) ---- */
+#trials-arena #mt-arena-dock {
+  width:min(936px, 94vw) !important;
+  margin:0 auto 22px !important;
+  gap:8px !important;
+}
+#trials-arena .mt-input-shell {
+  gap:12px !important;
+  align-items:stretch !important;
+}
+#trials-arena #mt-guess-inp {
+  height:76px !important;
+  font-size:18px !important;
+  padding:0 22px !important;
+  background-color:#180b0d !important;
+  background-image:linear-gradient(rgba(16, 7, 9, 0.55), rgba(10, 4, 6, 0.65)), url(assets/forge_plate.png) !important;
+  background-size:64px 64px !important;
+  image-rendering:pixelated;
+  border:none !important;
+  box-shadow:0 -4px 0 0 #5C3939, 0 4px 0 0 #5C3939, -4px 0 0 0 #5C3939, 4px 0 0 0 #5C3939, 8px 8px 0 0 rgba(0, 0, 0, 0.45) !important;
+}
+#trials-arena .mt-inp-col.mine #mt-guess-inp {
+  background-color:#200e0d !important;
+  box-shadow:0 -4px 0 0 #FF8C24, 0 4px 0 0 #FF8C24, -4px 0 0 0 #FF8C24, 4px 0 0 0 #FF8C24, 0 0 22px rgba(255, 130, 48, 0.36), 8px 8px 0 0 rgba(0, 0, 0, 0.48) !important;
+}
+#trials-arena .mt-inp-col.mine #mt-guess-inp:focus {
+  box-shadow:0 -4px 0 0 #FFD166, 0 4px 0 0 #FFD166, -4px 0 0 0 #FFD166, 4px 0 0 0 #FFD166, 0 0 26px rgba(255, 196, 64, 0.42), 8px 8px 0 0 rgba(0, 0, 0, 0.52) !important;
+}
+#trials-arena .mt-dock-btn {
+  width:130px !important; min-width:130px !important;
+  height:76px !important;
+  font-size:15px !important;
+  padding:0 12px !important;
+  background:#B83B1B !important;
+  color:#FFFFFF !important;
+  box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000 !important;
+}
+#trials-arena .mt-dock-btn.bellows {
+  width:118px !important; min-width:118px !important;
+  height:76px !important;
+  font-size:11.5px !important;
+  padding:0 10px !important;
+  background:#153447 !important;
+  color:#BAE6FD !important;
+  box-shadow:0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000 !important;
+}
+#trials-arena #mt-fuse-wrap {
+  height:7px !important;
+  margin-top:2px !important;
+}
+
+@media (max-width: 720px) {
+  #trials-arena #mt-arena-dock {
+    width:100% !important;
+    max-width:520px !important;
+    padding:0 10px !important;
+    margin:0 auto max(48px, calc(env(safe-area-inset-bottom) + 38px)) !important;
+    gap:5px !important;
+  }
+  #trials-arena .mt-input-shell {
+    gap:6px !important;
+    align-items:stretch !important;
+    padding:0 !important;
+  }
+  #trials-arena #mt-guess-inp {
+    height:46px !important;
+    min-height:46px !important;
+    line-height:46px !important;
+    font-size:14px !important;
+    padding:0 11px !important;
+    box-shadow:0 -3px 0 0 #5C3939, 0 3px 0 0 #5C3939, -3px 0 0 0 #5C3939, 3px 0 0 0 #5C3939 !important;
+  }
+  #trials-arena .mt-inp-col.mine #mt-guess-inp {
+    box-shadow:0 -3px 0 0 #FF8C24, 0 3px 0 0 #FF8C24, -3px 0 0 0 #FF8C24, 3px 0 0 0 #FF8C24, 0 0 18px rgba(255, 130, 48, 0.36) !important;
+  }
+  #trials-arena .mt-inp-col.mine #mt-guess-inp:focus {
+    box-shadow:0 -3px 0 0 #FFD166, 0 3px 0 0 #FFD166, -3px 0 0 0 #FFD166, 3px 0 0 0 #FFD166, 0 0 20px rgba(255, 196, 64, 0.42) !important;
+  }
+  #trials-arena .mt-dock-btn {
+    width:54px !important; min-width:54px !important; max-width:54px !important;
+    height:46px !important;
+    font-size:7.2px !important;
+    padding:0 3px !important;
+    box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000 !important;
+  }
+  #trials-arena .mt-dock-btn.bellows {
+    width:46px !important; min-width:46px !important; max-width:46px !important;
+    height:46px !important;
+    font-size:6.6px !important;
+    padding:2px 2px !important;
+    box-shadow:0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000 !important;
+  }
+  #trials-arena #mt-fuse-wrap {
+    width:100% !important;
+    height:4.5px !important;
+    margin:2px 0 0 !important;
+  }
+}
+
+/* Simple Buttons parity for Multiplayer Typebar (matches Solo #hintbtn & #strike in Simple Buttons!) */
+body.simple-buttons #trials-arena .mt-dock-btn,
+body.simple-buttons #trials-arena .mt-dock-btn.bellows {
+  background:#261213 !important;
+  color:#F5E8DC !important;
+  border:3px solid #6b382e !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404, inset 0 1px 0 rgba(255, 200, 165, 0.10) !important;
+}
+body.simple-buttons #trials-arena .mt-dock-btn:hover:not(:disabled),
+body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
+  background:#3b1a19 !important;
+  border-color:#b86a4b !important;
+  color:#FFF6EC !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -7357,25 +7629,27 @@ body.mobile-mode #stage-inner #card {
       <div class="abs" id="segs"></div>
       <div class="abs center" id="roundlabel"></div>
 
-      <!-- Upper-Center Category + Clue + Hints Card -->
-      <div class="abs" id="card">
-        <div class="card-head">
-          <div id="cardlabel"></div>
-          <div class="card-badges"><div id="cardwc" class="hide"></div><div id="cardtemp"></div></div>
+      <!-- Upper-Center Category + Clue + Hints Card + Integrated Heat Gauge (Pinned Together Only When Mobile Keyboard Opens!) -->
+      <div id="solo-cat-heat-wrap" class="desk-contents">
+        <div class="abs" id="card">
+          <div class="card-head">
+            <div id="cardlabel"></div>
+            <div class="card-badges"><div id="cardwc" class="hide"></div><div id="cardtemp"></div></div>
+          </div>
+          <div id="cluetext"></div>
+          <div id="bulls" class="hide"></div>
+          <div id="cardhint"></div>
+          <div id="cardhints"></div>
         </div>
-        <div id="cluetext"></div>
-        <div id="bulls" class="hide"></div>
-        <div id="cardhint"></div>
-        <div id="cardhints"></div>
-      </div>
 
-      <!-- Integrated Heat Gauge Bar (Tier + Heat Score + Delta right inside the bar!) -->
-      <div class="abs hide" id="trackcap"></div>
-      <div class="abs" id="track">
-        <div id="fill"></div>
-        <div id="track-hud">
-          <span id="tier">TYPE A WORD</span>
-          <span id="pts"></span>
+        <!-- Integrated Heat Gauge Bar (Tier + Heat Score + Delta right inside the bar!) -->
+        <div class="abs hide" id="trackcap"></div>
+        <div class="abs" id="track">
+          <div id="fill"></div>
+          <div id="track-hud">
+            <span id="tier">TYPE A WORD</span>
+            <span id="pts"></span>
+          </div>
         </div>
       </div>
       <div class="abs center" id="tipbar"></div>
@@ -7690,32 +7964,34 @@ body.mobile-mode #stage-inner #card {
 
   <!-- VIEW C: ACTIVE TRIAL ARENA (INSIDE THE GAME) -->
   <div id="trials-arena" class="hide">
-    <div id="mt-prompt-stage">
-      <div id="mt-prompt-card">
-        <div class="mt-pc-top">
-          <span id="mt-pc-round">ROUND 1</span>
-          <div class="mt-pc-pills">
-            <span class="mt-pass-pill" id="mt-pc-pass">PASS 46&deg;+</span>
-            <span class="mt-wave-pill" id="mt-pc-wave">STRIKES 0/2</span>
+    <div id="mt-cat-heat-wrap">
+      <div id="mt-prompt-stage">
+        <div id="mt-prompt-card">
+          <div class="mt-pc-top">
+            <span id="mt-pc-round">ROUND 1</span>
+            <div class="mt-pc-pills">
+              <span class="mt-pass-pill" id="mt-pc-pass">PASS 46&deg;+</span>
+              <span class="mt-wave-pill" id="mt-pc-wave">STRIKES 0/2</span>
+            </div>
           </div>
+          <div class="mt-pc-cat" id="mt-pc-cat">CATEGORY</div>
+          <div class="mt-pc-clue" id="mt-pc-clue"></div>
+          <div class="mt-pc-hints" id="mt-pc-hints"></div>
         </div>
-        <div class="mt-pc-cat" id="mt-pc-cat">CATEGORY</div>
-        <div class="mt-pc-clue" id="mt-pc-clue"></div>
-        <div class="mt-pc-hints" id="mt-pc-hints"></div>
+      </div>
+
+      <!-- UNIVERSAL LAST-WORD FORGE HEAT METER -->
+      <div id="mt-univ-meter">
+        <div id="mt-univ-fill"></div>
+        <div id="mt-univ-pass-pin"></div>
+        <div id="mt-univ-hud">
+          <span id="mt-univ-word">NO STRIKES YET</span>
+          <span id="mt-univ-heat">0&deg;</span>
+        </div>
       </div>
     </div>
 
     <div id="mt-reveal-banner" class="hide"></div>
-
-    <!-- UNIVERSAL LAST-WORD FORGE HEAT METER -->
-    <div id="mt-univ-meter">
-      <div id="mt-univ-fill"></div>
-      <div id="mt-univ-pass-pin"></div>
-      <div id="mt-univ-hud">
-        <span id="mt-univ-word">NO STRIKES YET</span>
-        <span id="mt-univ-heat">0&deg;</span>
-      </div>
-    </div>
 
     <div class="mt-arena-stage" id="mt-arena-stage">
       <div id="mt-arena-ring"></div>
@@ -8378,7 +8654,7 @@ body.mobile-mode #stage-inner #card {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.40</span>
+    <span>v15.41</span>
   </div>
 </div></div>
 
@@ -10070,7 +10346,8 @@ const SmithTalk = (() => {
     const p = S.phase;
     const rKey = `${p === 'home' ? 'home' : (S.idx + '-' + (S.category || ''))}`;
 
-    if (p === 'home') {
+    if (p !== 'result') clearFinalRevealAutoAdvance();
+  if (p === 'home') {
       lastGuessCount = 0; lastHintCount = 0; lastRoundKey = ''; warned8 = false; warned3 = false;
       if (S.auth_ready && !welcomedHome && !anyModalOpen()) {
         welcomedHome = true;
@@ -11360,6 +11637,34 @@ function renderPowerup() {
   $('pu-mult').onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'mult'}); };
 }
 
+let finalRevealTimer = null;
+let finalRevealKey = '';
+let finalRevealSec = 5;
+function clearFinalRevealAutoAdvance() {
+  if (finalRevealTimer) { clearInterval(finalRevealTimer); finalRevealTimer = null; }
+  finalRevealKey = '';
+}
+function startFinalRevealAutoAdvance() {
+  if (!S || S.phase !== 'result') { clearFinalRevealAutoAdvance(); return; }
+  const key = `${S.game_mode || ''}:${S.idx || 0}:${S.target || ''}:${(S.results && S.results.length) || 0}`;
+  if (finalRevealKey === key && finalRevealTimer) return;
+  clearFinalRevealAutoAdvance();
+  finalRevealKey = key;
+  finalRevealSec = 5;
+  if ($('next')) $('next').textContent = `SEE RESULTS > (${finalRevealSec}s)`;
+  finalRevealTimer = setInterval(() => {
+    if (!S || S.phase !== 'result') { clearFinalRevealAutoAdvance(); return; }
+    finalRevealSec = Math.max(0, finalRevealSec - 1);
+    if (finalRevealSec > 0) {
+      if ($('next')) $('next').textContent = `SEE RESULTS > (${finalRevealSec}s)`;
+    } else {
+      clearFinalRevealAutoAdvance();
+      if ($('next')) $('next').textContent = 'LOADING RESULTS...';
+      if (S && S.phase === 'result') send('next');
+    }
+  }, 1000);
+}
+
 function renderGame() {
   const g = S.guesses, last = g.length ? g[g.length - 1] : null, p = S.phase, res = (p === 'result' || p === 'powerup');
   const hasInput = !!last || res;
@@ -11683,7 +11988,12 @@ function renderGame() {
   $('guess').disabled = p !== 'play';
   $('strike').disabled = p !== 'play';
   const gameOver = S.is_daily ? (S.idx >= (S.total_rounds || S.rounds) - 1) : (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
-  $('next').textContent = gameOver ? 'SEE RESULTS >' : 'NEXT ROUND >';
+  if (p === 'result' && gameOver) {
+    startFinalRevealAutoAdvance();
+  } else {
+    clearFinalRevealAutoAdvance();
+    $('next').textContent = gameOver ? 'SEE RESULTS >' : 'NEXT ROUND >';
+  }
 
   let rows = '';
   [...g].map((x, i) => [x, i]).sort((a, b) => b[0].heat - a[0].heat).forEach(([x, i]) => {
@@ -12884,7 +13194,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && anyModalOpen()) { closeAllModals(); return; }
   if (anyModalOpen()) return;
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
-    e.preventDefault(); send('next');
+    e.preventDefault(); clearFinalRevealAutoAdvance(); send('next');
   } else if (S.phase === 'difficulty') {
     if (e.key === 'Escape') { optimisticCancelDiff(); return; }
     const map = {'1': 'easy', '2': 'normal', '3': 'hard', '4': 'custom'};
@@ -12951,7 +13261,7 @@ $('hintbtn').onclick = () => {
   }
   send('hint');
 };
-$('next').onclick = () => { SoundFX.unlock(); send('next'); };
+$('next').onclick = () => { SoundFX.unlock(); clearFinalRevealAutoAdvance(); send('next'); };
 $('res-fastbtn').onclick = () => { SoundFX.unlock(); send('pref', {key: 'fast_pace', value: !(S && S.fast_pace)}); };
 $('again').onclick = () => {
   SoundFX.unlock();
@@ -13585,17 +13895,17 @@ const TrialsRT = (() => {
   function cancelSync() {
     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
   }
-  function scheduleSync() {
+  function scheduleSync(delayMs = 150) {
     if (!curCode) return;
-    if (typeof mtGuessLockUntil !== 'undefined' && Date.now() < mtGuessLockUntil) return;
+    const lockLeft = (typeof mtGuessLockUntil !== 'undefined') ? Math.max(0, mtGuessLockUntil - Date.now()) : 0;
+    const wait = Math.max(Number(delayMs || 150), lockLeft > 0 ? (lockLeft + 120) : 0);
     if (syncTimer) clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       syncTimer = null;
-      if (typeof mtGuessLockUntil !== 'undefined' && Date.now() < mtGuessLockUntil) return;
       if (S && S.trials && S.trials.code === curCode) {
         send('trials_sync');
       }
-    }, 150);
+    }, wait);
   }
 
   function disconnect() {
@@ -14666,30 +14976,10 @@ function mtRenderLobby() {
   $('mt-vis-tag').className = 'mt-vis-tag ' + (isPublic ? 'pub' : 'priv');
   $('mt-ready-txt').textContent = `${players.length}/${maxSeats}`;
 
-  // Public Lobby Auto-Start Countdown (12s once 2+ players are seated)
-  const autoKey = `${room.code}:${isPublic ? 1 : 0}:${players.length >= 2 ? 1 : 0}`;
-  if (isPublic && players.length >= 2 && room.status === 'waiting') {
-    if (mtAutoStartKey !== autoKey) {
-      mtAutoStartKey = autoKey;
-      mtAutoStartSec = 12;
-      if (mtAutoStartTimer) clearInterval(mtAutoStartTimer);
-      mtAutoStartTimer = setInterval(() => {
-        if (!S || S.phase !== 'trials_lobby') { mtStopTimers(); return; }
-        mtAutoStartSec = Math.max(0, mtAutoStartSec - 1);
-        const cd = $('mt-ring') ? $('mt-ring').querySelector('.mt-countdown-pill') : null;
-        if (cd) cd.textContent = mtAutoStartSec > 0 ? `STARTING IN ${mtAutoStartSec}s · MORE CAN JOIN` : 'BEGINNING TRIALS...';
-        if (mtAutoStartSec <= 0) {
-          clearInterval(mtAutoStartTimer);
-          mtAutoStartTimer = null;
-          if (isHost) send('trials_start');
-        }
-      }, 1000);
-    }
-  } else {
-    if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
-    mtAutoStartSec = 0;
-    mtAutoStartKey = '';
-  }
+  // Matches NEVER auto-start — Host must always press BEGIN TRIALS!
+  if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
+  mtAutoStartSec = 0;
+  mtAutoStartKey = '';
 
   // Render Circular Arena Ring: Master Blacksmith centered on Rock Dais + Anvil, 2..8 Pedestal Seats
   const bySeat = {};
@@ -14791,9 +15081,7 @@ function mtRenderLobby() {
     $('mt-start-btn').disabled = !canStart;
     $('mt-start-btn').innerHTML = canStart ? `&#9660; BEGIN TRIALS (${players.length}P) &#9660;` : 'NEED 2+ PLAYERS TO BEGIN';
   } else {
-    $('mt-guest-wait').textContent = (isPublic && players.length >= 2 && mtAutoStartSec > 0)
-      ? `STARTING IN ${mtAutoStartSec}s · TAP YOUR CHARACTER TO CHANGE SPRITE`
-      : `WAITING FOR ${(room.host_name || 'HOST').toUpperCase()} TO BEGIN TRIALS...`;
+    $('mt-guest-wait').textContent = 'WAITING FOR HOST TO BEGIN · TAP YOUR CHARACTER TO CHANGE SPRITE';
   }
 
   // Compact Utility Bar (Host-only controls cleanly separated from Presets!)
@@ -15342,11 +15630,10 @@ function mtTickArenaFuse() {
   if (nowLocal < mtGuessLockUntil) return;
 
   const tKey = `${Number(gs.match_id || 0)}:${tSeq}`;
-  if (rem <= -0.15 && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 2200)) {
+  if (rem <= -0.10 && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100)) {
     mtTimeoutKey = tKey;
     mtTimeoutSentAt = nowLocal;
     send('trials_timeout', { turn_seq: tSeq });
-    TrialsRT.sendStateBump('timeout');
   }
 }
 
@@ -15430,6 +15717,9 @@ function mtRenderArena() {
   const incomingMatchId = Number(gs.match_id || 0);
   if (incomingMatchId && incomingMatchId !== mtMatchId) {
     mtResetMatchTracking(incomingMatchId);
+    if (room.host_id === tr.player_id && room.status === 'playing') {
+      TrialsRT.sendStateBump('start');
+    }
   }
 
   // Release guess submission lock now that fresh authoritative server state arrived!
@@ -15456,18 +15746,22 @@ function mtRenderArena() {
     Object.keys(mtLiveTyping).forEach(k => { if (k !== activeId) delete mtLiveTyping[k]; });
   }
 
-  // Anchor local deadline strictly from server-computed `turn_remaining_ms` per turn_seq
+  // Anchor local deadline strictly from server-computed `turn_remaining_ms`, capped cleanly to fuse_sec!
+  const fuseTotalMs = Math.max(1000, Number(gs.fuse_sec || 16) * 1000);
   const anchorKey = `${incomingMatchId}:${tSeq}`;
   if (!isFinished && tSeq > 0) {
-    const remMs = (gs.turn_remaining_ms !== undefined && gs.turn_remaining_ms !== null)
+    const rawRemMs = (gs.turn_remaining_ms !== undefined && gs.turn_remaining_ms !== null)
       ? Number(gs.turn_remaining_ms)
       : Math.max(0, Number(gs.turn_deadline_ms || 0) - (Date.now() + offset));
+    const cappedRemMs = Math.min(fuseTotalMs + 300, Math.max(0, rawRemMs));
     if (mtTurnAnchorKey !== anchorKey) {
       mtTurnAnchorKey = anchorKey;
-      mtTurnLocalDeadline = Date.now() + Math.max(350, remMs);
-    } else if (remMs > 0) {
-      const serverProjected = Date.now() + remMs;
-      if (serverProjected < mtTurnLocalDeadline - 900) {
+      mtTurnLocalDeadline = Date.now() + Math.max(200, cappedRemMs);
+    } else {
+      const serverProjected = Date.now() + cappedRemMs;
+      if (cappedRemMs <= 0) {
+        mtTurnLocalDeadline = Math.min(mtTurnLocalDeadline, Date.now() - 120);
+      } else if (serverProjected < mtTurnLocalDeadline - 600) {
         mtTurnLocalDeadline = serverProjected;
       }
     }
@@ -15514,6 +15808,7 @@ function mtRenderArena() {
       mtMasterSlamUntil = Date.now() + 1050;
       playOnce(() => SoundFX.playLavaPunish());
       TrialsRT.sendSfx('lava_punish', 10, 2, le.id);
+      TrialsRT.sendStateBump('punish');
       const arenaEl = $('trials-arena');
       if (arenaEl) {
         arenaEl.classList.remove('hit-flash');
@@ -15898,20 +16193,28 @@ function renderTrials() {
     show('mt-lobby-panel', false);
   }
   if (!isPlay) {
-    mtStopArenaTimers();
+    if (mtFuseTickTimer) { clearInterval(mtFuseTickTimer); mtFuseTickTimer = null; }
+    mtClearBotTimers();
+  }
+  if (!isLobby && !isPlay) {
+    if (mtFallbackPollTimer) { clearInterval(mtFallbackPollTimer); mtFallbackPollTimer = null; }
   } else if (!mtFallbackPollTimer) {
     mtFallbackPollTimer = setInterval(async () => {
       if (!S || (S.phase !== 'trials_play' && S.phase !== 'trials_lobby')) return;
-      if (TrialsRT.getStatus().joined || Date.now() < mtGuessLockUntil) return;
+      if (Date.now() < mtGuessLockUntil) return;
       const tr2 = S.trials || {};
       if (!tr2.code) return;
       const remote = await TrialsRT.checkRoomVersionRemote(tr2.code, S.trials_rt);
+      if (!remote) return;
       const localV = Number((tr2.room && tr2.room.version) || 0);
-      if (remote && Number(remote.version || 0) > localV) {
-        TrialsRT.setKnownVersion(remote.version);
+      const localSt = String((tr2.room && tr2.room.status) || '');
+      const remV = Number(remote.version || 0);
+      const remSt = String(remote.status || '');
+      if (remV > localV || (remSt && localSt && remSt !== localSt)) {
+        TrialsRT.setKnownVersion(remV);
         send('trials_sync');
       }
-    }, 3000);
+    }, 2000);
   }
   if (!isHub) {
     mtHubDirectFetched = false;
@@ -16106,7 +16409,8 @@ $('mt-start-btn').onclick = () => {
   $('mt-start-btn').disabled = true;
   $('mt-start-btn').textContent = 'STARTING TRIALS...';
   send('trials_start');
-  setTimeout(() => TrialsRT.sendStateBump('start'), 350);
+  setTimeout(() => TrialsRT.sendStateBump('start'), 450);
+  setTimeout(() => TrialsRT.sendStateBump('start'), 1200);
 };
 
 function mtIsMyTurnNow() {
@@ -16299,6 +16603,52 @@ window.addEventListener('resize', () => {
     if (S.phase === 'trials_play') mtSyncWordLogUI();
   }
 });
+
+
+/* ---------- Mobile Virtual Keyboard Detection (Pin Category + Heat Meter ONLY While Keyboard Is Open!) ---------- */
+(() => {
+  let baseVpH = window.innerHeight || 720;
+  let inpFocused = false;
+  function isTypingInp(el) {
+    return !!(el && (el.id === 'guess' || el.id === 'mt-guess-inp'));
+  }
+  function updateKbPin() {
+    const narrow = isMobile || (window.innerWidth || 1280) <= 720;
+    const vv = window.visualViewport;
+    const curH = vv ? vv.height : (window.innerHeight || baseVpH);
+    const vvTop = vv ? Math.max(0, Math.round(vv.offsetTop || 0)) : 0;
+    if (!inpFocused && curH > baseVpH * 0.9) {
+      baseVpH = Math.max(baseVpH, curH);
+    }
+    const shrunk = !!(vv && baseVpH > 0 && curH < baseVpH * 0.80);
+    const inPlaySolo = !!(S && ['play', 'reveal'].includes(S.phase));
+    const inPlayMp = !!(S && S.phase === 'trials_play' && S.trials && S.trials.room && S.trials.room.status === 'playing');
+    const kbOpen = !!(narrow && (inPlaySolo || inPlayMp) && inpFocused && (shrunk || ('ontouchstart' in window)));
+    document.body.classList.toggle('kb-open', kbOpen);
+    document.documentElement.style.setProperty('--vv-top', vvTop + 'px');
+  }
+  document.addEventListener('focusin', e => {
+    if (isTypingInp(e.target)) {
+      inpFocused = true;
+      updateKbPin();
+      setTimeout(updateKbPin, 220);
+    }
+  });
+  document.addEventListener('focusout', e => {
+    if (isTypingInp(e.target)) {
+      inpFocused = false;
+      setTimeout(updateKbPin, 120);
+    }
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateKbPin);
+    window.visualViewport.addEventListener('scroll', updateKbPin);
+  }
+  window.addEventListener('resize', () => {
+    if (!inpFocused) baseVpH = window.innerHeight || baseVpH;
+    updateKbPin();
+  });
+})();
 
 </script>
 </body>

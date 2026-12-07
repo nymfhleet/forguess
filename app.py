@@ -2785,7 +2785,13 @@ def finalize_game() -> None:
     entry_id = f"{time.time_ns()}"
     best_tier_name = STREAK_TIERS[g["best_streak_tier"]][1]
     diff_id = g.get("difficulty", "normal")
-    settings_str = f"{s['time']}s / {s['attempts']} att" if g["fixed_rounds"] else f"{diff_id} · {s['time']}s / {g['lives_max']}L / {s['attempts']}A"
+    dw_att_used = int(res[0].get("attempts", 0)) if (g_mode == "daily_word" and res) else 0
+    if g_mode == "daily_word":
+        settings_str = f"{s['time']}s / {s['attempts']} att · att:{dw_att_used}/{s['attempts']}"
+    elif g["fixed_rounds"]:
+        settings_str = f"{s['time']}s / {s['attempts']} att"
+    else:
+        settings_str = f"{diff_id} · {s['time']}s / {g['lives_max']}L / {s['attempts']}A"
 
     pstats = ensure_stats(ss.player)
     if len(res) > 0:
@@ -3390,6 +3396,10 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     if not actor or not actor.get("alive"):
         return snap, "Your forge is quenched."
 
+    dl_chk = int(gs.get("turn_deadline_ms", 0) or 0)
+    if dl_chk > 0 and int(time.time() * 1000) > dl_chk + 1600:
+        return _trials_resolve_timeout(code, int(gs.get("turn_seq", 0) or 0))
+
     clean = normalize_phrase(raw_word)
     if not clean or len(clean.replace(" ", "")) < 2:
         return snap, "Type a valid word or trait."
@@ -3608,7 +3618,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), gs["wave"])
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 700
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 450
 
         # Rotate category on Exact Forge OR when the word hits its lobby-scaled turn cap (prevents stale categories in large lobbies!)
         raw_cap = gs.get("max_word_turns")
@@ -3854,7 +3864,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         return snap, ""
 
     now_ms = int(time.time() * 1000)
-    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 250:
+    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 450:
         return snap, ""
 
     victim_id = str(gs.get("active_player_id", "") or "")
@@ -3945,7 +3955,7 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         gs["active_name"] = nxt["name"]
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 1200
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 450
         quench_tag = " · QUENCHED!" if not still_alive else ""
 
         if should_rotate:
@@ -4101,6 +4111,14 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
         )
         if not conflict and upd_room:
             return {"room": upd_room, "players": players}
+
+    # Auto-resolve severely overdue turn on sync so a player's timer can NEVER extend indefinitely!
+    dl_ms = int(gs.get("turn_deadline_ms", 0) or 0)
+    t_seq_cur = int(gs.get("turn_seq", 0) or 0)
+    if dl_ms > 0 and t_seq_cur > 0 and int(time.time() * 1000) > dl_ms + 2200:
+        to_snap, _ = _trials_resolve_timeout(code, t_seq_cur)
+        if to_snap:
+            return to_snap
     return snap
 
 
@@ -4982,6 +5000,24 @@ def guess_json(g: dict) -> dict:
     return d
 
 
+def _extract_attempts(d: dict) -> int:
+    att = int(d.get("attempts", 0) or 0)
+    if att > 0:
+        return att
+    st = str(d.get("settings", "") or "")
+    m = re.search(r"att:(\d+)/", st)
+    if m:
+        return int(m.group(1))
+    if str(d.get("mode", "") or "") == "daily_word":
+        if int(d.get("solved", 0) or 0) >= 1:
+            sc = float(d.get("score", 0) or 0)
+            if 20.0 <= sc <= 100.0:
+                return max(1, min(DAILY_WORD_ATTEMPTS, int(round(1.0 + (100.0 - sc) * float(DAILY_WORD_ATTEMPTS - 1) / 80.0))))
+        else:
+            return DAILY_WORD_ATTEMPTS
+    return 0
+
+
 def slim(scores: list) -> list:
     return [
         {
@@ -4990,7 +5026,7 @@ def slim(scores: list) -> list:
             "score": float(d["score"]),
             "time": float(d["time"]),
             "solved": int(d.get("solved", 0)),
-            "attempts": int(d.get("attempts", 0)),
+            "attempts": _extract_attempts(d),
             "rounds": int(d.get("rounds", 0)),
             "best_streak": int(d.get("best_streak", 0)),
             "difficulty": str(d.get("difficulty", "normal") or "normal"),
