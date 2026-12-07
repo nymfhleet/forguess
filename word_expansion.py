@@ -3181,3 +3181,73 @@ SYNTHETIC_VOCAB = {
     'chainsaw': [('saw', 1.8), ('blade', 1.7), ('motor', 1.6), ('cutting', 1.6), ('wood', 1.5), ('tool', 1.5), ('loud', 1.4), ('sharp', 1.4)],
     'slayer': [('hunter', 1.7), ('warrior', 1.6), ('sword', 1.6), ('demon', 1.6), ('fighter', 1.5), ('blade', 1.5), ('action', 1.4), ('fantasy', 1.4)],
 }
+
+
+# ===========================================================================
+# 6. AUTO-MERGE MODULAR word_packs/*.py EXPANSIONS (Zero meta.json Rebuild!)
+# ===========================================================================
+EXTRA_PACK_CATEGORIES = {}
+LOADED_PACK_MODULES = []
+
+
+def _merge_modular_packs() -> None:
+    try:
+        import word_packs as _wp
+    except Exception:
+        return
+    bundle = _wp.load_all_packs()
+    LOADED_PACK_MODULES.clear()
+    LOADED_PACK_MODULES.extend(bundle.get("modules", []))
+
+    # Map existing EXTRA_CLUES categories for clean in-place merging without duplicates
+    cat_map = {blk["category"]: blk for blk in EXTRA_CLUES if isinstance(blk, dict) and "category" in blk}
+    for blk in bundle.get("clues", []):
+        cat = blk["category"]
+        t_dict = blk.get("targets") or {}
+        if cat in cat_map:
+            dst_targets = cat_map[cat]["targets"]
+            existing_norm = {canonical_phrase(k) for k in dst_targets}
+            for tgt, info in t_dict.items():
+                ct = canonical_phrase(tgt)
+                if ct and ct not in existing_norm:
+                    dst_targets[tgt] = info
+                    existing_norm.add(ct)
+        else:
+            new_blk = {
+                "category": cat,
+                "level": int(blk.get("level", 1)),
+                "targets": dict(t_dict),
+            }
+            EXTRA_CLUES.append(new_blk)
+            cat_map[cat] = new_blk
+
+    for k, v in bundle.get("riddles", {}).items():
+        if k not in EXTRA_RIDDLES and v:
+            EXTRA_RIDDLES[k] = v
+
+    for k, v in bundle.get("synthetic_vocab", {}).items():
+        if k not in SYNTHETIC_VOCAB and v:
+            SYNTHETIC_VOCAB[k] = v
+
+    new_syns = bundle.get("synonym_groups", [])
+    if new_syns:
+        ANSWER_SYNONYM_GROUPS.extend(new_syns)
+        _init_synonym_index()
+
+    for pid, cats in bundle.get("pack_categories", {}).items():
+        EXTRA_PACK_CATEGORIES.setdefault(pid, set()).update(cats)
+
+
+def expansion_summary() -> dict:
+    """Return quick counts of expanded categories, targets, riddles, and synthetic vectors."""
+    return {
+        "modules": list(LOADED_PACK_MODULES),
+        "categories": len(EXTRA_CLUES),
+        "targets": sum(len(b["targets"]) for b in EXTRA_CLUES),
+        "riddles": len(EXTRA_RIDDLES),
+        "synthetic_vocab": len(SYNTHETIC_VOCAB),
+        "synonym_groups": len(ANSWER_SYNONYM_GROUPS),
+    }
+
+
+_merge_modular_packs()

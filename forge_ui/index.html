@@ -9343,7 +9343,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.51</span>
+    <span>v15.52</span>
   </div>
 </div></div>
 
@@ -10325,6 +10325,108 @@ const ForgeFX = (() => {
           const fx = Math.random() < 0.5 ? (40 + Math.random() * 520) : (1360 + Math.random() * 520);
           const fcol = Math.random() < 0.4 ? '#F472B6' : (Math.random() < 0.72 ? '#38BDF8' : '#FDE047');
           bgItems.push({kind: 'ember', x: fx, y: 760 + Math.random() * 240, vx: (Math.random() - 0.5) * 0.7, vy: -0.9 - Math.random() * 1.1, sz: Math.random() < 0.45 ? 6 : 4, col: fcol, life: 105, max: 105});
+        }
+            } else if (activeScene === 'sports') {
+        // SPORTS & COMPETITION: Sweeping stadium floodlights, camera flashes in the stands, jumbotron trophy pulse & stadium confetti
+        const beams = [
+          {x: 228, tx: 710, spd: 0.55, ph: 0.2, col: '#FEF08A'},
+          {x: 564, tx: 912, spd: 0.48, ph: 1.7, col: '#FCA5A5'},
+          {x: 1356, tx: 1008, spd: 0.52, ph: 3.1, col: '#93C5FD'},
+          {x: 1692, tx: 1212, spd: 0.60, ph: 4.5, col: '#FEF08A'},
+        ];
+        beams.forEach(bm => {
+          const sway = Math.sin(tSec * bm.spd + bm.ph) * 140;
+          bgCtx.save();
+          bgCtx.globalAlpha = 0.08 + 0.035 * Math.sin(tSec * 2.1 + bm.ph);
+          bgCtx.fillStyle = bm.col;
+          bgCtx.beginPath();
+          bgCtx.moveTo(bm.x - 24, 168);
+          bgCtx.lineTo(bm.x + 24, 168);
+          bgCtx.lineTo(bm.tx + sway + 170, 756);
+          bgCtx.lineTo(bm.tx + sway - 170, 756);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.restore();
+        });
+        // Sparkling camera flashes across the stadium stands
+        bgStars.forEach((st, idx) => {
+          const fl = Math.sin(tSec * 5.2 + st.ph * 2.7);
+          if (fl > 0.88) {
+            const fx = 110 + ((st.x * 1.17) % 1700);
+            const fy = 420 + ((st.y * 0.62) % 280);
+            bgCtx.globalAlpha = (fl - 0.88) * 7.5;
+            bgCtx.fillStyle = idx % 3 === 0 ? '#FFFFFF' : (idx % 3 === 1 ? '#FEF08A' : '#FCA5A5');
+            bgCtx.fillRect(fx - 7, fy, 18, 4);
+            bgCtx.fillRect(fx, fy - 7, 4, 18);
+          }
+        });
+        // Subtle jumbotron trophy glow
+        bgCtx.globalAlpha = 0.09 + 0.06 * Math.sin(tSec * 3.6);
+        bgCtx.fillStyle = '#FBBF24';
+        bgCtx.beginPath(); bgCtx.arc(960, 426, 62 + Math.sin(tSec * 3.0) * 6, 0, Math.PI * 2); bgCtx.fill();
+        // Rising championship sparks & stadium confetti along sidelines
+        if (Math.random() < 0.14) {
+          const sx = Math.random() < 0.5 ? (40 + Math.random() * 520) : (1360 + Math.random() * 520);
+          const scol = Math.random() < 0.4 ? '#EF4444' : (Math.random() < 0.72 ? '#FBBF24' : '#38BDF8');
+          bgItems.push({kind: 'ember', x: sx, y: 740 + Math.random() * 240, vx: (Math.random() - 0.5) * 0.9, vy: -0.9 - Math.random() * 1.0, sz: 5, col: scol, life: 100, max: 100});
+        }
+
+      } else if (activeScene === 'cuisine') {
+        // WORLD CUISINE & STREET FOOD: Swaying warm paper-lantern halos, rising night-market grill steam & golden wok sparks
+        const lanterns = [108, 324, 540, 756, 972, 1188, 1404, 1620, 1810];
+        lanterns.forEach((lx, idx) => {
+          const ly = (idx % 2 === 0 ? 150 : 258) + Math.sin(tSec * 1.5 + idx) * 8;
+          const gr = 56 + 10 * Math.sin(tSec * 2.4 + idx * 1.3);
+          bgCtx.globalAlpha = 0.10 + 0.05 * Math.sin(tSec * 2.8 + idx);
+          bgCtx.fillStyle = idx % 2 === 0 ? '#FB923C' : '#F87171';
+          bgCtx.beginPath(); bgCtx.arc(lx, ly, gr, 0, Math.PI * 2); bgCtx.fill();
+        });
+        // Soft rising steam wisps from the 3 night-market food stalls
+        if (Math.random() < 0.20) {
+          const stallXs = [260, 960, 1650];
+          const bx = stallXs[Math.floor(Math.random() * stallXs.length)] + (Math.random() - 0.5) * 340;
+          bgItems.push({kind: 'smoke', x: bx, y: 610 + Math.random() * 35, vx: (Math.random() - 0.5) * 0.45, vy: -0.8 - Math.random() * 0.7, sz: 16 + Math.random() * 14, col: '#FFF7ED', life: 115, max: 115});
+        }
+        // Sizzling golden wok embers drifting upward
+        if (Math.random() < 0.14) {
+          const ex = 80 + Math.random() * 1760;
+          const ecol = Math.random() < 0.55 ? '#FBBF24' : '#F97316';
+          bgItems.push({kind: 'ember', x: ex, y: 690 + Math.random() * 210, vx: (Math.random() - 0.5) * 0.65, vy: -0.8 - Math.random() * 1.1, sz: 4, col: ecol, life: 105, max: 105});
+        }
+
+      } else if (activeScene === 'pinoy') {
+        // PINOY & ASIAN CULTURE: Glowing pulsing star parols, golden sunset bay water glints & drifting tropical fireflies
+        const parols = [
+          {x: 396, y: 180, r: 74, col: '#06B6D4', ph: 0.4},
+          {x: 960, y: 144, r: 96, col: '#FACC15', ph: 1.6},
+          {x: 1524, y: 180, r: 74, col: '#FB7185', ph: 2.9},
+        ];
+        parols.forEach(pr => {
+          const p = 0.5 + 0.5 * Math.sin(tSec * 2.9 + pr.ph);
+          bgCtx.globalAlpha = 0.09 + 0.08 * p;
+          bgCtx.fillStyle = pr.col;
+          bgCtx.beginPath(); bgCtx.arc(pr.x, pr.y, pr.r + p * 14, 0, Math.PI * 2); bgCtx.fill();
+          // Crisp pixel star sparkle burst around each parol
+          bgCtx.globalAlpha = 0.25 + 0.55 * p;
+          bgCtx.fillStyle = '#FFFBEB';
+          const ray = 16 + Math.round(p * 12);
+          bgCtx.fillRect(pr.x - ray, pr.y - 2, ray * 2, 4);
+          bgCtx.fillRect(pr.x - 2, pr.y - ray, 4, ray * 2);
+        });
+        // Shimmering sunset ripples across the bay water (y=720..900)
+        for (let r = 0; r < 10; r++) {
+          const ry = 720 + r * 18;
+          const rw = 160 - r * 8 + Math.sin(tSec * 2.2 + r * 0.9) * 38;
+          const rx = 960 - rw / 2 + Math.sin(tSec * 1.3 + r) * 24;
+          bgCtx.globalAlpha = 0.18 + 0.14 * Math.sin(tSec * 3.1 + r * 1.1);
+          bgCtx.fillStyle = r % 2 === 0 ? '#FEF08A' : '#38BDF8';
+          bgCtx.fillRect(rx, ry, rw, 4);
+        }
+        // Drifting warm tropical fireflies & glowing festival motes
+        if (Math.random() < 0.15) {
+          const fx = Math.random() < 0.5 ? (40 + Math.random() * 540) : (1340 + Math.random() * 540);
+          const fcol = Math.random() < 0.45 ? '#22D3EE' : (Math.random() < 0.78 ? '#FDE047' : '#FB7185');
+          bgItems.push({kind: 'ember', x: fx, y: 660 + Math.random() * 260, vx: (Math.random() - 0.5) * 0.85, vy: -0.65 - Math.random() * 0.9, sz: 5, col: fcol, life: 120, max: 120});
         }
       }
 

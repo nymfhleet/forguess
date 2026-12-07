@@ -129,7 +129,7 @@ STREAK_TIERS = [
     (10, "WHITE HOT", 1.75, "#FFF3B0"),
 ]
 
-# 6 Curated Themed Packs covering all 58 categories (867 single + multi-word targets!)
+# 10 Curated Themed Packs (base forge_data + modular word_packs/ Mega Library!)
 THEMED_PACKS = [
     {
         "id": "world",
@@ -221,7 +221,32 @@ THEMED_PACKS = [
             "Fictional worlds, items & internet",
         },
     },
+    {
+        "id": "sports",
+        "name": "SPORTS & COMPETITION",
+        "desc": "Basketball, football, combat, Olympics, arenas & legends",
+        "color": "#EF4444",
+        "categories": set(),
+    },
+    {
+        "id": "cuisine",
+        "name": "WORLD CUISINE & STREET FOOD",
+        "desc": "Global dishes, street eats, spices, sweets & cafe culture",
+        "color": "#F97316",
+        "categories": set(),
+    },
+    {
+        "id": "pinoy",
+        "name": "PINOY & ASIAN CULTURE",
+        "desc": "Philippine icons, folklore, OPM, festivals & Asian heritage",
+        "color": "#06B6D4",
+        "categories": set(),
+    },
 ]
+for _pk in THEMED_PACKS:
+    _extra_cats = getattr(word_expansion, "EXTRA_PACK_CATEGORIES", {}).get(_pk["id"])
+    if _extra_cats:
+        _pk["categories"] = set(_pk["categories"]) | set(_extra_cats)
 PACK_BY_ID = {p["id"]: p for p in THEMED_PACKS}
 
 RANK_ANCHORS = [(1, 97), (5, 92), (20, 84), (75, 73), (250, 59), (800, 43), (2500, 26), (8000, 14)]
@@ -590,6 +615,10 @@ ANTONYM_PAIRS = [
 FOOD_CATEGORIES = {
     "A fruit", "A vegetable or herb", "A dessert or sweet",
     "A drink or beverage", "A bread, pastry, or dish", "A famous food or drink",
+    "A world street food or snack", "A Japanese or Korean dish",
+    "An Italian, Mexican, or European dish", "A spice, sauce, or condiment",
+    "A famous dessert, cake, or sweet", "Coffee, tea, or cafe culture",
+    "A classic Filipino dish or delicacy",
 }
 TASTE_GROUPS = {"sweet", "sour", "bitter", "salty", "spicy", "culinary"}
 GENERIC_GROUPS = {"red", "pink", "orange", "yellow", "green", "blue", "purple", "white", "black", "brown", "gray", "huge", "small", "tall", "long", "wide", "narrow"}
@@ -920,32 +949,37 @@ def load_engine() -> dict:
         base_n = len(words)
         synth_words_new = []
         synth_vecs_new = []
-        for raw_term, anchors in synth_spec.items():
-            term = normalize_phrase(str(raw_term))
-            if not term or " " in term or term in w2i:
-                continue
-            acc = np.zeros(V.shape[1], dtype=np.float64)
-            used_a = 0
-            for idx_a, item in enumerate(anchors or []):
-                if isinstance(item, (tuple, list)) and len(item) >= 2:
-                    aw = normalize_phrase(str(item[0]))
-                    wt = float(item[1])
-                else:
-                    aw = normalize_phrase(str(item))
-                    wt = max(0.7, 1.5 - idx_a * 0.08)
-                if aw in w2i and wt > 0:
-                    a_idx = w2i[aw]
-                    a_vec = V[a_idx] if a_idx < base_n else synth_vecs_new[a_idx - base_n]
-                    acc += wt * a_vec.astype(np.float64)
-                    used_a += 1
-            if used_a >= 2:
-                nrm = float(np.linalg.norm(acc))
-                if nrm > 1e-8:
-                    unit_v = (acc / nrm).astype(np.float32)
-                    w2i[term] = base_n + len(synth_words_new)
-                    synth_words_new.append(term)
-                    synth_vecs_new.append(unit_v)
-                    synthetic_words.add(term)
+        for _pass in range(2):
+            added_this_pass = 0
+            for raw_term, anchors in synth_spec.items():
+                term = normalize_phrase(str(raw_term))
+                if not term or " " in term or term in w2i:
+                    continue
+                acc = np.zeros(V.shape[1], dtype=np.float64)
+                used_a = 0
+                for idx_a, item in enumerate(anchors or []):
+                    if isinstance(item, (tuple, list)) and len(item) >= 2:
+                        aw = normalize_phrase(str(item[0]))
+                        wt = float(item[1])
+                    else:
+                        aw = normalize_phrase(str(item))
+                        wt = max(0.7, 1.5 - idx_a * 0.08)
+                    if aw in w2i and wt > 0:
+                        a_idx = w2i[aw]
+                        a_vec = V[a_idx] if a_idx < base_n else synth_vecs_new[a_idx - base_n]
+                        acc += wt * a_vec.astype(np.float64)
+                        used_a += 1
+                if used_a >= 2:
+                    nrm = float(np.linalg.norm(acc))
+                    if nrm > 1e-8:
+                        unit_v = (acc / nrm).astype(np.float32)
+                        w2i[term] = base_n + len(synth_words_new)
+                        synth_words_new.append(term)
+                        synth_vecs_new.append(unit_v)
+                        synthetic_words.add(term)
+                        added_this_pass += 1
+            if not added_this_pass:
+                break
         if synth_vecs_new:
             words = list(words) + synth_words_new
             V = np.vstack([V, np.vstack(synth_vecs_new).astype(np.float32)])
@@ -1012,11 +1046,16 @@ def load_engine() -> dict:
                     if nm > 0:
                         t_vecs.append((mv / nm).astype(np.float32))
         if len(t_vecs) >= 25:
-            T_mat = np.vstack(t_vecs).astype(np.float32)
-            sim_all = (V @ T_mat.T).astype(np.float32)
-            k = min(20, sim_all.shape[1])
-            part = np.partition(sim_all, -k, axis=1)[:, -k:]
-            hub_bias = part.mean(axis=1).astype(np.float64)
+            T_mat_T = np.vstack(t_vecs).astype(np.float32).T
+            n_vocab = V.shape[0]
+            k = min(20, T_mat_T.shape[1])
+            hub_bias = np.zeros(n_vocab, dtype=np.float64)
+            chunk_sz = 2048
+            for _s in range(0, n_vocab, chunk_sz):
+                _e = min(n_vocab, _s + chunk_sz)
+                sim_blk = (V[_s:_e] @ T_mat_T).astype(np.float32)
+                part = np.partition(sim_blk, -k, axis=1)[:, -k:]
+                hub_bias[_s:_e] = part.mean(axis=1).astype(np.float64)
         if meta_doc.get("post_svd_top5") and meta_doc.get("post_var_top5"):
             corpus_svd = {
                 "post_svd_top5": meta_doc["post_svd_top5"],
@@ -5675,6 +5714,8 @@ def packs_summary() -> list:
     for p in THEMED_PACKS:
         cats = [c for c in engine["clues"] if c["category"] in p["categories"]]
         n_words = sum(len(c["targets"]) for c in cats)
+        if n_words <= 0:
+            continue
         b_qp = float(done_qp.get(p["id"], 0.0))
         b_unl = float(done_unl.get(p["id"], 0.0))
         out.append({
@@ -5760,6 +5801,7 @@ def build_state() -> dict:
                 ] + [
                     {"id": pk["id"], "name": pk["name"], "desc": pk.get("desc", ""), "color": pk.get("color", "#FFB733")}
                     for pk in THEMED_PACKS
+                    if any(c["category"] in pk["categories"] for c in engine["clues"])
                 ],
                 "code": ss.trials_code,
                 "room": _sanitize_trials_room_for_client(ss.trials_room),
@@ -5861,7 +5903,7 @@ def build_state() -> dict:
             **pstats,
             "archive_completed": len(arch_done),
             "packs_completed": len(all_packs_done),
-            "total_packs": len(THEMED_PACKS),
+            "total_packs": len(packs_summary()),
             "total_categories": len(engine["clues"]),
             "total_targets": sum(len(c["targets"]) for c in engine["clues"]),
         },
@@ -5889,6 +5931,7 @@ def build_state() -> dict:
             ] + [
                 {"id": pk["id"], "name": pk["name"], "desc": pk.get("desc", ""), "color": pk.get("color", "#FFB733")}
                 for pk in THEMED_PACKS
+                if any(c["category"] in pk["categories"] for c in engine["clues"])
             ],
             "code": ss.trials_code,
             "room": _sanitize_trials_room_for_client(ss.trials_room),
