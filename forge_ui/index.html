@@ -9779,7 +9779,7 @@ const ForgeFX = (() => {
   const canvas = $('fx-canvas');
   const ctx = canvas.getContext('2d');
 
-  // Multi-Scene Background Animation Pools (Home Lair, Upgraded Cavern, and 6 Category Realms!)
+  // Multi-Scene Background Animation Pools (Home Lair, Upgraded Cavern, and 7 Category Realms!)
   const dripSpouts = [
     {x: 266, y: 318}, {x: 470, y: 244}, {x: 1002, y: 310},
     {x: 1412, y: 256}, {x: 1680, y: 282}, {x: 184, y: 218}
@@ -9818,6 +9818,30 @@ const ForgeFX = (() => {
     {x: 220, y: 150, w: 156, spd: 0.22},
     {x: 840, y: 112, w: 196, spd: 0.16},
     {x: 1420, y: 205, w: 138, spd: 0.26},
+  ];
+  const popSpotlights = [
+    {x: 340, col: '#F472B6', spd: 0.62, amp: 240, ph: 0.2, w: 130},
+    {x: 740, col: '#38BDF8', spd: 0.48, amp: 210, ph: 2.1, w: 120},
+    {x: 1180, col: '#C084FC', spd: 0.54, amp: 210, ph: 4.0, w: 120},
+    {x: 1580, col: '#F472B6', spd: 0.66, amp: 240, ph: 1.3, w: 130},
+  ];
+  const popWindows = [
+    {x: 132, y: 480, w: 18, h: 24, col: '#FDE047', ph: 0.4},
+    {x: 270, y: 252, w: 18, h: 18, col: '#FDE047', ph: 1.3},
+    {x: 408, y: 576, w: 18, h: 24, col: '#F472B6', ph: 2.2},
+    {x: 408, y: 624, w: 18, h: 24, col: '#38BDF8', ph: 3.1},
+    {x: 444, y: 528, w: 18, h: 24, col: '#FDE047', ph: 4.0},
+    {x: 540, y: 336, w: 18, h: 24, col: '#F472B6', ph: 0.8},
+    {x: 612, y: 480, w: 18, h: 24, col: '#F472B6', ph: 2.7},
+    {x: 720, y: 588, w: 18, h: 24, col: '#38BDF8', ph: 5.1},
+    {x: 1224, y: 468, w: 18, h: 24, col: '#FDE047', ph: 1.9},
+    {x: 1284, y: 348, w: 18, h: 24, col: '#F472B6', ph: 3.6},
+    {x: 1320, y: 588, w: 18, h: 24, col: '#FDE047', ph: 0.5},
+    {x: 1392, y: 348, w: 18, h: 24, col: '#38BDF8', ph: 4.5},
+    {x: 1500, y: 588, w: 18, h: 24, col: '#FDE047', ph: 2.4},
+    {x: 1716, y: 528, w: 18, h: 24, col: '#F472B6', ph: 1.1},
+    {x: 1776, y: 648, w: 18, h: 24, col: '#F472B6', ph: 3.9},
+    {x: 1884, y: 456, w: 18, h: 24, col: '#FDE047', ph: 5.4},
   ];
   const meteors = [];
   let bgTick = 0, activeScene = 'home';
@@ -9970,7 +9994,7 @@ const ForgeFX = (() => {
       return;
     }
     clearedLowPower = false;
-    // 1. Dynamic Scene-Specific Background Animations (Home Lair, Upgraded Cavern, and 6 Category Realms!)
+    // 1. Dynamic Scene-Specific Background Animations (Home Lair, Upgraded Cavern, and 7 Category Realms!)
     bgTick++;
     bgCtx.clearRect(0, 0, 1920, 1080);
     if (!isLowPower) {
@@ -10213,6 +10237,94 @@ const ForgeFX = (() => {
         });
         if (Math.random() < 0.10) {
           bgItems.push({kind: 'ember', x: 100 + Math.random() * 1720, y: 820 + Math.random() * 100, vx: (Math.random() - 0.5) * 0.5, vy: -0.6 - Math.random() * 0.7, sz: 4, col: '#FDE68A', life: 110, max: 110});
+        }
+
+      } else if (activeScene === 'pop') {
+        // POP CULTURE & MEDIA: Sweeping premiere spotlights, twinkling neon stars, flickering skyline windows,
+        // chasing marquee star bulbs, scrolling synthwave floor scanlines & rising neon motes!
+        popSpotlights.forEach(sp => {
+          const sway = Math.sin(tSec * sp.spd + sp.ph) * sp.amp;
+          bgCtx.save();
+          bgCtx.globalAlpha = 0.085 + 0.04 * (0.5 + 0.5 * Math.cos(tSec * 1.4 + sp.ph));
+          bgCtx.fillStyle = sp.col;
+          bgCtx.beginPath();
+          bgCtx.moveTo(sp.x - 18, 756);
+          bgCtx.lineTo(sp.x + 18, 756);
+          bgCtx.lineTo(sp.x + sway + sp.w, -20);
+          bgCtx.lineTo(sp.x + sway - sp.w, -20);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.restore();
+        });
+        // Twinkling 4-point pixel arcade stars across the upper night sky
+        bgStars.forEach((st, idx) => {
+          const tw = 0.5 + 0.5 * Math.sin(tSec * 3.1 + st.ph);
+          const col = idx % 3 === 0 ? '#F472B6' : (idx % 3 === 1 ? '#67E8F9' : '#FDE047');
+          bgCtx.fillStyle = col;
+          if (idx % 4 === 0 && tw > 0.45) {
+            bgCtx.globalAlpha = (tw - 0.35) * 1.35;
+            bgCtx.fillRect(st.x - 6, st.y, 16, 4);
+            bgCtx.fillRect(st.x, st.y - 6, 4, 16);
+          } else {
+            bgCtx.globalAlpha = 0.25 + 0.65 * tw;
+            bgCtx.fillRect(st.x, st.y, st.s, st.s);
+          }
+        });
+        // Occasional neon synthwave shooting star
+        if (Math.random() < 0.011 && meteors.length < 2) {
+          meteors.push({
+            x: 240 + Math.random() * 1440,
+            y: 30 + Math.random() * 210,
+            vx: (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 4),
+            vy: 3.5 + Math.random() * 2.5,
+            life: 26, max: 26,
+            col: Math.random() < 0.5 ? '#F472B6' : '#38BDF8',
+          });
+        }
+        // Subtle neon skyline window pulses on flanking towers
+        popWindows.forEach(w => {
+          const pulse = 0.5 + 0.5 * Math.sin(tSec * 1.9 + w.ph);
+          if (pulse > 0.62) {
+            bgCtx.globalAlpha = (pulse - 0.62) * 1.55;
+            bgCtx.fillStyle = w.col;
+            bgCtx.fillRect(w.x, w.y, w.w, w.h);
+          }
+        });
+        // Center Marquee Star Aura & Chasing Marquee Bulbs (x=792..1128, y=492..624)
+        const mGlow = 0.10 + 0.07 * Math.sin(tSec * 4.4);
+        bgCtx.globalAlpha = mGlow;
+        bgCtx.fillStyle = '#FDE047';
+        bgCtx.beginPath(); bgCtx.arc(960, 558, 66 + Math.sin(tSec * 3.8) * 8, 0, Math.PI * 2); bgCtx.fill();
+        const chaseStep = Math.floor(bgTick / 8) % 3;
+        bgCtx.fillStyle = '#FFF7C2';
+        for (let bx = 798; bx <= 1122; bx += 24) {
+          const on = ((Math.round((bx - 798) / 24) + chaseStep) % 3) === 0;
+          bgCtx.globalAlpha = on ? 0.92 : 0.18;
+          bgCtx.fillRect(bx, 494, 8, 8);
+          bgCtx.fillRect(bx, 616, 8, 8);
+        }
+        for (let by = 514; by <= 598; by += 24) {
+          const on = ((Math.round((by - 514) / 24) + chaseStep) % 3) === 0;
+          bgCtx.globalAlpha = on ? 0.92 : 0.18;
+          bgCtx.fillRect(794, by, 8, 8);
+          bgCtx.fillRect(1120, by, 8, 8);
+        }
+        // Synthwave Perspective Floor Scanline Waves rolling smoothly from horizon (y=756 -> 1080)
+        bgCtx.globalAlpha = 0.24 + 0.12 * Math.sin(tSec * 2.8);
+        bgCtx.fillStyle = '#F472B6';
+        bgCtx.fillRect(0, 754, 1920, 4);
+        for (let g = 0; g < 5; g++) {
+          const p = ((tSec * 0.28 + g * 0.2) % 1);
+          const gy = Math.round(756 + Math.pow(p, 1.85) * 324);
+          bgCtx.globalAlpha = Math.sin(p * Math.PI) * 0.34;
+          bgCtx.fillStyle = g % 2 === 0 ? '#F472B6' : '#38BDF8';
+          bgCtx.fillRect(0, gy, 1920, p > 0.55 ? 5 : 3);
+        }
+        // Gently rising neon sparks & arcade confetti motes along left & right flanks
+        if (Math.random() < 0.16) {
+          const fx = Math.random() < 0.5 ? (40 + Math.random() * 520) : (1360 + Math.random() * 520);
+          const fcol = Math.random() < 0.4 ? '#F472B6' : (Math.random() < 0.72 ? '#38BDF8' : '#FDE047');
+          bgItems.push({kind: 'ember', x: fx, y: 760 + Math.random() * 240, vx: (Math.random() - 0.5) * 0.7, vy: -0.9 - Math.random() * 1.1, sz: Math.random() < 0.45 ? 6 : 4, col: fcol, life: 105, max: 105});
         }
       }
 
