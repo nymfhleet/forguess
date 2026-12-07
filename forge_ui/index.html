@@ -8801,7 +8801,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.44</span>
+    <span>v15.45</span>
   </div>
 </div></div>
 
@@ -16012,7 +16012,7 @@ function mtRenderArena() {
     const rawRemMs = (gs.turn_remaining_ms !== undefined && gs.turn_remaining_ms !== null)
       ? Number(gs.turn_remaining_ms)
       : Math.max(0, Number(gs.turn_deadline_ms || 0) - (Date.now() + offset));
-    const cappedRemMs = Math.min(fuseTotalMs + 300, Math.max(0, rawRemMs));
+    const cappedRemMs = Math.min(fuseTotalMs + 650, Math.max(0, rawRemMs));
     if (mtTurnAnchorKey !== anchorKey) {
       mtTurnAnchorKey = anchorKey;
       mtTurnLocalDeadline = Date.now() + Math.max(200, cappedRemMs);

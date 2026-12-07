@@ -3098,8 +3098,102 @@ def _trials_pass_heat(level: int, difficulty: str = "easy", word_passes: int = 0
     return int(min(cap, base + int(word_passes) * 4))
 
 
-def _trials_fuse_sec(base_fuse: int, wave: int) -> float:
-    return max(7.0, round(float(base_fuse or 16) - float(wave or 0) * 0.55, 1))
+_TRIALS_FILLER_WORDS = {
+    "in", "of", "the", "a", "an", "on", "at", "to", "for", "by", "from",
+    "with", "and", "or", "is", "are", "was", "were", "near", "into", "over", "under",
+}
+_TRIALS_DEMONYM_ROOTS = {
+    "indian": "india", "indians": "india",
+    "asian": "asia", "asians": "asia",
+    "african": "africa", "africans": "africa",
+    "american": "america", "americans": "america",
+    "australian": "australia", "australians": "australia",
+    "european": "europe", "europeans": "europe",
+    "russian": "russia", "russians": "russia",
+    "canadian": "canada", "canadians": "canada",
+    "italian": "italy", "italians": "italy",
+    "brazilian": "brazil", "brazilians": "brazil",
+    "mexican": "mexico", "mexicans": "mexico",
+    "egyptian": "egypt", "egyptians": "egypt",
+    "peruvian": "peru", "korean": "korea", "koreans": "korea",
+    "chinese": "china", "japanese": "japan", "vietnamese": "vietnam", "portuguese": "portugal",
+    "french": "france", "greek": "greece", "greeks": "greece",
+    "german": "germany", "germans": "germany", "dutch": "netherlands", "swiss": "switzerland",
+    "spanish": "spain", "british": "britain", "english": "england",
+    "irish": "ireland", "scottish": "scotland", "polish": "poland",
+    "swedish": "sweden", "turkish": "turkey", "finnish": "finland",
+    "danish": "denmark", "norwegian": "norway", "arabian": "arab", "arabic": "arab",
+    "persian": "persia", "roman": "rome", "romans": "rome", "venetian": "venice", "parisian": "paris",
+    "oceanic": "ocean", "tropical": "tropic", "tropics": "tropic", "volcanic": "volcano",
+    "metallic": "metal", "wooden": "wood", "golden": "gold", "silken": "silk", "woolen": "wool",
+    "fiery": "fire", "icy": "ice", "snowy": "snow", "rainy": "rain", "windy": "wind",
+    "sunny": "sun", "cloudy": "cloud", "stormy": "storm", "sandy": "sand", "rocky": "rock",
+    "muddy": "mud", "salty": "salt", "spicy": "spice", "frozen": "freeze", "molten": "melt",
+    "melted": "melt", "burnt": "burn", "burning": "burn", "coastal": "coast", "floral": "flower",
+    "lunar": "moon", "solar": "sun", "polar": "pole", "central": "center",
+    "northern": "north", "southern": "south", "eastern": "east", "western": "west",
+    "historic": "history", "historical": "history", "musical": "music", "magical": "magic",
+    "electric": "electricity", "electrical": "electricity", "electronic": "electricity",
+}
+_TRIALS_DERIV_SUFFIXES = (
+    "ical", "ian", "ese", "ish", "ous", "ful", "less", "ness", "ment", "tion",
+    "an", "ic", "al", "en", "ly", "er", "ed", "ing", "es", "s", "y", "n",
+)
+
+
+def _trials_content_tokens(phrase: str) -> list:
+    toks = [t for t in content_tokens(phrase) if t not in _TRIALS_FILLER_WORDS]
+    return toks if toks else content_tokens(phrase)
+
+
+def _trials_reuse_roots(tok: str) -> set:
+    t = normalize_phrase(tok)
+    if not t:
+        return set()
+    roots = set(word_stems(t))
+    roots.add(t)
+    if t in _TRIALS_DEMONYM_ROOTS:
+        roots.add(_TRIALS_DEMONYM_ROOTS[t])
+    for suf in ("ical", "ian", "ese", "ish", "ous", "ful", "less", "ness", "an", "ic", "al", "en", "ly"):
+        if len(t) > len(suf) + 3 and t.endswith(suf):
+            base = t[:-len(suf)]
+            roots.add(base)
+            if suf == "ian":
+                roots.add(base + "a")
+                roots.add(base + "y")
+    if len(t) >= 5 and t.endswith("an") and t[-3] in "aeiou":
+        roots.add(t[:-1])  # indian -> india, asian -> asia, african -> africa, etc.
+    if len(t) >= 5 and t.endswith("y") and t[-2] not in "aeiou":
+        roots.add(t[:-1])  # rocky -> rock, sandy -> sand, salty -> salt
+    return {r for r in roots if len(r) >= 3}
+
+
+def _trials_tokens_match(tok_a: str, tok_b: str) -> bool:
+    if same_word(tok_a, tok_b):
+        return True
+    ra = _trials_reuse_roots(tok_a)
+    rb = _trials_reuse_roots(tok_b)
+    if ra & rb:
+        return True
+    a = normalize_phrase(tok_a)
+    b = normalize_phrase(tok_b)
+    if len(a) >= 4 and len(b) >= 4:
+        short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+        if len(short) >= 5 and long_.startswith(short):
+            rem = long_[len(short):]
+            if rem in _TRIALS_DERIV_SUFFIXES:
+                return True
+    return False
+
+
+def _trials_fuse_sec(base_fuse: int, word_passes: int = 0) -> float:
+    """
+    Per-category fuse timer: starts at full base_fuse on every fresh category (word_passes=0)
+    and trims gently per pass on the SAME category so switching categories always restores full reading time!
+    """
+    base = float(base_fuse or 16)
+    floor_sec = max(7.5, round(base * 0.55, 1))
+    return max(floor_sec, round(base - max(0, int(word_passes or 0)) * 0.65, 1))
 
 
 def _trials_temper_gain(heat: int, pass_heat: int, solved: bool = False, rising_combo: bool = False) -> tuple:
@@ -3439,19 +3533,18 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     if (not is_exact) and any(same_word(word, g.get("word", "")) for g in guesses):
         return snap, f"“{word}” was already struck on this prompt!"
 
-    # Anti-Multi-Word Exploit: prevent recycling already-struck words (e.g. "great ocean reef" after "great"/"reef")!
-    used_stems = set()
+    # Anti-Multi-Word & Demonym Reuse Guard (blocks "sea in india" after "indian sea", "indian river" after "river in india", etc.)!
+    prev_tokens = []
     for prev_g in guesses:
         pw = str(prev_g.get("word", "") or "")
-        for pt in content_tokens(pw):
-            used_stems |= word_stems(pt)
+        prev_tokens.extend(_trials_content_tokens(pw))
 
     score_phrase = word
     recycled_tokens = []
-    if not is_exact and used_stems:
-        g_toks = content_tokens(word)
-        fresh_toks = [t for t in g_toks if not (word_stems(t) & used_stems)]
-        recycled_tokens = [t for t in g_toks if (word_stems(t) & used_stems)]
+    if not is_exact and prev_tokens:
+        g_toks = _trials_content_tokens(word)
+        fresh_toks = [t for t in g_toks if not any(_trials_tokens_match(t, pt) for pt in prev_tokens)]
+        recycled_tokens = [t for t in g_toks if any(_trials_tokens_match(t, pt) for pt in prev_tokens)]
         if not fresh_toks:
             return snap, f"“{word}” only reuses words already struck on this prompt! Try a new word."
         if recycled_tokens:
@@ -3475,7 +3568,9 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     else:
         sc = score_guess(engine, ctx, score_phrase)
         if recycled_tokens:
-            badges.append({"kind": "sibling", "text": f"SCORED “{score_phrase.upper()}” ONLY"})
+            sc["heat"] = max(0, int(sc["heat"]) - 12)
+            sc["tier"] = tier_index(sc["heat"])
+            badges.append({"kind": "sibling", "text": f"RECYCLED -12° · “{score_phrase.upper()}”"})
         heat = int(sc["heat"])
         tier = int(sc["tier"])
         tip = str(sc.get("tip", "") or "")
@@ -3650,11 +3745,6 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
         gs["active_name"] = nxt["name"]
 
-        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), gs["wave"])
-        gs["fuse_sec"] = next_fuse
-        gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 450
-
         # Rotate category on Exact Forge OR when the word hits its lobby-scaled turn cap (prevents stale categories in large lobbies!)
         raw_cap = gs.get("max_word_turns")
         max_passes = int(raw_cap) if (raw_cap is not None and int(raw_cap) > 0) else _trials_word_turn_cap(alive_cnt)
@@ -3717,6 +3807,13 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["pass_heat"] = min(64, cur_base + min(18, gs["word_passes"] * 3))
             ev_kind = "pass"
             ev_txt = f"{actor['name']} struck “{word}” ({heat}°) · PASSED!"
+
+        # Reset fuse back to full base_fuse whenever a fresh category starts; gently scale by word_passes on same category!
+        base_f = int(settings.get("fuse_sec", 16))
+        next_fuse = _trials_fuse_sec(base_f, 0 if (is_exact or hit_turn_cap) else int(gs.get("word_passes", 0)))
+        gs["fuse_sec"] = next_fuse
+        gs["turn_started_ms"] = now_ms
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + (650 if (is_exact or hit_turn_cap) else 450)
 
         if repl_msg:
             ev_txt += f" · {repl_msg}"
@@ -4003,10 +4100,13 @@ def _trials_resolve_timeout(
         }
     else:
         nxt = _trials_next_alive(players, victim_id) or alive_after[0]
-        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("wave", 0)))
         strikes_limit = int(gs.get("strikes_to_rotate") or (2 if len(alive_after) <= 2 else 3))
         new_strikes = int(gs.get("word_strikes", 0)) + 1
         should_rotate = (new_strikes >= strikes_limit)
+
+        # Reset fuse back to full base_fuse when strikes rotate to a new category!
+        base_f = int(settings.get("fuse_sec", 16))
+        next_fuse = _trials_fuse_sec(base_f, 0 if should_rotate else int(gs.get("word_passes", 0)))
 
         new_status = "playing"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
@@ -4015,7 +4115,7 @@ def _trials_resolve_timeout(
         gs["active_name"] = nxt["name"]
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
-        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 450
+        gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + (650 if should_rotate else 450)
         quench_tag = " · QUENCHED!" if not still_alive else ""
 
         if should_rotate:
@@ -4160,7 +4260,7 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
         nxt = alive_now[0]
         now_ms = int(time.time() * 1000)
         settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
-        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("wave", 0)))
+        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("word_passes", 0)))
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
         gs["active_player_id"] = nxt["player_id"]
         gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
