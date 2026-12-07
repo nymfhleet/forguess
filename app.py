@@ -5,6 +5,7 @@
 #   Run locally:  streamlit run app.py
 #   Deploy online: see DEPLOY_GUIDE.md
 # ---------------------------------------------------------------------------
+import copy
 import difflib
 import json
 import math
@@ -2621,7 +2622,7 @@ def choose_powerup(choice: str) -> None:
     begin_round()
 
 
-def submit_guess(raw: str, force_accept: bool = False) -> None:
+def submit_guess(raw: str, force_accept: bool = False, ignore_timer: bool = False) -> None:
     r, s = ss.round, ss.settings
     # Check secret admin access word (e.g. 'admin-nym') on ANY game mode -> grant admin & return to Main Menu!
     raw_trimmed = (raw or "").strip().lower()
@@ -2637,7 +2638,7 @@ def submit_guess(raw: str, force_accept: bool = False) -> None:
     raw_word = normalize_phrase(raw)
     if not raw_word:
         return
-    if time_left() <= 0:
+    if not ignore_timer and int(s.get("time", 30)) > 0 and time_left() <= -1.2:
         finish_round("timeout")
         return
 
@@ -3376,7 +3377,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
     return {"room": upd_room, "players": ordered}, ""
 
 
-def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_snap: dict | None = None) -> tuple:
+def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_snap: dict | None = None, allow_overdue: bool = False) -> tuple:
     """Authoritative MoltenTrials guess scorer (used for both Humans and AI Bots)."""
     if prefetched_snap and isinstance(prefetched_snap, dict):
         snap, err = prefetched_snap, ""
@@ -3398,7 +3399,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         return snap, "Your forge is quenched."
 
     dl_chk = int(gs.get("turn_deadline_ms", 0) or 0)
-    if dl_chk > 0 and int(time.time() * 1000) > dl_chk + 1600:
+    if (not allow_overdue) and dl_chk > 0 and int(time.time() * 1000) > dl_chk + 4000:
         return _trials_resolve_timeout(code, int(gs.get("turn_seq", 0) or 0))
 
     clean = normalize_phrase(raw_word)
@@ -3565,8 +3566,6 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     if is_exact:
         p_patch["exacts"] = int(actor.get("exacts", 0) or 0) + 1
 
-    trials_store.update_player_game_state(code, actor_id, p_patch)
-
     ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
     win_heart_goal = max(1, min(5, int(settings.get("extra_heart_win_target", 3) or 3)))
     new_golden_val = int(t_patch.get("golden_lives", actor.get("golden_lives", 0)) or 0)
@@ -3731,7 +3730,10 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         code, int(room.get("version", 1)), status=new_room_status, game_state=gs
     )
     if conflict or not upd_room:
+        if prefetched_snap is not None:
+            return _trials_resolve_guess(code, actor_id, raw_word, prefetched_snap=None, allow_overdue=allow_overdue)
         return trials_store.get_room_state(code)
+    trials_store.update_player_game_state(code, actor_id, p_patch)
     actor.update(p_patch)
     return {"room": upd_room, "players": players}, ""
 
@@ -3847,12 +3849,21 @@ def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
     return {"room": upd_room, "players": players}, ""
 
 
-def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
+def _trials_resolve_timeout(
+    code: str,
+    expected_turn_seq: int,
+    last_word: str = "",
+    prefetched_snap: dict | None = None,
+) -> tuple:
     """
     Master Blacksmith Punishment Strike when fuse hits 0.
-    Category/word ONLY switches once 2-3 apprentices have been struck on this word!
+    If the active player had a word in their typebar when time expired (`last_word`),
+    evaluate that buzzer-beater word FIRST — passing saves them!
     """
-    snap, err = trials_store.get_room_state(code)
+    if prefetched_snap and isinstance(prefetched_snap, dict):
+        snap, err = prefetched_snap, ""
+    else:
+        snap, err = trials_store.get_room_state(code)
     if err or not snap:
         return None, err or "Room not found."
     room = snap["room"]
@@ -3862,16 +3873,38 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
 
     gs = dict(room.get("game_state") or {})
     if int(gs.get("turn_seq", 0)) != int(expected_turn_seq or 0):
+        if prefetched_snap is not None:
+            return _trials_resolve_timeout(code, expected_turn_seq, last_word=last_word, prefetched_snap=None)
         return snap, ""
 
     now_ms = int(time.time() * 1000)
-    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 450:
+    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 650:
         return snap, ""
 
     victim_id = str(gs.get("active_player_id", "") or "")
     victim = next((p for p in players if p.get("player_id") == victim_id), None)
     if not victim:
         return snap, ""
+
+    # Buzzer-beater auto-submit: take the last word in the typebar into account when timer runs out!
+    clean_lw = normalize_phrase(last_word)
+    if clean_lw and len(clean_lw.replace(" ", "")) >= 2:
+        g_snap, g_err = _trials_resolve_guess(
+            code, victim_id, clean_lw, prefetched_snap=snap, allow_overdue=True
+        )
+        if g_snap and isinstance(g_snap.get("room"), dict):
+            g_room = g_snap["room"]
+            g_gs = g_room.get("game_state") or {}
+            # If the buzzer-beater word PASSED or ENDED the match, the player is saved!
+            if g_room.get("status") != "playing" or int(g_gs.get("turn_seq", 0)) != int(expected_turn_seq or 0):
+                return g_snap, ""
+            # Otherwise it was cold (recorded in guesses/heat); proceed with punishment on updated snapshot!
+            snap = g_snap
+            room = g_room
+            players = g_snap["players"]
+            gs = dict(g_gs)
+            victim = next((p for p in players if p.get("player_id") == victim_id), victim)
+            now_ms = int(time.time() * 1000)
 
     target = str(gs.get("target", "") or "")
     clue_idx = int(gs.get("clue_idx", 0) or 0)
@@ -4033,6 +4066,8 @@ def _trials_resolve_timeout(code: str, expected_turn_seq: int) -> tuple:
         code, int(room.get("version", 1)), status=new_status, game_state=gs
     )
     if conflict or not upd_room:
+        if prefetched_snap is not None:
+            return _trials_resolve_timeout(code, expected_turn_seq, last_word="", prefetched_snap=None)
         return trials_store.get_room_state(code)
     if u_err:
         return None, u_err
@@ -4672,8 +4707,12 @@ def handle_event(ev: dict) -> None:
             save_player()
         ss.active_tour = ""
         resume_round_timer()
-    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and ss.settings["time"] > 0 and time_left() <= 1.0:
-        finish_round("timeout")
+    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and ss.settings["time"] > 0 and time_left() <= 1.5:
+        buzzer_word = str(ev.get("word", "") or "").strip()
+        if buzzer_word and len(buzzer_word.replace(" ", "")) >= 2:
+            submit_guess(buzzer_word, force_accept=True, ignore_timer=True)
+        if ss.phase == "play":
+            finish_round("timeout")
     elif a == "next":
         next_round()
     elif a == "end_restart":
@@ -4909,7 +4948,20 @@ def handle_event(ev: dict) -> None:
                 trigger_sfx("powerup_pick")
     elif a == "trials_guess":
         if ss.trials_code:
-            snap, err = _trials_resolve_guess(ss.trials_code, get_trials_player_id(), str(ev.get("word", "") or ""))
+            pid_now = get_trials_player_id()
+            cached_g = (
+                {"room": copy.deepcopy(ss.trials_room), "players": copy.deepcopy(ss.trials_players)}
+                if (
+                    isinstance(ss.trials_room, dict)
+                    and ss.trials_room.get("code") == ss.trials_code
+                    and ss.trials_room.get("status") == "playing"
+                    and (ss.trials_room.get("game_state") or {}).get("active_player_id") == pid_now
+                )
+                else None
+            )
+            snap, err = _trials_resolve_guess(
+                ss.trials_code, pid_now, str(ev.get("word", "") or ""), prefetched_snap=cached_g
+            )
             if snap:
                 _apply_trials_snapshot(snap)
             if err:
@@ -4938,7 +4990,21 @@ def handle_event(ev: dict) -> None:
                 trigger_sfx("hint")
     elif a == "trials_timeout":
         if ss.trials_code:
-            snap, err = _trials_resolve_timeout(ss.trials_code, int(ev.get("turn_seq", 0) or 0))
+            t_seq_req = int(ev.get("turn_seq", 0) or 0)
+            lw_req = str(ev.get("last_word", "") or "").strip()
+            cached_t = (
+                {"room": copy.deepcopy(ss.trials_room), "players": copy.deepcopy(ss.trials_players)}
+                if (
+                    isinstance(ss.trials_room, dict)
+                    and ss.trials_room.get("code") == ss.trials_code
+                    and ss.trials_room.get("status") == "playing"
+                    and int((ss.trials_room.get("game_state") or {}).get("turn_seq", 0)) == t_seq_req
+                )
+                else None
+            )
+            snap, err = _trials_resolve_timeout(
+                ss.trials_code, t_seq_req, last_word=lw_req, prefetched_snap=cached_t
+            )
             if snap:
                 _apply_trials_snapshot(snap)
             if err:

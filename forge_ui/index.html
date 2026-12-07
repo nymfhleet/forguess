@@ -7303,6 +7303,90 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
   border-color:#b86a4b !important;
   color:#FFF6EC !important;
 }
+
+/* ============================================================================
+   v15.43: PASSWORD REVEAL TOGGLE + MOBILE KEYBOARD-ABOVE TYPEBAR
+   ============================================================================ */
+
+/* ---- 1. PASSWORD REVEAL TOGGLE INSIDE AUTH INPUTS ---- */
+.auth-pass-wrap {
+  position:relative;
+  width:100%;
+  display:flex;
+  align-items:center;
+}
+.auth-pass-wrap .auth-inp {
+  width:100%;
+  padding-right:82px !important;
+}
+.auth-eye-btn {
+  position:absolute;
+  right:6px; top:50%; transform:translateY(-50%);
+  height:34px; padding:0 8px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  background:#231113; border:2px solid #5c332d; color:#D4B6A8;
+  font-family:inherit; font-size:7.2px; letter-spacing:.5px;
+  cursor:pointer;
+  transition:border-color .14s, color .14s, background-color .14s;
+}
+.auth-eye-btn:hover {
+  border-color:#FFB733; color:#FFF4E8; background:#35191a;
+}
+.auth-eye-btn.on {
+  border-color:#FF8200; color:#FFD166; background:#3a1912;
+}
+.auth-eye-btn svg {flex-shrink:0; display:block;}
+@media (max-width: 600px) {
+  .auth-pass-wrap .auth-inp {padding-right:74px !important;}
+  .auth-eye-btn {height:30px; padding:0 6px; font-size:6.5px; gap:4px;}
+  .auth-eye-btn svg {width:14px; height:11px;}
+}
+
+/* ---- 2. MOBILE KEYBOARD-OPEN: LIFT HINT + TYPE + STRIKE BAR ABOVE KEYBOARD! ---- */
+@media (max-width: 720px) {
+  body.kb-open #trials-view.is-play #mt-arena-dock {
+    position:fixed !important;
+    left:0 !important; right:0 !important;
+    top:calc(var(--vv-top, 0px) + var(--vv-h, 100dvh)) !important;
+    bottom:auto !important;
+    transform:translateY(-100%) !important;
+    width:100% !important;
+    max-width:100vw !important;
+    margin:0 !important;
+    padding:6px 10px 7px !important;
+    z-index:130 !important;
+    background:rgba(15, 7, 10, 0.97) !important;
+    border-top:2px solid rgba(255, 148, 86, 0.48) !important;
+    box-shadow:0 -8px 24px rgba(0, 0, 0, 0.84) !important;
+  }
+  body.kb-open #trials-view.is-play #mt-turn-hint {
+    font-size:6.2px !important;
+    margin-bottom:0 !important;
+  }
+}
+
+body.mobile-mode.kb-open #m-bottom-dock {
+  position:fixed !important;
+  left:0 !important; right:0 !important;
+  top:calc(var(--vv-top, 0px) + var(--vv-h, 100dvh)) !important;
+  bottom:auto !important;
+  transform:translateY(-100%) !important;
+  width:100% !important;
+  max-width:100vw !important;
+  margin:0 !important;
+  padding:6px 10px 7px !important;
+  gap:4px !important;
+  z-index:130 !important;
+  background:rgba(15, 7, 10, 0.97) !important;
+  border-top:2px solid rgba(255, 148, 86, 0.42) !important;
+  box-shadow:0 -8px 24px rgba(0, 0, 0, 0.84) !important;
+}
+body.mobile-mode.kb-open #m-bottom-dock #m-docks {
+  display:none !important;
+}
+body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
+  margin-bottom:0 !important;
+}
 </style>
 </head>
 <body class="loading">
@@ -8194,7 +8278,7 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
       <label class="auth-lbl" for="al-nick">NICKNAME</label>
       <input class="auth-inp" id="al-nick" maxlength="40" placeholder="YOUR NICKNAME" autocomplete="username">
       <label class="auth-lbl" for="al-pass">PASSWORD</label>
-      <input class="auth-inp" id="al-pass" type="password" placeholder="••••••••" autocomplete="current-password" enterkeyhint="go">
+      <div class="auth-pass-wrap"><input class="auth-inp" id="al-pass" type="password" placeholder="••••••••" autocomplete="current-password" enterkeyhint="go"><button type="button" class="auth-eye-btn" data-pw-for="al-pass" title="Show or hide password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1,6 L4,2 L12,2 L15,6 L12,10 L4,10 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="4" width="4" height="4" fill="currentColor"/></svg><span class="auth-eye-lbl">SHOW</span></button></div>
       <button class="k-cta auth-go" id="al-submit">LOG IN &gt;</button>
       <div style="display:flex;justify-content:space-between;margin-top:6px">
         <button class="k-link" id="al-forgot">FORGOT PASSWORD?</button>
@@ -8207,9 +8291,9 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
       <label class="auth-lbl" for="as-nick">NICKNAME</label>
       <input class="auth-inp" id="as-nick" maxlength="20" placeholder="BLACKSMITH NAME" autocomplete="username">
       <label class="auth-lbl" for="as-pass">PASSWORD (6+ CHARS)</label>
-      <input class="auth-inp" id="as-pass" type="password" placeholder="••••••••" autocomplete="new-password">
+      <div class="auth-pass-wrap"><input class="auth-inp" id="as-pass" type="password" placeholder="••••••••" autocomplete="new-password"><button type="button" class="auth-eye-btn" data-pw-for="as-pass" title="Show or hide password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1,6 L4,2 L12,2 L15,6 L12,10 L4,10 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="4" width="4" height="4" fill="currentColor"/></svg><span class="auth-eye-lbl">SHOW</span></button></div>
       <label class="auth-lbl" for="as-pass2">CONFIRM PASSWORD</label>
-      <input class="auth-inp" id="as-pass2" type="password" placeholder="RE-TYPE PASSWORD" autocomplete="new-password" enterkeyhint="go">
+      <div class="auth-pass-wrap"><input class="auth-inp" id="as-pass2" type="password" placeholder="RE-TYPE PASSWORD" autocomplete="new-password" enterkeyhint="go"><button type="button" class="auth-eye-btn" data-pw-for="as-pass2" title="Show or hide password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1,6 L4,2 L12,2 L15,6 L12,10 L4,10 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="4" width="4" height="4" fill="currentColor"/></svg><span class="auth-eye-lbl">SHOW</span></button></div>
       <button class="k-cta auth-go" id="as-submit">CREATE ACCOUNT &gt;</button>
     </div>
 
@@ -8654,7 +8738,7 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.42</span>
+    <span>v15.43</span>
   </div>
 </div></div>
 
@@ -10582,7 +10666,7 @@ function send(action, extra) {
     TrialsRT.markLocalWrite(1800);
     if (action === 'trials_guess' || action === 'trials_bellows' || action === 'trials_start') {
       TrialsRT.cancelSync();
-      mtGuessLockUntil = Date.now() + 2400;
+      mtGuessLockUntil = Date.now() + 1350;
     }
   }
   post('streamlit:setComponentValue', {value: Object.assign({action, t: Date.now(), n: ++evN}, extra || {}), dataType: 'json'});
@@ -12427,7 +12511,13 @@ function tick() {
       sent.autoHint = S.deadline_ms; sent.autoHintAt = Date.now();
       send('auto_hint');
     }
-    if (left <= 0 && (sent.timeout !== S.deadline_ms || Date.now() - sent.timeoutAt > 2000)) { sent.timeout = S.deadline_ms; sent.timeoutAt = Date.now(); send('timeout'); }
+    if (left <= 0 && (sent.timeout !== S.deadline_ms || Date.now() - sent.timeoutAt > 2000)) {
+      sent.timeout = S.deadline_ms; sent.timeoutAt = Date.now();
+      const inpEl = $('guess');
+      const buzzerW = inpEl ? (inpEl.value || '').trim() : '';
+      if (buzzerW && inpEl) inpEl.value = '';
+      send('timeout', buzzerW ? { word: buzzerW } : {});
+    }
   }
 }
 setInterval(tick, 200);
@@ -15017,7 +15107,7 @@ function mtRenderLobby() {
       const botDel = (isHost && pl.is_bot) ? `<button class="mt-bot-x" data-delbot="${esc(pl.player_id)}" title="Remove Bot">X</button>` : '';
       const bubble = isHammering && hInfo.text ? `<div class="mt-seat-bubble">${esc(hInfo.text)}</div>` : '';
       ringHtml += `
-        <div class="mt-seat${isMe ? ' me' : ''}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${isMe ? 'Tap your Apprentice to change sprite!' : esc(pl.name)}">
+        <div class="mt-seat${isMe ? ' me' : ''}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${esc(pl.name)}">
           ${botDel}
           <div class="mt-seat-visual">
             ${bubble}
@@ -15081,7 +15171,7 @@ function mtRenderLobby() {
     $('mt-start-btn').disabled = !canStart;
     $('mt-start-btn').innerHTML = canStart ? `&#9660; BEGIN TRIALS (${players.length}P) &#9660;` : 'NEED 2+ PLAYERS TO BEGIN';
   } else {
-    $('mt-guest-wait').textContent = 'WAITING FOR HOST TO BEGIN · TAP YOUR CHARACTER TO CHANGE SPRITE';
+    $('mt-guest-wait').textContent = 'WAITING FOR HOST TO BEGIN...';
   }
 
   // Compact Utility Bar (Host-only controls cleanly separated from Presets!)
@@ -15509,11 +15599,45 @@ function mtShowRevealBanner(word, reason) {
 function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId, dmgPurple = false) {
   const layer = $('mt-fx-layer');
   if (!layer) return;
+  const ring = $('mt-arena-ring');
+  const vEl = ring ? ring.querySelector(`.mt-seat[data-pid="${victimId}"]`) : null;
+  const layerRect = layer.getBoundingClientRect();
+
+  // Compute exact pixel coordinates on top of the victim's sprite inside #mt-fx-layer!
+  let posStyle = `left:${xPct.toFixed(1)}%;top:${yPct.toFixed(1)}%`;
+  let shockStyle = '';
+  if (layerRect.width > 10 && layerRect.height > 10) {
+    if (vEl) {
+      const visEl = vEl.querySelector('.mt-seat-visual') || vEl;
+      const vr = visEl.getBoundingClientRect();
+      if (vr.width > 4 && vr.height > 4) {
+        const px = (vr.left + vr.width * 0.5) - layerRect.left;
+        const py = (vr.top + vr.height * 0.56) - layerRect.top;
+        posStyle = `left:${px.toFixed(1)}px;top:${py.toFixed(1)}px`;
+      }
+    } else if (ring) {
+      const rr = ring.getBoundingClientRect();
+      if (rr.width > 10 && rr.height > 10) {
+        const px = (rr.left - layerRect.left) + (xPct / 100) * rr.width;
+        const py = (rr.top - layerRect.top) + (yPct / 100) * rr.height;
+        posStyle = `left:${px.toFixed(1)}px;top:${py.toFixed(1)}px`;
+      }
+    }
+    if (ring) {
+      const rr = ring.getBoundingClientRect();
+      if (rr.width > 10 && rr.height > 10) {
+        const cx = (rr.left + rr.width * 0.5) - layerRect.left;
+        const cy = (rr.top + rr.height * 0.5) - layerRect.top;
+        shockStyle = ` style="left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px"`;
+      }
+    }
+  }
+
   const fxWrap = document.createElement('div');
   fxWrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
   fxWrap.innerHTML = `
-    <div class="mt-anvil-shock"></div>
-    <div class="mt-lava-victim-fx" style="left:${xPct.toFixed(1)}%;top:${yPct.toFixed(1)}%">
+    <div class="mt-anvil-shock"${shockStyle}></div>
+    <div class="mt-lava-victim-fx" style="${posStyle}">
       <div class="mt-lava-fissure">${TrialsArt.lavaFissure()}</div>
       <div class="mt-lava-plume">${TrialsArt.lavaEruption()}</div>
       <div class="mt-ldrop d1"></div>
@@ -15528,7 +15652,6 @@ function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId, dmgPurple = f
   setTimeout(() => { if (fxWrap && fxWrap.parentNode) fxWrap.remove(); }, 1380);
 
   // Trigger one-shot recoil shake & fiery engulf glow on victim seat
-  const vEl = $('mt-arena-ring') ? $('mt-arena-ring').querySelector(`.mt-seat[data-pid="${victimId}"]`) : null;
   if (vEl) {
     vEl.classList.remove('struck');
     void vEl.offsetWidth;
@@ -15629,11 +15752,25 @@ function mtTickArenaFuse() {
   // Never fire timeout while a human guess submission is actively in flight!
   if (nowLocal < mtGuessLockUntil) return;
 
+  const myIdNow = tr.player_id || '';
+  const isMyTurnTick = !!(gs.active_player_id && gs.active_player_id === myIdNow);
+  // Active player triggers immediately at 0s (auto-submitting any typed word on their bar!);
+  // Non-active observers wait 1.25s so the active player's buzzer-beater answer always gets priority!
+  const triggerThreshold = isMyTurnTick ? 0.04 : -1.25;
   const tKey = `${Number(gs.match_id || 0)}:${tSeq}`;
-  if (rem <= -0.10 && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100)) {
+  if (rem <= triggerThreshold && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100)) {
     mtTimeoutKey = tKey;
     mtTimeoutSentAt = nowLocal;
-    send('trials_timeout', { turn_seq: tSeq });
+    let buzzerWord = '';
+    if (isMyTurnTick && $('mt-guess-inp')) {
+      buzzerWord = ($('mt-guess-inp').value || '').trim();
+      if (buzzerWord) {
+        mtLastSubmittedWord = buzzerWord;
+        $('mt-guess-inp').value = '';
+        TrialsRT.sendTyping('', true);
+      }
+    }
+    send('trials_timeout', buzzerWord ? { turn_seq: tSeq, last_word: buzzerWord } : { turn_seq: tSeq });
   }
 }
 
@@ -15825,6 +15962,7 @@ function mtRenderArena() {
     } else if (le.kind === 'exact') {
       playOnce(() => SoundFX.playEvent({ kind: 'crit_strike', heat: 100, intensity: 3 }));
       TrialsRT.sendSfx('crit_strike', 100, 3, le.id);
+      if (le.player_id === myId) TrialsRT.sendStateBump('exact');
       if (le.prev_target) mtShowRevealBanner(le.prev_target, 'exact');
     } else if (le.kind === 'pass' || le.kind === 'rotate') {
       playOnce(() => {
@@ -15832,6 +15970,7 @@ function mtRenderArena() {
         if (le.free_hint) setTimeout(() => SoundFX.playFreeHint(), 140);
       });
       TrialsRT.sendSfx(le.free_hint ? 'free_hint' : 'guess', Number(le.heat || 72), 1, le.id);
+      if (le.player_id === myId) TrialsRT.sendStateBump('guess');
       if (le.kind === 'rotate' && le.prev_target) {
         mtShowRevealBanner(le.prev_target, 'rotate');
       }
@@ -16605,7 +16744,24 @@ window.addEventListener('resize', () => {
 });
 
 
-/* ---------- Mobile Virtual Keyboard Detection (Pin Category + Heat Meter ONLY While Keyboard Is Open!) ---------- */
+/* ---------- Password Reveal Toggle (Log In & Sign Up Forms) ---------- */
+document.querySelectorAll('.auth-eye-btn').forEach(btn => {
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.onclick = () => {
+    const targetId = btn.dataset.pwFor;
+    const inp = targetId ? $(targetId) : null;
+    if (!inp) return;
+    const reveal = inp.type === 'password';
+    inp.type = reveal ? 'text' : 'password';
+    btn.classList.toggle('on', reveal);
+    btn.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+    btn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    const lbl = btn.querySelector('.auth-eye-lbl');
+    if (lbl) lbl.textContent = reveal ? 'HIDE' : 'SHOW';
+  };
+});
+
+/* ---------- Mobile Virtual Keyboard Detection (Pin Category + Heat Meter at Top AND Lift Hint/Type/Strike Above Keyboard!) ---------- */
 (() => {
   let baseVpH = window.innerHeight || 720;
   let inpFocused = false;
@@ -16615,7 +16771,7 @@ window.addEventListener('resize', () => {
   function updateKbPin() {
     const narrow = isMobile || (window.innerWidth || 1280) <= 720;
     const vv = window.visualViewport;
-    const curH = vv ? vv.height : (window.innerHeight || baseVpH);
+    const curH = Math.round(vv ? vv.height : (window.innerHeight || baseVpH));
     const vvTop = vv ? Math.max(0, Math.round(vv.offsetTop || 0)) : 0;
     if (!inpFocused && curH > baseVpH * 0.9) {
       baseVpH = Math.max(baseVpH, curH);
@@ -16626,6 +16782,7 @@ window.addEventListener('resize', () => {
     const kbOpen = !!(narrow && (inPlaySolo || inPlayMp) && inpFocused && (shrunk || ('ontouchstart' in window)));
     document.body.classList.toggle('kb-open', kbOpen);
     document.documentElement.style.setProperty('--vv-top', vvTop + 'px');
+    document.documentElement.style.setProperty('--vv-h', curH + 'px');
   }
   document.addEventListener('focusin', e => {
     if (isTypingInp(e.target)) {

@@ -13,6 +13,7 @@
 #   - Realtime WebSocket config payload for forge_ui/index.html (TrialsRT)
 # ---------------------------------------------------------------------------
 from datetime import datetime, timezone, timedelta
+from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 import re
@@ -388,17 +389,22 @@ def get_room_state(code: str) -> tuple:
         return None, "Room code must be 4 characters."
 
     q = urllib.parse.quote(c, safe="")
-    ok_r, rooms, _ = _http("GET", f"{url}/rest/v1/trial_rooms?code=eq.{q}&select=*", key)
+    # Fetch room & players in parallel to halve Supabase round-trip latency!
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_room = pool.submit(_http, "GET", f"{url}/rest/v1/trial_rooms?code=eq.{q}&select=*", key)
+        f_players = pool.submit(
+            _http,
+            "GET",
+            f"{url}/rest/v1/trial_players?room_code=eq.{q}&order=seat_idx.asc&select=*",
+            key,
+        )
+        ok_r, rooms, _ = f_room.result()
+        ok_p, players, _ = f_players.result()
+
     if not ok_r:
         return None, f"Failed to load room: {rooms.get('error', 'error')}"
     if not isinstance(rooms, list) or not rooms:
         return None, f"Room “{c}” not found."
-
-    ok_p, players, _ = _http(
-        "GET",
-        f"{url}/rest/v1/trial_players?room_code=eq.{q}&order=seat_idx.asc&select=*",
-        key,
-    )
     if not ok_p:
         return None, f"Failed to load players: {players.get('error', 'error')}"
 
