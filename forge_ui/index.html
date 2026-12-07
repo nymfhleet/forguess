@@ -7432,6 +7432,203 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;
 }
 .mt-idle-acts .mt-pill-btn {height:44px; font-size:9px; letter-spacing:.8px;}
+
+/* ============================================================================
+   v15.47: FULL-SCREEN ARENA BACKDROP + TOP-3 VICTORY PODIUM + CONFETTI +
+           16 DETAILED MALE & FEMALE SKINS GRID
+   ============================================================================ */
+
+/* ---- 1. FULL-SCREEN EDGE-TO-EDGE ARENA BACKGROUND (DESKTOP & MOBILE) ---- */
+#mt-backdrop {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  width:100dvw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  overflow:hidden !important;
+  z-index:0 !important;
+}
+#mt-backdrop-svg {
+  position:absolute !important;
+  left:-16% !important;
+  top:-16% !important;
+  width:132% !important;
+  height:132% !important;
+  min-width:132% !important;
+  min-height:132% !important;
+  opacity:0.96 !important;
+}
+
+/* ---- 2. GRAND TOP-3 VICTORY PODIUM STAGE & CONFETTI EXPLOSION ---- */
+#mt-podium {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:80 !important;
+  background:radial-gradient(ellipse 68% 58% at 50% 42%, rgba(72, 26, 12, 0.88) 0%, rgba(12, 5, 8, 0.96) 72%) !important;
+  backdrop-filter:blur(5px);
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:14px !important;
+  overflow-y:auto !important;
+}
+#mt-podium.hide {display:none !important;}
+
+#mt-pod-confetti {
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+@keyframes mtCfBurst {
+  0%   {opacity:1; transform:translate(-50%, -50%) scale(0.5) rotate(0deg);}
+  25%  {opacity:1;}
+  100% {opacity:0; transform:translate(calc(-50% + var(--bx)), calc(-50% + var(--by) + 180px)) scale(1) rotate(var(--br));}
+}
+@keyframes mtCfRain {
+  0%   {opacity:0; transform:translate3d(0, -10vh, 0) rotate(0deg);}
+  10%  {opacity:1;}
+  85%  {opacity:0.92;}
+  100% {opacity:0; transform:translate3d(var(--rx), 108vh, 0) rotate(540deg);}
+}
+.mt-cf-burst {
+  position:absolute; left:50%; top:38%;
+  box-shadow:0 0 6px rgba(255, 224, 102, 0.55);
+  animation:mtCfBurst 2.1s cubic-bezier(0.14, 0.78, 0.25, 1) forwards;
+}
+.mt-cf-rain {
+  position:absolute; top:-20px;
+  animation:mtCfRain 3.8s linear infinite;
+}
+
+.mt-pod-scene {
+  position:relative; z-index:2;
+  width:min(760px, 96vw);
+  margin:auto;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  text-align:center;
+}
+.mt-pod-hdr {
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.mt-pod-kicker {
+  font-size:9px !important; color:#FFD700 !important; letter-spacing:2.2px !important;
+  text-shadow:0 0 14px rgba(255, 215, 0, 0.55), 2px 2px 0 #000;
+}
+.mt-pod-winner {
+  font-size:clamp(18px, 4vw, 28px) !important;
+  color:#FFF7CC !important;
+  text-shadow:3px 3px 0 #090304, 0 0 22px rgba(255, 183, 51, 0.55) !important;
+  letter-spacing:1.2px;
+}
+.mt-pod-sub {
+  font-size:7.6px; color:#D8C2B4; letter-spacing:1px;
+}
+
+/* 3-Tier Platforms Row */
+.mt-pod-stage {
+  width:100%;
+  display:flex; align-items:flex-end; justify-content:center;
+  gap:14px;
+  padding:14px 8px 0;
+  margin-top:4px;
+}
+.mt-pod-stage.two-p {gap:26px;}
+.mt-pod-slot {
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  min-width:0;
+}
+.mt-pod-slot.rank-1 {width:min(270px, 44%); order:2; z-index:3;}
+.mt-pod-slot.rank-2 {width:min(176px, 27%); order:1; z-index:2;}
+.mt-pod-slot.rank-3 {width:min(176px, 27%); order:3; z-index:2;}
+
+.mt-pod-crown-tag {
+  padding:3px 7px; margin-bottom:4px;
+  font-size:6.6px; letter-spacing:.8px; white-space:nowrap;
+  background:rgba(18, 9, 11, 0.92); border:1.5px solid #5A352E; color:#D8C4B8;
+}
+.mt-pod-slot.rank-1 .mt-pod-crown-tag {
+  background:rgba(56, 36, 6, 0.94); border-color:#FFD700; color:#FFF3A8;
+  box-shadow:0 0 14px rgba(255, 215, 0, 0.35);
+}
+.mt-pod-slot.rank-2 .mt-pod-crown-tag {border-color:#94A3B8; color:#E2E8F0;}
+.mt-pod-slot.rank-3 .mt-pod-crown-tag {border-color:#CD7F32; color:#FFD8B0;}
+
+.mt-pod-duo {
+  width:min(224px, 42vw); height:auto; aspect-ratio:58 / 38;
+  margin-bottom:-6px;
+  filter:drop-shadow(0 8px 12px rgba(0, 0, 0, 0.72));
+}
+.mt-pod-duo svg {width:100%; height:100%; display:block;}
+.mt-pod-runner-spr {
+  width:86px; height:86px;
+  margin-bottom:-4px;
+  filter:drop-shadow(0 6px 8px rgba(0, 0, 0, 0.68));
+}
+.mt-pod-runner-spr svg {width:100%; height:100%; display:block;}
+
+.mt-pod-pname {
+  margin-top:4px; padding:3px 8px; max-width:100%;
+  background:rgba(16, 8, 10, 0.92); border:1.5px solid #4A2B28;
+  font-size:8.2px; color:#FFF;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.mt-pod-slot.rank-1 .mt-pod-pname {
+  border-color:#FFD700; color:#FFF7CC; font-size:9.5px;
+  background:rgba(48, 28, 8, 0.95);
+}
+.mt-pod-pstat {
+  font-size:6.2px; color:#C4B0A4; margin:3px 0 5px; white-space:nowrap;
+}
+.mt-pod-pedestal {width:100%; display:block;}
+.mt-pod-pedestal svg {width:100%; height:auto; display:block;}
+
+.mt-pod-footer {
+  width:min(540px, 96%);
+  background:rgba(18, 9, 11, 0.90);
+  border:2px solid rgba(255, 183, 51, 0.32);
+  padding:12px 14px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.mt-pod-table {
+  max-height:150px !important;
+}
+
+@media (max-width: 720px) {
+  .mt-pod-stage {gap:6px; padding:8px 2px 0;}
+  .mt-pod-slot.rank-1 {width:46%;}
+  .mt-pod-slot.rank-2, .mt-pod-slot.rank-3 {width:26%;}
+  .mt-pod-duo {width:152px;}
+  .mt-pod-runner-spr {width:58px; height:58px;}
+  .mt-pod-crown-tag {font-size:5px; padding:2px 4px; letter-spacing:.3px;}
+  .mt-pod-pname {font-size:6.2px; padding:2px 5px;}
+  .mt-pod-slot.rank-1 .mt-pod-pname {font-size:7.2px;}
+  .mt-pod-pstat {font-size:5px;}
+  .mt-pod-footer {padding:10px; gap:8px;}
+}
+
+/* ---- 3. 16-SKIN MALE/FEMALE SPRITE PICKER GRID ---- */
+.mt-sprite-grid {
+  max-height:224px;
+  overflow-y:auto;
+  padding-right:3px;
+  scrollbar-width:thin;
+  scrollbar-color:#6b382e rgba(15, 8, 10, 0.6);
+}
+.mt-sp-btn {position:relative !important;}
+.mt-sp-g {
+  position:absolute; left:4px; top:3px;
+  font-size:5.2px; padding:1px 3px; line-height:1.1;
+  background:rgba(14, 24, 38, 0.88); color:#7DD3FC; border:1px solid rgba(56, 189, 248, 0.45);
+  pointer-events:none;
+}
+.mt-sp-g.f {
+  background:rgba(42, 14, 28, 0.88); color:#F9A8D4; border-color:rgba(244, 114, 182, 0.5);
+}
+#trials-hub .mt-sp-btn svg {width:34px !important; height:34px !important;}
+#mt-lobby-sp-pop {width:min(420px, 94vw) !important;}
+#mt-lobby-sp-pop .mt-sprite-grid {
+  grid-template-columns:repeat(4, minmax(0, 1fr)) !important;
+  max-height:240px;
+}
 </style>
 </head>
 <body class="loading">
@@ -7837,7 +8034,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
 <!-- ================= MOLTENTRIALS FULL-SCREEN ARENA (HUB + WAITING ROOM) ================= -->
 <div id="trials-view" class="hide">
   <div id="mt-backdrop">
-    <svg id="mt-backdrop-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <svg id="mt-backdrop-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" overflow="visible" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
       <defs>
         <radialGradient id="mtArenaFloorGlow" cx="50%" cy="50%" r="54%">
           <stop offset="0%" stop-color="#3B201C"/>
@@ -7864,7 +8061,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       </defs>
 
       <!-- Deep Obsidian Cavern Floor Base -->
-      <rect x="0" y="0" width="1600" height="900" fill="url(#mtArenaFloorGlow)"/>
+      <rect x="-600" y="-450" width="2800" height="1800" fill="url(#mtArenaFloorGlow)"/>
 
       <!-- Soft Volcanic Corner Glows & Branching Magma Veins (Not Flat Triangles!) -->
       <circle class="mt-lava-glow" cx="60" cy="50" r="240" fill="url(#mtCornerLava)"/>
@@ -8160,16 +8357,21 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         <div class="w-resize-handle" id="mt-wl-resize" title="Drag to resize"></div>
       </div>
       <div id="mt-podium" class="hide">
-        <div class="mt-pod-card">
-          <div class="mt-pod-kicker" id="mt-pod-kicker">&#9733; GRAND FORGE CHAMPION &#9733;</div>
-          <div class="mt-pod-sprite mt-bob" id="mt-pod-sprite"></div>
-          <div class="mt-pod-winner" id="mt-pod-winner">SMITH</div>
-          <div class="mt-pod-reveal hide" id="mt-pod-reveal"></div>
-          <div style="font-size:7.5px;color:#C8B3A6" id="mt-pod-sub">LAST APPRENTICE STANDING</div>
-          <div class="mt-pod-table" id="mt-pod-table"></div>
-          <div class="mt-pod-acts">
-            <button class="mt-pill-btn hot hide" id="mt-rematch-btn">BACK TO LOBBY</button>
-            <button class="mt-pill-btn bad" id="mt-pod-leave-btn">LEAVE</button>
+        <div id="mt-pod-confetti" aria-hidden="true"></div>
+        <div class="mt-pod-scene">
+          <div class="mt-pod-hdr">
+            <div class="mt-pod-kicker" id="mt-pod-kicker">&#9733; GRAND FORGE CHAMPION &#9733;</div>
+            <div class="mt-pod-winner" id="mt-pod-winner">SMITH</div>
+            <div class="mt-pod-reveal hide" id="mt-pod-reveal"></div>
+            <div class="mt-pod-sub" id="mt-pod-sub">LAST APPRENTICE STANDING</div>
+          </div>
+          <div class="mt-pod-stage" id="mt-pod-stage"></div>
+          <div class="mt-pod-footer">
+            <div class="mt-pod-table" id="mt-pod-table"></div>
+            <div class="mt-pod-acts">
+              <button class="mt-pill-btn hot hide" id="mt-rematch-btn">BACK TO LOBBY</button>
+              <button class="mt-pill-btn bad" id="mt-pod-leave-btn">LEAVE</button>
+            </div>
           </div>
         </div>
       </div>
@@ -8801,7 +9003,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.45</span>
+    <span>v15.47</span>
   </div>
 </div></div>
 
@@ -14407,73 +14609,437 @@ window.TrialsRT = TrialsRT;
 // ============================================================================
 const TrialsArt = (() => {
   const PALETTES = {
-    classic_brown:      { main: '#8B5A2B', dark: '#5A3617', hi: '#BC824E', eye: '#140C0C', gog: '#D4A024', crown: null },
-    ember_red:          { main: '#D92B2B', dark: '#8C1616', hi: '#FF6B5A', eye: '#140C0C', gog: '#D4A024', crown: null },
-    cobalt_blue:        { main: '#1E88E5', dark: '#0F4C8A', hi: '#64B5F6', eye: '#140C0C', gog: '#D4A024', crown: null },
-    jade_green:         { main: '#2E8B44', dark: '#185026', hi: '#74D680', eye: '#140C0C', gog: '#D4A024', crown: null },
-    royal_violet:       { main: '#8E24AA', dark: '#4D1260', hi: '#CE93D8', eye: '#140C0C', gog: '#D4A024', crown: null },
-    sun_gold:           { main: '#E89C14', dark: '#945B08', hi: '#FFE066', eye: '#140C0C', gog: '#B87B18', crown: null },
-    ash_white:          { main: '#CFD8DC', dark: '#78909C', hi: '#FFFFFF', eye: '#140C0C', gog: '#D4A024', crown: null },
-    golden_forgemaster: { main: '#F4B400', dark: '#9A6300', hi: '#FFF3A8', eye: '#140C0C', gog: '#FF5722', crown: '#FFE066' },
-    obsidian_smith:     { main: '#2B303A', dark: '#14171D', hi: '#545E70', eye: '#FF6A2B', gog: '#FF5722', crown: '#FF6A2B' },
+    // 2 Base Starters (Male & Female)
+    classic_brown:      { gender: 'male',   style: 'classic',  main: '#8B5A2B', dark: '#5A3617', hi: '#C68B59', hair: '#4A2C16', hairHi: '#6E4425', apron: '#6F4021', apronDark: '#4D2B14', skin: '#F2C094', skinShade: '#D69A6B', eye: '#140C0C', gog: '#D4A024', lens: '#B8D4E3', acc: '#D4A024', crown: null },
+    classic_girl:       { gender: 'female', style: 'ponytail', main: '#A45A36', dark: '#6B341C', hi: '#DF9164', hair: '#5C2F18', hairHi: '#8D4D2B', apron: '#7D4728', apronDark: '#522C16', skin: '#F5C69E', skinShade: '#DAA074', eye: '#180E0E', gog: '#E0A82E', lens: '#C4E4F5', acc: '#FFB733', crown: null },
+    // 1-Day Streak
+    ember_red:          { gender: 'male',   style: 'bandana',  main: '#C62828', dark: '#7F1212', hi: '#FF6B5A', hair: '#2B1A18', hairHi: '#4D322E', apron: '#5D2A1C', apronDark: '#3B1810', skin: '#F0BC90', skinShade: '#D19366', eye: '#140C0C', gog: '#FFB733', lens: '#FFE082', acc: '#FF8A65', crown: null },
+    scarlet_maid:       { gender: 'female', style: 'braids',   main: '#C2185B', dark: '#780D37', hi: '#FF6F9C', hair: '#3B1520', hairHi: '#6E2B3E', apron: '#5B1F30', apronDark: '#39111C', skin: '#F6C8A4', skinShade: '#DB9F76', eye: '#180D12', gog: '#F5B82E', lens: '#FFD6E7', acc: '#FF5252', crown: null },
+    // 2-Day Streak
+    cobalt_blue:        { gender: 'male',   style: 'hood',     main: '#1976D2', dark: '#0D4480', hi: '#64B5F6', hair: '#1E293B', hairHi: '#3B4D6B', apron: '#37474F', apronDark: '#212C32', skin: '#EFC096', skinShade: '#CFA078', eye: '#10141A', gog: '#CBD5E1', lens: '#7DD3FC', acc: '#93C5FD', crown: null },
+    azure_spark:        { gender: 'female', style: 'bob',      main: '#0097A7', dark: '#005B66', hi: '#67E8F9', hair: '#1A365D', hairHi: '#2B5B8C', apron: '#264653', apronDark: '#162C35', skin: '#F5CAA6', skinShade: '#D8A27A', eye: '#0E1C26', gog: '#94A3B8', lens: '#22D3EE', acc: '#67E8F9', crown: null },
+    // 3-Day Streak
+    jade_green:         { gender: 'male',   style: 'ranger',   main: '#2E7D32', dark: '#194D1D', hi: '#81C784', hair: '#3B2818', hairHi: '#5E432B', apron: '#5D4037', apronDark: '#3E2723', skin: '#EAB88C', skinShade: '#C89265', eye: '#141B14', gog: '#D4A024', lens: '#A7F3D0', acc: '#A5D6A7', crown: null },
+    emerald_weaver:     { gender: 'female', style: 'long',     main: '#00796B', dark: '#004D40', hi: '#64FFDA', hair: '#1B4332', hairHi: '#2D6A4F', apron: '#4E342E', apronDark: '#32201C', skin: '#F4C59D', skinShade: '#D49D72', eye: '#10221C', gog: '#E6B422', lens: '#99F6E4', acc: '#FFAB40', crown: null },
+    // 5-Day Streak
+    royal_violet:       { gender: 'male',   style: 'alchemist',main: '#7B1FA2', dark: '#461060', hi: '#CE93D8', hair: '#2C1C38', hairHi: '#503466', apron: '#3E2748', apronDark: '#26172E', skin: '#F0C29A', skinShade: '#D19B70', eye: '#1A0F24', gog: '#E2E8F0', lens: '#E879F9', acc: '#F0ABFC', crown: null },
+    amethyst_witch:     { gender: 'female', style: 'wavy',     main: '#8E24AA', dark: '#521166', hi: '#E89BFF', hair: '#4A1D5C', hairHi: '#7C3A96', apron: '#3B1E47', apronDark: '#24102C', skin: '#F7CCA9', skinShade: '#DCA57E', eye: '#220E2E', gog: '#F8FAFC', lens: '#F0ABFC', acc: '#E0C3FC', crown: '#E9D5FF' },
+    // 7-Day Streak
+    sun_gold:           { gender: 'male',   style: 'paladin',  main: '#E69A00', dark: '#945B00', hi: '#FFE066', hair: '#6D4316', hairHi: '#9E682B', apron: '#7C4D12', apronDark: '#4F2E07', skin: '#F2C094', skinShade: '#D49A6A', eye: '#1B1208', gog: '#FDE047', lens: '#FFF7C2', acc: '#FFF176', crown: '#FFE066' },
+    aurora_valkyrie:    { gender: 'female', style: 'buns',     main: '#F57C00', dark: '#9E4B00', hi: '#FFCC80', hair: '#B86B14', hairHi: '#F4B942', apron: '#6D3B0E', apronDark: '#472406', skin: '#F6C9A2', skinShade: '#D8A075', eye: '#241408', gog: '#FFD54F', lens: '#FFF59D', acc: '#FFF176', crown: '#FFE082' },
+    // 10-Day Streak
+    golden_forgemaster: { gender: 'male',   style: 'royal',    main: '#F4B400', dark: '#9A6300', hi: '#FFF3A8', hair: '#3B2314', hairHi: '#613E26', apron: '#8C1D18', apronDark: '#570F0C', skin: '#F0BD90', skinShade: '#CF9566', eye: '#140C0C', gog: '#FF5722', lens: '#FFF3A8', acc: '#FFE066', crown: '#FFD700' },
+    gilded_empress:     { gender: 'female', style: 'royal',    main: '#FFB300', dark: '#A66A00', hi: '#FFF6B8', hair: '#D99B26', hairHi: '#FFE57F', apron: '#9E1B32', apronDark: '#630E1D', skin: '#F8CEAB', skinShade: '#DCA57C', eye: '#20120B', gog: '#FF7043', lens: '#FFF8C4', acc: '#FFE066', crown: '#FFD700' },
+    // 14-Day Streak
+    obsidian_smith:     { gender: 'male',   style: 'obsidian', main: '#262C36', dark: '#11141A', hi: '#525E70', hair: '#161920', hairHi: '#343C4A', apron: '#1E222A', apronDark: '#0D0F14', skin: '#D9A788', skinShade: '#B27F62', eye: '#FF6A2B', gog: '#FF5722', lens: '#FFE066', acc: '#FF5722', crown: '#FF6A2B' },
+    obsidian_valkyrie:  { gender: 'female', style: 'queen',    main: '#2E3642', dark: '#14181F', hi: '#606E82', hair: '#CBD5E1', hairHi: '#F1F5F9', apron: '#1E242E', apronDark: '#0E1117', skin: '#EBC2A6', skinShade: '#C8987B', eye: '#FF7043', gog: '#FF6A2B', lens: '#FFE066', acc: '#FF7043', crown: '#FF7043' },
+    // Legacy alias fallback
+    ash_white:          { gender: 'male',   style: 'classic',  main: '#CFD8DC', dark: '#78909C', hi: '#FFFFFF', hair: '#455A64', hairHi: '#78909C', apron: '#546E7A', apronDark: '#37474F', skin: '#F2C094', skinShade: '#D69A6B', eye: '#140C0C', gog: '#D4A024', lens: '#B8D4E3', acc: '#CFD8DC', crown: null },
   };
 
-  function apprentice(spriteId = 'classic_brown', pose = 'idle') {
+  function apprenticeParts(spriteId = 'classic_brown', pose = 'idle') {
     const p = PALETTES[spriteId] || PALETTES.classic_brown;
-    const isHammer = pose === 'hammer';
-    const crownPx = p.crown
-      ? `<rect x="6" y="1" width="2" height="2" fill="${p.crown}"/><rect x="9" y="0" width="2" height="3" fill="${p.crown}"/><rect x="12" y="1" width="2" height="2" fill="${p.crown}"/>`
+    const isF = p.gender === 'female';
+    const st = p.style || 'classic';
+    const isObs = st === 'obsidian' || st === 'queen';
+
+    // 1. Headwear / Crown / Horns / Tiara
+    let crownPx = '';
+    if (p.crown) {
+      if (isObs && !isF) {
+        // Volcanic horned crown (Male Obsidian Lord)
+        crownPx = `
+          <rect x="4" y="0" width="2" height="4" fill="#120C0C"/><rect x="5" y="1" width="1" height="2" fill="${p.crown}"/>
+          <rect x="18" y="0" width="2" height="4" fill="#120C0C"/><rect x="18" y="1" width="1" height="2" fill="${p.crown}"/>
+          <rect x="9" y="1" width="6" height="2" fill="#120C0C"/><rect x="10" y="1" width="4" height="1" fill="${p.crown}"/>
+          <rect x="11" y="0" width="2" height="2" fill="#FFE066"/>`;
+      } else if (isF) {
+        // Delicate pixel tiara / diadem (Female Royal/Amethyst/Valkyrie/Queen)
+        crownPx = `
+          <rect x="7" y="1" width="10" height="2" fill="#120C0C"/>
+          <rect x="8" y="1" width="2" height="2" fill="${p.crown}"/>
+          <rect x="11" y="0" width="2" height="3" fill="#FFF3A8"/>
+          <rect x="14" y="1" width="2" height="2" fill="${p.crown}"/>`;
+      } else {
+        // Royal Forgemaster / Paladin crown
+        crownPx = `
+          <rect x="6" y="1" width="12" height="2" fill="#120C0C"/>
+          <rect x="7" y="1" width="2" height="2" fill="${p.crown}"/>
+          <rect x="10" y="0" width="4" height="3" fill="${p.crown}"/>
+          <rect x="11" y="0" width="2" height="2" fill="#FFF7C2"/>
+          <rect x="15" y="1" width="2" height="2" fill="${p.crown}"/>`;
+      }
+    }
+
+    // 2. Hair & Headgear Layer (distinct silhouettes for Male vs Female + styles!)
+    let hairBack = '';
+    let hairFront = '';
+    if (isF) {
+      // Flowing female back hair behind shoulders
+      if (st === 'ponytail') {
+        hairBack = `
+          <rect x="17" y="6" width="4" height="9" fill="#120C0C"/>
+          <rect x="18" y="7" width="2" height="7" fill="${p.hair}"/>
+          <rect x="18" y="8" width="1" height="3" fill="${p.hairHi}"/>
+          <rect x="17" y="6" width="2" height="2" fill="${p.acc}"/>`;
+      } else if (st === 'braids') {
+        hairBack = `
+          <rect x="3" y="8" width="3" height="10" fill="#120C0C"/>
+          <rect x="4" y="9" width="2" height="8" fill="${p.hair}"/>
+          <rect x="4" y="12" width="2" height="1" fill="${p.acc}"/>
+          <rect x="18" y="8" width="3" height="10" fill="#120C0C"/>
+          <rect x="18" y="9" width="2" height="8" fill="${p.hair}"/>
+          <rect x="18" y="12" width="2" height="1" fill="${p.acc}"/>`;
+      } else if (st === 'buns') {
+        hairBack = `
+          <rect x="2" y="3" width="4" height="5" fill="#120C0C"/>
+          <rect x="3" y="4" width="2" height="3" fill="${p.hair}"/>
+          <rect x="3" y="4" width="1" height="1" fill="${p.hairHi}"/>
+          <rect x="5" y="4" width="1" height="2" fill="${p.acc}"/>
+          <rect x="18" y="3" width="4" height="5" fill="#120C0C"/>
+          <rect x="19" y="4" width="2" height="3" fill="${p.hair}"/>
+          <rect x="20" y="4" width="1" height="1" fill="${p.hairHi}"/>
+          <rect x="18" y="4" width="1" height="2" fill="${p.acc}"/>`;
+      } else if (st === 'bob') {
+        hairBack = `
+          <rect x="4" y="6" width="16" height="8" fill="#120C0C"/>
+          <rect x="5" y="7" width="14" height="6" fill="${p.hair}"/>`;
+      } else {
+        // Long / wavy / royal / queen flowing hair
+        hairBack = `
+          <rect x="3" y="5" width="18" height="13" fill="#120C0C"/>
+          <rect x="4" y="6" width="16" height="11" fill="${p.hair}"/>
+          <rect x="5" y="7" width="2" height="9" fill="${p.hairHi}"/>
+          <rect x="17" y="7" width="2" height="9" fill="${p.hairHi}"/>`;
+      }
+      // Female front bangs + goggles/visor perched neatly on forehead
+      hairFront = `
+        <rect x="5" y="3" width="14" height="5" fill="${p.hair}"/>
+        <rect x="7" y="3" width="8" height="2" fill="${p.hairHi}"/>
+        <rect x="6" y="7" width="2" height="4" fill="${p.hair}"/>
+        <rect x="16" y="7" width="2" height="4" fill="${p.hair}"/>
+        <rect x="8" y="7" width="2" height="1" fill="${p.hair}"/>
+        <rect x="14" y="7" width="2" height="1" fill="${p.hair}"/>
+        <!-- Sleek Brass/Silver Forge Goggles on Forehead -->
+        <rect x="6" y="5" width="12" height="2" fill="#2B1B18"/>
+        <rect x="7" y="4" width="4" height="3" fill="${p.gog}"/>
+        <rect x="13" y="4" width="4" height="3" fill="${p.gog}"/>
+        <rect x="8" y="5" width="2" height="1" fill="${p.lens}"/>
+        <rect x="14" y="5" width="2" height="1" fill="${p.lens}"/>
+        <rect x="8" y="5" width="1" height="1" fill="#FFFFFF" opacity="0.65"/>
+        <rect x="14" y="5" width="1" height="1" fill="#FFFFFF" opacity="0.65"/>`;
+    } else {
+      // Male structured forge hood / bandana / helm + shaded hair fringes
+      const bandPx = st === 'bandana'
+        ? `<rect x="4" y="5" width="16" height="2" fill="${p.main}"/><rect x="18" y="6" width="3" height="2" fill="${p.hi}"/><rect x="19" y="8" width="2" height="2" fill="${p.dark}"/>`
+        : '';
+      hairFront = `
+        <rect x="5" y="3" width="14" height="6" fill="${p.main}"/>
+        <rect x="6" y="3" width="10" height="2" fill="${p.hi}"/>
+        <rect x="5" y="7" width="2" height="4" fill="${p.dark}"/>
+        <rect x="17" y="7" width="2" height="4" fill="${p.dark}"/>
+        <!-- Male Tousled Hair Tufts Under Hood -->
+        <rect x="7" y="7" width="3" height="1" fill="${p.hair}"/>
+        <rect x="11" y="7" width="3" height="1" fill="${p.hairHi}"/>
+        <rect x="15" y="7" width="2" height="1" fill="${p.hair}"/>
+        ${bandPx}
+        <!-- Heavy Forged Goggles -->
+        <rect x="6" y="5" width="12" height="2" fill="#2B1B18"/>
+        <rect x="7" y="4" width="4" height="3" fill="${p.gog}"/>
+        <rect x="13" y="4" width="4" height="3" fill="${p.gog}"/>
+        <rect x="8" y="5" width="2" height="1" fill="${p.lens}"/>
+        <rect x="14" y="5" width="2" height="1" fill="${p.lens}"/>
+        <rect x="8" y="5" width="1" height="1" fill="#FFFFFF" opacity="0.6"/>
+        <rect x="14" y="5" width="1" height="1" fill="#FFFFFF" opacity="0.6"/>`;
+    }
+
+    // 3. Detailed Face (Shaded forehead, eyes with glint, lashes/blush for female, brows/chin for male)
+    const happyEyes = (pose === 'clap' || pose === 'cheer' || pose === 'victor');
+    const eyesPx = happyEyes
+      ? `<rect x="8" y="9" width="3" height="1" fill="${p.eye}"/><rect x="13" y="9" width="3" height="1" fill="${p.eye}"/>`
+      : (isF
+        ? `<!-- Female Expressive Eyes + Lashes + Rosy Cheeks -->
+           <rect x="8" y="8" width="1" height="1" fill="${p.hair}"/>
+           <rect x="15" y="8" width="1" height="1" fill="${p.hair}"/>
+           <rect x="9" y="8" width="2" height="2" fill="${p.eye}"/>
+           <rect x="13" y="8" width="2" height="2" fill="${p.eye}"/>
+           <rect x="9" y="8" width="1" height="1" fill="#FFFFFF" opacity="0.8"/>
+           <rect x="13" y="8" width="1" height="1" fill="#FFFFFF" opacity="0.8"/>
+           <rect x="7" y="10" width="2" height="1" fill="#F28B82" opacity="0.55"/>
+           <rect x="15" y="10" width="2" height="1" fill="#F28B82" opacity="0.55"/>`
+        : `<!-- Male Brows + Detailed Eyes -->
+           <rect x="8" y="8" width="3" height="1" fill="${p.hair}"/>
+           <rect x="13" y="8" width="3" height="1" fill="${p.hair}"/>
+           <rect x="9" y="9" width="2" height="2" fill="${p.eye}"/>
+           <rect x="13" y="9" width="2" height="2" fill="${p.eye}"/>
+           <rect x="9" y="9" width="1" height="1" fill="#FFFFFF" opacity="0.55"/>
+           <rect x="13" y="9" width="1" height="1" fill="#FFFFFF" opacity="0.55"/>`);
+
+    const mouthPx = (pose === 'clap' || pose === 'cheer' || pose === 'victor' || pose === 'flex')
+      ? `<rect x="11" y="11" width="2" height="1" fill="#A65344"/>`
       : '';
-    const hammerG = isHammer
-      ? `<g>
-          <rect x="14" y="11" width="5" height="2" fill="#6E4427"/>
-          <rect x="16" y="8" width="4" height="5" fill="#120C0C"/>
-          <rect x="17" y="9" width="2" height="3" fill="#9AA4B0"/>
-          <rect x="18" y="14" width="1" height="1" fill="#FFE066"/>
-          <rect x="15" y="15" width="1" height="1" fill="#FF6A2B"/>
-          <rect x="19" y="12" width="1" height="1" fill="#FF9F1C"/>
-        </g>`
-      : `<g>
-          <rect x="2" y="13" width="4" height="2" fill="#6E4427"/>
-          <rect x="1" y="11" width="3" height="5" fill="#120C0C"/>
-          <rect x="2" y="12" width="1" height="3" fill="#9AA4B0"/>
-        </g>`;
-    return `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-      ${crownPx}
-      <!-- Outer Black Silhouette -->
-      <rect x="5" y="2" width="10" height="1" fill="#120C0C"/>
-      <rect x="4" y="3" width="12" height="8" fill="#120C0C"/>
-      <rect x="3" y="5" width="14" height="5" fill="#120C0C"/>
-      <rect x="4" y="11" width="12" height="7" fill="#120C0C"/>
-      <rect x="5" y="18" width="3" height="2" fill="#120C0C"/>
-      <rect x="12" y="18" width="3" height="2" fill="#120C0C"/>
-      <!-- Hood & Highlight -->
-      <rect x="5" y="3" width="10" height="7" fill="${p.main}"/>
-      <rect x="4" y="5" width="12" height="5" fill="${p.main}"/>
-      <rect x="6" y="3" width="6" height="2" fill="${p.hi}"/>
-      <rect x="4" y="8" width="2" height="2" fill="${p.dark}"/>
-      <rect x="14" y="8" width="2" height="2" fill="${p.dark}"/>
-      <!-- Brass Goggles -->
-      <rect x="6" y="5" width="8" height="2" fill="#3E2723"/>
-      <rect x="6" y="4" width="3" height="3" fill="${p.gog}"/>
-      <rect x="11" y="4" width="3" height="3" fill="${p.gog}"/>
-      <rect x="7" y="5" width="1" height="1" fill="#B8D4E3"/>
-      <rect x="12" y="5" width="1" height="1" fill="#B8D4E3"/>
-      <!-- Chibi Face & Minimal Dot Eyes -->
-      <rect x="6" y="7" width="8" height="4" fill="#F2C094"/>
-      <rect x="7" y="10" width="6" height="1" fill="#D99B6C"/>
-      <rect x="8" y="8" width="1" height="2" fill="${p.eye}"/>
-      <rect x="11" y="8" width="1" height="2" fill="${p.eye}"/>
-      <!-- Tunic Sleeves & Leather Apron -->
-      <rect x="5" y="11" width="10" height="6" fill="${p.main}"/>
-      <rect x="7" y="11" width="6" height="6" fill="#7D4927"/>
-      <rect x="8" y="13" width="4" height="2" fill="#5C331A"/>
-      <rect x="5" y="14" width="2" height="2" fill="#F2C094"/>
-      <rect x="13" y="14" width="2" height="2" fill="#F2C094"/>
-      <!-- Boots -->
-      <rect x="6" y="18" width="2" height="1" fill="#4A2E1B"/>
-      <rect x="12" y="18" width="2" height="1" fill="#4A2E1B"/>
-      ${hammerG}
+
+    const faceG = `
+      <rect x="7" y="7" width="10" height="5" fill="${p.skin}"/>
+      <rect x="8" y="11" width="8" height="1" fill="${p.skinShade}"/>
+      ${eyesPx}
+      ${mouthPx}
+    `;
+
+    // 4. Detailed Torso (Distinct Male Broad Apron vs Female Tapered Tunic Skirt + Scarf/Collar)
+    const torsoG = isF
+      ? `
+        <!-- Female Tunic + Scarf Collar + Tapered Strapped Forge Apron & Skirt Hem -->
+        <rect x="6" y="12" width="12" height="8" fill="${p.main}"/>
+        <rect x="8" y="12" width="8" height="2" fill="${p.hi}"/>
+        <rect x="9" y="12" width="6" height="1" fill="${p.acc}"/>
+        <rect x="8" y="13" width="8" height="6" fill="${p.apron}"/>
+        <rect x="9" y="14" width="6" height="4" fill="${p.apronDark}"/>
+        <!-- Waist Belt + Brass Buckle + Pleated Skirt Trim -->
+        <rect x="7" y="16" width="10" height="1" fill="#2A1710"/>
+        <rect x="11" y="16" width="2" height="1" fill="${p.acc}"/>
+        <rect x="6" y="18" width="12" height="2" fill="${p.dark}"/>
+        <rect x="7" y="19" width="10" height="1" fill="${p.main}"/>
+        <rect x="9" y="19" width="6" height="1" fill="${p.acc}" opacity="0.7"/>
+      `
+      : `
+        <!-- Male Broad Pauldrons + Tunic + Strapped Leather Forge Apron -->
+        <rect x="5" y="12" width="14" height="8" fill="${p.main}"/>
+        <rect x="5" y="12" width="3" height="2" fill="${p.hi}"/>
+        <rect x="16" y="12" width="3" height="2" fill="${p.hi}"/>
+        <rect x="6" y="13" width="1" height="1" fill="${p.acc}"/>
+        <rect x="17" y="13" width="1" height="1" fill="${p.acc}"/>
+        <rect x="8" y="12" width="8" height="8" fill="${p.apron}"/>
+        <rect x="9" y="14" width="6" height="4" fill="${p.apronDark}"/>
+        <!-- Cross Straps + Heavy Utility Belt & Buckle -->
+        <rect x="8" y="12" width="1" height="4" fill="#3A2010"/>
+        <rect x="15" y="12" width="1" height="4" fill="#3A2010"/>
+        <rect x="7" y="17" width="10" height="1" fill="#24140D"/>
+        <rect x="11" y="17" width="2" height="1" fill="${p.acc}"/>
+      `;
+
+    // 5. Pose-Specific Arms & Props!
+    let armsAndProp = '';
+    if (pose === 'hammer') {
+      armsAndProp = `
+        <!-- Left bracing arm -->
+        <rect x="4" y="14" width="2" height="4" fill="${p.main}"/>
+        <rect x="4" y="17" width="2" height="2" fill="#3A2418"/>
+        <!-- Right swinging arm + gleaming hammer + sparks -->
+        <rect x="17" y="12" width="3" height="3" fill="${p.main}"/>
+        <rect x="19" y="13" width="2" height="2" fill="#3A2418"/>
+        <rect x="18" y="8" width="2" height="6" fill="#6E4427"/>
+        <rect x="16" y="5" width="6" height="4" fill="#120C0C"/>
+        <rect x="17" y="6" width="4" height="2" fill="#CBD5E1"/>
+        <rect x="17" y="8" width="4" height="1" fill="${p.acc}"/>
+        <rect x="22" y="4" width="1" height="1" fill="#FFE066"/>
+        <rect x="21" y="10" width="1" height="1" fill="#FF6A2B"/>
+        <rect x="15" y="4" width="1" height="1" fill="#FFE066"/>
+      `;
+    } else if (pose === 'clap') {
+      armsAndProp = `
+        <!-- Both hands clapping together in front + celebratory sparkles -->
+        <rect x="6" y="14" width="4" height="2" fill="${p.main}"/>
+        <rect x="14" y="14" width="4" height="2" fill="${p.main}"/>
+        <rect x="10" y="14" width="4" height="2" fill="${p.skin}"/>
+        <rect x="11" y="12" width="2" height="1" fill="#FFE066"/>
+        <rect x="9" y="11" width="1" height="1" fill="#FF9F1C"/>
+        <rect x="14" y="11" width="1" height="1" fill="#FF9F1C"/>
+      `;
+    } else if (pose === 'salute') {
+      armsAndProp = `
+        <!-- Left hand on hip, right arm crisp salute to brow -->
+        <rect x="4" y="14" width="2" height="4" fill="${p.main}"/>
+        <rect x="5" y="17" width="2" height="2" fill="#3A2418"/>
+        <rect x="18" y="11" width="2" height="4" fill="${p.main}"/>
+        <rect x="16" y="8" width="3" height="3" fill="${p.main}"/>
+        <rect x="15" y="8" width="2" height="2" fill="${p.skin}"/>
+      `;
+    } else if (pose === 'flex') {
+      armsAndProp = `
+        <!-- Double bicep flex! -->
+        <rect x="2" y="10" width="4" height="5" fill="${p.main}"/>
+        <rect x="2" y="9" width="2" height="2" fill="${p.skin}"/>
+        <rect x="18" y="10" width="4" height="5" fill="${p.main}"/>
+        <rect x="20" y="9" width="2" height="2" fill="${p.skin}"/>
+        <rect x="1" y="7" width="1" height="1" fill="#FFE066"/>
+        <rect x="22" y="7" width="1" height="1" fill="#FFE066"/>
+      `;
+    } else if (pose === 'crossed') {
+      armsAndProp = `
+        <!-- Cool folded arms across chest -->
+        <rect x="5" y="14" width="14" height="3" fill="${p.dark}"/>
+        <rect x="6" y="14" width="12" height="2" fill="${p.main}"/>
+        <rect x="9" y="14" width="2" height="2" fill="#3A2418"/>
+        <rect x="13" y="14" width="2" height="2" fill="#3A2418"/>
+      `;
+    } else if (pose === 'cheer') {
+      armsAndProp = `
+        <!-- Both arms raised cheering overhead + mini hammer wave -->
+        <rect x="3" y="8" width="3" height="6" fill="${p.main}"/>
+        <rect x="3" y="7" width="2" height="2" fill="${p.skin}"/>
+        <rect x="18" y="8" width="3" height="6" fill="${p.main}"/>
+        <rect x="19" y="7" width="2" height="2" fill="${p.skin}"/>
+        <rect x="2" y="4" width="2" height="3" fill="#6E4427"/>
+        <rect x="1" y="2" width="4" height="3" fill="#9AA4B0"/>
+      `;
+    } else if (pose === 'bow') {
+      armsAndProp = `
+        <!-- Respectful forge bow: right hand over heart, left hand tucked behind -->
+        <rect x="4" y="14" width="2" height="4" fill="${p.main}"/>
+        <rect x="10" y="14" width="8" height="2" fill="${p.main}"/>
+        <rect x="9" y="14" width="2" height="2" fill="${p.skin}"/>
+      `;
+    } else if (pose === 'victor') {
+      armsAndProp = `
+        <!-- Left arm raised high (held by Master Blacksmith!) -->
+        <rect x="3" y="5" width="3" height="9" fill="${p.main}"/>
+        <rect x="3" y="4" width="3" height="2" fill="${p.skin}"/>
+        <!-- Right arm triumphantly holding up a gleaming Forged Anvil Trophy! -->
+        <rect x="18" y="9" width="3" height="6" fill="${p.main}"/>
+        <rect x="18" y="8" width="3" height="2" fill="#3A2418"/>
+        <rect x="14" y="2" width="10" height="2" fill="#120C0C"/>
+        <rect x="15" y="4" width="8" height="2" fill="#120C0C"/>
+        <rect x="16" y="6" width="6" height="2" fill="#120C0C"/>
+        <rect x="15" y="3" width="8" height="1" fill="#FFF3A8"/>
+        <rect x="16" y="4" width="6" height="2" fill="#94A3B8"/>
+        <rect x="17" y="6" width="4" height="1" fill="#64748B"/>
+        <rect x="13" y="1" width="1" height="1" fill="#FFE066"/>
+        <rect x="23" y="1" width="1" height="1" fill="#FFE066"/>
+      `;
+    } else {
+      // Idle pose: holding detailed forge hammer at rest
+      armsAndProp = `
+        <rect x="4" y="13" width="2" height="5" fill="${p.main}"/>
+        <rect x="4" y="17" width="2" height="2" fill="#3A2418"/>
+        <rect x="18" y="13" width="2" height="5" fill="${p.main}"/>
+        <rect x="18" y="17" width="2" height="2" fill="#3A2418"/>
+        <!-- Rested Forge Hammer on Left -->
+        <rect x="1" y="16" width="4" height="2" fill="#6E4427"/>
+        <rect x="0" y="13" width="4" height="6" fill="#120C0C"/>
+        <rect x="1" y="14" width="2" height="4" fill="#9AA4B0"/>
+        <rect x="1" y="14" width="1" height="2" fill="#E2E8F0"/>
+      `;
+    }
+
+    const bodyShiftY = pose === 'bow' ? 1 : 0;
+    return `
+      <g transform="translate(0, ${bodyShiftY})">
+        ${hairBack}
+        ${crownPx}
+        <!-- Outer Crisp Black Pixel Silhouette -->
+        <rect x="6" y="2" width="12" height="1" fill="#120C0C"/>
+        <rect x="4" y="3" width="16" height="9" fill="#120C0C"/>
+        <rect x="4" y="11" width="16" height="10" fill="#120C0C"/>
+        <rect x="6" y="20" width="4" height="3" fill="#120C0C"/>
+        <rect x="14" y="20" width="4" height="3" fill="#120C0C"/>
+        ${hairFront}
+        ${faceG}
+        ${torsoG}
+        <!-- Detailed Forge Boots -->
+        <rect x="7" y="20" width="3" height="2" fill="#4A2E1B"/>
+        <rect x="7" y="20" width="3" height="1" fill="#6B442A"/>
+        <rect x="14" y="20" width="3" height="2" fill="#4A2E1B"/>
+        <rect x="14" y="20" width="3" height="1" fill="#6B442A"/>
+        ${armsAndProp}
+      </g>
+    `;
+  }
+
+  function apprentice(spriteId = 'classic_brown', pose = 'idle') {
+    return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${apprenticeParts(spriteId, pose)}</svg>`;
+  }
+
+  // Grand Victory Duo: Master Blacksmith standing beside Champion, raising Champion's hand while Champion hoists a Forged Anvil!
+  function victoryDuo(spriteId = 'classic_brown') {
+    return `<svg viewBox="0 0 58 38" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <!-- Golden Victory Spotlight Aura Behind Duo -->
+      <ellipse cx="29" cy="24" rx="25" ry="12" fill="#FFB733" opacity="0.16"/>
+      <ellipse cx="29" cy="34" rx="22" ry="3.5" fill="#090405" opacity="0.72"/>
+
+      <!-- MASTER BLACKSMITH (Left, proud smile, gripping & lifting Champion's arm high!) -->
+      <g transform="translate(3, 6)">
+        <!-- Silhouette -->
+        <rect x="8" y="3" width="10" height="1" fill="#120C0C"/>
+        <rect x="7" y="4" width="12" height="9" fill="#120C0C"/>
+        <rect x="4" y="11" width="18" height="12" fill="#120C0C"/>
+        <rect x="7" y="23" width="4" height="4" fill="#120C0C"/>
+        <rect x="15" y="23" width="4" height="4" fill="#120C0C"/>
+        <!-- Face (warm proud smile!) -->
+        <rect x="8" y="4" width="10" height="6" fill="#E8AE82"/>
+        <rect x="10" y="4" width="6" height="2" fill="#F8CAA4"/>
+        <rect x="9" y="6" width="3" height="1" fill="#120C0C"/>
+        <rect x="14" y="6" width="3" height="1" fill="#120C0C"/>
+        <rect x="10" y="7" width="2" height="1" fill="#120C0C"/>
+        <rect x="15" y="7" width="2" height="1" fill="#120C0C"/>
+        <!-- Beard -->
+        <rect x="7" y="9" width="12" height="6" fill="#262225"/>
+        <rect x="9" y="10" width="8" height="4" fill="#3A3439"/>
+        <rect x="11" y="11" width="4" height="1" fill="#F8CAA4"/>
+        <rect x="12" y="13" width="2" height="2" fill="#9CA3AF"/>
+        <!-- Pauldrons & Strapped Forge Apron -->
+        <rect x="4" y="12" width="4" height="4" fill="#464A52"/>
+        <rect x="5" y="14" width="2" height="1" fill="#FFE066"/>
+        <rect x="18" y="12" width="4" height="4" fill="#464A52"/>
+        <rect x="19" y="14" width="2" height="1" fill="#FFE066"/>
+        <rect x="8" y="14" width="10" height="8" fill="#7D4522"/>
+        <rect x="9" y="15" width="8" height="6" fill="#633418"/>
+        <rect x="8" y="18" width="10" height="2" fill="#2B1A12"/>
+        <rect x="12" y="18" width="2" height="2" fill="#E6B422"/>
+        <!-- Left Arm on Hip + Resting Hammer -->
+        <rect x="4" y="16" width="3" height="5" fill="#E8AE82"/>
+        <rect x="4" y="19" width="3" height="2" fill="#3A2820"/>
+        <rect x="1" y="16" width="2" height="9" fill="#6E4427"/>
+        <rect x="0" y="13" width="5" height="4" fill="#120C0C"/>
+        <rect x="1" y="14" width="3" height="2" fill="#CBD5E1"/>
+        <!-- Right Arm REACHING HIGH UP to Raise the Winner's Hand! -->
+        <rect x="19" y="4" width="5" height="10" fill="#120C0C"/>
+        <rect x="20" y="5" width="3" height="8" fill="#E8AE82"/>
+        <rect x="21" y="3" width="5" height="3" fill="#3A2820"/>
+        <!-- Boots -->
+        <rect x="8" y="23" width="2" height="3" fill="#3D2618"/>
+        <rect x="16" y="23" width="2" height="3" fill="#3D2618"/>
+      </g>
+
+      <!-- CHAMPION (Right, scaled crisp, left hand held aloft by Blacksmith, right hand hoisting gleaming Forged Anvil!) -->
+      <g transform="translate(27, 8) scale(1.12)">
+        ${apprenticeParts(spriteId, 'victor')}
+      </g>
+
+      <!-- Joined Clasped Victory Hands Glow + Sparkling Forge Stars -->
+      <rect x="27" y="9" width="4" height="3" fill="#FFE066" opacity="0.45"/>
+      <rect x="28" y="4" width="2" height="2" fill="#FFF3A8"/>
+      <rect x="24" y="2" width="1" height="1" fill="#FFB733"/>
+      <rect x="33" y="3" width="1" height="1" fill="#FFB733"/>
+      <rect x="49" y="3" width="2" height="2" fill="#FFE066"/>
+      <rect x="53" y="7" width="1" height="1" fill="#FFF3A8"/>
+      <rect x="42" y="2" width="1" height="1" fill="#FF8C24"/>
+    </svg>`;
+  }
+
+  function podiumBlock(rank = 1) {
+    const cfg = rank === 1
+      ? { top: '#FFD700', topHi: '#FFF5B8', side: '#524432', trim: '#D49A1A', num: '#FFF7C2', h: 36 }
+      : (rank === 2
+          ? { top: '#CBD5E1', topHi: '#F8FAFC', side: '#3A414E', trim: '#94A3B8', num: '#F1F5F9', h: 28 }
+          : { top: '#CD7F32', topHi: '#F2B880', side: '#4A3429', trim: '#A86228', num: '#FFE0C2', h: 22 });
+    const h = cfg.h;
+    return `<svg viewBox="0 0 64 ${h + 8}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="0" y="0" width="64" height="${h + 6}" fill="#0D0708"/>
+      <!-- Top Metallic Rim -->
+      <rect x="2" y="2" width="60" height="5" fill="${cfg.top}"/>
+      <rect x="4" y="2" width="56" height="2" fill="${cfg.topHi}"/>
+      <!-- Basalt Pedestal Body -->
+      <rect x="3" y="7" width="58" height="${h - 3}" fill="${cfg.side}"/>
+      <rect x="5" y="9" width="54" height="${h - 7}" fill="#24191C"/>
+      <rect x="5" y="9" width="54" height="2" fill="${cfg.trim}" opacity="0.65"/>
+      <!-- Brick Seams -->
+      <rect x="18" y="11" width="1" height="${h - 9}" fill="#140C0E"/>
+      <rect x="45" y="11" width="1" height="${h - 9}" fill="#140C0E"/>
+      <!-- Center Rank Medallion -->
+      <rect x="24" y="12" width="16" height="${Math.max(10, h - 12)}" fill="#140B0D"/>
+      <rect x="25" y="13" width="14" height="${Math.max(8, h - 14)}" fill="${cfg.trim}" opacity="0.24"/>
+      <text x="32" y="${12 + Math.round(Math.max(10, h - 12) * 0.72)}" text-anchor="middle" fill="${cfg.num}" font-family="'Press Start 2P', monospace" font-size="10">${rank}</text>
     </svg>`;
   }
 
@@ -14806,7 +15372,7 @@ const TrialsArt = (() => {
     </svg>`;
   }
 
-  return { apprentice, master, pedestal, masterPlatform, impactBurst, lavaFissure, lavaEruption };
+  return { apprentice, victoryDuo, podiumBlock, master, pedestal, masterPlatform, impactBurst, lavaFissure, lavaEruption };
 })();
 
 // Chunk 3 MoltenTrials Client State
@@ -14854,8 +15420,7 @@ function mtAlignBackdropToMaster() {
   const maxShift = Math.round(vh * 0.14);
   const dy = clamp(Math.round(targetY - vh * 0.5), -maxShift, maxShift);
   const dx = clamp(Math.round((rect.left + rect.width * 0.5) - vw * 0.5), -Math.round(vw * 0.08), Math.round(vw * 0.08));
-  const arenaScale = (S && S.phase === 'trials_play' && mtIsNarrowMobile()) ? 0.84 : (S && S.phase === 'trials_play' ? 0.92 : 1);
-  svg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${arenaScale})`;
+  svg.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
 }
 
 function mtClampWordLogPos(x, y) {
@@ -15037,6 +15602,7 @@ function mtRenderSpriteGrid(containerId, currentId, onPick) {
     const tip = locked && sp.unlock ? `Unlock ${sp.name} with a ${sp.unlock.label}!` : sp.name;
     return `
       <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
+        <span class="mt-sp-g ${sp.gender === 'female' ? 'f' : 'm'}">${sp.gender === 'female' ? 'F' : 'M'}</span>
         ${locked ? `<span class="mt-sp-lock">&#128274;${esc(reqShort)}</span>` : ''}
         ${TrialsArt.apprentice(sp.id, 'idle')}
         <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
@@ -15587,10 +16153,45 @@ function mtStopArenaTimers() {
   mtClearBotTimers();
 }
 
+let mtPodiumPoseKey = '';
+let mtPodiumPoses = { p2: 'clap', p3: 'salute' };
+function mtLaunchPodiumConfetti() {
+  const box = $('mt-pod-confetti');
+  if (!box) return;
+  box.innerHTML = '';
+  const cols = ['#FFD700', '#FF6A2B', '#FFE066', '#5EEAD4', '#FF4D6D', '#C084FC', '#38BDF8', '#4ADE80', '#FFFFFF'];
+  const count = isLowPower ? 26 : 64;
+  let bits = '';
+  for (let i = 0; i < count; i++) {
+    const col = cols[i % cols.length];
+    const w = (i % 3 === 0) ? 10 : ((i % 3 === 1) ? 7 : 5);
+    const h = (i % 4 === 0) ? 12 : 6;
+    const isBurst = i < Math.floor(count * 0.55);
+    if (isBurst) {
+      const ang = (Math.PI * 2 * i) / Math.max(1, Math.floor(count * 0.55)) + (Math.random() - 0.5) * 0.35;
+      const dist = 120 + Math.random() * 280;
+      const bx = Math.round(Math.cos(ang) * dist);
+      const by = Math.round(Math.sin(ang) * dist - 70);
+      const rot = Math.round((Math.random() - 0.5) * 720);
+      const dur = (1.5 + Math.random() * 1.4).toFixed(2);
+      const del = (Math.random() * 0.25).toFixed(2);
+      bits += `<span class="mt-cf-burst" style="--bx:${bx}px;--by:${by}px;--br:${rot}deg;width:${w}px;height:${h}px;background:${col};animation-duration:${dur}s;animation-delay:${del}s"></span>`;
+    } else {
+      const left = (2 + Math.random() * 96).toFixed(1);
+      const dur = (2.8 + Math.random() * 2.6).toFixed(2);
+      const del = (Math.random() * 2.4).toFixed(2);
+      const drift = Math.round((Math.random() - 0.5) * 90);
+      bits += `<span class="mt-cf-rain" style="left:${left}%;--rx:${drift}px;width:${w}px;height:${h}px;background:${col};animation-duration:${dur}s;animation-delay:${del}s"></span>`;
+    }
+  }
+  box.innerHTML = bits;
+}
+
 function mtResetMatchTracking(newMatchId) {
   mtMatchId = Number(newMatchId || 0);
   mtLiveTyping = {};
   mtLastEventId = 0;
+  mtPodiumPoseKey = '';
   mtPunishAnim = null;
   mtTimeoutKey = '';
   mtTimeoutSentAt = 0;
@@ -16368,7 +16969,6 @@ function mtRenderArena() {
   if (isFinished) {
     const champ = players.find(p => p.player_id === gs.winner_id) || alivePlayers[0] || players[0];
     $('mt-pod-winner').textContent = String((champ && champ.name) || gs.winner_name || 'CHAMPION').toUpperCase();
-    $('mt-pod-sprite').innerHTML = TrialsArt.apprentice((champ && champ.sprite) || 'classic_brown', 'hammer');
     if ($('mt-pod-reveal')) {
       if (prevRev && prevRev.word) {
         $('mt-pod-reveal').innerHTML = `FINAL WORD WAS: <b>&ldquo;${esc(String(prevRev.word).toUpperCase())}&rdquo;</b>`;
@@ -16397,8 +16997,52 @@ function mtRenderArena() {
       if (bWin !== aWin) return bWin - aWin;
       return (Number(b.golden_lives || 0) - Number(a.golden_lives || 0))
         || (Number(!!b.alive) - Number(!!a.alive))
-        || (Number(b.passes || 0) - Number(a.passes || 0));
+        || (Number(b.exacts || 0) - Number(a.exacts || 0))
+        || (Number(b.passes || 0) - Number(a.passes || 0))
+        || (Number(a.explosions || 0) - Number(b.explosions || 0));
     });
+
+    // Randomize distinct non-victor poses for #2 and #3 once per finished match!
+    const podMatchKey = `${incomingMatchId}:${gs.winner_id || ''}:${ranked.length}`;
+    if (mtPodiumPoseKey !== podMatchKey) {
+      mtPodiumPoseKey = podMatchKey;
+      const runnerPoses = ['clap', 'salute', 'flex', 'crossed', 'cheer', 'bow'];
+      for (let k = runnerPoses.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        const tmp = runnerPoses[k]; runnerPoses[k] = runnerPoses[j]; runnerPoses[j] = tmp;
+      }
+      mtPodiumPoses = { p2: runnerPoses[0], p3: runnerPoses[1] };
+      mtLaunchPodiumConfetti();
+    }
+
+    const p1 = ranked[0] || champ;
+    const p2 = ranked[1] || null;
+    const p3 = ranked[2] || null;
+    const poseLabelMap = { clap: 'APPLAUDING', salute: 'SALUTING', flex: 'FLEXING', crossed: 'STOIC', cheer: 'CHEERING', bow: 'BOWING' };
+    const slotHtml = (pl, rank, pose) => {
+      if (!pl) return '';
+      const isFirst = rank === 1;
+      const artHtml = isFirst
+        ? `<div class="mt-pod-duo mt-bob">${TrialsArt.victoryDuo(pl.sprite || 'classic_brown')}</div>`
+        : `<div class="mt-pod-runner-spr mt-bob">${TrialsArt.apprentice(pl.sprite || 'classic_brown', pose)}</div>`;
+      const badgeTxt = isFirst ? 'CHAMPION' : (poseLabelMap[pose] || `#${rank}`);
+      return `
+        <div class="mt-pod-slot rank-${rank}">
+          <div class="mt-pod-crown-tag">${isFirst ? '&#9733; #1' : `#${rank}`} · ${badgeTxt}</div>
+          ${artHtml}
+          <div class="mt-pod-pname">${esc(String(pl.name || 'SMITH').toUpperCase())}</div>
+          <div class="mt-pod-pstat">${Number(pl.exacts || 0)} EXACT · ${Number(pl.passes || 0)} PASS</div>
+          <div class="mt-pod-pedestal">${TrialsArt.podiumBlock(rank)}</div>
+        </div>
+      `;
+    };
+
+    const stageEl = $('mt-pod-stage');
+    if (stageEl) {
+      stageEl.classList.toggle('two-p', !p3);
+      stageEl.innerHTML = `${slotHtml(p2, 2, mtPodiumPoses.p2 || 'clap')}${slotHtml(p1, 1, 'victor')}${slotHtml(p3, 3, mtPodiumPoses.p3 || 'salute')}`;
+    }
+
     $('mt-pod-table').innerHTML = ranked.map((pl, idx) => {
       const isCh = champ && pl.player_id === champ.player_id;
       const gCnt = Number(pl.golden_lives || 0);
@@ -16411,6 +17055,9 @@ function mtRenderArena() {
       `;
     }).join('');
     show('mt-rematch-btn', isHost);
+  } else if (mtPodiumPoseKey) {
+    mtPodiumPoseKey = '';
+    if ($('mt-pod-confetti')) $('mt-pod-confetti').innerHTML = '';
   }
 
   if (!isFinished && !mtFuseTickTimer) {
