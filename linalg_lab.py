@@ -1,18 +1,29 @@
 # ---------------------------------------------------------------------------
 # linalg_lab.py - Linear Algebra Operations & Interactive Inspector for FORGUESS
 #
-# Explicitly implements and visualizes core Linear Algebra concepts for MATH 018 LE2:
-#   1. Vectors & Vector Operations (dot product, L2 norm, cosine, angle, distance, linear combination)
+# Explicitly implements and visualizes core Linear Algebra concepts for MATH 018 LE2
+# and documents every active mathematical equation across Solo, One Word Challenge,
+# MoltenTrials Multiplayer, and Forge Vault Gacha (synced to Forguess v15.50):
+#   1. Vectors & Vector Operations (dot product, L2 norm, cosine, angle, distance, centroid)
 #   2. Matrices & Matrix Operations (matrix-vector product, transpose, Gram matrix G = A^T A)
 #   3. Determinants & Inverses (Gaussian elimination determinant, Gauss-Jordan matrix inverse)
 #   4. Systems of Linear Equations & Gauss-Jordan Elimination (step-by-step RREF on Normal Equations)
 #   5. Eigenvalues, Eigenvectors, SVD & Linear Transformations (Corpus SVD + PCA 2D projection)
+#   6. 5-Layer Semantic Heat Calibration & Anti-Exploit Partial-Match Scaling
+#   7. Solo Mode, One Word Challenge & Unlimited Streak / Power-Up Scoring
+#   8. MoltenTrials Multiplayer (Pass Cap, Per-Category Fuse, Reuse Penalty, Temper) & Gacha Pity
 # ---------------------------------------------------------------------------
 import html
 import math
 import time
 import numpy as np
 import streamlit as st
+
+try:
+    import forge_data as _forge_data
+    _STOP_WORDS = set(_forge_data.STOP_WORDS)
+except Exception:
+    _STOP_WORDS = {"of", "the", "and", "in", "on", "to", "a", "an", "da", "de"}
 
 
 FORGE_LAB_CSS = """
@@ -106,20 +117,28 @@ button[kind="secondary"] {
 # 1. FROM-SCRATCH LINEAR ALGEBRA ALGORITHMS (NumPy-backed, step-traceable)
 # ===========================================================================
 
-_STOP_WORDS = {"of", "the", "and", "in", "on", "to", "a", "an", "da", "de"}
+def _normalize_phrase(text: str) -> str:
+    """Match app.py normalize_phrase: lowercase, hyphens -> spaces, strip punctuation."""
+    cleaned = "".join(ch if (ch.isalpha() or ch in " -") else " " for ch in (text or "").lower())
+    return " ".join(cleaned.replace("-", " ").split())
 
 
 def get_phrase_vec(engine: dict, text: str):
-    """Return L2-normalized 100D float64 vector for a single word or multi-word phrase, or None."""
+    """Return L2-normalized 100D float64 vector for a single word or multi-word phrase (up to 4 words), or None."""
     V, w2i = engine["V"], engine["w2i"]
-    clean = " ".join(text.replace("-", " ").lower().split())
+    clean = _normalize_phrase(text)
+    if not clean:
+        return None
     if clean in w2i:
         return V[w2i[clean]].astype(np.float64)
-    toks = [t for t in clean.split() if t.isalpha()]
-    if not toks:
+    toks = clean.split()
+    if not toks or len(toks) > 4:
         return None
-    content = [t for t in toks if t not in _STOP_WORDS] or toks
-    if not all(t in w2i for t in content):
+    alpha_toks = [t for t in toks if t.isalpha()]
+    content = [t for t in alpha_toks if t not in _STOP_WORDS] or alpha_toks
+    if not content or not all(t in w2i for t in content):
+        return None
+    if not all((t in w2i or t in _STOP_WORDS) for t in toks):
         return None
     vec = np.sum([V[w2i[t]].astype(np.float64) for t in content], axis=0)
     nrm = float(np.linalg.norm(vec))
@@ -400,16 +419,19 @@ def build_sample_computation_md(target_label: str, category: str, guess_rows: li
     lines = [
         "# FORGUESS — Sample Linear Algebra Computation",
         f"**Category:** {category}  ",
-        f"**Target Vector:** `{target_label}` ($\\mathbf{{v}}_t \\in \\mathbb{{R}}^{{100}}$)",
+        f"**Target Vector:** `{target_label}` ($\\mathbf{{v}}_t \\in \\mathbb{{R}}^{{100}}$)  ",
+        "**Concept Centroid:** $\\mathbf{v}_c = \\frac{0.84\\,\\mathbf{v}_t + 0.10\\,\\hat{\\mathbf{m}}_{\\text{core}} + 0.06\\,\\hat{\\mathbf{m}}_{\\text{desc}}}{\\|\\cdot\\|_2}$",
         "",
-        "## 1. Per-Guess Vector Operations",
-        "| Guess ($\\mathbf{u}$) | Dot Product ($\\mathbf{u}\\cdot\\mathbf{v}_t$) | $\\|\\mathbf{u}\\|_2$ | $\\|\\mathbf{v}_t\\|_2$ | $\\cos\\theta$ | Angle $\\theta$ | Euclidean $d$ | Heat |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "## 1. Per-Guess Vector Operations & Heat Calibration",
+        "| Guess ($\\mathbf{u}$) | $\\mathbf{u}\\cdot\\mathbf{v}_t$ | $\\|\\mathbf{u}\\|_2$ | $\\cos\\theta$ | Angle $\\theta$ | Euclidean $d$ | Z-Score $z$ | CSLS Rank | Heat |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for g in guess_rows:
+        z_str = f"{g['z_val']:+.2f}" if g.get("z_val") is not None else "-"
+        r_str = str(g["rank_t"]) if g.get("rank_t") is not None else "-"
         lines.append(
-            f"| `{g['word']}` | {g['dot']:+.4f} | {g['nu']:.4f} | {g['nv']:.4f} | "
-            f"{g['cos']:+.4f} | {g['angle']:.2f}° | {g['dist']:.4f} | {g['heat']} |"
+            f"| `{g['word']}` | {g['dot']:+.4f} | {g['nu']:.4f} | "
+            f"{g['cos']:+.4f} | {g['angle']:.2f}° | {g['dist']:.4f} | {z_str} | {r_str} | {g['heat']} |"
         )
     if ne_res is not None:
         g_names = [g["word"] for g in guess_rows if g["word"].upper() != target_label]
@@ -450,30 +472,31 @@ def build_sample_computation_md(target_label: str, category: str, guess_rows: li
 
 
 # ===========================================================================
-# 3. STREAMLIT 5-TAB LINEAR ALGEBRA INSPECTOR & FORMULA REFERENCE
+# 3. STREAMLIT 5-TAB LINEAR ALGEBRA INSPECTOR & COMPLETE FORMULA REFERENCE
 # ===========================================================================
 def render_formulas_tab(n_vocab: int, n_targets: int) -> None:
-    st.subheader("Complete Linear Algebra Formula Reference (MATH 018 LE2)")
+    st.subheader("Complete Linear Algebra & Game-Engine Formula Reference (v15.50)")
     st.caption(
-        "Every algebraic formula executed in FORGUESS, mapped directly to the MATH 018 LE2 syllabus topics "
-        "and exact source files/functions."
+        "Every linear-algebraic and scoring equation currently executed across Solo, One Word Challenge, "
+        "MoltenTrials Multiplayer, and Forge Vault Gacha — mapped to exact source files and functions."
     )
 
-    with st.expander("1. Vectors & Vector Operations  (`app.py` → `dot_product`, `vector_norm`, `cosine_similarity`, `euclidean_distance`, `build_ctx`)", expanded=True):
-        st.markdown(f"Each English word in the vocabulary ($N = {n_vocab:,}$) is represented as a 100-dimensional real column vector $\\mathbf{{u}}, \\mathbf{{v}} \\in \\mathbb{{R}}^{{100}}$.")
+    with st.expander("1. Vectors & Vector Operations  (`app.py` → `dot_product`, `vector_norm`, `cosine_similarity`, `phrase_vector`, `build_ctx`)", expanded=True):
+        st.markdown(f"Each word in the vocabulary ($N = {n_vocab:,}$) is a unit-normalized 100-dimensional real column vector $\\mathbf{{u}}, \\mathbf{{v}} \\in \\mathbb{{R}}^{{100}}$.")
         st.latex(r"\text{Dot Product (Inner Product):} \quad \mathbf{u} \cdot \mathbf{v} = \sum_{i=1}^{100} u_i v_i = \mathbf{u}^T \mathbf{v}")
         st.latex(r"\text{Euclidean } (L_2) \text{ Norm:} \quad \|\mathbf{u}\|_2 = \sqrt{\mathbf{u} \cdot \mathbf{u}} = \sqrt{\sum_{i=1}^{100} u_i^2}")
         st.latex(r"\text{Cosine Similarity \& Angle:} \quad \cos\theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2}, \qquad \theta = \arccos(\cos\theta)")
         st.latex(r"\text{Euclidean Distance:} \quad d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|_2 = \sqrt{\|\mathbf{u}\|_2^2 + \|\mathbf{v}\|_2^2 - 2(\mathbf{u}\cdot\mathbf{v})}")
-        st.latex(r"\text{Composite Multi-Word Phrase Vector:} \quad \mathbf{v}_{\text{phrase}} = \frac{\sum_{j=1}^{m}\mathbf{v}_{w_j}}{\left\|\sum_{j=1}^{m}\mathbf{v}_{w_j}\right\|_2} \in \mathbb{R}^{100}")
-        st.latex(r"\text{Weighted Concept Centroid (Linear Combination):} \quad \mathbf{v}_c = \frac{0.72\,\mathbf{v}_t + 0.16\,\hat{\mathbf{m}}_{\text{core}} + 0.12\,\hat{\mathbf{m}}_{\text{desc}}}{\left\|0.72\,\mathbf{v}_t + 0.16\,\hat{\mathbf{m}}_{\text{core}} + 0.12\,\hat{\mathbf{m}}_{\text{desc}}\right\|_2}")
+        st.latex(r"\text{Composite Multi-Word Phrase Vector } (m \le 4): \quad \mathbf{v}_{\text{phrase}} = \frac{\sum_{j=1}^{m}\mathbf{v}_{w_j}}{\left\|\sum_{j=1}^{m}\mathbf{v}_{w_j}\right\|_2} \in \mathbb{R}^{100}")
+        st.latex(r"\text{Target-Dominant Concept Centroid:} \quad \mathbf{v}_c = \frac{0.84\,\mathbf{v}_t + 0.10\,\hat{\mathbf{m}}_{\text{core}} + 0.06\,\hat{\mathbf{m}}_{\text{desc}}}{\left\|0.84\,\mathbf{v}_t + 0.10\,\hat{\mathbf{m}}_{\text{core}} + 0.06\,\hat{\mathbf{m}}_{\text{desc}}\right\|_2}")
+        st.caption("Where $\\hat{\\mathbf{m}}_{\\text{core}}$ and $\\hat{\\mathbf{m}}_{\\text{desc}}$ are unit-normalized mean vectors of the target's core and non-generic descriptor terms.")
 
     with st.expander("2. Matrices & Matrix Operations  (`app.py` → `load_engine`, `build_ctx`; `linalg_lab.py` → `gram_matrix`)", expanded=True):
-        st.markdown(f"All word vectors are stacked into the vocabulary matrix $V \\in \\mathbb{{R}}^{{{n_vocab:,} \\times 100}}$ and target matrix $T \\in \\mathbb{{R}}^{{{n_targets} \\times 100}}$.")
+        st.markdown(f"All word vectors are stacked into vocabulary matrix $V \\in \\mathbb{{R}}^{{{n_vocab:,} \\times 100}}$ and target matrix $T \\in \\mathbb{{R}}^{{{n_targets} \\times 100}}$.")
         st.latex(r"\text{Cross-Target Similarity Matrix (Matrix Multiplication \& Transpose):} \quad S = V T^T \in \mathbb{R}^{N \times M}")
         st.latex(r"\text{CSLS Hubness-Corrected Ranking (Matrix-Vector Product):} \quad \mathbf{s}_{\text{adj}} = V \mathbf{v}_c - 0.35\,\mathbf{b}")
         st.latex(r"\text{Guess Gram Matrix (Symmetric):} \quad G = A^T A \in \mathbb{R}^{k \times k}, \quad G_{ij} = \mathbf{g}_i \cdot \mathbf{g}_j")
-        st.caption("Here $A = [\\mathbf{g}_1 \\; \\mathbf{g}_2 \\; \\cdots \\; \\mathbf{g}_k] \\in \\mathbb{R}^{100 \\times k}$ holds the player's $k$ guessed word vectors as columns.")
+        st.caption("Here $A = [\\mathbf{g}_1 \\; \\mathbf{g}_2 \\; \\cdots \\; \\mathbf{g}_k] \\in \\mathbb{R}^{100 \\times k}$ holds the player's $k$ guessed word vectors as columns, and $\\mathbf{b}$ is the mean top-neighbor hubness vector.")
 
     with st.expander("3. Determinants & Matrix Inverses  (`linalg_lab.py` → `determinant_via_elimination`, `matrix_inverse_gauss_jordan`)", expanded=True):
         st.latex(r"\text{Determinant via Row Reduction:} \quad \det(G) = (-1)^{s} \prod_{i=1}^{k} u_{ii}")
@@ -494,6 +517,34 @@ def render_formulas_tab(n_vocab: int, n_targets: int) -> None:
         st.markdown("**Live 2D Linear Transformation (PCA Visualization):**")
         st.latex(r"T: \mathbb{R}^{100} \to \mathbb{R}^{2}, \qquad T(\mathbf{x}) = W_2(\mathbf{x} - \boldsymbol{\mu}), \qquad \text{Variance Explained} = \frac{\lambda_1 + \lambda_2}{\sum_{i} \lambda_i}")
 
+    with st.expander("6. 5-Layer Semantic Heat Calibration & Anti-Exploit Scaling  (`app.py` → `rank_to_heat`, `zscore_to_heat`, `score_guess`)", expanded=True):
+        st.markdown("Raw vector similarity $\\mathbf{u}\\cdot\\mathbf{v}_c$ is calibrated into a 0–99° Forge Heat score via **60% log-rank interpolation + 40% empirical Z-score**, then refined by vector-anchored trait floors and contrast dampening:")
+        st.latex(r"\text{Empirical Z-Score:} \quad z = \frac{\mathbf{u}\cdot\mathbf{v}_c - \mu_s}{\max(\sigma_s,\, 0.04)}, \qquad \text{Adjusted Sim:} \quad s_{\text{adj}} = \mathbf{u}\cdot\mathbf{v}_c - 0.35\,\bar{b}_g")
+        st.latex(r"\text{Blended Base Vector Heat:} \quad H_{\text{vec}} = 0.60\,H_{\text{rank}}(\ln r_t) + 0.40\,H_z(z)")
+        st.latex(r"\text{Multi-Word Partial-Match Ratio Scaling:} \quad \rho = \frac{|\{w \in G : w \in T\}|}{|G|}, \qquad \alpha(\rho) = \begin{cases} 1.00,\; \text{cap } 91^\circ & \rho \ge 0.85 \\ 0.55,\; \text{cap } 76^\circ & 0.50 \le \rho < 0.85 \\ 0.25,\; \text{cap } 60^\circ & \rho < 0.50 \end{cases}")
+        st.latex(r"\text{Trait Floors:} \quad H_{\text{core}} \le 93^\circ,\;\; H_{\text{desc}} \le 87^\circ \;(74^\circ\text{ gen}),\;\; H_{\text{syn}} \le 83^\circ,\;\; H_{\text{loose}} \le 76^\circ")
+        st.latex(r"\text{Dampening \& Caps:} \quad H_{\text{antonym}} = \min(0.28H,\, 20^\circ), \qquad H_{\text{filler}} = \min(0.45H,\, 22^\circ), \qquad H_{\text{sibling}} \le 79^\circ")
+
+    with st.expander("7. Solo Mode, One Word Challenge & Unlimited Streak Scoring  (`app.py` → `round_points`, `round_speed_bonus`, `finish_round`)", expanded=False):
+        st.markdown("**Daily Forge, Quickplay, Categories & Unlimited Modes:**")
+        st.latex(r"\text{Base Accuracy Points:} \quad P_{\text{base}} = \begin{cases} 92 + 8 \cdot \dfrac{A_{\max} - a}{A_{\max} - 1} & \text{if solved in } a \text{ tries} \\ 65 \cdot \left(\dfrac{\min(H_{\text{best}},\, 99)}{99}\right)^{1.5} & \text{if unsolved} \end{cases}")
+        st.latex(r"\text{Speed Bonus:} \quad B_{\text{speed}} = 10 \cdot \max\!\left(0,\; 1 - \frac{t_{\text{elapsed}}}{T_{\text{round}}}\right) \cdot m_{\text{diff}}, \qquad m_{\text{diff}} \in \{0.90\text{ Easy},\; 1.00\text{ Norm},\; 1.35\text{ Hard}\}")
+        st.latex(r"\text{Unlimited Streak Multiplier:} \quad B_{\text{streak}} = \big(P_{\text{base}}\cdot m_{\text{diff}} + B_{\text{strike}}\cdot m_{\text{diff}}\big)\cdot\big(M_{\text{tier}} + \Delta m_{\text{powerup}} - 1\big)")
+        st.caption("Strike bonuses $B_{\\text{strike}}$: One-Shot $+20$, Razor Sharp (2nd) $+12$, Solid $+5$, Close Call $+0$. Streak tiers climb $1.00\\times \\to 1.10\\times \\to 1.20\\times \\to 1.35\\times \\to 1.50\\times \\to 1.75\\times$, plus $+0.25\\times$ per Multiplier Power-Up (every 10 streak).")
+        st.markdown("**One Word Challenge (`daily_word` / `quickplay_word`, $A_{\\max} = 30$, staged hints cost $-2, -4, -8$ tries):**")
+        st.latex(r"P_{\text{one-word}} = \max\!\left(20,\; 100 - (a - 1)\cdot\frac{80}{A_{\max} - 1}\right) \qquad (\text{when solved in } a \text{ total tries})")
+
+    with st.expander("8. MoltenTrials Multiplayer & Forge Vault Gacha Equations  (`app.py` → `_trials_*`, `resolve_gacha_spin`)", expanded=False):
+        st.markdown("**MoltenTrials Dynamic Thresholds, Per-Category Fuse & Anti-Exploit Reuse Guard:**")
+        st.latex(r"\text{Pass Heat Threshold:} \quad H_{\text{pass}}(p) = \min\!\big(H_{\text{cap}},\; H_0(\text{diff}, \text{lvl}) + 4p\big)")
+        st.latex(r"\text{Per-Category Fuse Timer:} \quad F(p) = \max\!\big(\max(7.5,\; 0.55\,F_{\text{base}}),\; F_{\text{base}} - 0.65p\big) \quad (\text{resets to } F_{\text{base}} \text{ on new category})")
+        st.latex(r"\text{Recycled-Token / Demonym Guard:} \quad H_{\text{final}} = \max\!\big(0,\; H(\mathbf{v}_{\text{fresh}}) - 12^\circ\big) \quad (\text{blocked if } \text{fresh} = \varnothing)")
+        st.latex(r"\text{Same-Realm Sibling Decay:} \quad H_{\text{final}} = \max\!\big(0,\; H - 12^\circ \cdot n_{\text{sib}}\big) \quad (n_{\text{sib}} \ge 1)")
+        st.latex(r"\text{Temper Charge \& Rising Combo:} \quad \Delta\tau = \tau_{\text{tier}}(H) \times \begin{cases} 1.25 & \text{if rising streak } \ge 2 \\ 1.00 & \text{otherwise} \end{cases}, \quad \tau_{\text{tier}} \in \{7, 13, 22, 32, 65\}")
+        st.caption("Pass Cap before auto-reveal & category rotation: 2P = 8, 3P = 9, 4P = 8, 5–8P = 7 passes. Bellows Hint costs $-25$ Temper (or $-2\\text{s}$ Fuse).")
+        st.markdown("**Forge Vault Slots Gacha (Triggered by 5× MP Win Streak, Daily Finish, or Admin):**")
+        st.latex(r"P(\text{3-of-a-Kind Jackpot}) = \begin{cases} 1.00 & \text{if pity } p \ge 4 \\ \min\!\big(0.85,\; 0.30 + 0.14\,\max(0,\, p - 1)\big) & \text{otherwise} \end{cases}, \qquad w_{\text{tier}} = \{S:18,\; SS:12,\; SSS:7\}")
+
 
 def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: list, ss) -> None:
     """Full 5-tab Dark-Forge Linear Algebra Inspector & Formula Reference integrated with FORGUESS."""
@@ -502,10 +553,9 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
     top_l, top_r = st.columns([5, 1.8])
     with top_l:
         st.title("FORGUESS · LINEAR ALGEBRA LAB")
-        st.caption("Live matrix, determinant, RREF stepper, corpus SVD, and 2D PCA transformation inspector (MATH 018 LE2).")
+        st.caption("Live matrix, determinant, RREF stepper, corpus SVD, 2D PCA, and v15.50 scoring formula inspector (MATH 018 LE2).")
     with top_r:
         if st.button("⬅ BACK TO FORGE", type="primary", use_container_width=True):
-            # Refund pause time for BOTH reveal and play phases so timer never drains while inspecting!
             elapsed_pause = max(0.0, time.time() - ss.lab_entered_ts) if ss.get("lab_entered_ts") else 0.0
             if ss.get("lab_return") == "play" and ss.get("round") and ss.round.get("start_ts"):
                 ss.round["start_ts"] += elapsed_pause
@@ -607,19 +657,25 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
     w2i = engine["w2i"]
     v_t = ctx["v_t"].astype(np.float64) if "v_t" in ctx else get_phrase_vec(engine, ctx["target"])
     v_c = ctx.get("v_c", v_t)
+    sim_mean = float(ctx.get("sim_mean", 0.0))
+    sim_std = max(float(ctx.get("sim_std", 0.12)), 1e-6)
 
     scored_rows = []
     for w in guess_words:
+        u = get_phrase_vec(engine, w)
+        raw_c = float(np.dot(u, v_c)) if (u is not None and v_c is not None) else 0.0
+        z_val = (raw_c - sim_mean) / sim_std if engine.get("status") == "glove" else None
         if w == ctx["target"]:
-            u = get_phrase_vec(engine, w)
             scored_rows.append({
                 "word": w, "dot": float(np.dot(u, v_t)), "nu": float(np.linalg.norm(u)),
                 "nv": float(np.linalg.norm(v_t)), "cos": 1.0, "angle": 0.0,
-                "dist": 0.0, "rank_t": 0, "heat": 100, "tier": len(tiers) - 1,
+                "dist": 0.0, "rank_t": 0, "z_val": z_val, "heat": 100, "tier": len(tiers) - 1,
                 "relation": "exact", "tip": "Exact target vector",
             })
         else:
-            scored_rows.append(score_guess_fn(engine, ctx, w))
+            row_s = dict(score_guess_fn(engine, ctx, w))
+            row_s["z_val"] = z_val
+            scored_rows.append(row_s)
 
     t_form, t_vec, t_gram, t_rref, t_pca = st.tabs([
         "ALL FORMULAS",
@@ -635,23 +691,25 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
 
     with t_vec:
         st.subheader(f"Vector Operations & Concept Centroid — {target_display}")
-        st.latex(r"\mathbf{v}_c = \frac{0.72\,\mathbf{v}_t + 0.16\,\hat{\mathbf{m}}_{\text{core}} + 0.12\,\hat{\mathbf{m}}_{\text{desc}}}{\|\cdot\|_2}, \qquad \cos\theta = \frac{\mathbf{u}\cdot\mathbf{v}_t}{\|\mathbf{u}\|_2\|\mathbf{v}_t\|_2}, \qquad d(\mathbf{u},\mathbf{v}_t)=\|\mathbf{u}-\mathbf{v}_t\|_2")
+        st.latex(r"\mathbf{v}_c = \frac{0.84\,\mathbf{v}_t + 0.10\,\hat{\mathbf{m}}_{\text{core}} + 0.06\,\hat{\mathbf{m}}_{\text{desc}}}{\|\cdot\|_2}, \qquad \cos\theta = \frac{\mathbf{u}\cdot\mathbf{v}_t}{\|\mathbf{u}\|_2\|\mathbf{v}_t\|_2}, \qquad z = \frac{\mathbf{u}\cdot\mathbf{v}_c - \mu_s}{\sigma_s}")
 
         tc1, tc2 = st.columns([2, 3])
         with tc1:
-            test_w = st.text_input("Test any word or adjective live:", "", key="lab_test_word").strip().lower()
+            test_w = st.text_input("Test any word or multi-word phrase live:", "", key="lab_test_word").strip().lower()
         if test_w:
-            if get_phrase_vec(engine, test_w) is not None:
+            u_t = get_phrase_vec(engine, test_w)
+            if u_t is not None:
                 if test_w == ctx["target"] and not hide_target:
                     with tc2:
                         st.success(f"**{test_w}** is the exact target! $\\cos\\theta = 1.0000$, $\\theta = 0.00^\\circ$, $d = 0.0000$.")
                 else:
                     r_test = score_guess_fn(engine, ctx, test_w)
+                    z_t = (float(np.dot(u_t, v_c)) - sim_mean) / sim_std if engine.get("status") == "glove" else 0.0
                     with tc2:
                         st.success(
                             f"**{test_w}** → Heat **{r_test['heat']}** ({tiers[r_test['tier']][3]}) | "
                             f"$\\mathbf{{u}}\\cdot\\mathbf{{v}}_t = {r_test['dot']:+.4f}$ | $\\cos\\theta = {r_test['cos']:+.4f}$ | "
-                            f"$\\theta = {r_test['angle']:.2f}^\\circ$ | $d = {r_test['dist']:.4f}$ | Signal: `{r_test['relation'] or 'vector'}`"
+                            f"$\\theta = {r_test['angle']:.2f}^\\circ$ | $d = {r_test['dist']:.4f}$ | $z = {z_t:+.2f}$ | Signal: `{r_test['relation'] or 'vector'}`"
                         )
             else:
                 with tc2:
@@ -670,7 +728,7 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
                 "cos(θ)": [round(g["cos"], 4) for g in scored_rows],
                 "Angle θ°": [round(g["angle"], 2) for g in scored_rows],
                 "Distance d": [round(g["dist"], 4) for g in scored_rows],
-                "Unit Check |2-2cos - d²|": [f"{abs((2 - 2 * g['cos']) - g['dist'] ** 2):.1e}" for g in scored_rows],
+                "Z-Score z": [round(g["z_val"], 2) if g.get("z_val") is not None else "-" for g in scored_rows],
                 "CSLS Rank": [g["rank_t"] if g["rank_t"] is not None else "-" for g in scored_rows],
                 "Heat": [g["heat"] for g in scored_rows],
                 "Signal": [g["relation"] or "vector" for g in scored_rows],
@@ -785,7 +843,6 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
         if engine["status"] != "glove":
             st.warning("Word vectors are in fallback mode. Run `python setup_data.py` to view 100D SVD / PCA geometry.")
         else:
-            # 1. Real Full-Corpus SVD Spectrum (All-but-the-Top Projection)
             c_svd = engine.get("corpus_svd")
             if c_svd:
                 with st.expander(f"Full Vocabulary Corpus SVD Spectrum — V ∈ R^({len(engine['words']):,} × {V.shape[1]})", expanded=True):
@@ -802,7 +859,6 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
                         cols_svd["Pre-Projection σ_i (Raw GloVe)"] = c_svd["pre_svd_top5"]
                     st.dataframe(cols_svd, use_container_width=True, hide_index=True)
 
-            # 2. Local Round 2D PCA Linear Transformation Map
             order = np.argsort(-ctx["adj_sims"])
             nb_words = []
             for idx_w in order:
