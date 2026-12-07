@@ -8654,7 +8654,7 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.41</span>
+    <span>v15.42</span>
   </div>
 </div></div>
 
@@ -10346,8 +10346,7 @@ const SmithTalk = (() => {
     const p = S.phase;
     const rKey = `${p === 'home' ? 'home' : (S.idx + '-' + (S.category || ''))}`;
 
-    if (p !== 'result') clearFinalRevealAutoAdvance();
-  if (p === 'home') {
+    if (p === 'home') {
       lastGuessCount = 0; lastHintCount = 0; lastRoundKey = ''; warned8 = false; warned3 = false;
       if (S.auth_ready && !welcomedHome && !anyModalOpen()) {
         welcomedHome = true;
@@ -11000,6 +10999,7 @@ function render() {
   if ($('home-compact-dock')) show('home-compact-dock', onStart && compactHome);
 
 
+  if (p !== 'result') clearFinalRevealAutoAdvance();
   if (p === 'home') {
     currentHeat = 55;
     smithBusyUntil = 0;
