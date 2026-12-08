@@ -574,6 +574,71 @@ def touch_room(code: str, player_id: str) -> bool:
     return bool(ok)
 
 
+
+COMBAT_PLAYER_FIELDS = (
+    "alive",
+    "lives_left",
+    "lives_max",
+    "golden_lives",
+    "temper",
+    "passes",
+    "exacts",
+    "explosions",
+    "last_guess",
+)
+
+
+def build_player_combat_state(players: list) -> dict:
+    """Serialize authoritative per-player combat stats into trial_rooms.game_state['p_state']."""
+    out = {}
+    for pl in (players or []):
+        if not isinstance(pl, dict):
+            continue
+        pid = str(pl.get("player_id", "") or "").strip()
+        if not pid:
+            continue
+        out[pid] = {
+            "alive": bool(pl.get("alive", True)),
+            "lives_left": int(pl.get("lives_left", 0) or 0),
+            "lives_max": int(pl.get("lives_max", 3) or 3),
+            "golden_lives": int(pl.get("golden_lives", 0) or 0),
+            "temper": round(float(pl.get("temper", 0.0) or 0.0), 1),
+            "passes": int(pl.get("passes", 0) or 0),
+            "exacts": int(pl.get("exacts", 0) or 0),
+            "explosions": int(pl.get("explosions", 0) or 0),
+            "last_guess": dict(pl.get("last_guess") or {}) if isinstance(pl.get("last_guess"), dict) else {},
+        }
+    return out
+
+
+def overlay_player_combat_state(room: dict | None, players: list | None) -> list:
+    """
+    Overlay authoritative trial_rooms.game_state['p_state'] onto trial_players rows
+    during active/finished matches so hearts, eliminations, and temper can NEVER
+    revert from async or stale trial_players reads.
+    """
+    plist = [dict(p) for p in (players or []) if isinstance(p, dict)]
+    if not isinstance(room, dict):
+        return plist
+    if room.get("status") not in ("playing", "finished"):
+        return plist
+    gs = room.get("game_state")
+    if not isinstance(gs, dict):
+        return plist
+    p_state = gs.get("p_state")
+    if not isinstance(p_state, dict) or not p_state:
+        return plist
+    for pl in plist:
+        pid = str(pl.get("player_id", "") or "").strip()
+        st_row = p_state.get(pid)
+        if not isinstance(st_row, dict):
+            continue
+        for k in COMBAT_PLAYER_FIELDS:
+            if k in st_row:
+                pl[k] = dict(st_row[k]) if isinstance(st_row[k], dict) else st_row[k]
+    return plist
+
+
 def get_room_state(code: str) -> tuple:
     """Fetch authoritative {room, players} snapshot for a 4-char room code."""
     url, key = _creds()
@@ -603,7 +668,9 @@ def get_room_state(code: str) -> tuple:
     if not ok_p:
         return None, f"Failed to load players: {players.get('error', 'error')}"
 
-    return {"room": rooms[0], "players": players if isinstance(players, list) else []}, ""
+    room_row = rooms[0]
+    plist = overlay_player_combat_state(room_row, players if isinstance(players, list) else [])
+    return {"room": room_row, "players": plist}, ""
 
 
 def _parse_iso_ts(val: str) -> float:
@@ -926,6 +993,10 @@ def leave_room(code: str, player_id: str) -> tuple:
             "ts": int(time.time() * 1000),
         })
         gs["exited_spirits"] = spirits
+        if isinstance(gs.get("p_state"), dict) and pid in gs["p_state"]:
+            ps_copy = dict(gs["p_state"])
+            ps_copy.pop(pid, None)
+            gs["p_state"] = ps_copy
         patch["game_state"] = gs
 
     cur_v = int(room.get("version", 1))
@@ -1111,9 +1182,9 @@ def update_room_game_state(code: str, status: str | None = None, game_state: dic
     return _bump_room(code, patch)
 
 
-def update_player_game_state(code: str, player_id: str, patch: dict) -> tuple:
+def update_player_game_state(code: str, player_id: str, patch: dict, creds: tuple | None = None) -> tuple:
     """Authoritative per-player state update (hearts, temper, passes, last_guess)."""
-    url, key = _creds()
+    url, key = creds if (creds and creds[0] and creds[1]) else _creds()
     if not url or not key:
         return False, "Supabase cloud is not configured."
     c = normalize_code(code)
@@ -1127,16 +1198,23 @@ def update_player_game_state(code: str, player_id: str, patch: dict) -> tuple:
 
 
 def update_player_game_state_async(code: str, player_id: str, patch: dict) -> None:
-    """Fire-and-forget background player row PATCH after atomic room state commit to eliminate turn latency."""
+    """
+    Background player row PATCH after atomic trial_rooms commit.
+    CRITICAL: Captures Supabase (url, key) on the calling main Streamlit thread BEFORE
+    handing off to _BG_POOL, because worker threads have no Streamlit ScriptRunContext!
+    """
     c = normalize_code(code)
     pid = str(player_id or "").strip()
     body_copy = dict(patch or {})
     if not c or not pid:
         return
+    creds = _creds()
+    if not creds[0] or not creds[1]:
+        return
     try:
-        _BG_POOL.submit(update_player_game_state, c, pid, body_copy)
+        _BG_POOL.submit(update_player_game_state, c, pid, body_copy, creds)
     except Exception:
-        update_player_game_state(c, pid, body_copy)
+        update_player_game_state(c, pid, body_copy, creds=creds)
 
 
 def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool = False) -> tuple:
