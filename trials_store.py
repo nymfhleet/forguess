@@ -30,6 +30,7 @@ except Exception:
 import leaderboard_store
 
 _HTTP_SESSION = None
+_BG_POOL = ThreadPoolExecutor(max_workers=4)
 
 
 def _get_session():
@@ -911,14 +912,32 @@ def leave_room(code: str, player_id: str) -> tuple:
         _http("DELETE", f"{url}/rest/v1/trial_rooms?code=eq.{q_c}", key)
         return True, ""
 
+    # Keep exited players visible as floating Forge Spirits during an active match!
+    patch = {}
+    if target_row and room.get("status") == "playing":
+        gs = dict(room.get("game_state") or {})
+        spirits = [s for s in (gs.get("exited_spirits") or []) if isinstance(s, dict) and s.get("player_id") != pid]
+        spirits.append({
+            "player_id": pid,
+            "name": str(target_row.get("name", "SMITH") or "SMITH"),
+            "sprite": str(target_row.get("sprite", "classic_brown") or "classic_brown"),
+            "seat_idx": int(target_row.get("seat_idx", 0) or 0),
+            "exited": True,
+            "ts": int(time.time() * 1000),
+        })
+        gs["exited_spirits"] = spirits
+        patch["game_state"] = gs
+
     cur_v = int(room.get("version", 1))
     if room.get("host_id") == pid:
         new_host = humans[0]
         q_nh = urllib.parse.quote(new_host["id"], safe="")
         _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_nh}", key, payload={"is_host": True, "is_ready": True})
-        _bump_room(c, {"host_id": new_host["player_id"], "host_name": new_host["name"]}, cur_version=cur_v)
+        patch["host_id"] = new_host["player_id"]
+        patch["host_name"] = new_host["name"]
+        _bump_room(c, patch, cur_version=cur_v)
     else:
-        _bump_room(c, cur_version=cur_v)
+        _bump_room(c, patch if patch else None, cur_version=cur_v)
     return True, ""
 
 
@@ -1105,6 +1124,19 @@ def update_player_game_state(code: str, player_id: str, patch: dict) -> tuple:
     if not ok:
         return False, res.get("error", "Player patch failed") if isinstance(res, dict) else "Player patch failed"
     return True, ""
+
+
+def update_player_game_state_async(code: str, player_id: str, patch: dict) -> None:
+    """Fire-and-forget background player row PATCH after atomic room state commit to eliminate turn latency."""
+    c = normalize_code(code)
+    pid = str(player_id or "").strip()
+    body_copy = dict(patch or {})
+    if not c or not pid:
+        return
+    try:
+        _BG_POOL.submit(update_player_game_state, c, pid, body_copy)
+    except Exception:
+        update_player_game_state(c, pid, body_copy)
 
 
 def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool = False) -> tuple:

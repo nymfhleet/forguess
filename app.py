@@ -2342,7 +2342,7 @@ def reset_to_home() -> None:
         except Exception:
             pass
         _apply_trials_snapshot(None)
-    for k in ("game", "round", "ctx", "flash", "settings", "pending_correction", "last_rejected"):
+    for k in ("game", "round", "ctx", "flash", "settings", "pending_correction", "last_rejected", "fx_event"):
         ss[k] = None
     ss.reveal_ts = 0.0
     ss.tut_paused_ts = 0.0
@@ -3817,6 +3817,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
             "ts": now_ms,
         },
         "feed": [],
+        "exited_spirits": [],
         "prev_round_reveal": None,
         "winner_id": "",
         "winner_name": "",
@@ -4209,13 +4210,16 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         if prefetched_snap is not None:
             return _trials_resolve_guess(code, actor_id, raw_word, prefetched_snap=None, allow_overdue=allow_overdue)
         return trials_store.get_room_state(code)
-    trials_store.update_player_game_state(code, actor_id, p_patch)
+    trials_store.update_player_game_state_async(code, actor_id, p_patch)
     actor.update(p_patch)
     return {"room": upd_room, "players": players}, ""
 
 
-def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
-    snap, err = trials_store.get_room_state(code)
+def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | None = None) -> tuple:
+    if prefetched_snap and isinstance(prefetched_snap, dict):
+        snap, err = prefetched_snap, ""
+    else:
+        snap, err = trials_store.get_room_state(code)
     if err or not snap:
         return None, err or "Room not found."
     room = snap["room"]
@@ -4286,7 +4290,6 @@ def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
         return snap, "No more clues available."
 
     if cost_kind == "temper":
-        trials_store.update_player_game_state(code, actor_id, {"temper": round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)})
         cost_str = f"-{int(TRIALS_BELLOWS_TEMPER_COST)} TEMPER"
     elif cost_kind == "time":
         gs["turn_deadline_ms"] = int(gs.get("turn_deadline_ms", now_ms)) - int(TRIALS_BELLOWS_TIME_COST * 1000)
@@ -4319,9 +4322,13 @@ def _trials_resolve_bellows(code: str, actor_id: str) -> tuple:
         code, int(room.get("version", 1)), status="playing", game_state=gs
     )
     if conflict or not upd_room:
+        if prefetched_snap is not None:
+            return _trials_resolve_bellows(code, actor_id, prefetched_snap=None)
         return trials_store.get_room_state(code)
     if cost_kind == "temper":
-        actor["temper"] = round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)
+        new_temp = round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)
+        actor["temper"] = new_temp
+        trials_store.update_player_game_state_async(code, actor_id, {"temper": new_temp})
     return {"room": upd_room, "players": players}, ""
 
 
@@ -4554,7 +4561,7 @@ def _trials_resolve_timeout(
         "explosions": expl,
         "last_guess": {"word": "STRUCK!", "heat": 0, "tier": 0, "passed": False, "punished": True, "ts": now_ms},
     }
-    trials_store.update_player_game_state(code, victim_id, v_patch)
+    trials_store.update_player_game_state_async(code, victim_id, v_patch)
     victim.update(v_patch)
     return {"room": upd_room, "players": players}, ""
 
@@ -4632,9 +4639,12 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
     return snap
 
 
-def _trials_run_bot_turn(code: str, expected_turn_seq: int) -> tuple:
+def _trials_run_bot_turn(code: str, expected_turn_seq: int, prefetched_snap: dict | None = None) -> tuple:
     """Pick a realistic word for an AI Apprentice Bot and run it through the authoritative scorer."""
-    snap, err = trials_store.get_room_state(code)
+    if prefetched_snap and isinstance(prefetched_snap, dict):
+        snap, err = prefetched_snap, ""
+    else:
+        snap, err = trials_store.get_room_state(code)
     if err or not snap:
         return None, err or "Room not found."
     room = snap["room"]
@@ -4643,6 +4653,8 @@ def _trials_run_bot_turn(code: str, expected_turn_seq: int) -> tuple:
         return snap, ""
     gs = dict(room.get("game_state") or {})
     if int(gs.get("turn_seq", 0)) != int(expected_turn_seq or 0):
+        if prefetched_snap is not None:
+            return _trials_run_bot_turn(code, expected_turn_seq, prefetched_snap=None)
         return snap, ""
 
     alive_now = [p for p in players if p.get("alive")]
@@ -4741,7 +4753,7 @@ def _trials_rematch(code: str, actor_id: str) -> tuple:
     start_hearts = int(settings.get("start_hearts", 3))
     _, _, fresh_players = trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=True)
     now_ms = int(time.time() * 1000)
-    gs = {"round_idx": 0, "feed": []}
+    gs = {"round_idx": 0, "feed": [], "exited_spirits": []}
     restore_seats = max(2, len(fresh_players or snap.get("players") or []), int(settings.get("max_seats", 6)))
     upd_room, _, _ = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status="waiting", game_state=gs, max_seats=restore_seats
@@ -5370,6 +5382,7 @@ def handle_event(ev: dict) -> None:
     elif a == "math":
         ss.show_math = bool(ev.get("value"))
     elif a == "open_trials":
+        ss.fx_event = None
         if is_daily_locked():
             set_flash("warn", "Finish today's Daily run before entering MoltenTrials!")
             trigger_sfx("invalid")
@@ -5388,6 +5401,7 @@ def handle_event(ev: dict) -> None:
         ss.phase = "trials_hub"
         ss.trials_feedback = None
     elif a == "close_trials":
+        ss.fx_event = None
         pid = get_trials_player_id()
         if ss.trials_code:
             trials_store.leave_room(ss.trials_code, pid)
@@ -5440,6 +5454,7 @@ def handle_event(ev: dict) -> None:
             ss.trials_feedback = None
             trigger_sfx("ready")
     elif a == "trials_leave":
+        ss.fx_event = None
         pid = get_trials_player_id()
         if ss.trials_code:
             trials_store.leave_room(ss.trials_code, pid)
@@ -5561,7 +5576,18 @@ def handle_event(ev: dict) -> None:
                     trigger_sfx("guess", int(le.get("heat", 30)))
     elif a == "trials_bellows":
         if ss.trials_code:
-            snap, err = _trials_resolve_bellows(ss.trials_code, get_trials_player_id())
+            pid_b = get_trials_player_id()
+            cached_b = (
+                {"room": copy.deepcopy(ss.trials_room), "players": copy.deepcopy(ss.trials_players)}
+                if (
+                    isinstance(ss.trials_room, dict)
+                    and ss.trials_room.get("code") == ss.trials_code
+                    and ss.trials_room.get("status") == "playing"
+                    and (ss.trials_room.get("game_state") or {}).get("active_player_id") == pid_b
+                )
+                else None
+            )
+            snap, err = _trials_resolve_bellows(ss.trials_code, pid_b, prefetched_snap=cached_b)
             if snap:
                 _apply_trials_snapshot(snap)
             if err:
@@ -5595,7 +5621,18 @@ def handle_event(ev: dict) -> None:
                 trigger_sfx("quench", 10)
     elif a == "trials_bot_turn":
         if ss.trials_code:
-            snap, err = _trials_run_bot_turn(ss.trials_code, int(ev.get("turn_seq", 0) or 0))
+            b_seq_req = int(ev.get("turn_seq", 0) or 0)
+            cached_bot = (
+                {"room": copy.deepcopy(ss.trials_room), "players": copy.deepcopy(ss.trials_players)}
+                if (
+                    isinstance(ss.trials_room, dict)
+                    and ss.trials_room.get("code") == ss.trials_code
+                    and ss.trials_room.get("status") == "playing"
+                    and int((ss.trials_room.get("game_state") or {}).get("turn_seq", 0)) == b_seq_req
+                )
+                else None
+            )
+            snap, err = _trials_run_bot_turn(ss.trials_code, b_seq_req, prefetched_snap=cached_bot)
             if snap:
                 _apply_trials_snapshot(snap)
             if not err:

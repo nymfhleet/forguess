@@ -7391,13 +7391,13 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
 /* ============================================================================
    v15.44: IDLE LOBBY CHECK MODAL & CRISP PUBLIC LOBBY JOIN BUTTON
    ============================================================================ */
-#mt-idle-modal {
+#mt-idle-modal, #mt-exit-modal {
   position:fixed; inset:0; z-index:95;
   background:rgba(8, 3, 5, 0.84);
   backdrop-filter:blur(4px);
   display:flex; align-items:center; justify-content:center; padding:18px;
 }
-#mt-idle-modal.hide {display:none !important;}
+#mt-idle-modal.hide, #mt-exit-modal.hide {display:none !important;}
 .mt-idle-card {
   width:min(440px, 92vw);
   padding:22px 20px 18px;
@@ -7919,6 +7919,100 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   color:#FECACA !important;
 }
 #adm-title.is-super {color:#FFD700 !important;}
+
+/* ============================================================================
+   v15.53 CHUNK 2: MOLTENTRIALS FORGE SPIRIT MODE & CHEER ANIMATION
+   ============================================================================ */
+@keyframes mtSpiritFloat {
+  0%, 100% {transform:translateY(0px) scale(1); filter:drop-shadow(0 0 8px rgba(103, 232, 249, 0.58));}
+  50%      {transform:translateY(-6px) scale(1.02); filter:drop-shadow(0 0 14px rgba(165, 243, 252, 0.85));}
+}
+@keyframes mtSpiritCheerHop {
+  0%   {transform:translateY(0px) scale(1) rotate(0deg); filter:drop-shadow(0 0 12px rgba(103, 232, 249, 0.9));}
+  25%  {transform:translateY(-15px) scale(1.14) rotate(-6deg); filter:drop-shadow(0 0 22px rgba(253, 224, 71, 0.95));}
+  55%  {transform:translateY(-9px) scale(1.10) rotate(6deg); filter:drop-shadow(0 0 20px rgba(103, 232, 249, 0.95));}
+  80%  {transform:translateY(-4px) scale(1.03) rotate(-2deg);}
+  100% {transform:translateY(0px) scale(1) rotate(0deg);}
+}
+@keyframes mtSpiritSparkRise {
+  0%   {opacity:0; transform:translate(-50%, 6px) scale(0.6);}
+  25%  {opacity:1; transform:translate(-50%, -8px) scale(1.15);}
+  100% {opacity:0; transform:translate(-50%, -32px) scale(0.8);}
+}
+.mt-seat.quenched {opacity:.92 !important;}
+.mt-seat.spirit-tap {cursor:pointer !important;}
+.mt-seat.spirit-tap:hover .mt-spirit-svg {
+  filter:drop-shadow(0 0 16px rgba(165, 243, 252, 0.95)) brightness(1.14);
+}
+.mt-seat.quenched .mt-seat-label {
+  border-color:rgba(103, 232, 249, 0.45) !important;
+  color:#BAE6FD !important;
+  text-decoration:none !important;
+  background:rgba(12, 26, 36, 0.84) !important;
+}
+.mt-seat.quenched.exited-spirit .mt-seat-label {
+  border-color:rgba(196, 181, 253, 0.42) !important;
+  color:#DDD6FE !important;
+  background:rgba(24, 16, 38, 0.84) !important;
+}
+.mt-spirit-aura {
+  position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+  width:78px; height:26px; border-radius:50%; pointer-events:none; z-index:1;
+  background:radial-gradient(ellipse, rgba(103, 232, 249, 0.45) 0%, rgba(56, 189, 248, 0.14) 58%, transparent 78%);
+}
+.mt-seat.exited-spirit .mt-spirit-aura {
+  background:radial-gradient(ellipse, rgba(196, 181, 253, 0.42) 0%, rgba(139, 92, 246, 0.14) 58%, transparent 78%);
+}
+.mt-spirit-svg {
+  position:relative; z-index:3; width:56px; height:56px; margin-bottom:20px;
+  animation:mtSpiritFloat 2.1s ease-in-out infinite;
+  pointer-events:none;
+}
+.mt-spirit-svg.cheer-anim {
+  animation:mtSpiritCheerHop 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
+}
+.mt-spirit-sparks {
+  position:absolute; left:50%; bottom:48px; width:70px; height:42px;
+  pointer-events:none; z-index:14;
+  animation:mtSpiritSparkRise 0.88s ease-out forwards;
+}
+.mt-typing-bubble.spirit-cheer {
+  border-color:#67E8F9 !important;
+  background:rgba(10, 30, 44, 0.96) !important;
+  color:#E0F2FE !important;
+  box-shadow:0 4px 16px rgba(0,0,0,0.8), 0 0 16px rgba(103, 232, 249, 0.48) !important;
+}
+.mt-typing-bubble.spirit-cheer::after {border-top-color:#67E8F9 !important;}
+.mt-spirit-tag {color:#67E8F9; font-size:6.2px; letter-spacing:.6px; text-shadow:0 0 6px rgba(103,232,249,0.5);}
+.mt-spirit-tag.exited {color:#C4B5FD; text-shadow:0 0 6px rgba(196,181,253,0.45);}
+
+/* Spectator Dock: Spectating Status + Cheer On Button (like Hammer Ping!) */
+.mt-spec-dock {
+  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+  width:100%;
+}
+.mt-spec-dock.hide {display:none !important;}
+.mt-cheer-btn {
+  height:40px; padding:0 16px;
+  font-family:inherit; font-size:8.5px; letter-spacing:1px;
+  cursor:pointer; color:#E0F2FE;
+  background:linear-gradient(180deg, rgba(16, 62, 82, 0.94), rgba(10, 36, 52, 0.96));
+  border:2px solid #67E8F9;
+  box-shadow:0 4px 14px rgba(56, 189, 248, 0.28), 3px 3px 0 rgba(0, 0, 0, 0.55);
+  transition:transform .12s, filter .12s, box-shadow .12s;
+}
+.mt-cheer-btn:hover:not(:disabled) {
+  transform:translateY(-2px); filter:brightness(1.16);
+  box-shadow:0 6px 18px rgba(103, 232, 249, 0.48), 3px 3px 0 rgba(0, 0, 0, 0.6);
+}
+.mt-cheer-btn:active:not(:disabled) {transform:translateY(1px);}
+.mt-cheer-btn:disabled {opacity:.52; cursor:default;}
+@media (max-width: 720px) {
+  #trials-arena .mt-spirit-svg {width:40px !important; height:40px !important; margin-bottom:13px !important;}
+  .mt-spirit-aura {width:56px; height:18px;}
+  .mt-cheer-btn {height:34px; padding:0 12px; font-size:7px;}
+}
+
 </style>
 </head>
 <body class="loading">
@@ -8601,6 +8695,19 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
     </div>
   </div>
 
+  <!-- EXIT CURRENT MATCH CONFIRMATION MODAL (Triggered by Exit Door Button in Active Match) -->
+  <div id="mt-exit-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mt-exit-title">
+    <div class="mt-idle-card">
+      <div class="mt-idle-kicker">&#9874; MOLTENTRIALS &#9874;</div>
+      <div class="mt-idle-title" id="mt-exit-title">EXIT CURRENT MATCH?</div>
+      <div class="mt-idle-desc">Leave this active trial and return to the MoltenTrials Hub? Other players will see your Forge Spirit remain at your pedestal.</div>
+      <div class="mt-idle-acts">
+        <button class="mt-pill-btn" id="mt-exit-stay">STAY IN MATCH</button>
+        <button class="mt-pill-btn bad" id="mt-exit-confirm">EXIT MATCH</button>
+      </div>
+    </div>
+  </div>
+
   <!-- VIEW C: ACTIVE TRIAL ARENA (INSIDE THE GAME) -->
   <div id="trials-arena" class="hide">
     <div id="mt-cat-heat-wrap">
@@ -8682,7 +8789,10 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         <button class="mt-dock-btn" id="mt-strike-btn">STRIKE</button>
       </div>
       <div class="mt-fuse-bar-wrap" id="mt-fuse-wrap"><div id="mt-fuse-bar"></div></div>
-      <div class="mt-spec-pill hide" id="mt-watch-banner">SPECTATING...</div>
+      <div class="mt-spec-dock hide" id="mt-spec-dock">
+        <div class="mt-spec-pill" id="mt-watch-banner">SPECTATING...</div>
+        <button class="mt-cheer-btn" id="mt-spirit-cheer-btn" title="Cheer on the remaining players! (Local ethereal chime)">&#10022; SPIRIT CHEER</button>
+      </div>
     </div>
   </div>
 </div>
@@ -8987,15 +9097,23 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   <div class="k-eyebrow">FORGUESS</div>
   <div class="k-title">MENU</div>
 
-  <!-- Shown only when actively in a game run -->
+  <!-- Shown when actively in a Solo run or MoltenTrials match/lobby -->
   <div id="menu-run-wrap" class="hide">
-    <div class="k-divider">CURRENT RUN</div>
+    <div class="k-divider" id="menu-run-div">CURRENT RUN</div>
     <button class="k-banner amber-b hide" id="menuendrestart">
       <div class="kb-left"><div><div class="kb-t">END &amp; RESTART UNLIMITED</div><div class="kb-d">Save current progress and begin a fresh endless run</div></div></div>
       <span class="kb-arr">&rarr;</span>
     </button>
     <button class="k-banner hide" id="menuendrun">
       <div class="kb-left"><div><div class="kb-t">FINALIZE RUN &rarr; SEE RESULTS</div><div class="kb-d">Finish early and inspect your graphs &amp; linear algebra stats</div></div></div>
+      <span class="kb-arr">&rarr;</span>
+    </button>
+    <button class="k-banner red-b hide" id="menu-mt-exit">
+      <div class="kb-left"><div><div class="kb-t" id="menu-mt-exit-t">EXIT CURRENT MATCH</div><div class="kb-d" id="menu-mt-exit-d">Leave immediately to the MoltenTrials Hub</div></div></div>
+      <span class="kb-arr">&rarr;</span>
+    </button>
+    <button class="k-banner hide" id="menu-mt-home">
+      <div class="kb-left"><div><div class="kb-t">QUIT TO MAIN MENU</div><div class="kb-d">Leave MoltenTrials and return to the title screen</div></div></div>
       <span class="kb-arr">&rarr;</span>
     </button>
     <button class="k-banner red-b" id="menuquit">
@@ -9011,8 +9129,8 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
     </div>
   </div>
 
-  <div class="k-divider">FORGE IN</div>
-  <div class="k-grid">
+  <div class="k-divider" id="menu-forge-div">FORGE IN</div>
+  <div class="k-grid" id="menu-forge-grid">
     <button class="k-tile primary" id="mt-daily">
       <div class="kt-ico">
         <svg width="26" height="26" viewBox="0 0 12 12" fill="#FF4D6D" shape-rendering="crispEdges">
@@ -9065,7 +9183,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         </svg>
       </div>
       <div class="kt-lbl">CATEGORIES</div>
-      <div class="kt-sub">6 REALMS · 58 TOPICS</div>
+      <div class="kt-sub" id="mt-packs-sub">10 REALMS · 108 TOPICS</div>
     </button>
 
     <button class="k-tile" id="mt-profile">
@@ -9343,7 +9461,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.52</span>
+    <span>v15.53</span>
   </div>
 </div></div>
 
@@ -9616,7 +9734,7 @@ function getEffectiveCompactHome() {
 }
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
 function isBtnStyleOpen() { return $('btn-style-overlay') && !$('btn-style-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || ($('gacha-overlay') && !$('gacha-overlay').classList.contains('hide')) || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || ($('mt-exit-modal') && !$('mt-exit-modal').classList.contains('hide')) || ($('mt-idle-modal') && !$('mt-idle-modal').classList.contains('hide')) || ($('gacha-overlay') && !$('gacha-overlay').classList.contains('hide')) || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -9930,6 +10048,15 @@ const ForgeFX = (() => {
     }
   }
 
+  let critBannerTimer = null;
+  function clearCritBanner() {
+    if (critBannerTimer) { clearTimeout(critBannerTimer); critBannerTimer = null; }
+    const ban = $('crit-banner');
+    if (ban) ban.classList.remove('show');
+    const fl = $('crit-flash');
+    if (fl) { fl.style.transition = 'none'; fl.style.opacity = '0'; }
+  }
+
   function triggerCritStrike(intensity, label) {
     const lv = clamp(intensity || 1, 1, 4);
     const titles = [
@@ -9939,11 +10066,16 @@ const ForgeFX = (() => {
       '★ SOULFORGE MASTERWORK! ★',
     ];
     const ban = $('crit-banner');
+    if (critBannerTimer) { clearTimeout(critBannerTimer); critBannerTimer = null; }
     $('crit-title').textContent = titles[lv - 1];
     $('crit-sub').textContent = label || 'PERFECTLY FORGED!';
     ban.classList.remove('show');
     void ban.offsetWidth;
     ban.classList.add('show');
+    critBannerTimer = setTimeout(() => {
+      ban.classList.remove('show');
+      critBannerTimer = null;
+    }, 1220);
     if (isLowPower) return;
     const fl = $('crit-flash');
     fl.style.background = lv >= 3
@@ -10559,6 +10691,7 @@ const ForgeFX = (() => {
     burstFanFlames,
     burstStagger,
     triggerCritStrike,
+    clearCritBanner,
   };
 })();
 
@@ -10651,6 +10784,9 @@ function toggleFanAuto() {
 
 function handleForgeFX(fx) {
   if (!fx) return;
+  const pNow = S ? S.phase : '';
+  const inSoloPlay = ['reveal', 'play', 'result', 'powerup', 'final'].includes(pNow);
+  if (!inSoloPlay && fx.kind !== 'invalid') return;
   if (fx.kind === 'strike') {
     isColdHammerMode = false;
     setBlacksmithPose('st-strike', false, 460);
@@ -10984,6 +11120,22 @@ const SoundFX = (() => {
       const fire = () => {
         [659.25, 880.0, 1174.66, 1567.98].forEach((f, i) => {
           tone(f, 0.13, 'triangle', 0.085, i * 0.055, f * 1.03);
+        });
+      };
+      if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
+      else fire();
+    },
+    playSpiritChime: () => {
+      // Soft ethereal spectral shimmer — strictly local-only, distinct from hammer clang
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const fire = () => {
+        const notes = [1046.50, 1318.51, 1567.98, 2093.00];
+        notes.forEach((f, i) => {
+          const d = i * 0.048;
+          tone(f, 0.22, 'sine', 0.042, d, f * 1.018);
+          tone(f * 0.5, 0.18, 'triangle', 0.022, d + 0.01, f * 0.506);
         });
       };
       if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
@@ -11539,7 +11691,7 @@ function send(action, extra) {
     TrialsRT.markLocalWrite(1800);
     if (action === 'trials_guess' || action === 'trials_bellows' || action === 'trials_start') {
       TrialsRT.cancelSync();
-      mtGuessLockUntil = Date.now() + 1350;
+      mtGuessLockUntil = Date.now() + 750;
     }
   }
   post('streamlit:setComponentValue', {value: Object.assign({action, t: Date.now(), n: ++evN}, extra || {}), dataType: 'json'});
@@ -11986,20 +12138,17 @@ function render() {
     renderFinal();
   }
   if (typeof renderGacha === 'function') renderGacha();
-  if (inTrials) {
-    const isSupT = !!(S.admin_unlocked && S.admin_mode && S.admin_super);
-    show('adm-dock-super', isSupT);
-    if ($('adm-title')) {
-      $('adm-title').textContent = isSupT ? '★ HIGHER ADMIN' : 'ADMIN EVENTS';
-      $('adm-title').classList.toggle('is-super', isSupT);
-    }
+  if (inTrials || onStart) {
+    ForgeFX.clearCritBanner();
   }
+  renderMenu();
   if (!inTrials) {
-    renderMenu();
     SmithTalk.onStateUpdate();
   }
   if (typeof TutEngine !== 'undefined') TutEngine.onRender();
   if (lastPhase !== p) {
+    ForgeFX.clearCritBanner();
+    show('mt-exit-modal', false);
     hintConfirmOpen = false;
     if (p === 'home' || p === 'play') isColdHammerMode = false;
     lastPhase = p;
@@ -12056,7 +12205,8 @@ function renderHome() {
   const qp = $('qpbtn');
   qp.innerHTML = `<div class="mode-main">QUICKPLAY</div><div class="mode-sub">ONE WORD OR 7 ROUNDS</div>`;
   const cb = $('catbtn');
-  cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">6 REALMS · QP OR UNLIMITED</div>`;
+  const nPacksH = (S.packs && S.packs.length) ? S.packs.length : 10;
+  cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">${nPacksH} REALMS · QP OR UNLIMITED</div>`;
   const mtb = $('mtbtn');
   if (mtb) {
     mtb.innerHTML = `<div class="mode-main">&#9874; MOLTENTRIALS</div><div class="mode-sub">MULTIPLAYER ARENA · PUBLIC &amp; PRIVATE LOBBIES</div>`;
@@ -13165,17 +13315,40 @@ function setToggleUI(btnId, rowId, isOn) {
 function renderMenu() {
   const isHome = S.phase === 'home';
   const inRun = ['intro', 'reveal', 'play', 'result', 'powerup'].includes(S.phase);
+  const inTrialsPlay = S.phase === 'trials_play';
+  const inTrialsLobby = S.phase === 'trials_lobby';
+  const inTrialsAny = (S.phase === 'trials_hub' || inTrialsLobby || inTrialsPlay);
   const inUnl = (S.game_mode === 'unlimited' || S.game_mode === 'pack_unlimited') && inRun;
   const hasCompletedRounds = S.results && S.results.length > 0;
 
   const dailyLocked = !!S.daily_locked;
 
-  // 1. MENU modal dynamic items (forbid returning to Main Menu or switching modes mid-Daily!)
-  show('menu-run-wrap', inRun);
+  // 1. MENU modal dynamic items (Solo Run OR MoltenTrials Match/Lobby!)
+  show('menu-run-wrap', inRun || inTrialsPlay || inTrialsLobby);
+  if ($('menu-run-div')) {
+    $('menu-run-div').textContent = inTrialsPlay ? 'CURRENT MATCH' : (inTrialsLobby ? 'CURRENT LOBBY' : 'CURRENT RUN');
+  }
   show('menuendrestart', inUnl);
   show('menuendrun', inUnl && hasCompletedRounds);
+  show('menu-mt-exit', inTrialsPlay || inTrialsLobby);
+  show('menu-mt-home', inTrialsPlay || inTrialsLobby);
+  if (inTrialsPlay || inTrialsLobby) {
+    if ($('menu-mt-exit-t')) $('menu-mt-exit-t').textContent = inTrialsPlay ? 'EXIT CURRENT MATCH' : 'EXIT LOBBY';
+    if ($('menu-mt-exit-d')) $('menu-mt-exit-d').textContent = inTrialsPlay
+      ? 'Leave this trial immediately to the MoltenTrials Hub'
+      : 'Leave this party room and return to the Hub';
+  }
   show('menuquit', inRun && !dailyLocked);
   show('menudailylock', inRun && dailyLocked);
+
+  // During MoltenTrials (slim payload), keep Menu crisp & focused: hide solo-only mode tiles, keep SETTINGS & FAQ active!
+  ['mt-daily', 'mt-unl', 'mt-qp', 'mt-archive', 'mt-packs', 'mt-profile', 'mt-lb', 'mt-data'].forEach(tid => {
+    if ($(tid)) show(tid, !inTrialsAny);
+  });
+  show('menutut', !inTrialsAny);
+  show('menulab', !inTrialsAny);
+  if ($('menu-forge-div')) $('menu-forge-div').textContent = inTrialsAny ? 'OPTIONS & HELP' : 'FORGE IN';
+
   const dDoneMenu = (S.daily_done ? 1 : 0) + (S.daily_word_done ? 1 : 0);
   $('mt-daily').disabled = dailyLocked;
   $('mt-unl').disabled = dailyLocked;
@@ -13187,6 +13360,11 @@ function renderMenu() {
   $('mt-daily-sub').textContent = dailyLocked ? 'IN PROGRESS' : (dDoneMenu >= 2 ? 'BOTH DONE TODAY' : (dDoneMenu === 1 ? '1 / 2 DONE' : 'WORD & QUICKPLAY'));
   const st = S.stats || {};
   $('mt-arch-sub').textContent = `${st.archive_completed || 0} / 14 DONE`;
+  if ($('mt-packs-sub')) {
+    const nPk = (S.packs && S.packs.length) ? S.packs.length : 10;
+    const nCat = st.total_categories || 108;
+    $('mt-packs-sub').textContent = `${nPk} REALMS · ${nCat} TOPICS`;
+  }
   $('enginenote').textContent = S.engine_note || '';
 
   // 2. SETTINGS modal toggles & sliders
@@ -13267,6 +13445,7 @@ function renderMenu() {
   SoundFX.syncUI();
   SmithTalk.syncToggleUI();
 
+  if (inTrialsAny || !S.cfg) return;
   const t = S.cfg.time || 30;
   const l = S.cfg.lives !== undefined ? S.cfg.lives : 5;
   const h = S.cfg.hints !== undefined ? S.cfg.hints : 4;
@@ -14148,6 +14327,7 @@ const TutEngine = (() => {
     notifyDemoAction,
     triggerFeatureTip,
     triggerMobilePinTip,
+    dismiss: () => { if (active) finish(true); },
     isOpen: () => active,
     isDemoActive: () => demoActive,
     setSavedRealState: (st) => { savedRealS = st; },
@@ -14190,33 +14370,109 @@ $('guess').addEventListener('focus', () => { if (isMobile) setTimeout(() => $('g
 $('guess').addEventListener('input', () => SmithTalk.markActive());
 $('guess').addEventListener('keydown', e => {
   if (e.key === 'Enter') submitGuess();
-  else if (e.key === 'Escape' && hintConfirmOpen) { hintConfirmOpen = false; show('hintbar', false); }
-  else if (e.key === 'Escape' && S && S.pending_correction) send('dismiss_correction');
 });
+
+function handleGlobalEscape(e) {
+  if (!S) return;
+  e.preventDefault();
+
+  // 1. Close topmost popup / overlay / confirmation dialog first
+  if (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) {
+    TutEngine.dismiss();
+    return;
+  }
+  if ($('mt-exit-modal') && !$('mt-exit-modal').classList.contains('hide')) {
+    show('mt-exit-modal', false);
+    return;
+  }
+  if ($('mt-idle-modal') && !$('mt-idle-modal').classList.contains('hide')) {
+    if ($('mt-idle-keep')) $('mt-idle-keep').click();
+    return;
+  }
+  if ($('gacha-overlay') && !$('gacha-overlay').classList.contains('hide')) {
+    if ($('gc-close')) $('gc-close').click();
+    return;
+  }
+  if (isAuthOpen()) {
+    if (S.auth_ready) { authModalOpen = false; render(); }
+    return;
+  }
+  if (isBtnStyleOpen()) return;
+  if (dailyModalOpen) { dailyModalOpen = false; render(); return; }
+  if (qpModalOpen) { qpModalOpen = false; render(); return; }
+  if (ALL_MODALS.some(id => $(id) && !$(id).classList.contains('hide'))) {
+    closeAllModals();
+    return;
+  }
+  if (S.phase === 'trials_lobby') {
+    if ($('mt-lobby-sp-pop') && !$('mt-lobby-sp-pop').classList.contains('hide')) {
+      show('mt-lobby-sp-pop', false);
+      return;
+    }
+    if (typeof mtLobbySettingsOpen !== 'undefined' && mtLobbySettingsOpen) {
+      mtLobbySettingsOpen = false;
+      show('mt-lobby-panel', false);
+      if ($('mt-open-settings')) $('mt-open-settings').classList.remove('active');
+      return;
+    }
+  }
+  if (S.phase === 'play' && hintConfirmOpen) {
+    hintConfirmOpen = false;
+    show('hintbar', false);
+    return;
+  }
+  if (S.phase === 'play' && S.pending_correction) {
+    send('dismiss_correction');
+    return;
+  }
+  if (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive()) {
+    TutEngine.exitDemo(false);
+    return;
+  }
+
+  // 2. Screen-level Esc behavior: back to previous page OR open Menu
+  const p = S.phase;
+  if (p === 'difficulty') {
+    optimisticCancelDiff();
+  } else if (p === 'intro') {
+    SoundFX.unlock();
+    send('home');
+  } else if (p === 'trials_hub') {
+    mtExitToMainMenu();
+  } else if (p === 'trials_lobby') {
+    mtOptimisticExitToHub();
+  } else if (p === 'trials_play') {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    SoundFX.unlock();
+    renderMenu();
+    openModal('menu');
+  } else if (p === 'home' || ['reveal', 'play', 'result', 'powerup', 'final'].includes(p)) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    SoundFX.unlock();
+    renderMenu();
+    openModal('menu');
+  }
+}
+
 window.addEventListener('keydown', e => {
   if (!S) return;
-  if (e.key === 'Escape' && isAuthOpen()) { if (S && S.auth_ready) { authModalOpen = false; render(); } return; }
+  if (e.key === 'Escape') { handleGlobalEscape(e); return; }
   if (dailyModalOpen) {
-    if (e.key === 'Escape') { dailyModalOpen = false; render(); }
-    else if (e.key === '1' && !S.daily_word_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily_word', name: getPlayerName()}); }
+    if (e.key === '1' && !S.daily_word_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily_word', name: getPlayerName()}); }
     else if (e.key === '2' && !S.daily_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); }
     return;
   }
   if (qpModalOpen) {
-    if (e.key === 'Escape') { qpModalOpen = false; render(); }
-    else if (e.key === '1') { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay_word', name: getPlayerName()}); }
+    if (e.key === '1') { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay_word', name: getPlayerName()}); }
     else if (e.key === '2') { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay', name: getPlayerName()}); }
     return;
   }
-  if (e.key === 'Escape' && anyModalOpen()) { closeAllModals(); return; }
   if (anyModalOpen()) return;
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); clearFinalRevealAutoAdvance(); send('next');
   } else if (S.phase === 'difficulty') {
-    if (e.key === 'Escape') { optimisticCancelDiff(); return; }
     const map = {'1': 'easy', '2': 'normal', '3': 'hard', '4': 'custom'};
     if (map[e.key]) { SoundFX.unlock(); send('pick_diff', {difficulty: map[e.key]}); }
-    else if (e.key === 'Escape') { send('pick_diff', {difficulty: 'cancel'}); }
   } else if (S.phase === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked});
   } else if (S.phase === 'powerup' && S.powerup) {
@@ -14477,6 +14733,20 @@ $('menulab').onclick = () => { closeAllModals(); if (TutEngine.isDemoActive()) T
 $('menuendrestart').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_restart'); };
 $('menuendrun').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_run'); };
 $('menuquit').onclick = () => { if (S && S.daily_locked) return; closeAllModals(); send('quit'); };
+if ($('menu-mt-exit')) {
+  $('menu-mt-exit').onclick = () => {
+    closeAllModals();
+    show('mt-exit-modal', false);
+    mtOptimisticExitToHub();
+  };
+}
+if ($('menu-mt-home')) {
+  $('menu-mt-home').onclick = () => {
+    closeAllModals();
+    show('mt-exit-modal', false);
+    mtExitToMainMenu();
+  };
+}
 
 // SETTINGS sliding pixel toggle switches
 $('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && S.low_power)});
@@ -14563,7 +14833,7 @@ function renderSinglePlayerModes() {
       <div class="sp-m-sub">Difficulty tiers · hearts &amp; power-ups</div>
     </button>
     <button class="sp-mode-btn" id="sp-m-cats" style="--sp-c:#C084FC">
-      <div class="sp-m-top"><span class="sp-m-name">CATEGORIES</span><span class="sp-m-tag">6 REALMS</span></div>
+      <div class="sp-m-top"><span class="sp-m-name">CATEGORIES</span><span class="sp-m-tag">${(S.packs && S.packs.length) || 10} REALMS</span></div>
       <div class="sp-m-sub">Themed packs · QP or Unlimited</div>
     </button>
     <button class="sp-mode-btn wide" id="sp-m-arch" style="--sp-c:#94A3B8">
@@ -14940,10 +15210,10 @@ const TrialsRT = (() => {
   function cancelSync() {
     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
   }
-  function scheduleSync(delayMs = 150) {
+  function scheduleSync(delayMs = 45) {
     if (!curCode) return;
     const lockLeft = (typeof mtGuessLockUntil !== 'undefined') ? Math.max(0, mtGuessLockUntil - Date.now()) : 0;
-    const wait = Math.max(Number(delayMs || 150), lockLeft > 0 ? (lockLeft + 120) : 0);
+    const wait = Math.max(Number(delayMs || 45), lockLeft > 0 ? (lockLeft + 60) : 0);
     if (syncTimer) clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       syncTimer = null;
@@ -15105,8 +15375,26 @@ const TrialsRT = (() => {
     return broadcast('hammer', { heat: Number(heat || 0) });
   }
 
+  function sendSpiritCheer(cheerText = 'YOU GOT THIS!', targetPid = '') {
+    return broadcast('spirit_cheer', {
+      text: String(cheerText || 'YOU GOT THIS!').slice(0, 28),
+      target_pid: String(targetPid || ''),
+    });
+  }
+
   function sendStateBump(reason = 'update') {
     return broadcast('state_bump', { reason });
+  }
+
+  function sendStateSnapshot(room, players, nowMs = 0, reason = 'snap') {
+    if (!room || typeof room !== 'object') return false;
+    return broadcast('state_snap', {
+      reason: String(reason || 'snap'),
+      version: Number(room.version || 0),
+      room,
+      players: Array.isArray(players) ? players : [],
+      now_ms: Number(nowMs || Date.now()),
+    });
   }
 
   function sendSfx(kind, heat = 0, intensity = 1, evId = 0) {
@@ -15284,7 +15572,7 @@ const TrialsRT = (() => {
     }
   }
   return {
-    connect, disconnect, cancelSync, broadcast, sendTyping, sendHammer, sendStateBump, sendSfx,
+    connect, disconnect, cancelSync, broadcast, sendTyping, sendHammer, sendSpiritCheer, sendStateBump, sendStateSnapshot, sendSfx,
     onEvent, getStatus, testRealtime,
     setKnownVersion, resetKnownVersion, markLocalWrite,
     checkRoomVersionRemote, fetchPublicRoomsDirect, touchRoomDirect,
@@ -16406,7 +16694,69 @@ const TrialsArt = (() => {
     </svg>`;
   }
 
-  return { apprentice, victoryDuo, podiumBlock, master, pedestal, masterPlatform, impactBurst, lavaFissure, lavaEruption };
+  function spirit(pose = 'idle', isExited = false) {
+    const isCheer = pose === 'cheer';
+    const outer = isExited ? '#A78BFA' : '#38BDF8';
+    const body  = isExited ? '#DDD6FE' : '#BAE6FD';
+    const core  = isExited ? '#F5F3FF' : '#ECFEFF';
+    const eye   = isExited ? '#3B0764' : '#082F49';
+    const glow  = isCheer ? '#FDE047' : (isExited ? '#C4B5FD' : '#67E8F9');
+    const arms = isCheer
+      ? `<!-- Raised Cheering Spectral Arms + Twinkling Stars -->
+         <rect x="4" y="9" width="3" height="5" fill="${body}"/>
+         <rect x="5" y="8" width="2" height="2" fill="${core}"/>
+         <rect x="21" y="9" width="3" height="5" fill="${body}"/>
+         <rect x="21" y="8" width="2" height="2" fill="${core}"/>
+         <rect x="3" y="4" width="2" height="2" fill="#FDE047"/>
+         <rect x="23" y="4" width="2" height="2" fill="#FDE047"/>
+         <rect x="13" y="1" width="2" height="2" fill="#FFFBEB"/>`
+      : `<!-- Gentle Floating Spectral Arms -->
+         <rect x="5" y="14" width="3" height="4" fill="${body}"/>
+         <rect x="20" y="14" width="3" height="4" fill="${body}"/>`;
+    const eyes = isCheer
+      ? `<!-- Happy ^ ^ Cheering Eyes -->
+         <rect x="10" y="11" width="2" height="1" fill="${eye}"/>
+         <rect x="11" y="10" width="1" height="1" fill="${eye}"/>
+         <rect x="16" y="11" width="2" height="1" fill="${eye}"/>
+         <rect x="16" y="10" width="1" height="1" fill="${eye}"/>
+         <rect x="13" y="13" width="2" height="1" fill="${eye}"/>`
+      : `<!-- Soft Glowing Spirit Eyes -->
+         <rect x="10" y="10" width="2" height="3" fill="${eye}"/>
+         <rect x="16" y="10" width="2" height="3" fill="${eye}"/>
+         <rect x="10" y="10" width="1" height="1" fill="${core}"/>
+         <rect x="16" y="10" width="1" height="1" fill="${core}"/>`;
+    return `<svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <!-- Ethereal Flame Wisp Halo -->
+      <rect x="12" y="2" width="4" height="2" fill="${glow}" opacity="0.88"/>
+      <rect x="13" y="1" width="2" height="2" fill="${core}" opacity="0.9"/>
+      <!-- Soft Outer Spectral Glow Shell -->
+      <rect x="8" y="5" width="12" height="16" fill="${outer}" opacity="0.32"/>
+      <rect x="7" y="7" width="14" height="12" fill="${outer}" opacity="0.28"/>
+      <!-- Main Translucent Spirit Head & Cloak -->
+      <rect x="9" y="5" width="10" height="2" fill="${outer}"/>
+      <rect x="8" y="7" width="12" height="12" fill="${body}"/>
+      <rect x="9" y="6" width="10" height="12" fill="${core}" opacity="0.88"/>
+      <!-- Flowing Wisp Tail -->
+      <rect x="8" y="19" width="3" height="3" fill="${outer}" opacity="0.85"/>
+      <rect x="12" y="19" width="4" height="4" fill="${body}" opacity="0.9"/>
+      <rect x="17" y="19" width="3" height="3" fill="${outer}" opacity="0.85"/>
+      <rect x="13" y="23" width="2" height="2" fill="${glow}" opacity="0.72"/>
+      ${arms}
+      ${eyes}
+    </svg>`;
+  }
+
+  function spiritSparks() {
+    return `<svg viewBox="0 0 36 22" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+      <rect x="6" y="12" width="3" height="3" fill="#67E8F9"/>
+      <rect x="16" y="4" width="4" height="4" fill="#FDE047"/>
+      <rect x="27" y="10" width="3" height="3" fill="#A5F3FC"/>
+      <rect x="11" y="7" width="2" height="2" fill="#FFFBEB"/>
+      <rect x="23" y="5" width="2" height="2" fill="#FDE047"/>
+    </svg>`;
+  }
+
+  return { apprentice, spirit, spiritSparks, victoryDuo, podiumBlock, master, pedestal, masterPlatform, impactBurst, lavaFissure, lavaEruption };
 })();
 
 // Chunk 3 MoltenTrials Client State
@@ -16825,6 +17175,25 @@ function mtRenderLobby() {
   // Render Circular Arena Ring: Master Blacksmith centered on Rock Dais + Anvil, 2..8 Pedestal Seats
   const bySeat = {};
   players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
+  const exitedSpirits = Array.isArray(gs.exited_spirits) ? gs.exited_spirits : [];
+  exitedSpirits.forEach(sp => {
+    if (!sp || !sp.player_id) return;
+    const sIdx = Number(sp.seat_idx);
+    if (!bySeat[sIdx]) {
+      bySeat[sIdx] = {
+        player_id: sp.player_id,
+        name: sp.name || 'SMITH',
+        sprite: sp.sprite || 'classic_brown',
+        seat_idx: sIdx,
+        alive: false,
+        exited: true,
+        is_host: false,
+        lives_left: 0,
+        golden_lives: 0,
+        temper: 0,
+      };
+    }
+  });
   const now = Date.now();
   const mPose = now < mtMasterSlamUntil ? 'slam' : 'idle';
   const cdHtml = (isPublic && players.length >= 2 && mtAutoStartSec > 0)
@@ -17271,6 +17640,8 @@ function mtResetMatchTracking(newMatchId) {
   mtGuessLockUntil = 0;
   mtLastUrgentTickKey = '';
   mtPlayedSfxEvIds = new Set();
+  mtSpiritCheerState = {};
+  mtLastSnapBroadcastVer = 0;
   if ($('mt-reveal-banner')) $('mt-reveal-banner').classList.add('hide');
   mtClearBotTimers();
   if ($('mt-guess-inp')) $('mt-guess-inp').value = '';
@@ -17343,7 +17714,98 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
   }
 }
 
+const MT_SPIRIT_CHEERS = [
+  'YOU GOT THIS!',
+  'STRIKE TRUE!',
+  'FAN THE FLAMES!',
+  'FORGE ON!',
+  'KEEP IT HOT!',
+  'NAIL THIS WORD!',
+];
+let mtSpiritCheerState = {};
+let mtLastSpiritCheerSentAt = 0;
+
+function mtTriggerSpiritCheer(playerId, playLocalSound = false, customText = '') {
+  if (!playerId || !S || S.phase !== 'trials_play') return;
+  const tr = S.trials || {};
+  const gs = (tr.room && tr.room.game_state) || {};
+  const livePl = (tr.players || []).find(p => p.player_id === playerId && !p.alive);
+  const exitPl = (gs.exited_spirits || []).find(s => s && s.player_id === playerId);
+  const isExited = !livePl && !!exitPl;
+  if (!livePl && !exitPl) return;
+
+  const cheerTxt = customText || MT_SPIRIT_CHEERS[Math.floor(Math.random() * MT_SPIRIT_CHEERS.length)];
+  mtSpiritCheerState[playerId] = { until: Date.now() + 1850, text: cheerTxt };
+  if (playLocalSound) SoundFX.playSpiritChime();
+
+  const ring = $('mt-arena-ring');
+  const seatEl = ring ? ring.querySelector(`.mt-seat[data-pid="${playerId}"]`) : null;
+  if (!seatEl) return;
+  const spEl = seatEl.querySelector('.mt-spirit-svg');
+  if (spEl) {
+    spEl.innerHTML = TrialsArt.spirit('cheer', isExited);
+    spEl.classList.remove('cheer-anim');
+    void spEl.offsetWidth;
+    spEl.classList.add('cheer-anim');
+  }
+  const vis = seatEl.querySelector('.mt-seat-visual');
+  if (vis) {
+    const oldSp = vis.querySelector('.mt-spirit-sparks');
+    if (oldSp) oldSp.remove();
+    const spWrap = document.createElement('div');
+    spWrap.className = 'mt-spirit-sparks';
+    spWrap.innerHTML = TrialsArt.spiritSparks();
+    vis.appendChild(spWrap);
+    setTimeout(() => { if (spWrap.parentNode) spWrap.remove(); }, 920);
+  }
+  const bub = seatEl.querySelector('.mt-typing-bubble');
+  if (bub) {
+    bub.className = 'mt-typing-bubble spirit-cheer';
+    bub.dataset.keep = '1';
+    bub.textContent = `✦ ${cheerTxt}`;
+    bub.style.display = 'block';
+  }
+  setTimeout(() => {
+    if (!S || S.phase !== 'trials_play') return;
+    const curRing = $('mt-arena-ring');
+    const curSeat = curRing ? curRing.querySelector(`.mt-seat[data-pid="${playerId}"]`) : null;
+    if (!curSeat) return;
+    const curSp = curSeat.querySelector('.mt-spirit-svg');
+    if (curSp && Date.now() >= ((mtSpiritCheerState[playerId] && mtSpiritCheerState[playerId].until) || 0) - 1100) {
+      curSp.innerHTML = TrialsArt.spirit('idle', isExited);
+      curSp.classList.remove('cheer-anim');
+    }
+  }, 780);
+  setTimeout(() => {
+    if (!S || S.phase !== 'trials_play') return;
+    if (Date.now() < ((mtSpiritCheerState[playerId] && mtSpiritCheerState[playerId].until) || 0) - 40) return;
+    const curRing = $('mt-arena-ring');
+    const curSeat = curRing ? curRing.querySelector(`.mt-seat[data-pid="${playerId}"]`) : null;
+    const curBub = curSeat ? curSeat.querySelector('.mt-typing-bubble.spirit-cheer') : null;
+    if (curBub) {
+      curBub.style.display = 'none';
+      curBub.dataset.keep = '';
+    }
+  }, 1900);
+}
+
+function mtFireMySpiritCheer() {
+  if (!S || S.phase !== 'trials_play') return;
+  const now = Date.now();
+  if (now - mtLastSpiritCheerSentAt < 650) return;
+  mtLastSpiritCheerSentAt = now;
+  const tr = S.trials || {};
+  const myId = tr.player_id || '';
+  const meRow = (tr.players || []).find(p => p.player_id === myId);
+  if (!meRow || meRow.alive) return;
+  SoundFX.unlock();
+  const cheerTxt = MT_SPIRIT_CHEERS[Math.floor(Math.random() * MT_SPIRIT_CHEERS.length)];
+  mtTriggerSpiritCheer(myId, true, cheerTxt);
+  TrialsRT.sendSpiritCheer(cheerTxt);
+}
+
 let mtLastUrgentTickKey = '';
+let mtLastSnapBroadcastVer = 0;
 let mtPlayedSfxEvIds = new Set();
 
 function mtMasterDirFromCoords(xPct, yPct) {
@@ -17542,7 +18004,7 @@ function mtTickArenaFuse() {
   const isMyTurnTick = !!(gs.active_player_id && gs.active_player_id === myIdNow);
   // Active player triggers immediately at 0s (auto-submitting any typed word on their bar!);
   // Non-active observers wait 1.25s so the active player's buzzer-beater answer always gets priority!
-  const triggerThreshold = isMyTurnTick ? 0.04 : -1.25;
+  const triggerThreshold = isMyTurnTick ? 0.04 : -0.75;
   const tKey = `${Number(gs.match_id || 0)}:${tSeq}`;
   if (rem <= triggerThreshold && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100)) {
     mtTimeoutKey = tKey;
@@ -17595,25 +18057,24 @@ function mtScheduleBotIfNeeded(room, players, myId) {
     mtLiveTyping[activeId] = { text: steps[0], ts: Date.now() };
     TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: steps[0] });
     mtUpdateArenaTypingDOM();
-  }, 550));
+  }, 340));
   mtBotTimers.push(setTimeout(() => {
     if (!stillSameTurn()) return;
     mtLiveTyping[activeId] = { text: steps[1], ts: Date.now() };
     TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: steps[1] });
     mtUpdateArenaTypingDOM();
-  }, 1150));
+  }, 720));
   mtBotTimers.push(setTimeout(() => {
     if (!stillSameTurn()) return;
     mtLiveTyping[activeId] = { text: steps[2], ts: Date.now() };
     TrialsRT.broadcast('typing', { player_id: activeId, name: activePl.name, text: steps[2] });
     mtUpdateArenaTypingDOM();
-  }, 1650));
+  }, 1060));
   mtBotTimers.push(setTimeout(() => {
     delete mtLiveTyping[activeId];
     if (!stillSameTurn()) return;
     send('trials_bot_turn', { turn_seq: tSeq });
-    TrialsRT.sendStateBump('bot_turn');
-  }, 2150));
+  }, 1360));
   // Safety watchdog: retry once if Streamlit coalesced the event
   mtBotTimers.push(setTimeout(() => {
     if (!stillSameTurn()) return;
@@ -17621,7 +18082,7 @@ function mtScheduleBotIfNeeded(room, players, myId) {
     if ((Array.isArray(cGs.guesses) ? cGs.guesses.length : 0) === guessCnt) {
       send('trials_bot_turn', { turn_seq: tSeq });
     }
-  }, 4700));
+  }, 3400));
 }
 
 function mtRenderArena() {
@@ -17647,6 +18108,14 @@ function mtRenderArena() {
 
   // Release guess submission lock now that fresh authoritative server state arrived!
   mtGuessLockUntil = 0;
+
+  // Instant WebSocket state_snap fan-out whenever this client receives a newer authoritative room version!
+  const curRoomVer = Number(room.version || 0);
+  if (curRoomVer > mtLastSnapBroadcastVer && !S._fromRtSnap) {
+    mtLastSnapBroadcastVer = curRoomVer;
+    TrialsRT.sendStateSnapshot(room, players, S.now_ms || Date.now(), 'arena');
+  }
+  if (S._fromRtSnap) delete S._fromRtSnap;
 
   const cfg = room.settings || {};
   const myId = tr.player_id || '';
@@ -17928,20 +18397,35 @@ function mtRenderArena() {
       bubbleHtml = `<div class="mt-typing-bubble ${bCls}" data-keep="1">${bTxt}</div>`;
     }
 
+    const isExited = !!pl.exited;
+    const spCheer = isQuenched ? mtSpiritCheerState[pl.player_id] : null;
+    const isSpiritCheering = !!(spCheer && now < spCheer.until);
+    if (isQuenched && isSpiritCheering) {
+      bubbleHtml = `<div class="mt-typing-bubble spirit-cheer" data-keep="1">&#10022; ${esc(spCheer.text || 'FORGE ON!')}</div>`;
+    }
     const hostStar = pl.is_host ? '<span class="mt-name-star" title="Host">&#9733;</span>' : '';
-    const heartsStr = isQuenched ? '<span style="color:#64748B;font-size:6.5px">QUENCHED</span>' : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
+    const heartsStr = isQuenched
+      ? `<span class="mt-spirit-tag${isExited ? ' exited' : ''}">${isExited ? '&#10022; EXITED SPIRIT' : '&#10022; FORGE SPIRIT'}</span>`
+      : ('&#9829;'.repeat(Math.max(0, Number(pl.lives_left || 0))));
     const goldStr = (!isQuenched && Number(pl.golden_lives || 0) > 0) ? `<span class="mt-seat-gold" title="Extra Purple Heart">${'&#9829;'.repeat(Number(pl.golden_lives))}</span>` : '';
     const tCur = Math.max(0, Number(pl.temper || 0));
     const tPct = clamp((tCur / temperMax) * 100, 0, 100).toFixed(1);
     const canTapSwing = isMe && !isQuenched && !isFinished;
+    const canTapSpirit = isQuenched && !isFinished;
+    const seatTitle = canTapSwing
+      ? 'Tap to swing your hammer!'
+      : (canTapSpirit ? (isMe ? 'Tap your Forge Spirit to cheer on the arena!' : 'Tap this Forge Spirit to make them cheer!') : '');
 
     ringHtml += `
-      <div class="mt-seat${pos.top < 38 ? ' top-seat' : ''}${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${canTapSwing ? 'title="Tap to swing your hammer!"' : ''}>
+      <div class="mt-seat${pos.top < 38 ? ' top-seat' : ''}${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${canTapSpirit ? ' spirit-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}${isExited ? ' exited-spirit' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${seatTitle ? `title="${seatTitle}"` : ''}>
         <div class="mt-seat-visual">
           ${bubbleHtml}
           ${isOnTrial ? '<div class="mt-ped-aura"></div>' : ''}
+          ${isQuenched ? '<div class="mt-spirit-aura"></div>' : ''}
           <div class="mt-pedestal-svg">${TrialsArt.pedestal(pedState)}</div>
-          ${isQuenched ? '' : `<div class="mt-app-svg ${playGuessPop || manualSwing ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'classic_brown', spritePose)}</div>`}
+          ${isQuenched
+            ? `<div class="mt-spirit-svg${isSpiritCheering ? ' cheer-anim' : ''}">${TrialsArt.spirit(isSpiritCheering ? 'cheer' : 'idle', isExited)}</div>`
+            : `<div class="mt-app-svg ${playGuessPop || manualSwing ? 'mt-hammer-anim' : 'mt-bob'}">${TrialsArt.apprentice(pl.sprite || 'classic_brown', spritePose)}</div>`}
         </div>
         <div class="mt-seat-label">${hostStar}${esc(pl.name)}</div>
         <div class="mt-seat-sub"><span class="mt-seat-hearts">${heartsStr}</span>${goldStr}</div>
@@ -17974,12 +18458,25 @@ function mtRenderArena() {
       TrialsRT.sendHammer(84);
     };
   }
+  // Bind Tap-to-Cheer on Forge Spirits (eliminated or exited players; local-only ethereal chime!)
+  $('mt-arena-ring').querySelectorAll('.mt-seat.spirit-tap').forEach(spSeat => {
+    spSeat.onclick = () => {
+      const pid = spSeat.dataset.pid || '';
+      if (!pid) return;
+      SoundFX.unlock();
+      if (pid === myId) {
+        mtFireMySpiritCheer();
+      } else {
+        mtTriggerSpiritCheer(pid, true);
+      }
+    };
+  });
 
-  // Standard-Game Chunky Typebox Dock
+  // Standard-Game Chunky Typebox Dock vs. Spirit Spectator Cheer Dock
   const showInputDock = !isFinished && amAlive;
   show('mt-turn-controls', showInputDock);
   show('mt-fuse-wrap', showInputDock);
-  show('mt-watch-banner', !isFinished && !amAlive);
+  show('mt-spec-dock', !isFinished && !amAlive);
   show('mt-turn-hint', !isFinished && amAlive);
 
   if (showInputDock) {
@@ -18187,7 +18684,7 @@ function renderTrials() {
         TrialsRT.setKnownVersion(remV);
         send('trials_sync');
       }
-    }, 2000);
+    }, 1500);
   }
   if (!isHub) {
     mtHubDirectFetched = false;
@@ -18220,6 +18717,39 @@ TrialsRT.onEvent((evType, payload) => {
     } else if (S && S.phase === 'trials_play') {
       mtSwingPlayerInArena(payload.player_id, true);
     }
+  } else if (evType === 'spirit_cheer' && payload && payload.player_id && S && S.phase === 'trials_play') {
+    // Visual cheer animation & bubble for everyone — STRICTLY silent on remote devices!
+    mtTriggerSpiritCheer(payload.player_id, false, String(payload.text || ''));
+  } else if (evType === 'state_snap' && payload && payload.room && S && S.trials && S.trials.code) {
+    const incomingRoom = payload.room;
+    if (String(incomingRoom.code || '') !== String(S.trials.code || '')) return;
+    const localVer = Number((S.trials.room && S.trials.room.version) || 0);
+    const incVer = Number(incomingRoom.version || payload.version || 0);
+    if (incVer <= localVer) return;
+    // Apply authoritative snapshot directly in memory for instant answer reveals & next-round transitions!
+    mtLastSnapBroadcastVer = incVer;
+    TrialsRT.setKnownVersion(incVer);
+    TrialsRT.cancelSync();
+    const nextStatus = String(incomingRoom.status || 'waiting');
+    const nextPhase = (nextStatus === 'playing' || nextStatus === 'finished') ? 'trials_play' : 'trials_lobby';
+    const nextPlayers = Array.isArray(payload.players) && payload.players.length ? payload.players : (S.trials.players || []);
+    S = Object.assign({}, S, {
+      phase: nextPhase,
+      now_ms: Number(payload.now_ms || Date.now()),
+      _fromRtSnap: true,
+      trials: Object.assign({}, S.trials, {
+        room: incomingRoom,
+        players: nextPlayers,
+        feedback: null,
+      }),
+    });
+    render();
+    // If it just became MY turn or the match finished (streak tracking), sync backend session quietly!
+    const myPidNow = S.trials.player_id || '';
+    const nextActiveId = (incomingRoom.game_state && incomingRoom.game_state.active_player_id) || '';
+    if (nextStatus === 'finished' || (nextActiveId && nextActiveId === myPidNow)) {
+      TrialsRT.scheduleSync(80);
+    }
   } else if (evType === 'sfx' && payload && payload.kind && S && S.phase === 'trials_play') {
     const mId = (S.trials && S.trials.room && S.trials.room.game_state && S.trials.room.game_state.match_id) || mtMatchId || 0;
     const tag = payload.evId ? `${mId}:${payload.evId}` : '';
@@ -18236,14 +18766,18 @@ TrialsRT.onEvent((evType, payload) => {
 });
 
 // Wire MoltenTrials static button listeners
-$('mt-back-btn').onclick = () => {
+function mtExitToMainMenu() {
   SoundFX.unlock();
+  ForgeFX.clearCritBanner();
+  show('mt-exit-modal', false);
   mtStopTimers();
   mtStopArenaTimers();
+  if (S && S.trials && S.trials.code) TrialsRT.sendStateBump('leave');
   TrialsRT.disconnect();
   const baseHome = lastFullHomeState || S || {};
   S = Object.assign({}, baseHome, {
     phase: 'home',
+    fx: null,
     simple_buttons: S ? S.simple_buttons : baseHome.simple_buttons,
     button_style_chosen: S ? S.button_style_chosen : baseHome.button_style_chosen,
     compact_home: S ? S.compact_home : baseHome.compact_home,
@@ -18254,9 +18788,12 @@ $('mt-back-btn').onclick = () => {
   });
   render();
   send('close_trials');
-};
+}
+$('mt-back-btn').onclick = mtExitToMainMenu;
 function mtOptimisticExitToHub() {
   SoundFX.unlock();
+  ForgeFX.clearCritBanner();
+  show('mt-exit-modal', false);
   mtStopTimers();
   mtStopArenaTimers();
   TrialsRT.sendStateBump('leave');
@@ -18264,6 +18801,7 @@ function mtOptimisticExitToHub() {
   if (S && S.trials) {
     S = Object.assign({}, S, {
       phase: 'trials_hub',
+      fx: null,
       trials: Object.assign({}, S.trials, { code: '', room: null, players: [], feedback: null }),
     });
     mtHubDirectFetched = false;
@@ -18271,7 +18809,22 @@ function mtOptimisticExitToHub() {
   }
   send('trials_leave');
 }
-$('mt-leave-btn').onclick = mtOptimisticExitToHub;
+$('mt-leave-btn').onclick = () => {
+  SoundFX.unlock();
+  const rm = S && S.trials && S.trials.room;
+  if (S && S.phase === 'trials_play' && rm && rm.status === 'playing') {
+    show('mt-exit-modal', true);
+    return;
+  }
+  mtOptimisticExitToHub();
+};
+if ($('mt-exit-stay')) $('mt-exit-stay').onclick = () => { SoundFX.unlock(); show('mt-exit-modal', false); };
+if ($('mt-exit-confirm')) $('mt-exit-confirm').onclick = () => mtOptimisticExitToHub();
+if ($('mt-exit-modal')) {
+  $('mt-exit-modal').addEventListener('click', e => {
+    if (e.target === $('mt-exit-modal')) show('mt-exit-modal', false);
+  });
+}
 $('mt-refresh-pub').onclick = async () => {
   SoundFX.unlock();
   const fresh = await TrialsRT.fetchPublicRoomsDirect(S && S.trials_rt);
@@ -18382,8 +18935,7 @@ $('mt-start-btn').onclick = () => {
   $('mt-start-btn').disabled = true;
   $('mt-start-btn').textContent = 'STARTING TRIALS...';
   send('trials_start');
-  setTimeout(() => TrialsRT.sendStateBump('start'), 450);
-  setTimeout(() => TrialsRT.sendStateBump('start'), 1200);
+  setTimeout(() => TrialsRT.sendStateBump('start'), 650);
 };
 
 function mtIsMyTurnNow() {
@@ -18417,7 +18969,6 @@ function mtSubmitArenaGuess() {
   if ($('mt-strike-btn')) { $('mt-strike-btn').disabled = true; $('mt-strike-btn').textContent = '...'; }
   TrialsRT.sendTyping('', true);
   send('trials_guess', { word });
-  setTimeout(() => TrialsRT.sendStateBump('guess'), 320);
 }
 
 $('mt-guess-inp').oninput = () => {
@@ -18441,7 +18992,6 @@ $('mt-bellows-btn').onclick = () => {
   SoundFX.unlock();
   SoundFX.playFanFlames(78);
   send('trials_bellows');
-  setTimeout(() => TrialsRT.sendStateBump('bellows'), 250);
 };
 $('mt-rematch-btn').onclick = () => {
   SoundFX.unlock();
@@ -18451,6 +19001,9 @@ $('mt-rematch-btn').onclick = () => {
 };
 $('mt-pod-leave-btn').onclick = mtOptimisticExitToHub;
 
+if ($('mt-spirit-cheer-btn')) {
+  $('mt-spirit-cheer-btn').onclick = mtFireMySpiritCheer;
+}
 $('mt-ping-hammer').onclick = () => {
   SoundFX.unlock();
   SoundFX.playAnvilPing(88);

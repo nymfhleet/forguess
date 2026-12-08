@@ -3,7 +3,7 @@
 #
 # Explicitly implements and visualizes core Linear Algebra concepts for MATH 018 LE2
 # and documents every active mathematical equation across Solo, One Word Challenge,
-# MoltenTrials Multiplayer, and Forge Vault Gacha (synced to Forguess v15.52):
+# MoltenTrials Multiplayer, and Forge Vault Gacha (synced to Forguess v15.53):
 #   1. Vectors & Vector Operations (dot product, L2 norm, cosine, angle, distance, centroid)
 #   2. Matrices & Matrix Operations (matrix-vector product, transpose, Gram matrix G = A^T A)
 #   3. Determinants & Inverses (Gaussian elimination determinant, Gauss-Jordan matrix inverse)
@@ -18,6 +18,7 @@ import math
 import time
 import numpy as np
 import streamlit as st
+import streamlit.components.v1 as components
 
 try:
     import forge_data as _forge_data
@@ -475,7 +476,7 @@ def build_sample_computation_md(target_label: str, category: str, guess_rows: li
 # 3. STREAMLIT 5-TAB LINEAR ALGEBRA INSPECTOR & COMPLETE FORMULA REFERENCE
 # ===========================================================================
 def render_formulas_tab(n_vocab: int, n_targets: int, n_synth: int = 0) -> None:
-    st.subheader("Complete Linear Algebra & Game-Engine Formula Reference (v15.52)")
+    st.subheader("Complete Linear Algebra & Game-Engine Formula Reference (v15.53)")
     st.caption(
         "Every linear-algebraic and scoring equation currently executed across Solo, One Word Challenge, "
         "MoltenTrials Multiplayer, and Forge Vault Gacha — mapped to exact source files and functions."
@@ -551,13 +552,44 @@ def render_formulas_tab(n_vocab: int, n_targets: int, n_synth: int = 0) -> None:
 def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: list, ss) -> None:
     """Full 5-tab Dark-Forge Linear Algebra Inspector & Formula Reference integrated with FORGUESS."""
     st.markdown(FORGE_LAB_CSS, unsafe_allow_html=True)
+    components.html(
+        """<script>
+        (function() {
+          try {
+            const pWin = window.parent;
+            const pDoc = pWin && pWin.document;
+            if (!pWin || !pDoc) return;
+            if (pWin.__forguessLabEscHandler) {
+              pDoc.removeEventListener('keydown', pWin.__forguessLabEscHandler, true);
+            }
+            pWin.__forguessLabEscHandler = function(e) {
+              if (e.key !== 'Escape') return;
+              // Allow Escape to close an open BaseWeb select dropdown first
+              if (pDoc.querySelector('[data-baseweb="popover"], [role="listbox"]')) return;
+              const btns = Array.from(pDoc.querySelectorAll('button'));
+              const backBtn = btns.find(b => (b.innerText || '').toUpperCase().includes('BACK TO FORGE'));
+              if (backBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                pDoc.removeEventListener('keydown', pWin.__forguessLabEscHandler, true);
+                pWin.__forguessLabEscHandler = null;
+                backBtn.click();
+              }
+            };
+            pDoc.addEventListener('keydown', pWin.__forguessLabEscHandler, true);
+          } catch (_) {}
+        })();
+        </script>""",
+        height=0,
+        width=0,
+    )
 
     top_l, top_r = st.columns([5, 1.8])
     with top_l:
         st.title("FORGUESS · LINEAR ALGEBRA LAB")
-        st.caption("Live matrix, determinant, RREF stepper, corpus SVD, 2D PCA, and v15.52 scoring formula inspector (MATH 018 LE2).")
+        st.caption("Live matrix, determinant, RREF stepper, corpus SVD, 2D PCA, and v15.53 scoring formula inspector (MATH 018 LE2).")
     with top_r:
-        if st.button("⬅ BACK TO FORGE", type="primary", use_container_width=True):
+        if st.button("⬅ BACK TO FORGE", type="primary", use_container_width=True, help="Press Esc to return to the previous screen"):
             elapsed_pause = max(0.0, time.time() - ss.lab_entered_ts) if ss.get("lab_entered_ts") else 0.0
             if ss.get("lab_return") == "play" and ss.get("round") and ss.round.get("start_ts"):
                 ss.round["start_ts"] += elapsed_pause
