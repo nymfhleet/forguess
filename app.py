@@ -3391,7 +3391,7 @@ def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
         ss.trials_players = []
         return
     room = snap.get("room")
-    players = snap.get("players") or []
+    players = trials_store.overlay_player_combat_state(room, snap.get("players") or [])
     ss.trials_code = str(room.get("code", "") or "") if isinstance(room, dict) else ""
     ss.trials_room = room
     ss.trials_players = players
@@ -3818,6 +3818,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
         },
         "feed": [],
         "exited_spirits": [],
+        "p_state": trials_store.build_player_combat_state(ordered),
         "prev_round_reveal": None,
         "winner_id": "",
         "winner_name": "",
@@ -4203,6 +4204,12 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             "ts": now_ms,
         }
 
+    players_next = [dict(p) for p in players]
+    actor_next = next((p for p in players_next if p.get("player_id") == actor_id), None)
+    if actor_next is not None:
+        actor_next.update(p_patch)
+    gs["p_state"] = trials_store.build_player_combat_state(players_next)
+
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status=new_room_status, game_state=gs
     )
@@ -4211,8 +4218,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             return _trials_resolve_guess(code, actor_id, raw_word, prefetched_snap=None, allow_overdue=allow_overdue)
         return trials_store.get_room_state(code)
     trials_store.update_player_game_state_async(code, actor_id, p_patch)
-    actor.update(p_patch)
-    return {"room": upd_room, "players": players}, ""
+    return {"room": upd_room, "players": players_next}, ""
 
 
 def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | None = None) -> tuple:
@@ -4240,8 +4246,8 @@ def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | No
         return snap, "Max clues used on this word (2/2)."
 
     actor = next((p for p in players if p.get("player_id") == actor_id), None)
-    if not actor:
-        return snap, "Player not found."
+    if not actor or not actor.get("alive"):
+        return snap, "Your forge is quenched."
 
     now_ms = int(time.time() * 1000)
     rem_sec = (int(gs.get("turn_deadline_ms", now_ms)) - now_ms) / 1000.0
@@ -4318,6 +4324,16 @@ def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | No
         "prev_target": "",
         "ts": now_ms,
     }
+    players_next = [dict(p) for p in players]
+    new_temp = None
+    if cost_kind == "temper":
+        new_temp = round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)
+        for p in players_next:
+            if p.get("player_id") == actor_id:
+                p["temper"] = new_temp
+                break
+    gs["p_state"] = trials_store.build_player_combat_state(players_next)
+
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status="playing", game_state=gs
     )
@@ -4325,11 +4341,9 @@ def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | No
         if prefetched_snap is not None:
             return _trials_resolve_bellows(code, actor_id, prefetched_snap=None)
         return trials_store.get_room_state(code)
-    if cost_kind == "temper":
-        new_temp = round(max(0.0, cur_t - TRIALS_BELLOWS_TEMPER_COST), 1)
-        actor["temper"] = new_temp
+    if cost_kind == "temper" and new_temp is not None:
         trials_store.update_player_game_state_async(code, actor_id, {"temper": new_temp})
-    return {"room": upd_room, "players": players}, ""
+    return {"room": upd_room, "players": players_next}, ""
 
 
 def _trials_resolve_timeout(
@@ -4407,21 +4421,31 @@ def _trials_resolve_timeout(
         dmg_purple = False
     still_alive = (lives_left > 0) or (golden > 0)
 
-    victim["lives_left"] = lives_left
-    victim["golden_lives"] = golden
-    victim["alive"] = still_alive
-    victim["explosions"] = expl
+    v_patch = {
+        "lives_left": lives_left,
+        "golden_lives": golden,
+        "alive": still_alive,
+        "explosions": expl,
+        "last_guess": {"word": "STRUCK!", "heat": 0, "tier": 0, "passed": False, "punished": True, "ts": now_ms},
+    }
+    players_next = [dict(p) for p in players]
+    victim_next = next((p for p in players_next if p.get("player_id") == victim_id), None)
+    if victim_next is not None:
+        victim_next.update(v_patch)
+    else:
+        victim_next = dict(victim)
+        victim_next.update(v_patch)
 
-    alive_after = [p for p in players if p.get("alive")]
+    alive_after = [p for p in players_next if p.get("alive")]
     settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
     ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
 
-    has_any_human = any(not p.get("is_bot") for p in players)
+    has_any_human = any(not p.get("is_bot") for p in players_next)
     alive_humans = [p for p in alive_after if not p.get("is_bot")]
     all_humans_out = bool(has_any_human and len(alive_humans) == 0)
 
     if len(alive_after) <= 1 or all_humans_out:
-        champ = _trials_pick_leading_survivor(alive_after, victim)
+        champ = _trials_pick_leading_survivor(alive_after, victim_next)
         new_status = "finished"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
         gs["prev_round_reveal"] = {
@@ -4454,7 +4478,7 @@ def _trials_resolve_timeout(
             "ts": now_ms,
         }
     else:
-        nxt = _trials_next_alive(players, victim_id) or alive_after[0]
+        nxt = _trials_next_alive(players_next, victim_id) or alive_after[0]
         strikes_limit = int(gs.get("strikes_to_rotate") or (2 if len(alive_after) <= 2 else 3))
         new_strikes = int(gs.get("word_strikes", 0)) + 1
         should_rotate = (new_strikes >= strikes_limit)
@@ -4543,6 +4567,9 @@ def _trials_resolve_timeout(
             "ts": now_ms,
         }
 
+    # Embed victim's authoritative heart loss & alive status atomically into trial_rooms.game_state!
+    gs["p_state"] = trials_store.build_player_combat_state(players_next)
+
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status=new_status, game_state=gs
     )
@@ -4553,17 +4580,9 @@ def _trials_resolve_timeout(
     if u_err:
         return None, u_err
 
-    # Commit victim's heart loss (STRICTLY zero temper change!)
-    v_patch = {
-        "lives_left": lives_left,
-        "golden_lives": golden,
-        "alive": still_alive,
-        "explosions": expl,
-        "last_guess": {"word": "STRUCK!", "heat": 0, "tier": 0, "passed": False, "punished": True, "ts": now_ms},
-    }
+    # Sync trial_players in background using main-thread credentials (p_state already committed atomically!)
     trials_store.update_player_game_state_async(code, victim_id, v_patch)
-    victim.update(v_patch)
-    return {"room": upd_room, "players": players}, ""
+    return {"room": upd_room, "players": players_next}, ""
 
 
 def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
@@ -4577,7 +4596,7 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
     room = snap["room"]
     if room.get("status") != "playing":
         return snap
-    players = list(snap.get("players") or [])
+    players = trials_store.overlay_player_combat_state(room, snap.get("players") or [])
     if not players:
         return snap
     gs = dict(room.get("game_state") or {})
@@ -4753,7 +4772,7 @@ def _trials_rematch(code: str, actor_id: str) -> tuple:
     start_hearts = int(settings.get("start_hearts", 3))
     _, _, fresh_players = trials_store.reset_room_players_for_match(code, start_hearts, mark_ready=True)
     now_ms = int(time.time() * 1000)
-    gs = {"round_idx": 0, "feed": [], "exited_spirits": []}
+    gs = {"round_idx": 0, "feed": [], "exited_spirits": [], "p_state": {}}
     restore_seats = max(2, len(fresh_players or snap.get("players") or []), int(settings.get("max_seats", 6)))
     upd_room, _, _ = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status="waiting", game_state=gs, max_seats=restore_seats
