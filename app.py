@@ -6,6 +6,7 @@
 #   Deploy online: see DEPLOY_GUIDE.md
 # ---------------------------------------------------------------------------
 import copy
+import importlib
 import difflib
 import json
 import math
@@ -3384,6 +3385,81 @@ def _build_gacha_state() -> dict:
     }
 
 
+
+_COMBAT_PLAYER_FIELDS_FALLBACK = (
+    "alive",
+    "lives_left",
+    "lives_max",
+    "golden_lives",
+    "temper",
+    "passes",
+    "exacts",
+    "explosions",
+    "last_guess",
+)
+
+
+def _ensure_trials_store_combat_helpers() -> None:
+    """Reload trials_store once if Streamlit Cloud cached a pre-v15.54 module in sys.modules."""
+    if hasattr(trials_store, "overlay_player_combat_state") and hasattr(trials_store, "build_player_combat_state"):
+        return
+    try:
+        importlib.reload(trials_store)
+    except Exception:
+        pass
+
+
+def _safe_build_player_combat_state(players: list) -> dict:
+    _ensure_trials_store_combat_helpers()
+    fn = getattr(trials_store, "build_player_combat_state", None)
+    if callable(fn):
+        return fn(players)
+    out = {}
+    for pl in (players or []):
+        if not isinstance(pl, dict):
+            continue
+        pid = str(pl.get("player_id", "") or "").strip()
+        if not pid:
+            continue
+        out[pid] = {
+            "alive": bool(pl.get("alive", True)),
+            "lives_left": int(pl.get("lives_left", 0) or 0),
+            "lives_max": int(pl.get("lives_max", 3) or 3),
+            "golden_lives": int(pl.get("golden_lives", 0) or 0),
+            "temper": round(float(pl.get("temper", 0.0) or 0.0), 1),
+            "passes": int(pl.get("passes", 0) or 0),
+            "exacts": int(pl.get("exacts", 0) or 0),
+            "explosions": int(pl.get("explosions", 0) or 0),
+            "last_guess": dict(pl.get("last_guess") or {}) if isinstance(pl.get("last_guess"), dict) else {},
+        }
+    return out
+
+
+def _safe_overlay_player_combat_state(room: dict | None, players: list | None) -> list:
+    _ensure_trials_store_combat_helpers()
+    fn = getattr(trials_store, "overlay_player_combat_state", None)
+    if callable(fn):
+        return fn(room, players)
+    plist = [dict(p) for p in (players or []) if isinstance(p, dict)]
+    if not isinstance(room, dict) or room.get("status") not in ("playing", "finished"):
+        return plist
+    gs = room.get("game_state")
+    if not isinstance(gs, dict):
+        return plist
+    p_state = gs.get("p_state")
+    if not isinstance(p_state, dict) or not p_state:
+        return plist
+    for pl in plist:
+        pid = str(pl.get("player_id", "") or "").strip()
+        st_row = p_state.get(pid)
+        if not isinstance(st_row, dict):
+            continue
+        for k in _COMBAT_PLAYER_FIELDS_FALLBACK:
+            if k in st_row:
+                pl[k] = dict(st_row[k]) if isinstance(st_row[k], dict) else st_row[k]
+    return plist
+
+
 def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
     if not snap or not isinstance(snap, dict):
         ss.trials_code = ""
@@ -3391,7 +3467,7 @@ def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
         ss.trials_players = []
         return
     room = snap.get("room")
-    players = trials_store.overlay_player_combat_state(room, snap.get("players") or [])
+    players = _safe_overlay_player_combat_state(room, snap.get("players") or [])
     ss.trials_code = str(room.get("code", "") or "") if isinstance(room, dict) else ""
     ss.trials_room = room
     ss.trials_players = players
@@ -3818,7 +3894,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
         },
         "feed": [],
         "exited_spirits": [],
-        "p_state": trials_store.build_player_combat_state(ordered),
+        "p_state": _safe_build_player_combat_state(ordered),
         "prev_round_reveal": None,
         "winner_id": "",
         "winner_name": "",
@@ -4208,7 +4284,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     actor_next = next((p for p in players_next if p.get("player_id") == actor_id), None)
     if actor_next is not None:
         actor_next.update(p_patch)
-    gs["p_state"] = trials_store.build_player_combat_state(players_next)
+    gs["p_state"] = _safe_build_player_combat_state(players_next)
 
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status=new_room_status, game_state=gs
@@ -4332,7 +4408,7 @@ def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | No
             if p.get("player_id") == actor_id:
                 p["temper"] = new_temp
                 break
-    gs["p_state"] = trials_store.build_player_combat_state(players_next)
+    gs["p_state"] = _safe_build_player_combat_state(players_next)
 
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status="playing", game_state=gs
@@ -4568,7 +4644,7 @@ def _trials_resolve_timeout(
         }
 
     # Embed victim's authoritative heart loss & alive status atomically into trial_rooms.game_state!
-    gs["p_state"] = trials_store.build_player_combat_state(players_next)
+    gs["p_state"] = _safe_build_player_combat_state(players_next)
 
     upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
         code, int(room.get("version", 1)), status=new_status, game_state=gs
@@ -4596,7 +4672,7 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
     room = snap["room"]
     if room.get("status") != "playing":
         return snap
-    players = trials_store.overlay_player_combat_state(room, snap.get("players") or [])
+    players = _safe_overlay_player_combat_state(room, snap.get("players") or [])
     if not players:
         return snap
     gs = dict(room.get("game_state") or {})

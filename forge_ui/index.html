@@ -3343,7 +3343,7 @@ body.mobile-mode #mtbtn .mode-sub {font-size:6.5px; line-height:1.35;}
   position:absolute; top:-22px; left:50%; transform:translateX(-50%);
   padding:3px 7px; font-size:7px; white-space:nowrap; z-index:8;
   background:#28110E; border:2px solid #FFB733; color:#FFF3C4;
-  animation:mtBubbleRise 1.6s ease-out forwards;
+  animation:mtBubbleRise 0.44s ease-out forwards;
   pointer-events:none;
 }
 .mt-seat-label {
@@ -8160,7 +8160,7 @@ body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
         </g>
 
         <!-- 100% FULLY VISIBLE 8-Bit Leather & Forged-Iron Bellows (Drawn on top of hearth side, sits squarely on platform!) -->
-        <g id="bellows-grp"><title>Click to toggle bellows (Fan the Flames)</title>
+        <g id="bellows-grp"><title>Click bellows to fan the flames</title>
           <!-- Outer Silhouette with generous left margin (x=6..27) -->
           <rect x="6" y="51" width="16" height="15" fill="#120c0c"/>
           <rect x="21" y="56" width="7" height="5" fill="#120c0c"/>
@@ -10847,36 +10847,41 @@ function setBlacksmithPose(cls, quenchBlade, resetAfterMs, returnToColdAnvil = f
   }
 }
 
-let fanTimer = null, fanAutoOn = false, fanLoopTimer = null;
+let fanTimer = null, fanAutoOn = false, fanLoopTimer = null, fanLastBurstAt = 0;
+function stopFanAutoLoop() {
+  fanAutoOn = false;
+  if (fanLoopTimer) { clearInterval(fanLoopTimer); fanLoopTimer = null; }
+  if ($('smithy')) $('smithy').classList.remove('fan-on');
+}
 function fanFlames(playAudio = true) {
+  stopFanAutoLoop();
   const sm = $('smithy');
+  if (!sm) return;
   sm.classList.remove('st-fan');
   void sm.offsetWidth;
   sm.classList.add('st-fan');
   const curScale = 0.86 + 0.92 * (clamp(currentHeat, 0, 100) / 100);
-  $('hearth-fire').style.transform = `scaleY(${(curScale * 1.38).toFixed(2)})`;
-  ForgeFX.burstFanFlames(currentHeat);
+  if ($('hearth-fire')) $('hearth-fire').style.transform = `scaleY(${(curScale * 1.38).toFixed(2)})`;
+  const nowTs = Date.now();
+  if (nowTs - fanLastBurstAt >= 120) {
+    fanLastBurstAt = nowTs;
+    ForgeFX.burstFanFlames(currentHeat);
+  }
   if (playAudio) {
     SoundFX.unlock();
     SoundFX.playFanFlames(currentHeat);
   }
-  clearTimeout(fanTimer);
+  if (fanTimer) clearTimeout(fanTimer);
   fanTimer = setTimeout(() => {
-    sm.classList.remove('st-fan');
-    $('hearth-fire').style.transform = `scaleY(${curScale.toFixed(2)})`;
-  }, 460);
+    fanTimer = null;
+    if ($('smithy')) $('smithy').classList.remove('st-fan');
+    if ($('hearth-fire')) $('hearth-fire').style.transform = `scaleY(${curScale.toFixed(2)})`;
+  }, 440);
 }
 function toggleFanAuto() {
-  fanAutoOn = !fanAutoOn;
-  $('smithy').classList.toggle('fan-on', fanAutoOn);
-  clearInterval(fanLoopTimer);
-  if (fanAutoOn) {
-    fanFlames(true);
-    fanLoopTimer = setInterval(() => {
-      if (!fanAutoOn || document.hidden || !S || !['home', 'reveal', 'play', 'result'].includes(S.phase)) return;
-      fanFlames(false);
-    }, 1150);
-  }
+  // One-shot real-time fan pump: never leaves an indefinite auto-fan interval running!
+  stopFanAutoLoop();
+  fanFlames(true);
 }
 
 function handleForgeFX(fx) {
@@ -10928,6 +10933,10 @@ const SoundFX = (() => {
   let ctx = null;
   let muted = false;
   let hammerOn = true;
+  let activeFanSrc = null;
+  let activeFanGain = null;
+  let lastFanSfxAt = 0;
+  let lastAnvilPingAt = 0;
   try {
     muted = localStorage.getItem('forguess_muted') === '1';
     hammerOn = localStorage.getItem('forguess_hammer') !== '0';
@@ -11053,10 +11062,24 @@ const SoundFX = (() => {
     },
     playFanFlames: (heat) => {
       if (muted) return;
+      const nowMs = Date.now();
+      if (nowMs - lastFanSfxAt < 75) return;
+      lastFanSfxAt = nowMs;
       const c = ensureCtx();
       if (!c || c.state !== 'running') return;
-      // Gentle leather-bellows air whoosh + crackling ember flare
-      const dur = 0.28;
+      const now = c.currentTime;
+      // Interrupt any active whoosh cleanly so rapid fan clicks stop immediately without trailing noise
+      if (activeFanGain) {
+        try {
+          activeFanGain.gain.cancelScheduledValues(now);
+          activeFanGain.gain.setValueAtTime(Math.max(0.0001, activeFanGain.gain.value || 0.01), now);
+          activeFanGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        } catch (_) {}
+      }
+      if (activeFanSrc) {
+        try { activeFanSrc.stop(now + 0.03); } catch (_) {}
+      }
+      const dur = 0.24;
       const bufSize = Math.max(1, Math.floor(c.sampleRate * dur));
       const buf = c.createBuffer(1, bufSize, c.sampleRate);
       const data = buf.getChannelData(0);
@@ -11065,17 +11088,22 @@ const SoundFX = (() => {
       src.buffer = buf;
       const flt = c.createBiquadFilter();
       flt.type = 'bandpass';
-      const now = c.currentTime;
       flt.frequency.setValueAtTime(340, now);
-      flt.frequency.exponentialRampToValueAtTime(860 + (heat || 0) * 4, now + 0.14);
+      flt.frequency.exponentialRampToValueAtTime(860 + (heat || 0) * 4, now + 0.12);
       flt.frequency.exponentialRampToValueAtTime(280, now + dur);
       flt.Q.value = 1.4;
       const g = c.createGain();
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.065, now + 0.06);
+      g.gain.linearRampToValueAtTime(0.065, now + 0.05);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       src.connect(flt); flt.connect(g); g.connect(c.destination);
+      activeFanSrc = src;
+      activeFanGain = g;
+      src.onended = () => {
+        if (activeFanSrc === src) { activeFanSrc = null; activeFanGain = null; }
+      };
       src.start(now);
+      src.stop(now + dur + 0.01);
     },
     playHammerTap: (heat, isBigStrike = false, streakTier = 0) => {
       if (muted || (!isBigStrike && !hammerOn)) return;
@@ -11190,11 +11218,14 @@ const SoundFX = (() => {
     },
     playAnvilPing: (heat = 86) => {
       if (muted) return;
+      const nowMs = Date.now();
+      if (nowMs - lastAnvilPingAt < 55) return;
+      lastAnvilPingAt = nowMs;
       const c = ensureCtx();
       if (!c) return;
       const fire = () => {
         SoundFX.playHammerTap(heat, true, 2);
-        tone(1318.5, 0.16, 'triangle', 0.048, 0.01, 1244);
+        tone(1318.5, 0.14, 'triangle', 0.046, 0.008, 1244);
       };
       if (c.state === 'suspended') {
         c.resume().then(fire).catch(() => {});
@@ -14082,7 +14113,7 @@ const TutEngine = (() => {
       sel: '#smithy',
       kicker: 'DEMO TUTORIAL · TRY IT!',
       title: 'INTERACTIVE BLACKSMITH & BELLOWS',
-      body: 'Click the leather Bellows on the left to toggle auto-fanning, or poke the Blacksmith for chatter and sparks!',
+      body: 'Click the leather Bellows on the left to fan the flames, or poke the Blacksmith for chatter and sparks!',
       interactive: true,
       needAction: 'smithy',
       taskText: 'TRY IT: Click the Bellows or the Blacksmith!',
@@ -14670,9 +14701,9 @@ function triggerSmithFanReaction(lineKey, toneCls) {
 }
 $('smith-grp').onclick = () => { SmithTalk.onSmithClick(); if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy'); };
 $('bellows-grp').onclick = () => {
-  toggleFanAuto();
+  fanFlames(true);
   SmithTalk.markActive();
-  triggerSmithFanReaction(fanAutoOn ? 'bellows_on' : 'bellows_off', fanAutoOn ? 'hot' : 'normal');
+  triggerSmithFanReaction('bellows_on', 'hot');
   if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('smithy');
 };
 $('hearth-fire').onclick = () => {
@@ -17052,6 +17083,78 @@ let mtAutoStartTimer = null;
 let mtAutoStartKey = '';
 let mtLastFbId = 0;
 let mtHammerState = {}; // player_id -> { until, text }
+let mtHammerTimers = {}; // player_id -> timeoutId (lobby)
+let mtArenaHammerTimers = {}; // player_id -> timeoutId (arena)
+let mtLastHammerSentAt = 0;
+
+function mtClearHammerTimers() {
+  Object.keys(mtHammerTimers).forEach(pid => {
+    clearTimeout(mtHammerTimers[pid]);
+    delete mtHammerTimers[pid];
+  });
+  Object.keys(mtArenaHammerTimers).forEach(pid => {
+    clearTimeout(mtArenaHammerTimers[pid]);
+    delete mtArenaHammerTimers[pid];
+  });
+  mtHammerState = {};
+}
+
+function mtPulseLobbyHammer(playerId, heat = 88) {
+  if (!playerId || !S || S.phase !== 'trials_lobby') return;
+  const players = (S.trials && Array.isArray(S.trials.players)) ? S.trials.players : [];
+  const pl = players.find(p => p.player_id === playerId);
+  if (!pl) return;
+
+  const DUR_MS = 380;
+  mtHammerState[playerId] = { until: Date.now() + DUR_MS, text: 'CLANG!' };
+  SoundFX.playAnvilPing(Number(heat || 88));
+
+  const ring = $('mt-ring');
+  const seat = ring ? ring.querySelector(`.mt-seat[data-pid="${playerId}"]`) : null;
+  if (seat) {
+    const pedEl = seat.querySelector('.mt-pedestal-svg');
+    const appEl = seat.querySelector('.mt-app-svg');
+    const visEl = seat.querySelector('.mt-seat-visual');
+    if (pedEl) pedEl.innerHTML = TrialsArt.pedestal('molten');
+    if (appEl) {
+      appEl.innerHTML = TrialsArt.apprentice(pl.sprite || 'classic_brown', 'hammer');
+      appEl.classList.remove('mt-bob', 'mt-hammer-anim');
+      void appEl.offsetWidth;
+      appEl.classList.add('mt-hammer-anim');
+    }
+    if (visEl) {
+      let bub = visEl.querySelector('.mt-seat-bubble');
+      if (bub) bub.remove();
+      bub = document.createElement('div');
+      bub.className = 'mt-seat-bubble';
+      bub.textContent = 'CLANG!';
+      visEl.prepend(bub);
+    }
+  } else {
+    mtRenderLobby();
+  }
+
+  if (mtHammerTimers[playerId]) clearTimeout(mtHammerTimers[playerId]);
+  mtHammerTimers[playerId] = setTimeout(() => {
+    delete mtHammerTimers[playerId];
+    delete mtHammerState[playerId];
+    if (!S || S.phase !== 'trials_lobby') return;
+    const curRing = $('mt-ring');
+    const curSeat = curRing ? curRing.querySelector(`.mt-seat[data-pid="${playerId}"]`) : null;
+    if (!curSeat) return;
+    const curPl = ((S.trials && S.trials.players) || []).find(p => p.player_id === playerId) || pl;
+    const pedEl = curSeat.querySelector('.mt-pedestal-svg');
+    const appEl = curSeat.querySelector('.mt-app-svg');
+    const bub = curSeat.querySelector('.mt-seat-bubble');
+    if (pedEl) pedEl.innerHTML = TrialsArt.pedestal('idle');
+    if (appEl) {
+      appEl.innerHTML = TrialsArt.apprentice(curPl.sprite || 'classic_brown', 'idle');
+      appEl.classList.remove('mt-hammer-anim');
+      appEl.classList.add('mt-bob');
+    }
+    if (bub) bub.remove();
+  }, DUR_MS + 20);
+}
 let mtMasterSlamUntil = 0;
 let mtMasterSlamTimer = null;
 function mtTriggerMasterClickSlam() {
@@ -17182,6 +17285,7 @@ function mtStopTimers() {
   if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
   mtAutoStartSec = 0;
   mtAutoStartKey = '';
+  if (typeof mtClearHammerTimers === 'function') mtClearHammerTimers();
   if (typeof mtStopLobbyIdleMonitor === 'function') mtStopLobbyIdleMonitor();
 }
 
@@ -17367,7 +17471,7 @@ function mtRenderLobby() {
       const botDel = (isHost && pl.is_bot) ? `<button class="mt-bot-x" data-delbot="${esc(pl.player_id)}" title="Remove Bot">X</button>` : '';
       const bubble = isHammering && hInfo.text ? `<div class="mt-seat-bubble">${esc(hInfo.text)}</div>` : '';
       ringHtml += `
-        <div class="mt-seat${isMe ? ' me' : ''}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${esc(pl.name)}">
+        <div class="mt-seat${isMe ? ' me' : ''}" data-pid="${esc(pl.player_id)}" data-seat-me="${isMe ? '1' : '0'}" style="left:${leftPct}%;top:${topPct}%" title="${esc(pl.name)}">
           ${botDel}
           <div class="mt-seat-visual">
             ${bubble}
@@ -17832,7 +17936,8 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
   const tr = S.trials || {};
   const pl = mtMergePlayerCombatState(tr.room, tr.players).find(p => p.player_id === playerId && p.alive);
   if (!pl) return;
-  mtHammerState[playerId] = { until: Date.now() + 580, text: '' };
+  const DUR_MS = 380;
+  mtHammerState[playerId] = { until: Date.now() + DUR_MS, text: '' };
   if (playSound) SoundFX.playAnvilPing(84);
   const ring = $('mt-arena-ring');
   const appEl = ring ? ring.querySelector(`.mt-seat[data-pid="${playerId}"] .mt-app-svg`) : null;
@@ -17841,16 +17946,19 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
     appEl.classList.remove('mt-bob', 'mt-hammer-anim');
     void appEl.offsetWidth;
     appEl.classList.add('mt-hammer-anim');
-    setTimeout(() => {
+    if (mtArenaHammerTimers[playerId]) clearTimeout(mtArenaHammerTimers[playerId]);
+    mtArenaHammerTimers[playerId] = setTimeout(() => {
+      delete mtArenaHammerTimers[playerId];
+      delete mtHammerState[playerId];
       if (!S || S.phase !== 'trials_play') return;
       const curRing = $('mt-arena-ring');
       const curApp = curRing ? curRing.querySelector(`.mt-seat[data-pid="${playerId}"] .mt-app-svg`) : null;
-      if (curApp && Date.now() >= ((mtHammerState[playerId] && mtHammerState[playerId].until) || 0) - 40) {
+      if (curApp) {
         curApp.innerHTML = TrialsArt.apprentice(pl.sprite || 'classic_brown', 'idle');
         curApp.classList.remove('mt-hammer-anim');
         curApp.classList.add('mt-bob');
       }
-    }, 600);
+    }, DUR_MS + 20);
   }
 }
 
@@ -18881,10 +18989,7 @@ TrialsRT.onEvent((evType, payload) => {
     }
   } else if (evType === 'hammer' && payload && payload.player_id) {
     if (S && S.phase === 'trials_lobby') {
-      mtHammerState[payload.player_id] = { until: Date.now() + 900, text: 'CLANG!' };
-      SoundFX.playAnvilPing(Number(payload.heat || 86));
-      mtRenderLobby();
-      setTimeout(() => { if (S && S.phase === 'trials_lobby') mtRenderLobby(); }, 950);
+      mtPulseLobbyHammer(payload.player_id, Number(payload.heat || 86));
     } else if (S && S.phase === 'trials_play') {
       mtSwingPlayerInArena(payload.player_id, true);
     }
@@ -19177,15 +19282,20 @@ if ($('mt-spirit-cheer-btn')) {
 }
 $('mt-ping-hammer').onclick = () => {
   SoundFX.unlock();
-  SoundFX.playAnvilPing(88);
   const myId = (S && S.trials && S.trials.player_id) || '';
   if (myId) {
-    mtHammerState[myId] = { until: Date.now() + 900, text: 'CLANG!' };
-    TrialsRT.sendHammer(88);
     if (S && S.phase === 'trials_lobby') {
-      mtRenderLobby();
-      setTimeout(() => { if (S && S.phase === 'trials_lobby') mtRenderLobby(); }, 950);
+      mtPulseLobbyHammer(myId, 88);
+    } else {
+      SoundFX.playAnvilPing(88);
     }
+    const nowTs = Date.now();
+    if (nowTs - mtLastHammerSentAt >= 85) {
+      mtLastHammerSentAt = nowTs;
+      TrialsRT.sendHammer(88);
+    }
+  } else {
+    SoundFX.playAnvilPing(88);
   }
 };
 
