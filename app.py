@@ -4464,7 +4464,7 @@ def _trials_resolve_timeout(
         return snap, ""
 
     now_ms = int(time.time() * 1000)
-    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 650:
+    if now_ms < int(gs.get("turn_deadline_ms", 0)) - 1500:
         return snap, ""
 
     victim_id = str(gs.get("active_player_id", "") or "")
@@ -4659,9 +4659,13 @@ def _trials_resolve_timeout(
         code, int(room.get("version", 1)), status=new_status, game_state=gs
     )
     if conflict or not upd_room:
-        if prefetched_snap is not None:
-            return _trials_resolve_timeout(code, expected_turn_seq, last_word="", prefetched_snap=None)
-        return trials_store.get_room_state(code)
+        fresh_snap, _ = trials_store.get_room_state(code)
+        if fresh_snap and isinstance(fresh_snap.get("room"), dict):
+            f_room = fresh_snap["room"]
+            f_gs = f_room.get("game_state") or {}
+            if f_room.get("status") == "playing" and int(f_gs.get("turn_seq", 0)) == int(expected_turn_seq or 0):
+                return _trials_resolve_timeout(code, expected_turn_seq, last_word="", prefetched_snap=None)
+        return fresh_snap, ""
     if u_err:
         return None, u_err
 
@@ -5435,7 +5439,7 @@ def handle_event(ev: dict) -> None:
             save_player()
         ss.active_tour = ""
         resume_round_timer()
-    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and ss.settings["time"] > 0 and time_left() <= 1.5:
+    elif a == "timeout" and ss.phase == "play" and not ss.tut_paused_ts and ss.settings["time"] > 0 and time_left() <= 2.5:
         buzzer_word = str(ev.get("word", "") or "").strip()
         if buzzer_word and len(buzzer_word.replace(" ", "")) >= 2:
             submit_guess(buzzer_word, force_accept=True, ignore_timer=True)

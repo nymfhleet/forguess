@@ -19640,6 +19640,9 @@ function mtResetMatchTracking(newMatchId) {
   mtPunishAnim = null;
   mtTimeoutKey = '';
   mtTimeoutSentAt = 0;
+  mtTypingGraceTurnKey = '';
+  mtTypingGraceStartMs = 0;
+  mtTypingGraceUntilMs = 0;
   mtBotKey = '';
   mtLastActiveTurnSeq = 0;
   mtLastSeenTurnSeq = 0;
@@ -20132,10 +20135,12 @@ function mtTickArenaFuse() {
         return;
       }
     }
-    if (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100) {
-        mtTimeoutSentAt = nowLocal;
+    const isFirstTimeout = (mtTimeoutKey !== tKey);
+    if (isFirstTimeout || (nowLocal - mtTimeoutSentAt) > 1700) {
+      mtTimeoutKey = tKey;
+      mtTimeoutSentAt = nowLocal;
       let buzzerWord = '';
-      if (isMyTurnTick && $('mt-guess-inp')) {
+      if (isFirstTimeout && isMyTurnTick && $('mt-guess-inp')) {
         buzzerWord = ($('mt-guess-inp').value || '').trim();
         if (buzzerWord) {
           mtLastSubmittedWord = buzzerWord;
@@ -20144,6 +20149,9 @@ function mtTickArenaFuse() {
         }
       }
       send('trials_timeout', buzzerWord ? { turn_seq: tSeq, last_word: buzzerWord } : { turn_seq: tSeq });
+      if (!isFirstTimeout) {
+        TrialsRT.scheduleSync(350);
+      }
     }
   }
 }
@@ -20273,9 +20281,12 @@ function mtRenderArena() {
 
   // (Turn cue is scheduled right after gs.last_event below so mtLastPunishSfxAt is already updated!)
 
-  // Clear stale typing from previous turns whenever turn_seq advances!
+  // Clear stale typing & grace timers from previous turns whenever turn_seq advances!
   if (tSeq !== mtLastSeenTurnSeq) {
     mtLastSeenTurnSeq = tSeq;
+    mtTypingGraceTurnKey = '';
+    mtTypingGraceStartMs = 0;
+    mtTypingGraceUntilMs = 0;
     Object.keys(mtLiveTyping).forEach(k => { if (k !== activeId) delete mtLiveTyping[k]; });
   }
 
