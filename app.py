@@ -13,6 +13,7 @@ import math
 import os
 import random
 import re
+import threading
 import time
 from datetime import datetime, timedelta
 
@@ -2275,13 +2276,24 @@ def _apply_pending_skin_reset_if_any() -> None:
     set_trials_feedback("info", f"An admin reset your {lbl}.")
 
 
-def save_player() -> None:
+def save_player(async_cloud: bool = False) -> None:
     ss.cfg["attempts"] = ATTEMPTS_FIXED
     ss.player["cfg_ver"] = CFG_VERSION
     ss.player["cfg"] = dict(ss.cfg)
     ss.player_rev += 1
     auth = ss.auth
     if auth.get("mode") == "account" and auth.get("user_id") and auth.get("access_token"):
+        if async_cloud:
+            auth_snap = dict(auth)
+            pname_snap = str(ss.player.get("name", "SMITH") or "SMITH")
+            blob_snap = copy.deepcopy(ss.player)
+            def _bg_save(_a=auth_snap, _n=pname_snap, _b=blob_snap):
+                try:
+                    auth_store.save_cloud_profile_safe(_a, _n, _b)
+                except Exception:
+                    pass
+            threading.Thread(target=_bg_save, daemon=True).start()
+            return
         ok_sync, refreshed, sync_err = auth_store.save_cloud_profile_safe(
             auth, ss.player.get("name", "SMITH"), ss.player
         )
@@ -3287,7 +3299,7 @@ def set_trials_feedback(kind: str, text: str) -> None:
 # ===========================================================================
 # FORGE VAULT SLOTS GACHA ENGINE (5x MP Win Streak · Daily Finish · Admin)
 # ===========================================================================
-GACHA_TIER_WEIGHTS = {"S": 18, "SS": 12, "SSS": 7}
+GACHA_TIER_WEIGHTS = {"S": 70, "SS": 24, "SSS": 6}
 
 
 def _player_gacha_owned() -> list:
@@ -3325,12 +3337,13 @@ def resolve_gacha_spin() -> dict | None:
     unowned = [s for s in pool if s["id"] not in owned_set]
     pity = int(ss.player.get("gacha_pity", 0) or 0)
 
-    win_prob = 1.0 if pity >= 4 else min(0.85, 0.30 + max(0, pity - 1) * 0.14)
+    # Rare Mythic Vault odds: 5% base, +1% per miss after 2 misses (cap 25%), hard pity at spin 30
+    win_prob = 1.0 if pity >= 29 else min(0.25, 0.05 + max(0, pity - 2) * 0.01)
     is_jackpot = random.random() < win_prob
 
     if is_jackpot:
-        cand_pool = unowned if (unowned and random.random() < 0.88) else pool
-        weights = [GACHA_TIER_WEIGHTS.get(str(s.get("tier", "S")), 12) for s in cand_pool]
+        cand_pool = unowned if (unowned and random.random() < 0.85) else pool
+        weights = [GACHA_TIER_WEIGHTS.get(str(s.get("tier", "S")), 20) for s in cand_pool]
         chosen = random.choices(cand_pool, weights=weights, k=1)[0]
         win_id = chosen["id"]
         reels = [win_id, win_id, win_id]
@@ -3345,7 +3358,7 @@ def resolve_gacha_spin() -> dict | None:
     else:
         ss.player["gacha_pity"] = pity + 1
         win_id = ""
-        if random.random() < 0.48:
+        if random.random() < 0.35:
             first = random.choice(ids)
             other = random.choice([x for x in ids if x != first])
             reels = [first, first, other]
@@ -3367,12 +3380,12 @@ def resolve_gacha_spin() -> dict | None:
         "ts": int(time.time() * 1000),
     }
     ss.gacha_last_roll = roll
-    save_player()
+    save_player(async_cloud=True)
     return roll
 
 
 def _build_gacha_state() -> dict:
-    owned = _player_gacha_owned()
+    owned = [s["id"] for s in trials_store.GACHA_SPRITES] if is_admin_active() else _player_gacha_owned()
     return {
         "open": bool(ss.get("gacha_open", False)),
         "spins": int(ss.player.get("gacha_spins", 0) or 0),
@@ -5878,7 +5891,7 @@ def handle_event(ev: dict) -> None:
         sp = trials_store.sanitize_sprite(ev.get("sprite") or "classic_brown", ss.player, is_admin=is_admin_active())
         ss.trials_sprite = sp
         ss.player["trials_sprite"] = sp
-        save_player()
+        save_player(async_cloud=True)
         if ss.trials_code and ss.phase == "trials_lobby":
             cached = {"room": ss.trials_room, "players": ss.trials_players} if ss.trials_room else None
             snap, err = trials_store.set_player_sprite(ss.trials_code, get_trials_player_id(), sp, cached_snap=cached)

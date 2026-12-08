@@ -7686,8 +7686,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
 .mt-sp-tier.t-s, .gc-tbadge.t-s     {border-color:#F472B6; background:#3d1026; color:#FBCFE8;}
 .mt-sp-tier.t-ss, .gc-tbadge.t-ss   {border-color:#C084FC; background:#2b1046; color:#F3E8FF;}
 .mt-sp-tier.t-sss, .gc-tbadge.t-sss {border-color:#FFD700; background:#4a2604; color:#FFE066; box-shadow:0 0 8px rgba(255, 196, 0, 0.45);}
-.mt-sp-btn.gacha-skin {border-color:#693c2a !important;}
-.mt-sp-btn.gacha-skin:not(.locked) {border-color:#FFB733 !important; background:rgba(46, 22, 14, 0.85) !important;}
+/* Gacha skin border overrides removed in v15.57 — sparkles carry mythic identity without clashing with .selected! */
 .mt-sp-lock.gacha-lock {background:#3b1426 !important; border-color:#E879F9 !important; color:#F5D0FE !important;}
 
 .mt-avatar-tier {
@@ -8461,6 +8460,125 @@ body.simple-buttons .mt-gacha-open-btn {
   box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404 !important;
 }
 
+/* ============================================================================
+   v15.57: ZERO-SHIFT TIER BADGE, LOCKED PREVIEW IN SKINS MODAL, FIXED HEADERS,
+           INSTANT PRE-SPIN REELS & GACHA <-> APPRENTICE SKINS RETURN FLOW
+   ============================================================================ */
+
+/* 1. Zero-shift fixed-height title + status block on Hub Carousel & Skins Modal */
+.mt-skin-meta-center {
+  min-height:42px;
+  justify-content:center;
+}
+.mt-skin-title-row {
+  flex-wrap:nowrap !important;
+  height:20px;
+  min-height:20px;
+  max-height:20px;
+  align-items:center;
+  overflow:hidden;
+}
+.mt-skin-title-row .mt-avatar-sp,
+.mt-skin-title-row .mt-skins-cur-name {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  line-height:1.1;
+}
+.mt-skin-title-row .gc-tbadge {
+  flex-shrink:0;
+  font-size:6.2px;
+  padding:2px 5px;
+  line-height:1;
+}
+.mt-skin-status-pill {
+  height:18px;
+  display:inline-flex; align-items:center; justify-content:center;
+  white-space:nowrap;
+}
+
+/* 2. Top-level #mt-skins-modal (above #gacha-overlay so Gacha -> Skins -> Gacha works anywhere!) */
+#mt-skins-modal {
+  z-index:275 !important;
+}
+.mt-skins-head,
+.mt-skins-cur-box {
+  flex-shrink:0 !important;
+}
+.mt-skins-cur-box {
+  min-height:110px;
+}
+.mt-skins-cur-box.is-locked-prev {
+  border-color:rgba(248, 113, 113, 0.42);
+  background:radial-gradient(ellipse 65% 80% at 22% 58%, rgba(148, 163, 184, 0.16), rgba(14, 7, 10, 0.90) 72%);
+}
+.mt-skins-cur-box.is-locked-prev .mt-skins-cur-k {color:#FCA5A5;}
+.mt-skins-cur-box.is-locked-prev.is-gacha-prev {
+  border-color:rgba(232, 121, 249, 0.50);
+  background:radial-gradient(ellipse 65% 80% at 22% 58%, rgba(192, 132, 252, 0.20), rgba(14, 7, 10, 0.90) 72%);
+}
+.mt-skins-cur-box.is-locked-prev.is-gacha-prev .mt-skins-cur-k {color:#F5D0FE;}
+.mt-skins-cur-box.is-locked-prev .mt-skins-cur-spr {
+  filter:grayscale(0.38) brightness(0.84) drop-shadow(0 5px 4px rgba(0, 0, 0, 0.72));
+}
+.mt-skins-cur-status {
+  margin-top:2px;
+  align-self:flex-start;
+}
+
+/* 3. Fix clipped UNLOCKED (N) / LOCKED (N) headers inside #mt-skins-scroll */
+.mt-skins-scroll {
+  padding-top:4px !important;
+  gap:12px !important;
+}
+.mt-skins-sec-lbl {
+  flex-shrink:0 !important;
+  line-height:1.8 !important;
+  padding:4px 0 2px !important;
+  font-size:7.5px !important;
+  overflow:visible !important;
+}
+.mt-skins-modal-grid {
+  flex-shrink:0 !important;
+}
+/* Clean tile highlights: clear gold .selected, cyan .previewing for locked preview, no gacha border clash! */
+.mt-skins-modal-grid .mt-sp-btn {
+  border:2px solid rgba(255, 255, 255, 0.11) !important;
+  background:rgba(14, 8, 11, 0.88) !important;
+  box-shadow:none !important;
+}
+.mt-skins-modal-grid .mt-sp-btn:hover {
+  border-color:rgba(255, 168, 108, 0.55) !important;
+  transform:translateY(-2px);
+}
+.mt-skins-modal-grid .mt-sp-btn.locked {
+  opacity:.62;
+  cursor:pointer !important;
+}
+.mt-skins-modal-grid .mt-sp-btn.locked:hover {
+  opacity:.88;
+  border-color:rgba(125, 211, 252, 0.65) !important;
+}
+.mt-skins-modal-grid .mt-sp-btn.selected {
+  border-color:#FFD166 !important;
+  background:rgba(56, 26, 16, 0.94) !important;
+  box-shadow:0 0 14px rgba(255, 209, 102, 0.42) !important;
+  opacity:1 !important;
+}
+.mt-skins-modal-grid .mt-sp-btn.previewing {
+  border-color:#38BDF8 !important;
+  background:rgba(16, 30, 44, 0.92) !important;
+  box-shadow:0 0 12px rgba(56, 189, 248, 0.40) !important;
+  opacity:1 !important;
+}
+
+/* 4. Instant 0ms Gacha Pre-Spin Loop Animation */
+@keyframes gcPreSpinLoop {
+  0%   {transform:translateY(0px);}
+  100% {transform:translateY(var(--gc-loop-y, -912px));}
+}
+.gc-strip.pre-spinning {
+  animation:gcPreSpinLoop 0.42s linear infinite;
+}
+
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -9163,34 +9281,6 @@ body.simple-buttons .mt-gacha-open-btn {
         <button class="mt-pill-btn" id="mt-exit-stay">STAY IN MATCH</button>
         <button class="mt-pill-btn bad" id="mt-exit-confirm">EXIT MATCH</button>
       </div>
-    </div>
-  </div>
-
-  <!-- SKINS ROSTER MODAL (Current Skin on Forging Platform + All Unlocked & Locked Skins) -->
-  <div id="mt-skins-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mt-skins-title">
-    <div class="mt-skins-panel">
-      <div class="mt-skins-head">
-        <div>
-          <span class="mt-skins-title" id="mt-skins-title">APPRENTICE SKINS</span>
-          <span class="mt-skins-sub" id="mt-skins-modal-cnt">0/24</span>
-        </div>
-        <button class="mt-pill-btn" id="mt-skins-close" style="padding:5px 9px;font-size:8px">X</button>
-      </div>
-      <div class="mt-skins-cur-box">
-        <div class="mt-skins-cur-stage" id="mt-skins-cur-stage" title="Click to swing hammer!">
-          <div class="mt-skins-cur-spr mt-bob" id="mt-skins-cur-spr"></div>
-          <div class="mt-skins-cur-ped" id="mt-skins-cur-ped"></div>
-        </div>
-        <div class="mt-skins-cur-meta">
-          <div class="mt-skins-cur-k">CURRENT SKIN</div>
-          <div class="mt-skin-title-row" style="justify-content:flex-start">
-            <span class="mt-skins-cur-name" id="mt-skins-cur-name">FORGE BOY</span>
-            <span class="hide" id="mt-skins-cur-tier"></span>
-          </div>
-          <div class="mt-skins-cur-tip">Tap character to swing · Select any unlocked skin below</div>
-        </div>
-      </div>
-      <div class="mt-skins-scroll" id="mt-skins-scroll"></div>
     </div>
   </div>
 
@@ -10174,7 +10264,7 @@ body.simple-buttons .mt-gacha-open-btn {
         <div class="gc-win-name" id="gc-win-name">DRAGON SMITH</div>
         <div class="gc-win-meta" id="gc-win-meta">SSS TIER · DRAGON FLAMES</div>
       </div>
-      <button class="mt-pill-btn hot" id="gc-equip-btn">EQUIP NOW</button>
+      <button class="mt-pill-btn hot" id="gc-equip-btn">SEE APPRENTICE SKINS</button>
     </div>
 
     <div class="gc-controls">
@@ -10187,6 +10277,34 @@ body.simple-buttons .mt-gacha-open-btn {
       <span id="gc-owned-cnt">0/8 UNLOCKED</span>
     </div>
     <div class="gc-vault-grid" id="gc-vault-grid"></div>
+  </div>
+</div>
+
+<!-- SKINS ROSTER MODAL (Top-level so accessible from Hub AND Gacha Win Screen!) -->
+<div id="mt-skins-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mt-skins-title">
+  <div class="mt-skins-panel">
+    <div class="mt-skins-head">
+      <div>
+        <span class="mt-skins-title" id="mt-skins-title">APPRENTICE SKINS</span>
+        <span class="mt-skins-sub" id="mt-skins-modal-cnt">0/24</span>
+      </div>
+      <button class="mt-pill-btn" id="mt-skins-close" style="padding:5px 9px;font-size:8px">X</button>
+    </div>
+    <div class="mt-skins-cur-box" id="mt-skins-cur-box">
+      <div class="mt-skins-cur-stage" id="mt-skins-cur-stage" title="Click to swing hammer!">
+        <div class="mt-skins-cur-spr mt-bob" id="mt-skins-cur-spr"></div>
+        <div class="mt-skins-cur-ped" id="mt-skins-cur-ped"></div>
+      </div>
+      <div class="mt-skins-cur-meta">
+        <div class="mt-skins-cur-k" id="mt-skins-cur-k">CURRENT SKIN</div>
+        <div class="mt-skin-title-row" style="justify-content:flex-start">
+          <span class="mt-skins-cur-name" id="mt-skins-cur-name">FORGE BOY</span>
+          <span class="hide" id="mt-skins-cur-tier"></span>
+        </div>
+        <div class="mt-skin-status-pill mt-skins-cur-status" id="mt-skins-cur-status">EQUIPPED · TAP TO SWING</div>
+      </div>
+    </div>
+    <div class="mt-skins-scroll" id="mt-skins-scroll"></div>
   </div>
 </div>
 
@@ -15010,9 +15128,8 @@ function handleGlobalEscape(e) {
     closeAllModals();
     return;
   }
-  if (S.phase === 'trials_hub' && $('mt-skins-modal') && !$('mt-skins-modal').classList.contains('hide')) {
-    mtSkinsModalOpen = false;
-    show('mt-skins-modal', false);
+  if ($('mt-skins-modal') && !$('mt-skins-modal').classList.contains('hide')) {
+    mtCloseSkinsModal();
     return;
   }
   if (S.phase === 'trials_lobby') {
@@ -17659,22 +17776,47 @@ function mtShowFeedback(kind, text) {
 function mtUpdateRtChip() {}
 
 let mtSkinsModalOpen = false;
+let mtSkinsModalPreviewId = '';
+let mtReturnToGachaAfterSkins = false;
 let mtHubPreviewId = '';
 let mtHubCarouselOrder = [];
 let mtHubCarouselSig = '';
 let mtHubSwingTimer = null;
 let mtModalSwingTimer = null;
 
-function mtBuildSpriteTileHtml(sp, currentId) {
+function mtOpenSkinsModal(opts = {}) {
+  const fromGacha = !!opts.fromGacha;
+  const focusId = opts.focusId || '';
+  mtReturnToGachaAfterSkins = fromGacha;
+  mtSkinsModalOpen = true;
+  mtSkinsModalPreviewId = focusId || ((S && S.trials && S.trials.sprite) || 'classic_brown');
+  if (fromGacha) {
+    show('gacha-overlay', false);
+  }
+  show('mt-skins-modal', true);
+  mtRenderSkinsModal();
+}
+
+function mtCloseSkinsModal() {
+  mtSkinsModalOpen = false;
+  show('mt-skins-modal', false);
+  if (mtReturnToGachaAfterSkins) {
+    mtReturnToGachaAfterSkins = false;
+    if (S && S.gacha) S.gacha.open = true;
+    show('gacha-overlay', true);
+    if (typeof renderGacha === 'function') renderGacha();
+  }
+}
+
+function mtBuildSpriteTileHtml(sp, currentId, previewId = '') {
   const sel = sp.id === currentId;
   const locked = !sp.unlocked;
+  const isPrev = locked && previewId && (sp.id === previewId);
   const reqShort = (sp.unlock && sp.unlock.short) ? sp.unlock.short : (sp.unlock && sp.unlock.min_streak ? `${sp.unlock.min_streak}D` : '');
-  const tip = locked && sp.unlock ? `Unlock ${sp.name} with a ${sp.unlock.label}!` : sp.name;
+  const tip = locked && sp.unlock ? `Preview ${sp.name} · Unlock via ${sp.unlock.label}` : sp.name;
   return `
-    <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}${sp.gacha ? ' gacha-skin' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
-      ${sp.tier
-        ? `<span class="mt-sp-tier t-${esc(sp.tier.toLowerCase())}">${esc(sp.tier)}</span>`
-        : `<span class="mt-sp-g ${sp.gender === 'female' ? 'f' : 'm'}">${sp.gender === 'female' ? 'F' : 'M'}</span>`}
+    <button class="mt-sp-btn${sel ? ' selected' : ''}${isPrev ? ' previewing' : ''}${locked ? ' locked' : ''}${sp.gacha ? ' gacha-skin' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
+      ${sp.tier ? `<span class="mt-sp-tier t-${esc(sp.tier.toLowerCase())}">${esc(sp.tier)}</span>` : ''}
       ${locked ? `<span class="mt-sp-lock${sp.gacha ? ' gacha-lock' : ''}">&#128274;${esc(reqShort)}</span>` : ''}
       ${TrialsArt.apprentice(sp.id, 'idle')}
       <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
@@ -17682,17 +17824,28 @@ function mtBuildSpriteTileHtml(sp, currentId) {
   `;
 }
 
-function mtBindSpriteButtons(container, onPick) {
+function mtBindSpriteButtons(container, onPick, opts = {}) {
   if (!container) return;
+  const allowLockedPreview = !!opts.allowLockedPreview;
+  const onLockedPreview = typeof opts.onLockedPreview === 'function' ? opts.onLockedPreview : null;
+  const onDoublePick = typeof opts.onDoublePick === 'function' ? opts.onDoublePick : null;
+
   container.querySelectorAll('.mt-sp-btn').forEach(btn => {
     btn.onclick = () => {
+      const spId = btn.dataset.sp;
       if (btn.classList.contains('locked')) {
+        if (allowLockedPreview && onLockedPreview) {
+          SoundFX.unlock();
+          SoundFX.playEvent({ kind: 'ready' });
+          onLockedPreview(spId);
+          return;
+        }
         if (btn.classList.contains('gacha-skin')) {
           const spCnt = (S && S.gacha && Number(S.gacha.spins || 0)) || 0;
           if (spCnt > 0) {
             mtSkinsModalOpen = false;
             show('mt-skins-modal', false);
-            send('gacha_open');
+            gcOpenInstant();
           } else {
             mtShowFeedback('error', 'GACHA ONLY! Win 5x in a row in Multiplayer or finish a Daily to spin.');
             SoundFX.playEvent({ kind: 'invalid' });
@@ -17704,8 +17857,15 @@ function mtBindSpriteButtons(container, onPick) {
         return;
       }
       SoundFX.unlock();
-      onPick(btn.dataset.sp);
+      onPick(spId, btn.classList.contains('selected'));
     };
+    if (onDoublePick && !btn.classList.contains('locked')) {
+      btn.ondblclick = e => {
+        e.preventDefault();
+        SoundFX.unlock();
+        onDoublePick(btn.dataset.sp);
+      };
+    }
   });
 }
 
@@ -17815,37 +17975,91 @@ function mtRenderSkinsModal() {
   const sprites = tr.sprites || [];
   const unlocked = sprites.filter(s => s.unlocked);
   const locked = sprites.filter(s => !s.unlocked);
-  const curObj = sprites.find(s => s.id === mySprite) || sprites[0];
+
+  const prevId = (mtSkinsModalPreviewId && sprites.some(s => s.id === mtSkinsModalPreviewId))
+    ? mtSkinsModalPreviewId
+    : mySprite;
+  const prevObj = sprites.find(s => s.id === prevId) || sprites.find(s => s.id === mySprite) || sprites[0];
+  const prevUnlocked = !!(prevObj && prevObj.unlocked);
+  const prevEquipped = prevId === mySprite;
 
   if ($('mt-skins-modal-cnt')) $('mt-skins-modal-cnt').textContent = `${unlocked.length}/${sprites.length}`;
-  if ($('mt-skins-cur-spr')) $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(mySprite, 'idle');
+  if ($('mt-skins-cur-box')) {
+    $('mt-skins-cur-box').classList.toggle('is-locked-prev', !prevUnlocked);
+    $('mt-skins-cur-box').classList.toggle('is-gacha-prev', !prevUnlocked && !!(prevObj && prevObj.gacha));
+  }
+  if ($('mt-skins-cur-k')) {
+    $('mt-skins-cur-k').textContent = prevUnlocked
+      ? (prevEquipped ? 'CURRENT SKIN' : 'UNLOCKED SKIN')
+      : 'LOCKED PREVIEW';
+  }
+  if ($('mt-skins-cur-spr')) $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(prevId, 'idle');
   if ($('mt-skins-cur-ped')) $('mt-skins-cur-ped').innerHTML = TrialsArt.pedestal('idle');
-  if ($('mt-skins-cur-name')) $('mt-skins-cur-name').textContent = (curObj ? curObj.name : mtGetSpriteName(mySprite)).toUpperCase();
+  if ($('mt-skins-cur-name')) $('mt-skins-cur-name').textContent = (prevObj ? prevObj.name : mtGetSpriteName(prevId)).toUpperCase();
   if ($('mt-skins-cur-tier')) {
-    if (curObj && curObj.tier) {
-      $('mt-skins-cur-tier').innerHTML = `<span class="gc-tbadge t-${esc(curObj.tier.toLowerCase())}">TIER ${esc(curObj.tier)}</span>`;
+    if (prevObj && prevObj.tier) {
+      $('mt-skins-cur-tier').innerHTML = `<span class="gc-tbadge t-${esc(prevObj.tier.toLowerCase())}">${esc(prevObj.tier)}</span>`;
       show('mt-skins-cur-tier', true);
     } else {
+      $('mt-skins-cur-tier').innerHTML = '';
       show('mt-skins-cur-tier', false);
+    }
+  }
+  const curSt = $('mt-skins-cur-status');
+  if (curSt) {
+    curSt.className = 'mt-skin-status-pill mt-skins-cur-status';
+    if (prevUnlocked) {
+      curSt.textContent = prevEquipped ? 'EQUIPPED · TAP TO SWING' : 'TAP SKIN TO EQUIP';
+    } else if (prevObj && prevObj.gacha) {
+      curSt.classList.add('gacha-locked');
+      curSt.innerHTML = '&#128274; VAULT SLOTS EXCLUSIVE';
+    } else {
+      curSt.classList.add('locked');
+      const reqLbl = (prevObj && prevObj.unlock && prevObj.unlock.label) ? prevObj.unlock.label.toUpperCase() : 'DAILY STREAK';
+      curSt.innerHTML = `&#128274; ${esc(reqLbl)}`;
     }
   }
 
   const sc = $('mt-skins-scroll');
   if (!sc) return;
+  const scrollBefore = sc.scrollTop;
   let html = '';
   if (unlocked.length) {
     html += `<div class="mt-skins-sec-lbl">UNLOCKED (${unlocked.length})</div>`;
-    html += `<div class="mt-skins-modal-grid">${unlocked.map(sp => mtBuildSpriteTileHtml(sp, mySprite)).join('')}</div>`;
+    html += `<div class="mt-skins-modal-grid">${unlocked.map(sp => mtBuildSpriteTileHtml(sp, mySprite, prevId)).join('')}</div>`;
   }
   if (locked.length) {
     html += `<div class="mt-skins-sec-lbl">LOCKED (${locked.length})</div>`;
-    html += `<div class="mt-skins-modal-grid">${locked.map(sp => mtBuildSpriteTileHtml(sp, mySprite)).join('')}</div>`;
+    html += `<div class="mt-skins-modal-grid">${locked.map(sp => mtBuildSpriteTileHtml(sp, mySprite, prevId)).join('')}</div>`;
   }
   sc.innerHTML = html;
-  mtBindSpriteButtons(sc, spId => {
-    mtEquipHubSprite(spId, true);
-    mtShowFeedback('ok', `EQUIPPED ${mtGetSpriteName(spId)}!`);
-  });
+  sc.scrollTop = scrollBefore;
+
+  mtBindSpriteButtons(
+    sc,
+    (spId, wasSelected) => {
+      // Clicking the already-highlighted equipped skin closes the Apprentice Skins window!
+      if (wasSelected && spId === mySprite && prevId === mySprite) {
+        mtCloseSkinsModal();
+        return;
+      }
+      mtSkinsModalPreviewId = spId;
+      mtEquipHubSprite(spId, true);
+      if (S && S.phase === 'trials_hub') mtShowFeedback('ok', `EQUIPPED ${mtGetSpriteName(spId)}!`);
+    },
+    {
+      allowLockedPreview: true,
+      onLockedPreview: spId => {
+        mtSkinsModalPreviewId = spId;
+        mtRenderSkinsModal();
+      },
+      onDoublePick: spId => {
+        mtSkinsModalPreviewId = spId;
+        mtEquipHubSprite(spId, true);
+        mtCloseSkinsModal();
+      },
+    }
+  );
 }
 
 function mtStopTimers() {
@@ -17891,9 +18105,10 @@ function mtRenderHub() {
   $('mt-hub-sp-name').textContent = (focusObj ? focusObj.name : mtGetSpriteName(focusId)).toUpperCase();
   if ($('mt-hub-sp-tier')) {
     if (focusObj && focusObj.tier) {
-      $('mt-hub-sp-tier').innerHTML = `<span class="gc-tbadge t-${esc(focusObj.tier.toLowerCase())}">TIER ${esc(focusObj.tier)}</span>`;
+      $('mt-hub-sp-tier').innerHTML = `<span class="gc-tbadge t-${esc(focusObj.tier.toLowerCase())}">${esc(focusObj.tier)}</span>`;
       show('mt-hub-sp-tier', true);
     } else {
+      $('mt-hub-sp-tier').innerHTML = '';
       show('mt-hub-sp-tier', false);
     }
   }
@@ -19672,8 +19887,10 @@ function renderTrials() {
   }
   if (!isHub) {
     mtHubDirectFetched = false;
-    mtSkinsModalOpen = false;
-    show('mt-skins-modal', false);
+    if (!mtReturnToGachaAfterSkins) {
+      mtSkinsModalOpen = false;
+      show('mt-skins-modal', false);
+    }
   } else if (lastPhase !== 'trials_hub' && $('trials-view')) {
     $('trials-view').scrollTop = 0;
   }
@@ -19876,22 +20093,20 @@ if ($('mt-skin-next')) $('mt-skin-next').onclick = () => mtStepHubCarousel(1);
 if ($('mt-open-skins-btn')) {
   $('mt-open-skins-btn').onclick = () => {
     SoundFX.unlock();
-    mtSkinsModalOpen = true;
-    show('mt-skins-modal', true);
-    mtRenderSkinsModal();
+    mtOpenSkinsModal({ fromGacha: false });
   };
 }
 if ($('mt-skins-close')) {
   $('mt-skins-close').onclick = () => {
-    mtSkinsModalOpen = false;
-    show('mt-skins-modal', false);
+    SoundFX.unlock();
+    mtCloseSkinsModal();
   };
 }
 if ($('mt-skins-modal')) {
   $('mt-skins-modal').onclick = e => {
     if (e.target === $('mt-skins-modal')) {
-      mtSkinsModalOpen = false;
-      show('mt-skins-modal', false);
+      SoundFX.unlock();
+      mtCloseSkinsModal();
     }
   };
 }
@@ -19899,7 +20114,7 @@ if ($('mt-skins-cur-stage')) {
   $('mt-skins-cur-stage').onclick = () => {
     SoundFX.unlock();
     SoundFX.playAnvilPing(82);
-    const sp = (S && S.trials && S.trials.sprite) || 'classic_brown';
+    const sp = mtSkinsModalPreviewId || (S && S.trials && S.trials.sprite) || 'classic_brown';
     if ($('mt-skins-cur-spr')) {
       $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(sp, 'hammer');
       $('mt-skins-cur-spr').classList.remove('mt-bob', 'mt-hammer-anim');
@@ -19910,7 +20125,7 @@ if ($('mt-skins-cur-stage')) {
     if (mtModalSwingTimer) clearTimeout(mtModalSwingTimer);
     mtModalSwingTimer = setTimeout(() => {
       mtModalSwingTimer = null;
-      const curSp = (S && S.trials && S.trials.sprite) || sp;
+      const curSp = mtSkinsModalPreviewId || (S && S.trials && S.trials.sprite) || sp;
       if ($('mt-skins-cur-spr')) {
         $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(curSp, 'idle');
         $('mt-skins-cur-spr').classList.remove('mt-hammer-anim');
@@ -19954,8 +20169,36 @@ $('mt-tab-cats').onclick = () => {
 
 $('mt-add-bot').onclick = () => {
   SoundFX.unlock();
-  $('mt-add-bot').disabled = true;
-  $('mt-add-bot').textContent = 'SEATING BOT...';
+  const tr = (S && S.trials) || null;
+  const room = tr && tr.room;
+  if (room && Array.isArray(tr.players)) {
+    const maxS = Math.max(2, Number(room.max_seats || (room.settings && room.settings.max_seats) || 6));
+    const used = new Set(tr.players.map(p => Number(p.seat_idx)));
+    let openS = -1;
+    for (let s = 0; s < maxS; s++) { if (!used.has(s)) { openS = s; break; } }
+    if (openS >= 0) {
+      const botPool = ['CINDER-BOT', 'SLAG-BOT', 'ANVIL-BOT', 'SPARK-BOT', 'BELLOWS-BOT', 'MAGMA-BOT'];
+      const usedNames = new Set(tr.players.map(p => String(p.name || '')));
+      const bName = botPool.find(n => !usedNames.has(n)) || `BOT-${openS + 1}`;
+      const hearts = Number((room.settings && room.settings.start_hearts) || 3);
+      tr.players.push({
+        player_id: `opt_bot_${Date.now()}_${openS}`,
+        name: bName,
+        sprite: 'classic_brown',
+        seat_idx: openS,
+        is_host: false,
+        is_bot: true,
+        is_ready: true,
+        alive: true,
+        lives_left: hearts,
+        lives_max: hearts,
+        golden_lives: 0,
+        temper: 0,
+      });
+      mtRenderLobby();
+    }
+  }
+  SoundFX.playEvent({ kind: 'ready' });
   send('trials_add_bot');
   TrialsRT.sendStateBump('bot');
 };
@@ -20438,10 +20681,56 @@ function gcSpawnConfetti() {
   box.innerHTML = out;
 }
 
+let gcPreSpinning = false;
+
+function gcStartPreSpin() {
+  gcClearTimers();
+  gcSpinning = true;
+  gcPreSpinning = true;
+  const cat = gcCatalog();
+  const h = gcCellHeight();
+  show('gc-win-banner', false);
+  if ($('gc-confetti')) $('gc-confetti').innerHTML = '';
+  if ($('gc-reels')) $('gc-reels').classList.remove('jackpot');
+  if ($('gc-payline-bar')) $('gc-payline-bar').classList.remove('jackpot');
+  if ($('gc-spin-btn')) { $('gc-spin-btn').disabled = true; $('gc-spin-btn').textContent = 'SPINNING...'; }
+  if ($('gc-status')) $('gc-status').textContent = 'REELS SPINNING — STRIKE 3 OF A KIND!';
+
+  for (let r = 0; r < 3; r++) {
+    const strip = $(`gc-strip-${r}`);
+    const win = $(`gc-reel-${r}`);
+    if (!strip || !win) continue;
+    win.style.height = `${h}px`;
+    const loopItems = 8;
+    let cells = '';
+    for (let i = 0; i < loopItems; i++) {
+      cells += gcCellHtml(cat[(i + r * 3) % cat.length]);
+    }
+    cells += gcCellHtml(cat[(r * 3) % cat.length]);
+    strip.style.transition = 'none';
+    strip.style.setProperty('--gc-loop-y', `${-loopItems * h}px`);
+    strip.innerHTML = cells;
+    strip.classList.add('pre-spinning');
+  }
+  gcTickSoundTimer = setInterval(() => {
+    SoundFX.playUiClick('tap');
+  }, 110);
+}
+
+function gcOpenInstant() {
+  if (S && S.gacha) {
+    S.gacha.open = true;
+    S.gacha.last_roll = null;
+  }
+  renderGacha();
+  send('gacha_open');
+}
+
 function gcAnimateRoll(roll) {
   if (!roll || !Array.isArray(roll.reels) || roll.reels.length !== 3) return;
   gcClearTimers();
   gcSpinning = true;
+  gcPreSpinning = false;
 
   const cat = gcCatalog();
   const byId = {};
@@ -20456,8 +20745,8 @@ function gcAnimateRoll(roll) {
   if ($('gc-spin-btn')) { $('gc-spin-btn').disabled = true; $('gc-spin-btn').textContent = 'SPINNING...'; }
   if ($('gc-status')) $('gc-status').textContent = 'REELS SPINNING — STRIKE 3 OF A KIND!';
 
-  const stopDurs = [950, 1550, nearMatch ? 2450 : 2100];
-  const counts = [14, 20, nearMatch ? 29 : 25];
+  const stopDurs = [820, 1380, nearMatch ? 2180 : 1850];
+  const counts = [12, 18, nearMatch ? 26 : 22];
 
   for (let r = 0; r < 3; r++) {
     const strip = $(`gc-strip-${r}`);
@@ -20473,6 +20762,7 @@ function gcAnimateRoll(roll) {
     const targetSp = byId[roll.reels[r]] || cat[0];
     cells += gcCellHtml(targetSp);
 
+    strip.classList.remove('pre-spinning');
     strip.style.transition = 'none';
     strip.innerHTML = cells;
     strip.style.transform = 'translateY(0px)';
@@ -20495,7 +20785,7 @@ function gcAnimateRoll(roll) {
   }, 115);
   gcStopTimers.push(setTimeout(() => {
     if (gcTickSoundTimer) { clearInterval(gcTickSoundTimer); gcTickSoundTimer = null; }
-  }, stopDurs[2] - 280));
+  }, stopDurs[2] - 260));
 
   gcStopTimers.push(setTimeout(() => {
     gcSpinning = false;
@@ -20516,10 +20806,10 @@ function gcAnimateRoll(roll) {
       if ($('gc-win-art')) $('gc-win-art').innerHTML = TrialsArt.apprentice(sp.id, 'hammer');
       if ($('gc-win-kicker')) $('gc-win-kicker').innerHTML = isDup ? '&#9733; DUPLICATE JACKPOT · +1 FREE SPIN! &#9733;' : '&#9733; NEW MYTHIC SKIN UNLOCKED! &#9733;';
       if ($('gc-win-name')) $('gc-win-name').textContent = sp.name.toUpperCase();
-      if ($('gc-win-meta')) $('gc-win-meta').innerHTML = `<span class="gc-tbadge t-${esc(String(sp.tier || 'S').toLowerCase())}">TIER ${esc(sp.tier || 'S')}</span>`;
+      if ($('gc-win-meta')) $('gc-win-meta').innerHTML = `<span class="gc-tbadge t-${esc(String(sp.tier || 'S').toLowerCase())}">${esc(sp.tier || 'S')}</span>`;
       if ($('gc-equip-btn')) {
         $('gc-equip-btn').dataset.skinId = sp.id;
-        $('gc-equip-btn').textContent = 'EQUIP SKIN';
+        $('gc-equip-btn').textContent = 'SEE APPRENTICE SKINS';
         $('gc-equip-btn').disabled = false;
       }
       show('gc-win-banner', true);
@@ -20538,7 +20828,7 @@ function gcAnimateRoll(roll) {
         ? `&#9660; PULL LEVER · SPIN (${spinsLeft}) &#9660;`
         : 'NO SPINS LEFT';
     }
-  }, stopDurs[2] + 90));
+  }, stopDurs[2] + 80));
 }
 
 function renderGachaVaultGrid() {
@@ -20573,16 +20863,28 @@ function renderGacha() {
   const gc = (S && S.gacha) || null;
   const ov = $('gacha-overlay');
   if (!ov || !gc) return;
-  const isOpen = !!gc.open;
+  // Keep Apprentice Skins modal front-and-center while browsing from Gacha win!
+  const isOpen = !!gc.open && !(mtSkinsModalOpen && mtReturnToGachaAfterSkins);
   show('gacha-overlay', isOpen);
+  if (mtSkinsModalOpen && mtReturnToGachaAfterSkins) {
+    mtRenderSkinsModal();
+  }
   if (!isOpen) {
-    if (gcSpinning) { gcClearTimers(); gcSpinning = false; }
+    if (!gc.open && gcSpinning) {
+      gcClearTimers();
+      gcSpinning = false;
+      gcPreSpinning = false;
+      for (let r = 0; r < 3; r++) {
+        const st = $(`gc-strip-${r}`);
+        if (st) st.classList.remove('pre-spinning');
+      }
+    }
     return;
   }
   if (!gcInitializedReels) gcPopulateIdleReels();
   if ($('gc-reason')) $('gc-reason').textContent = String(gc.reason || 'FORGE VAULT GACHA').toUpperCase();
   const spins = Number(gc.spins || 0);
-  if ($('gc-spins-pill')) $('gc-spins-pill').textContent = `SPINS: ${spins}`;
+  if (!gcPreSpinning && $('gc-spins-pill')) $('gc-spins-pill').textContent = `SPINS: ${spins}`;
 
   const roll = gc.last_roll;
   if (roll && roll.id && roll.id !== gcLastAnimRollId) {
@@ -20606,6 +20908,13 @@ if ($('gc-close')) {
     SoundFX.unlock();
     gcClearTimers();
     gcSpinning = false;
+    gcPreSpinning = false;
+    mtReturnToGachaAfterSkins = false;
+    for (let r = 0; r < 3; r++) {
+      const st = $(`gc-strip-${r}`);
+      if (st) st.classList.remove('pre-spinning');
+    }
+    if (S && S.gacha) S.gacha.open = false;
     show('gacha-overlay', false);
     send('gacha_close');
   };
@@ -20617,30 +20926,22 @@ if ($('gc-spin-btn')) {
     if (spins <= 0) return;
     SoundFX.unlock();
     SoundFX.playStrikeSwing();
-    $('gc-spin-btn').disabled = true;
-    $('gc-spin-btn').textContent = 'PULLING LEVER...';
+    if ($('gc-spins-pill')) $('gc-spins-pill').textContent = `SPINS: ${Math.max(0, spins - 1)}`;
+    gcStartPreSpin();
     send('gacha_spin');
   };
 }
 if ($('gc-equip-btn')) {
   $('gc-equip-btn').onclick = () => {
-    const sid = $('gc-equip-btn').dataset.skinId;
-    if (!sid) return;
+    const sid = $('gc-equip-btn').dataset.skinId || '';
     SoundFX.unlock();
-    $('gc-equip-btn').textContent = 'EQUIPPED!';
-    $('gc-equip-btn').disabled = true;
-    if (S && S.trials) {
-      S.trials.sprite = sid;
-      mtHubPreviewId = sid;
-      mtHubCarouselSig = '';
-    }
-    send('gacha_equip', { sprite: sid });
+    mtOpenSkinsModal({ fromGacha: true, focusId: sid });
   };
 }
 if ($('mt-open-gacha-btn')) {
   $('mt-open-gacha-btn').onclick = () => {
     SoundFX.unlock();
-    send('gacha_open');
+    gcOpenInstant();
   };
 }
 

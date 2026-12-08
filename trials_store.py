@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -458,9 +459,11 @@ def unlocked_sprites_for_player(player_blob: dict | None = None, is_admin: bool 
     out = []
     for sp in TRIAL_SPRITES:
         req = sp.get("unlock")
-        if sp.get("gacha"):
+        if is_admin:
+            is_open = True
+        elif sp.get("gacha"):
             is_open = sp["id"] in gacha_owned
-        elif is_admin or not req:
+        elif not req:
             is_open = True
         else:
             is_open = eff_streak >= int(req.get("min_streak", 999))
@@ -784,13 +787,7 @@ def create_room(
     clean_cfg = sanitize_settings(settings, is_public=bool(is_public))
     sp = sprite if sprite in SPRITE_BY_ID else "classic_brown"
 
-    # Clean up any prior waiting lobbies hosted by this same player so duplicate ghost lobbies never pile up!
-    try:
-        q_hid = urllib.parse.quote(hid, safe="")
-        _http("DELETE", f"{url}/rest/v1/trial_rooms?host_id=eq.{q_hid}&status=in.(waiting,starting)", key, timeout=3.5)
-        cleanup_stale_rooms()
-    except Exception:
-        pass
+    # Prior-lobby & stale-room cleanup runs asynchronously after creation so Create Lobby has zero pre-delay!
 
     # Try up to 6 unique 4-char codes
     room_row = None
@@ -845,6 +842,22 @@ def create_room(
         _http("DELETE", f"{url}/rest/v1/trial_rooms?code=eq.{code}", key)
         return None, f"Could not seat host: {p_data.get('error', 'error')}"
 
+    # Prune old waiting lobbies hosted by this player & stale rooms in background (excluding the newly created room!)
+    def _bg_create_cleanup(_url=url, _key=key, _hid=hid, _keep_code=code):
+        try:
+            q_hid = urllib.parse.quote(_hid, safe="")
+            q_keep = urllib.parse.quote(_keep_code, safe="")
+            _http("DELETE", f"{_url}/rest/v1/trial_rooms?host_id=eq.{q_hid}&status=in.(waiting,starting)&code=neq.{q_keep}", _key, timeout=3.5)
+            cut_wait = (datetime.now(timezone.utc) - timedelta(minutes=STALE_WAITING_MINUTES + 1)).isoformat()
+            q_w = urllib.parse.quote(cut_wait, safe="")
+            _http("DELETE", f"{_url}/rest/v1/trial_rooms?status=in.(waiting,starting)&updated_at=lt.{q_w}&code=neq.{q_keep}", _key, timeout=3.5)
+            cutoff = (datetime.now(timezone.utc) - timedelta(hours=STALE_ROOM_HOURS)).isoformat()
+            q_cut = urllib.parse.quote(cutoff, safe="")
+            _http("DELETE", f"{_url}/rest/v1/trial_rooms?updated_at=lt.{q_cut}&code=neq.{q_keep}", _key, timeout=3.5)
+        except Exception:
+            pass
+    threading.Thread(target=_bg_create_cleanup, daemon=True).start()
+
     return {"room": room_row, "players": p_data if isinstance(p_data, list) else []}, ""
 
 
@@ -867,6 +880,26 @@ def _bump_room(code: str, patch: dict | None = None, cur_version: int | None = N
     if not ok:
         return None, data.get("error", "Update failed") if isinstance(data, dict) else "Update failed"
     return (data[0] if isinstance(data, list) and data else None), ""
+
+
+def _bump_room_async(code: str, cur_version: int, patch: dict | None = None) -> dict:
+    """Fire-and-forget room version bump in background thread using main-thread credentials."""
+    url, key = _creds()
+    c = normalize_code(code)
+    next_v = int(cur_version or 1) + 1
+    now_iso = _iso_now()
+    body = dict(patch or {})
+    body["version"] = next_v
+    body["updated_at"] = now_iso
+    if url and key and len(c) == 4:
+        def _run(_u=url, _k=key, _c=c, _b=body):
+            try:
+                q = urllib.parse.quote(_c, safe="")
+                _http("PATCH", f"{_u}/rest/v1/trial_rooms?code=eq.{q}", _k, payload=_b, timeout=4.0)
+            except Exception:
+                pass
+        threading.Thread(target=_run, daemon=True).start()
+    return body
 
 
 def join_room(
@@ -947,8 +980,10 @@ def join_room(
     new_row = res_ins[0] if isinstance(res_ins, list) and res_ins else p_payload
     players.append(new_row)
     players.sort(key=lambda p: int(p.get("seat_idx", 0)))
-    bumped, _ = _bump_room(c, cur_version=int(room.get("version", 1)))
-    return {"room": bumped or room, "players": players}, ""
+    bump_patch = _bump_room_async(c, int(room.get("version", 1)))
+    room_out = dict(room)
+    room_out.update(bump_patch)
+    return {"room": room_out, "players": players}, ""
 
 
 def leave_room(code: str, player_id: str) -> tuple:
@@ -1119,8 +1154,10 @@ def set_player_sprite(code: str, player_id: str, sprite: str, cached_snap: dict 
         for pl in players:
             if pl.get("player_id") == player_id:
                 pl["sprite"] = sp
-        bumped, _ = _bump_room(c, cur_version=int(room.get("version", 1)))
-        return {"room": bumped or room, "players": players}, ""
+        bump_patch = _bump_room_async(c, int(room.get("version", 1)))
+        room_out = dict(room)
+        room_out.update(bump_patch)
+        return {"room": room_out, "players": players}, ""
     _bump_room(c)
     return get_room_state(c)
 
@@ -1168,8 +1205,10 @@ def remove_bot(code: str, host_id: str, bot_player_id: str, cached_snap: dict | 
     q_id = urllib.parse.quote(bot_row["id"], safe="")
     _http("DELETE", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key)
     players = [p for p in players if p.get("player_id") != bot_player_id]
-    bumped, _ = _bump_room(c, cur_version=int(room.get("version", 1)))
-    return {"room": bumped or room, "players": players}, ""
+    bump_patch = _bump_room_async(c, int(room.get("version", 1)))
+    room_out = dict(room)
+    room_out.update(bump_patch)
+    return {"room": room_out, "players": players}, ""
 
 
 def update_room_game_state(code: str, status: str | None = None, game_state: dict | None = None) -> tuple:
