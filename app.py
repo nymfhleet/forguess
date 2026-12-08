@@ -5635,7 +5635,7 @@ def handle_event(ev: dict) -> None:
         ss.fx_event = None
         pid = get_trials_player_id()
         if ss.trials_code:
-            trials_store.leave_room(ss.trials_code, pid)
+            trials_store.leave_room_async(ss.trials_code, pid)
             _apply_trials_snapshot(None)
         ss.phase = "home"
     elif a == "trials_list":
@@ -5650,13 +5650,14 @@ def handle_event(ev: dict) -> None:
         ss.trials_sprite = sp
         ss.player["trials_sprite"] = sp
         if ss.trials_code:
-            trials_store.leave_room(ss.trials_code, pid)
+            trials_store.leave_room_async(ss.trials_code, pid)
         snap, err = trials_store.create_room(
             host_id=pid,
             host_name=pname,
             sprite=sp,
             is_public=bool(ev.get("is_public", True)),
             settings=ev.get("settings") if isinstance(ev.get("settings"), dict) else None,
+            preferred_code=str(ev.get("preferred_code", "") or ""),
         )
         if err:
             set_trials_feedback("error", err)
@@ -5674,7 +5675,7 @@ def handle_event(ev: dict) -> None:
         ss.player["trials_sprite"] = sp
         code = trials_store.normalize_code(ev.get("code", ""))
         if ss.trials_code and ss.trials_code != code:
-            trials_store.leave_room(ss.trials_code, pid)
+            trials_store.leave_room_async(ss.trials_code, pid)
         snap, err = trials_store.join_room(code, pid, pname, sprite=sp)
         if err:
             set_trials_feedback("error", err)
@@ -5688,7 +5689,7 @@ def handle_event(ev: dict) -> None:
         ss.fx_event = None
         pid = get_trials_player_id()
         if ss.trials_code:
-            trials_store.leave_room(ss.trials_code, pid)
+            trials_store.leave_room_async(ss.trials_code, pid)
         _apply_trials_snapshot(None)
         ss.phase = "trials_hub"
         ss.trials_feedback = None

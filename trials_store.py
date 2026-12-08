@@ -774,6 +774,7 @@ def create_room(
     sprite: str = "classic_brown",
     is_public: bool = True,
     settings: dict | None = None,
+    preferred_code: str = "",
 ) -> tuple:
     """Create a brand-new 4-character MoltenTrials room and seat the Host at seat 0."""
     url, key = _creds()
@@ -789,11 +790,12 @@ def create_room(
 
     # Prior-lobby & stale-room cleanup runs asynchronously after creation so Create Lobby has zero pre-delay!
 
-    # Try up to 6 unique 4-char codes
+    # Try client-generated preferred_code first (for 0ms seamless lobby entry!), then random fallback codes
+    pref = normalize_code(preferred_code)
+    cand_codes = ([pref] if len(pref) == 4 else []) + [generate_room_code() for _ in range(6)]
     room_row = None
     last_err = "Failed to allocate room code."
-    for _ in range(6):
-        code = generate_room_code()
+    for code in cand_codes:
         now_iso = _iso_now()
         payload = {
             "code": code,
@@ -973,8 +975,10 @@ def join_room(
         "temper": 0.0,
         "last_seen": _iso_now(),
     }
-    ok_ins, res_ins, _ = _http("POST", f"{url}/rest/v1/trial_players", key, payload=p_payload, prefer="return=representation")
+    ok_ins, res_ins, st_ins = _http("POST", f"{url}/rest/v1/trial_players", key, payload=p_payload, prefer="return=representation")
     if not ok_ins:
+        if st_ins == 409 and prefetched_snap is not None:
+            return join_room(c, pid, pname, sprite=sp, is_bot=is_bot, prefetched_snap=None)
         return None, f"Could not join room: {res_ins.get('error', 'seat conflict')}"
 
     new_row = res_ins[0] if isinstance(res_ins, list) and res_ins else p_payload
@@ -986,9 +990,9 @@ def join_room(
     return {"room": room_out, "players": players}, ""
 
 
-def leave_room(code: str, player_id: str) -> tuple:
+def leave_room(code: str, player_id: str, creds: tuple | None = None) -> tuple:
     """Remove player from room; promote next human host or delete empty room."""
-    url, key = _creds()
+    url, key = creds if (creds and creds[0] and creds[1]) else _creds()
     if not url or not key:
         return False, "Supabase cloud is not configured."
     c = normalize_code(code)
@@ -996,7 +1000,15 @@ def leave_room(code: str, player_id: str) -> tuple:
     if len(c) != 4 or not pid:
         return True, ""
 
-    snap, err = get_room_state(c)
+    if creds and creds[0] and creds[1]:
+        q_c0 = urllib.parse.quote(c, safe="")
+        ok_r0, rooms0, _ = _http("GET", f"{url}/rest/v1/trial_rooms?code=eq.{q_c0}&select=*", key)
+        ok_p0, players0, _ = _http("GET", f"{url}/rest/v1/trial_players?room_code=eq.{q_c0}&order=seat_idx.asc&select=*", key)
+        if not ok_r0 or not isinstance(rooms0, list) or not rooms0 or not ok_p0:
+            return True, ""
+        snap, err = {"room": rooms0[0], "players": players0 if isinstance(players0, list) else []}, ""
+    else:
+        snap, err = get_room_state(c)
     if err or not snap:
         return True, ""
 
@@ -1041,10 +1053,29 @@ def leave_room(code: str, player_id: str) -> tuple:
         _http("PATCH", f"{url}/rest/v1/trial_players?id=eq.{q_nh}", key, payload={"is_host": True, "is_ready": True})
         patch["host_id"] = new_host["player_id"]
         patch["host_name"] = new_host["name"]
-        _bump_room(c, patch, cur_version=cur_v)
-    else:
-        _bump_room(c, patch if patch else None, cur_version=cur_v)
+    body_b = dict(patch)
+    body_b["version"] = cur_v + 1
+    body_b["updated_at"] = _iso_now()
+    q_cb = urllib.parse.quote(c, safe="")
+    _http("PATCH", f"{url}/rest/v1/trial_rooms?code=eq.{q_cb}", key, payload=body_b, timeout=4.0)
     return True, ""
+
+
+def leave_room_async(code: str, player_id: str) -> None:
+    """Fire-and-forget room departure using main-thread credentials so leaving NEVER blocks the next Create/Join!"""
+    c = normalize_code(code)
+    pid = str(player_id or "").strip()[:48]
+    if len(c) != 4 or not pid:
+        return
+    creds = _creds()
+    if not creds[0] or not creds[1]:
+        return
+    def _run(_c=c, _pid=pid, _creds=creds):
+        try:
+            leave_room(_c, _pid, creds=_creds)
+        except Exception:
+            pass
+    threading.Thread(target=_run, daemon=True).start()
 
 
 def update_room_settings(
