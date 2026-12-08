@@ -2389,7 +2389,7 @@ body.mobile-mode #hud-tr #wordstog {height:22px; padding:0 7px; font-size:6.5px;
 #hud-layer #words .wrow {min-height:28px; font-size:9.5px; padding:0 7px; margin-bottom:4px; border-left-width:4px;}
 #hud-layer #words .empty {font-size:8px; padding:12px 0;}
 body.mobile-mode #hud-layer #words {
-  width:min(216px, 72vw) !important; max-height:46dvh; padding:7px 7px 8px; gap:5px;
+  width:min(216px, 72vw); max-height:46dvh; padding:7px 7px 8px; gap:5px;
 }
 body.mobile-mode #hud-layer #words #wtitle {font-size:7px !important;}
 body.mobile-mode #hud-layer #words .wmini {font-size:6px; padding:3px 5px;}
@@ -8013,9 +8013,84 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
   .mt-cheer-btn {height:34px; padding:0 12px; font-size:7px;}
 }
 
+
+/* ============================================================================
+   v15.54: SIDEWAYS WORD-LOG RESIZE FIX + FOCUS RING SUPPRESSION
+   ============================================================================ */
+body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
+
+/* Solo Forge Log (#words): words & previous-round title expand smoothly with window width! */
+#hud-layer #words {max-width:calc(100vw - 12px) !important; box-sizing:border-box;}
+#hud-layer #words.resized {max-width:calc(100vw - 12px) !important; max-height:none !important;}
+#hud-layer #words #wlast {width:100%; box-sizing:border-box;}
+#hud-layer #words #wlast > div:first-child {flex:1 1 auto; min-width:0;}
+#hud-layer #words #wlast .lb-r {flex-shrink:0;}
+#hud-layer #words #wlast .lb-w {
+  max-width:none !important;
+  width:100% !important;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#hud-layer #words #wlist {width:100% !important; box-sizing:border-box;}
+#hud-layer #words .wrow {width:100%; box-sizing:border-box;}
+#hud-layer #words .wrow .w {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#hud-layer #words .wrow > span:last-child {flex-shrink:0;}
+
+/* Multiplayer Previous Words Log (#mt-word-log): full phrase extends cleanly when widened! */
+#mt-word-log {max-width:calc(100vw - 12px) !important; box-sizing:border-box;}
+#mt-word-log.resized {max-width:calc(100vw - 12px) !important; max-height:none !important;}
+#mt-wl-list {width:100% !important; box-sizing:border-box;}
+.mt-wl-row {width:100%; box-sizing:border-box;}
+.mt-wl-w {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  display:flex !important;
+  align-items:baseline !important;
+  gap:6px !important;
+  overflow:hidden !important;
+  text-overflow:clip !important;
+}
+.mt-wl-word {
+  flex:0 1 auto;
+  min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.mt-wl-by {
+  flex:0 999 auto;
+  min-width:0;
+  max-width:110px;
+  margin-left:0 !important;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.mt-wl-h {flex-shrink:0 !important;}
+.mt-wll-v {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  max-width:100%;
+}
+
+/* Subtle Left-Edge Horizontal Resize Grip (Lets right-docked logs widen leftward effortlessly!) */
+.w-resize-left {
+  position:absolute; left:0; top:34px; bottom:18px; width:8px; z-index:12;
+  cursor:ew-resize; touch-action:none;
+  background:transparent;
+  transition:background-color .14s;
+}
+.w-resize-left:hover {
+  background:rgba(255, 196, 132, 0.24);
+}
+#stage-inner > #words.mobile-docked-bottom .w-resize-left,
+#trials-arena > #mt-word-log.mobile-docked-bottom .w-resize-left {
+  display:none !important;
+}
+
 </style>
 </head>
-<body class="loading">
+<body class="loading" tabindex="-1">
 <div class="layer" id="bg-start"></div>
 <div class="layer" id="bg-cold"></div>
 <div class="layer" id="bg-hot" style="opacity:0"></div>
@@ -8027,7 +8102,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
 
 <div id="boot">HEATING THE FORGE...</div>
 
-<div id="stage">
+<div id="stage" tabindex="-1">
   <div id="stage-inner">
     <!-- Background atmospheric cave canvas (dripping water from stalactites + subtle mist) -->
     <canvas id="bg-canvas" width="1920" height="1080"></canvas>
@@ -8756,6 +8831,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
         </div>
         <div id="mt-wl-last" class="hide"></div>
         <div id="mt-wl-list"></div>
+        <div class="w-resize-left" id="mt-wl-resize-l" title="Drag left edge to widen"></div>
         <div class="w-resize-handle" id="mt-wl-resize" title="Drag to resize"></div>
       </div>
       <div id="mt-podium" class="hide">
@@ -8873,6 +8949,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
     <div id="wlast" class="hide" title="Click to inspect previous round in Linear Algebra Lab"></div>
     <div class="wsub">PREVIOUS WORDS</div>
     <div id="wlist"></div>
+    <div class="w-resize-left" id="wresize-l" title="Drag left edge to widen"></div>
     <div class="w-resize-handle" id="wresize" title="Drag to resize"></div>
   </div>
   <!-- DRAGGABLE LIVE ADMIN EVENT CONSOLE (Shown when Admin Mode is ON & ADM clicked) -->
@@ -9461,7 +9538,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
       <button class="k-link" id="st-to-faq">FAQ</button>
       <button class="k-link" id="st-to-lab">ALGEBRA LAB</button>
     </div>
-    <span>v15.53</span>
+    <span>v15.54</span>
   </div>
 </div></div>
 
@@ -10055,6 +10132,7 @@ const ForgeFX = (() => {
     if (ban) ban.classList.remove('show');
     const fl = $('crit-flash');
     if (fl) { fl.style.transition = 'none'; fl.style.opacity = '0'; }
+    if (typeof clearStageShake === 'function') clearStageShake();
   }
 
   function triggerCritStrike(intensity, label) {
@@ -10695,12 +10773,31 @@ const ForgeFX = (() => {
   };
 })();
 
+let stageShakeTimer = null;
+function clearStageShake() {
+  if (stageShakeTimer) { clearTimeout(stageShakeTimer); stageShakeTimer = null; }
+  const el = $('stage-inner');
+  if (el) el.classList.remove('shake-light', 'shake-heavy');
+  const inp = $('guess');
+  if (inp) inp.classList.remove('bad-shake');
+  document.body.classList.remove('bg-tremble-1', 'bg-tremble-2', 'bg-tremble-3', 'bg-tremble-4', 'bg-tremble-5');
+  const sm = $('smithy');
+  if (sm) sm.classList.remove('recoil');
+}
 function shakeStage(kind) {
   if (isLowPower) return;
+  if (S && !['reveal', 'play', 'result', 'powerup', 'final'].includes(S.phase)) return;
   const el = $('stage-inner');
+  if (!el) return;
   el.classList.remove('shake-light', 'shake-heavy');
   void el.offsetWidth;
-  el.classList.add(kind === 'heavy' ? 'shake-heavy' : 'shake-light');
+  const cls = kind === 'heavy' ? 'shake-heavy' : 'shake-light';
+  el.classList.add(cls);
+  if (stageShakeTimer) clearTimeout(stageShakeTimer);
+  stageShakeTimer = setTimeout(() => {
+    el.classList.remove('shake-light', 'shake-heavy');
+    stageShakeTimer = null;
+  }, kind === 'heavy' ? 500 : 300);
 }
 
 let bgTrembleTimer = null;
@@ -10817,9 +10914,12 @@ function handleForgeFX(fx) {
     ForgeFX.burstSteam(8);
   } else if (fx.kind === 'invalid') {
     const inp = $('guess');
-    inp.classList.remove('bad-shake');
-    void inp.offsetWidth;
-    inp.classList.add('bad-shake');
+    if (inp) {
+      inp.classList.remove('bad-shake');
+      void inp.offsetWidth;
+      inp.classList.add('bad-shake');
+      setTimeout(() => { if (inp) inp.classList.remove('bad-shake'); }, 400);
+    }
   }
 }
 
@@ -11697,9 +11797,45 @@ function send(action, extra) {
   post('streamlit:setComponentValue', {value: Object.assign({action, t: Date.now(), n: ++evN}, extra || {}), dataType: 'json'});
 }
 let readyTimer = null;
+let initialFocusDone = false;
+function focusGameWindow(force = false) {
+  try {
+    const ae = document.activeElement;
+    if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+    window.focus();
+    if (document.body && document.body.focus) {
+      document.body.focus({ preventScroll: true });
+    }
+  } catch (_) {}
+}
+function attachParentEscBridge() {
+  const targets = [];
+  try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (_) {}
+  try { if (window.top && window.top !== window && window.top !== window.parent) targets.push(window.top); } catch (_) {}
+  targets.forEach(win => {
+    try {
+      if (win.__forguessParentEsc) {
+        win.removeEventListener('keydown', win.__forguessParentEsc, true);
+      }
+      const handler = e => {
+        if (!e || e.key !== 'Escape') return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (typeof handleGlobalEscape === 'function' && typeof S !== 'undefined' && S) {
+          focusGameWindow(true);
+          handleGlobalEscape(e);
+        }
+      };
+      win.__forguessParentEsc = handler;
+      win.addEventListener('keydown', handler, true);
+    } catch (_) {}
+  });
+}
 function announceReady() {
   post('streamlit:componentReady', {apiVersion: 1});
   post('streamlit:setFrameHeight', {height: Math.max(window.innerHeight || 600, 480)});
+  attachParentEscBridge();
+  focusGameWindow(false);
 }
 window.addEventListener('message', e => {
   const d = e.data;
@@ -11707,6 +11843,12 @@ window.addEventListener('message', e => {
     if (readyTimer) { clearInterval(readyTimer); readyTimer = null; }
     document.body.classList.remove('loading');
     show('boot', false);
+    if (!initialFocusDone) {
+      initialFocusDone = true;
+      attachParentEscBridge();
+      focusGameWindow(false);
+      setTimeout(() => focusGameWindow(false), 180);
+    }
     const incomingS = d.args.state;
     offset = incomingS.now_ms - Date.now();
     if (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive()) {
@@ -11921,9 +12063,10 @@ function syncWordsDrawerUI() {
   const head = $('wdrag');
   const win = $('words');
   const grip = $('wresize');
+  const gripL = $('wresize-l');
   if (!head || !win) return;
   let dragging = false, offX = 0, offY = 0;
-  let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
+  let resizing = false, resizeEdge = 'br', startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
 
   head.addEventListener('pointerdown', e => {
     if (win.classList.contains('mobile-docked-bottom')) return;
@@ -11936,21 +12079,22 @@ function syncWordsDrawerUI() {
     e.preventDefault();
   });
 
-  if (grip) {
-    grip.addEventListener('pointerdown', e => {
-      resizing = true;
-      const r = win.getBoundingClientRect();
-      startX = e.clientX; startY = e.clientY;
-      startW = r.width; startH = r.height;
-      startL = r.left; startT = r.top;
-      win.style.left = Math.round(r.left) + 'px';
-      win.style.top = Math.round(r.top) + 'px';
-      wordsDragPos = { x: Math.round(r.left), y: Math.round(r.top) };
-      win.classList.add('dragging', 'resized');
-      e.preventDefault();
-      e.stopPropagation();
-    });
-  }
+  const beginResize = (edge, e) => {
+    resizing = true;
+    resizeEdge = edge;
+    const r = win.getBoundingClientRect();
+    startX = e.clientX; startY = e.clientY;
+    startW = r.width; startH = r.height;
+    startL = r.left; startT = r.top;
+    win.style.left = Math.round(r.left) + 'px';
+    win.style.top = Math.round(r.top) + 'px';
+    wordsDragPos = { x: Math.round(r.left), y: Math.round(r.top) };
+    win.classList.add('dragging', 'resized');
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  if (grip) grip.addEventListener('pointerdown', e => beginResize('br', e));
+  if (gripL) gripL.addEventListener('pointerdown', e => beginResize('l', e));
 
   window.addEventListener('pointermove', e => {
     if (dragging) {
@@ -11961,11 +12105,26 @@ function syncWordsDrawerUI() {
     } else if (resizing) {
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
-      const nw = clamp(Math.round(startW + (e.clientX - startX)), 185, Math.max(185, vw - startL - 6));
-      const nh = clamp(Math.round(startH + (e.clientY - startY)), 130, Math.max(130, vh - startT - 6));
-      wordsSize = { w: nw, h: nh };
-      win.style.width = nw + 'px';
-      win.style.height = nh + 'px';
+      const maxW = Math.max(185, vw - 12);
+      if (resizeEdge === 'l') {
+        const rightEdge = startL + startW;
+        const nl = clamp(Math.round(startL + (e.clientX - startX)), 6, Math.max(6, rightEdge - 185));
+        const nw = clamp(Math.round(rightEdge - nl), 185, maxW);
+        wordsDragPos = { x: nl, y: Math.round(startT) };
+        wordsSize = { w: nw, h: Math.round(startH) };
+        win.style.left = nl + 'px';
+        win.style.width = nw + 'px';
+        win.style.height = Math.round(startH) + 'px';
+      } else {
+        const desiredW = clamp(Math.round(startW + (e.clientX - startX)), 185, maxW);
+        const nl = clamp(Math.min(Math.round(startL), vw - desiredW - 6), 6, Math.max(6, vw - desiredW - 6));
+        const nh = clamp(Math.round(startH + (e.clientY - startY)), 130, Math.max(130, vh - startT - 6));
+        wordsDragPos = { x: nl, y: Math.round(startT) };
+        wordsSize = { w: desiredW, h: nh };
+        win.style.left = nl + 'px';
+        win.style.width = desiredW + 'px';
+        win.style.height = nh + 'px';
+      }
     }
   });
 
@@ -12821,9 +12980,9 @@ function renderGame() {
     $('wlast').classList.toggle('won', !!lr.solved);
     $('wlast').classList.toggle('lost', !lr.solved);
     $('wlast').innerHTML = `
-      <div>
+      <div style="flex:1 1 auto;min-width:0">
         <div class="lb-k">LAST ROUND · R${lr.round_idx + 1}</div>
-        <div class="lb-w">${esc(lr.word.toUpperCase())}</div>
+        <div class="lb-w" title="${esc(lr.word.toUpperCase())}">${esc(lr.word.toUpperCase())}</div>
       </div>
       <div class="lb-r">
         <div class="lb-pts">+${Math.round(lr.points)} PTS</div>
@@ -17671,7 +17830,7 @@ function mtTriggerCategoryTransition(prevObj) {
 function mtSwingPlayerInArena(playerId, playSound = true) {
   if (!playerId || !S || S.phase !== 'trials_play') return;
   const tr = S.trials || {};
-  const pl = (tr.players || []).find(p => p.player_id === playerId && p.alive);
+  const pl = mtMergePlayerCombatState(tr.room, tr.players).find(p => p.player_id === playerId && p.alive);
   if (!pl) return;
   mtHammerState[playerId] = { until: Date.now() + 580, text: '' };
   if (playSound) SoundFX.playAnvilPing(84);
@@ -17710,7 +17869,7 @@ function mtTriggerSpiritCheer(playerId, playLocalSound = false, customText = '')
   if (!playerId || !S || S.phase !== 'trials_play') return;
   const tr = S.trials || {};
   const gs = (tr.room && tr.room.game_state) || {};
-  const livePl = (tr.players || []).find(p => p.player_id === playerId && !p.alive);
+  const livePl = mtMergePlayerCombatState(tr.room, tr.players).find(p => p.player_id === playerId && !p.alive);
   const exitPl = (gs.exited_spirits || []).find(s => s && s.player_id === playerId);
   const isExited = !livePl && !!exitPl;
   if (!livePl && !exitPl) return;
@@ -17777,7 +17936,7 @@ function mtFireMySpiritCheer() {
   mtLastSpiritCheerSentAt = now;
   const tr = S.trials || {};
   const myId = tr.player_id || '';
-  const meRow = (tr.players || []).find(p => p.player_id === myId);
+  const meRow = mtMergePlayerCombatState(tr.room, tr.players).find(p => p.player_id === myId);
   if (!meRow || meRow.alive) return;
   SoundFX.unlock();
   const cheerTxt = MT_SPIRIT_CHEERS[Math.floor(Math.random() * MT_SPIRIT_CHEERS.length)];
@@ -18066,13 +18225,25 @@ function mtScheduleBotIfNeeded(room, players, myId) {
   }, 3400));
 }
 
+function mtMergePlayerCombatState(room, rawPlayers) {
+  const list = Array.isArray(rawPlayers) ? rawPlayers : [];
+  const pMap = (room && room.game_state && room.game_state.p_state && (room.status === 'playing' || room.status === 'finished'))
+    ? room.game_state.p_state
+    : null;
+  if (!pMap || typeof pMap !== 'object') return list;
+  return list.map(pl => {
+    const ov = pl && pl.player_id ? pMap[pl.player_id] : null;
+    return (ov && typeof ov === 'object') ? Object.assign({}, pl, ov) : pl;
+  });
+}
+
 function mtRenderArena() {
   if (mtPubPollTimer) { clearInterval(mtPubPollTimer); mtPubPollTimer = null; }
   if (mtAutoStartTimer) { clearInterval(mtAutoStartTimer); mtAutoStartTimer = null; }
 
   const tr = (S && S.trials) || {};
   const room = tr.room;
-  const players = Array.isArray(tr.players) ? tr.players : [];
+  const players = mtMergePlayerCombatState(room, tr.players);
   if (!room) {
     send('trials_sync');
     return;
@@ -18304,8 +18475,8 @@ function mtRenderArena() {
       $('mt-wl-list').innerHTML = sorted.map(([g, idx]) => {
         const col = heatColor(Number(g.heat || 0));
         const isLatest = idx === gList.length - 1;
-        return `<div class="mt-wl-row${isLatest ? ' latest' : ''}" style="border-left-color:${col}">
-          <span class="mt-wl-w">${esc(g.word)}<span class="mt-wl-by">${esc((g.name || '').slice(0, 7))}</span></span>
+        return `<div class="mt-wl-row${isLatest ? ' latest' : ''}" style="border-left-color:${col}" title="${esc(g.word)} — ${esc(g.name || '')} (${Number(g.heat || 0)}°)">
+          <span class="mt-wl-w"><span class="mt-wl-word">${esc(g.word)}</span><span class="mt-wl-by">${esc(g.name || '')}</span></span>
           <span class="mt-wl-h" style="color:${col}">${Number(g.heat || 0)}&deg;</span>
         </div>`;
       }).join('');
@@ -18732,7 +18903,7 @@ TrialsRT.onEvent((evType, payload) => {
     TrialsRT.cancelSync();
     const nextStatus = String(incomingRoom.status || 'waiting');
     const nextPhase = (nextStatus === 'playing' || nextStatus === 'finished') ? 'trials_play' : 'trials_lobby';
-    const nextPlayers = Array.isArray(payload.players) && payload.players.length ? payload.players : (S.trials.players || []);
+    const nextPlayers = mtMergePlayerCombatState(incomingRoom, Array.isArray(payload.players) && payload.players.length ? payload.players : (S.trials.players || []));
     S = Object.assign({}, S, {
       phase: nextPhase,
       now_ms: Number(payload.now_ms || Date.now()),
@@ -18944,7 +19115,7 @@ function mtIsMyTurnNow() {
   if (room.status !== 'playing') return false;
   const gs = room.game_state || {};
   const myId = S.trials.player_id || '';
-  const me = (S.trials.players || []).find(p => p.player_id === myId);
+  const me = mtMergePlayerCombatState(room, S.trials.players).find(p => p.player_id === myId);
   return !!(me && me.alive && gs.active_player_id === myId);
 }
 
@@ -19056,9 +19227,10 @@ $('mt-wl-close').onclick = e => {
   const head = $('mt-wl-drag');
   const win = $('mt-word-log');
   const grip = $('mt-wl-resize');
+  const gripL = $('mt-wl-resize-l');
   if (!head || !win) return;
   let dragging = false, offX = 0, offY = 0;
-  let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
+  let resizing = false, resizeEdge = 'br', startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
 
   head.addEventListener('pointerdown', e => {
     if (win.classList.contains('mobile-docked-bottom')) return;
@@ -19071,21 +19243,22 @@ $('mt-wl-close').onclick = e => {
     e.preventDefault();
   });
 
-  if (grip) {
-    grip.addEventListener('pointerdown', e => {
-      resizing = true;
-      const r = win.getBoundingClientRect();
-      startX = e.clientX; startY = e.clientY;
-      startW = r.width; startH = r.height;
-      startL = r.left; startT = r.top;
-      win.style.left = Math.round(r.left) + 'px';
-      win.style.top = Math.round(r.top) + 'px';
-      mtWordLogDragPos = { x: Math.round(r.left), y: Math.round(r.top) };
-      win.classList.add('resizing');
-      e.preventDefault();
-      e.stopPropagation();
-    });
-  }
+  const beginResize = (edge, e) => {
+    resizing = true;
+    resizeEdge = edge;
+    const r = win.getBoundingClientRect();
+    startX = e.clientX; startY = e.clientY;
+    startW = r.width; startH = r.height;
+    startL = r.left; startT = r.top;
+    win.style.left = Math.round(r.left) + 'px';
+    win.style.top = Math.round(r.top) + 'px';
+    mtWordLogDragPos = { x: Math.round(r.left), y: Math.round(r.top) };
+    win.classList.add('resizing', 'resized');
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  if (grip) grip.addEventListener('pointerdown', e => beginResize('br', e));
+  if (gripL) gripL.addEventListener('pointerdown', e => beginResize('l', e));
 
   window.addEventListener('pointermove', e => {
     if (dragging) {
@@ -19096,11 +19269,26 @@ $('mt-wl-close').onclick = e => {
     } else if (resizing) {
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
-      const nw = clamp(Math.round(startW + (e.clientX - startX)), 185, Math.max(185, vw - startL - 6));
-      const nh = clamp(Math.round(startH + (e.clientY - startY)), 130, Math.max(130, vh - startT - 6));
-      mtWordLogSize = { w: nw, h: nh };
-      win.style.width = nw + 'px';
-      win.style.height = nh + 'px';
+      const maxW = Math.max(185, vw - 12);
+      if (resizeEdge === 'l') {
+        const rightEdge = startL + startW;
+        const nl = clamp(Math.round(startL + (e.clientX - startX)), 6, Math.max(6, rightEdge - 185));
+        const nw = clamp(Math.round(rightEdge - nl), 185, maxW);
+        mtWordLogDragPos = { x: nl, y: Math.round(startT) };
+        mtWordLogSize = { w: nw, h: Math.round(startH) };
+        win.style.left = nl + 'px';
+        win.style.width = nw + 'px';
+        win.style.height = Math.round(startH) + 'px';
+      } else {
+        const desiredW = clamp(Math.round(startW + (e.clientX - startX)), 185, maxW);
+        const nl = clamp(Math.min(Math.round(startL), vw - desiredW - 6), 6, Math.max(6, vw - desiredW - 6));
+        const nh = clamp(Math.round(startH + (e.clientY - startY)), 130, Math.max(130, vh - startT - 6));
+        mtWordLogDragPos = { x: nl, y: Math.round(startT) };
+        mtWordLogSize = { w: desiredW, h: nh };
+        win.style.left = nl + 'px';
+        win.style.width = desiredW + 'px';
+        win.style.height = nh + 'px';
+      }
     }
   });
 
