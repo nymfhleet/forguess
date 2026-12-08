@@ -9038,7 +9038,12 @@ body.compact-mode #trials-arena .mt-dock-btn {width:84px !important; min-width:8
 #mt-master-bubble.mood-exact  {--mb-col:#FFD700; color:#FFFBEB;}
 #mt-master-bubble.mood-reveal {--mb-col:#FF7B33; color:#FFE8D6;}
 #mt-master-bubble b {color:#FFE066;}
+@keyframes mtMasterBubbleFadeOut {
+  0%   {opacity:1; transform:translate(-50%, -100%) scale(1);}
+  100% {opacity:0; transform:translate(-50%, -112%) scale(0.96);}
+}
 #mt-master-bubble.show {animation:bubblePop .22s steps(4) forwards;}
+#mt-master-bubble.fading {animation:mtMasterBubbleFadeOut .42s ease-out forwards;}
 #mt-master-bubble.hide {display:none !important;}
 @media (max-width: 720px) {
   #mt-master-bubble {
@@ -13364,10 +13369,9 @@ function fit() {
   document.body.classList.toggle('mobile-mode', isMobile);
   document.body.classList.toggle('compact-mode', isCompact);
 
-  const fullScr = isFullScreenViewport(w, h);
   if (!wordsUserTouched) {
-    wordsPinned = fullScr;
-    wordsOpen = fullScr;
+    wordsPinned = true;
+    wordsOpen = true;
   }
   syncWordsDrawerUI();
 
@@ -18172,8 +18176,8 @@ let mtSettingsTab = 'rules';
 let mtSettingsRoomCode = '';
 let mtPresetFlashUntil = 0;
 let mtPresetChangedKeys = new Set();
-let mtWordLogPinned = (window.innerWidth || 1280) > 720;
-let mtWordLogOpen = (window.innerWidth || 1280) > 720;
+let mtWordLogPinned = true;
+let mtWordLogOpen = true;
 let mtWordLogUserTouched = false;
 let mtWordLogDragPos = null;
 let mtWordLogSize = null;
@@ -18262,9 +18266,8 @@ function mtSyncWordLogUI() {
   const tView = $('trials-view');
   const inPlay = !!(S && S.phase === 'trials_play' && S.trials && S.trials.room && S.trials.room.status === 'playing');
   if (!mtWordLogUserTouched && inPlay) {
-    const desk = !mtIsNarrowMobile();
-    mtWordLogPinned = desk;
-    mtWordLogOpen = desk;
+    mtWordLogPinned = true;
+    mtWordLogOpen = true;
   }
   if (tog) show('mt-wlog-tog', inPlay);
   if (!el) return;
@@ -19857,6 +19860,7 @@ function mtMasterDirFromCoords(xPct, yPct) {
 }
 
 let mtRevealTimer = null;
+let mtRevealFadeTimer = null;
 let mtMasterRevealUntil = 0;
 
 function mtPositionMasterBubble() {
@@ -19877,11 +19881,12 @@ function mtPositionMasterBubble() {
 
 function mtHideMasterReveal() {
   if (mtRevealTimer) { clearTimeout(mtRevealTimer); mtRevealTimer = null; }
+  if (mtRevealFadeTimer) { clearTimeout(mtRevealFadeTimer); mtRevealFadeTimer = null; }
   mtMasterRevealUntil = 0;
   const el = $('mt-master-bubble');
   if (el) {
     el.classList.add('hide');
-    el.classList.remove('show', 'mood-exact', 'mood-reveal');
+    el.classList.remove('show', 'fading', 'mood-exact', 'mood-reveal');
   }
 }
 
@@ -19891,22 +19896,35 @@ function mtShowRevealBanner(word, reason) {
   if (!el || !txt || !word) return;
   // Immediately clear any lingering previous reveal so the new reveal replaces it cleanly!
   if (mtRevealTimer) { clearTimeout(mtRevealTimer); mtRevealTimer = null; }
+  if (mtRevealFadeTimer) { clearTimeout(mtRevealFadeTimer); mtRevealFadeTimer = null; }
   const cleanWord = esc(String(word).toUpperCase());
   const isExact = reason === 'exact';
   txt.innerHTML = isExact
     ? `FORGED! IT WAS <b>&ldquo;${cleanWord}&rdquo;</b>!`
     : `IT WAS <b>&ldquo;${cleanWord}&rdquo;</b>!`;
-  el.classList.remove('hide', 'show', 'mood-exact', 'mood-reveal');
+  el.classList.remove('hide', 'show', 'fading', 'mood-exact', 'mood-reveal');
   el.classList.add(isExact ? 'mood-exact' : 'mood-reveal');
-  mtMasterRevealUntil = Date.now() + 4200;
+  const holdMs = 2300;
+  const fadeMs = 420;
+  mtMasterRevealUntil = Date.now() + holdMs + fadeMs;
   mtPositionMasterBubble();
   void el.offsetWidth;
   el.classList.add('show');
+  mtRevealFadeTimer = setTimeout(() => {
+    mtRevealFadeTimer = null;
+    if (el && !el.classList.contains('hide')) {
+      el.classList.remove('show');
+      el.classList.add('fading');
+    }
+  }, holdMs);
   mtRevealTimer = setTimeout(() => {
     mtRevealTimer = null;
     mtMasterRevealUntil = 0;
-    if (el) el.classList.add('hide');
-  }, 4200);
+    if (el) {
+      el.classList.add('hide');
+      el.classList.remove('show', 'fading');
+    }
+  }, holdMs + fadeMs);
 }
 
 function mtSpawnPunishFX(xPct, yPct, dmgShort, quenched, victimId, dmgPurple = false) {
