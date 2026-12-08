@@ -4516,11 +4516,7 @@ def _trials_resolve_timeout(
     settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
     ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
 
-    has_any_human = any(not p.get("is_bot") for p in players_next)
-    alive_humans = [p for p in alive_after if not p.get("is_bot")]
-    all_humans_out = bool(has_any_human and len(alive_humans) == 0)
-
-    if len(alive_after) <= 1 or all_humans_out:
+    if len(alive_after) <= 1:
         champ = _trials_pick_leading_survivor(alive_after, victim_next)
         new_status = "finished"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
@@ -4534,7 +4530,7 @@ def _trials_resolve_timeout(
         }
         gs["winner_id"] = champ["player_id"]
         gs["winner_name"] = champ["name"]
-        gs["win_reason"] = "no_humans_left" if (all_humans_out and len(alive_after) > 1) else "last_standing"
+        gs["win_reason"] = "last_standing"
         ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}, word was “{target.upper()}”) · {champ['name']} WINS!"
         gs["last_event"] = {
             "id": ev_id,
@@ -4677,17 +4673,14 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
         return snap
     gs = dict(room.get("game_state") or {})
     alive_now = [p for p in players if p.get("alive")]
-    has_any_human = any(not p.get("is_bot") for p in players)
-    alive_humans = [p for p in alive_now if not p.get("is_bot")]
-    all_humans_out = bool(has_any_human and len(alive_humans) == 0)
 
-    if len(alive_now) <= 1 or all_humans_out:
+    if len(alive_now) <= 1:
         champ = _trials_pick_leading_survivor(alive_now, players[0])
         target = str(gs.get("target", "") or "")
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
         gs["winner_id"] = champ["player_id"]
         gs["winner_name"] = champ["name"]
-        gs["win_reason"] = "no_humans_left" if (all_humans_out and len(alive_now) > 1) else "last_standing"
+        gs["win_reason"] = "last_standing"
         gs["prev_round_reveal"] = {
             "word": target,
             "category": str(gs.get("category", "") or ""),
@@ -4753,16 +4746,14 @@ def _trials_run_bot_turn(code: str, expected_turn_seq: int, prefetched_snap: dic
         return snap, ""
 
     alive_now = [p for p in players if p.get("alive")]
-    has_any_human = any(not p.get("is_bot") for p in players)
-    alive_humans = [p for p in alive_now if not p.get("is_bot")]
-    if len(alive_now) <= 1 or (has_any_human and len(alive_humans) == 0):
+    if len(alive_now) <= 1:
         champ = _trials_pick_leading_survivor(alive_now, players[0])
         now_ms = int(time.time() * 1000)
         target = str(gs.get("target", "") or "")
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
         gs["winner_id"] = champ["player_id"]
         gs["winner_name"] = champ["name"]
-        gs["win_reason"] = "no_humans_left" if (has_any_human and len(alive_humans) == 0 and len(alive_now) > 1) else "last_standing"
+        gs["win_reason"] = "last_standing"
         gs["prev_round_reveal"] = {
             "word": target,
             "category": str(gs.get("category", "") or ""),
@@ -4835,6 +4826,138 @@ def _trials_run_bot_turn(code: str, expected_turn_seq: int, prefetched_snap: dic
             chosen = random.choice(cands) if cands else (pass_pool[0] if pass_pool else target)
 
     return _trials_resolve_guess(code, bot_id, chosen, prefetched_snap=snap)
+
+
+
+def _trials_admin_eliminate(code: str, target_id: str, prefetched_snap: dict | None = None) -> tuple:
+    """Admin-only instant elimination of any alive player (bot or human) in an active MoltenTrials match."""
+    if not target_id:
+        return None, "No target player selected."
+    if prefetched_snap and isinstance(prefetched_snap, dict):
+        snap, err = prefetched_snap, ""
+    else:
+        snap, err = trials_store.get_room_state(code)
+    if err or not snap:
+        return None, err or "Room not found."
+    room = snap["room"]
+    if room.get("status") != "playing":
+        return snap, "Trial is not active."
+    players = _safe_overlay_player_combat_state(room, snap.get("players") or [])
+    victim = next((p for p in players if p.get("player_id") == target_id and p.get("alive")), None)
+    if not victim:
+        return snap, "That player is already eliminated."
+
+    gs = dict(room.get("game_state") or {})
+    now_ms = int(time.time() * 1000)
+    target_word = str(gs.get("target", "") or "")
+    v_patch = {
+        "lives_left": 0,
+        "golden_lives": 0,
+        "alive": False,
+        "explosions": int(victim.get("explosions", 0) or 0) + 1,
+        "last_guess": {
+            "word": "ADMIN KO",
+            "heat": 0,
+            "tier": 0,
+            "passed": False,
+            "punished": True,
+            "ts": now_ms,
+        },
+    }
+    players_next = [dict(p) for p in players]
+    victim_next = next((p for p in players_next if p.get("player_id") == target_id), None)
+    if victim_next is not None:
+        victim_next.update(v_patch)
+    else:
+        victim_next = dict(victim)
+        victim_next.update(v_patch)
+
+    alive_after = [p for p in players_next if p.get("alive")]
+    settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
+    ev_id = int((gs.get("last_event") or {}).get("id", 0)) + 1
+
+    if len(alive_after) <= 1:
+        champ = _trials_pick_leading_survivor(alive_after, victim_next)
+        new_status = "finished"
+        gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+        gs["prev_round_reveal"] = {
+            "word": target_word,
+            "category": str(gs.get("category", "") or ""),
+            "clue": str(gs.get("clue", "") or ""),
+            "reason": "win",
+            "by": victim["name"],
+            "round_idx": int(gs.get("round_idx", 1)),
+        }
+        gs["winner_id"] = champ["player_id"]
+        gs["winner_name"] = champ["name"]
+        gs["win_reason"] = "last_standing"
+        ev_txt = f"[ADMIN] Eliminated {victim['name']} · {champ['name']} WINS!"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": "win",
+            "player_id": target_id,
+            "player_name": victim["name"],
+            "seat_idx": int(victim.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": target_word,
+            "heat": 0,
+            "badges": [],
+            "closest_words": [],
+            "prev_target": target_word,
+            "dmg_short": "ADMIN KO",
+            "dmg_purple": False,
+            "quenched": True,
+            "ts": now_ms,
+        }
+    else:
+        new_status = "playing"
+        was_active = str(gs.get("active_player_id", "") or "") == target_id
+        if was_active:
+            nxt = _trials_next_alive(players_next, target_id) or alive_after[0]
+            base_f = int(settings.get("fuse_sec", 16))
+            next_fuse = _trials_fuse_sec(base_f, int(gs.get("word_passes", 0)))
+            gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
+            gs["active_player_id"] = nxt["player_id"]
+            gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
+            gs["active_name"] = nxt["name"]
+            gs["fuse_sec"] = next_fuse
+            gs["turn_started_ms"] = now_ms
+            gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + 450
+            ev_txt = f"[ADMIN] Eliminated {victim['name']} · {nxt['name']}'s turn!"
+        else:
+            ev_txt = f"[ADMIN] Eliminated {victim['name']}!"
+        gs["last_event"] = {
+            "id": ev_id,
+            "kind": "punish",
+            "player_id": target_id,
+            "player_name": victim["name"],
+            "seat_idx": int(victim.get("seat_idx", 0)),
+            "text": ev_txt,
+            "word": "",
+            "heat": 0,
+            "badges": [],
+            "closest_words": [],
+            "prev_target": "",
+            "rotated_by_strikes": False,
+            "dmg_short": "ADMIN KO",
+            "dmg_purple": False,
+            "quenched": True,
+            "ts": now_ms,
+        }
+
+    gs["p_state"] = _safe_build_player_combat_state(players_next)
+    upd_room, u_err, conflict = trials_store.update_room_game_state_atomic(
+        code, int(room.get("version", 1)), status=new_status, game_state=gs
+    )
+    if conflict or not upd_room:
+        if prefetched_snap is not None:
+            return _trials_admin_eliminate(code, target_id, prefetched_snap=None)
+        return trials_store.get_room_state(code)
+    if u_err:
+        return None, u_err
+
+    trials_store.update_player_game_state_async(code, target_id, v_patch)
+    return {"room": upd_room, "players": players_next}, ""
 
 
 def _trials_rematch(code: str, actor_id: str) -> tuple:
@@ -5762,6 +5885,28 @@ def handle_event(ev: dict) -> None:
             if snap:
                 _apply_trials_snapshot(snap)
         trigger_sfx("powerup_pick")
+    elif a == "trials_admin_elim":
+        if not is_admin_active():
+            return
+        if ss.trials_code:
+            tgt_id = str(ev.get("target_id", "") or "").strip()
+            cached_el = (
+                {"room": copy.deepcopy(ss.trials_room), "players": copy.deepcopy(ss.trials_players)}
+                if (
+                    isinstance(ss.trials_room, dict)
+                    and ss.trials_room.get("code") == ss.trials_code
+                    and ss.trials_room.get("status") == "playing"
+                )
+                else None
+            )
+            snap, err = _trials_admin_eliminate(ss.trials_code, tgt_id, prefetched_snap=cached_el)
+            if snap:
+                _apply_trials_snapshot(snap)
+            if err:
+                set_trials_feedback("error", err)
+                trigger_sfx("invalid")
+            else:
+                trigger_sfx("quench", 10)
     elif a == "trials_rematch":
         if ss.trials_code:
             snap, err = _trials_rematch(ss.trials_code, get_trials_player_id())

@@ -7477,7 +7477,9 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
 
 #mt-pod-confetti {
   position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  transition:opacity 0.65s ease-out;
 }
+#mt-pod-confetti.fading {opacity:0;}
 @keyframes mtCfBurst {
   0%   {opacity:1; transform:translate(-50%, -50%) scale(0.5) rotate(0deg);}
   25%  {opacity:1;}
@@ -7496,7 +7498,7 @@ body.mobile-mode.kb-open #m-bottom-dock #m-hintwrap {
 }
 .mt-cf-rain {
   position:absolute; top:-20px;
-  animation:mtCfRain 3.8s linear infinite;
+  animation:mtCfRain 3.2s linear 1 forwards;
 }
 
 .mt-pod-scene {
@@ -8088,6 +8090,377 @@ body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
   display:none !important;
 }
 
+/* ============================================================================
+   v15.56: ADMIN ARENA KO + REDESIGNED HUB SKIN CAROUSEL & SKINS MODAL
+   ============================================================================ */
+
+/* 1. Admin Eliminate Player (Direct Seat KO + Arena Topbar ADM Button + Dock List) */
+#mt-adm-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  height:38px; padding:0 11px;
+  font-family:inherit; font-size:8px; letter-spacing:1px;
+  color:#FFD166; cursor:pointer;
+  background:linear-gradient(180deg, rgba(64, 22, 62, 0.94), rgba(32, 10, 34, 0.96));
+  border:2px solid #C084FC;
+  box-shadow:0 4px 14px rgba(0, 0, 0, 0.45);
+  transition:transform .12s, border-color .14s, background .14s;
+}
+#mt-adm-btn:hover {border-color:#FFD166; color:#FFF; transform:translateY(-2px);}
+#mt-adm-btn.hide {display:none !important;}
+@media (max-width: 720px) {
+  #trials-view.is-play #mt-adm-btn {
+    height:26px !important; padding:0 7px !important; font-size:6.5px !important;
+  }
+}
+
+.mt-adm-ko {
+  position:absolute; top:2px; right:2px; z-index:16;
+  padding:3px 6px; font-family:inherit; font-size:6.2px; letter-spacing:.5px;
+  background:#450A0A; color:#FECACA;
+  border:1.5px solid #EF4444;
+  box-shadow:0 2px 8px rgba(0, 0, 0, 0.7);
+  cursor:pointer; line-height:1.1;
+  transition:transform .1s, background .12s, border-color .12s;
+}
+.mt-adm-ko:hover {
+  background:#991B1B; border-color:#FCA5A5; color:#FFF; transform:scale(1.08);
+}
+@media (max-width: 720px) {
+  .mt-adm-ko {padding:2px 4px; font-size:5.4px; top:0; right:0;}
+}
+
+.adm-mt-list {
+  display:flex; flex-direction:column; gap:5px;
+  margin-bottom:4px;
+}
+.adm-mt-row {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:5px 7px; background:rgba(20, 9, 14, 0.92);
+  border:1.5px solid #59312a;
+}
+.adm-mt-name {
+  font-size:7px; color:#F5EAE2; flex:1; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.adm-mt-tag {
+  font-size:5.5px; color:#A78BFA; margin-left:4px;
+}
+.adm-mt-tag.you {color:#5EEAD4;}
+.adm-mt-ko-btn {
+  padding:4px 7px; font-family:inherit; font-size:6.5px;
+  background:#450A0A; color:#FECACA; border:1.5px solid #EF4444;
+  cursor:pointer; flex-shrink:0;
+}
+.adm-mt-ko-btn:hover {background:#991B1B; color:#FFF; border-color:#FCA5A5;}
+
+/* 2. Redesigned WHO'S FORGING Skin Carousel Window (Matches Forguess Dark Iron + Molten Style) */
+.mt-skin-card {
+  gap:8px !important;
+}
+.mt-skin-player-name {
+  text-align:center;
+  font-size:11px; color:#FFF4EC; letter-spacing:1.2px;
+  text-shadow:2px 2px 0 #090304;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  padding:2px 4px 0;
+}
+
+.mt-skin-stage-wrap {
+  position:relative;
+  display:flex; flex-direction:column; align-items:center;
+  padding:10px 4px 8px;
+  background:radial-gradient(ellipse 68% 58% at 50% 56%, rgba(255, 118, 46, 0.16) 0%, rgba(16, 8, 12, 0.78) 72%);
+  border:1.5px solid rgba(255, 148, 96, 0.22);
+  box-shadow:inset 0 0 24px rgba(0, 0, 0, 0.55);
+  overflow:hidden;
+}
+
+.mt-skin-carousel {
+  width:100%;
+  display:flex; align-items:flex-end; justify-content:center;
+  gap:4px;
+  min-height:118px;
+  padding:4px 2px 2px;
+}
+
+.mt-car-slot {
+  position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  background:transparent; border:none; padding:0; font-family:inherit;
+  cursor:pointer; flex-shrink:0;
+  transition:transform .14s ease, opacity .14s ease, filter .14s ease;
+}
+.mt-car-slot.side-2 {
+  width:38px; height:64px; opacity:0.42; margin-bottom:10px;
+}
+.mt-car-slot.side-2:hover {opacity:0.78; transform:translateY(-2px);}
+.mt-car-slot.side-1 {
+  width:50px; height:76px; opacity:0.78; margin-bottom:6px;
+}
+.mt-car-slot.side-1:hover {opacity:1; transform:translateY(-3px);}
+.mt-car-slot.side-2 .mt-car-spr {width:34px; height:34px;}
+.mt-car-slot.side-1 .mt-car-spr {width:46px; height:46px;}
+.mt-car-slot.locked .mt-car-spr {filter:grayscale(0.62) brightness(0.68);}
+.mt-car-slot .mt-car-spr {
+  display:flex; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+.mt-car-slot .mt-car-spr svg {width:100%; height:100%; display:block;}
+.mt-car-side-lock {
+  position:absolute; top:2px; right:2px;
+  font-size:6px; line-height:1; padding:1px 2px;
+  background:rgba(14, 7, 10, 0.90); color:#FDE68A;
+  border:1px solid rgba(251, 191, 36, 0.45);
+  pointer-events:none;
+}
+.mt-car-side-ped {
+  width:86%; height:6px; margin-top:-4px; border-radius:50%;
+  background:radial-gradient(ellipse, rgba(12, 6, 8, 0.85), transparent 72%);
+  pointer-events:none;
+}
+
+/* Center Character on Full 8-Bit Forging Pedestal + Subtle Corner Reticle */
+.mt-car-center {
+  position:relative;
+  width:116px; height:114px;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  background:transparent; border:none; padding:0; font-family:inherit;
+  cursor:pointer; flex-shrink:0; z-index:3;
+}
+.mt-car-center::before,
+.mt-car-center::after {
+  content:""; position:absolute; left:4px; right:4px; height:12px;
+  pointer-events:none; z-index:4;
+}
+.mt-car-center::before {
+  top:0;
+  border-top:2.5px solid rgba(255, 183, 51, 0.72);
+  border-left:2.5px solid rgba(255, 183, 51, 0.72);
+  border-right:2.5px solid rgba(255, 183, 51, 0.72);
+  -webkit-mask:linear-gradient(90deg, #000 0 16px, transparent 16px calc(100% - 16px), #000 calc(100% - 16px));
+  mask:linear-gradient(90deg, #000 0 16px, transparent 16px calc(100% - 16px), #000 calc(100% - 16px));
+}
+.mt-car-center::after {
+  bottom:2px;
+  border-bottom:2.5px solid rgba(255, 183, 51, 0.72);
+  border-left:2.5px solid rgba(255, 183, 51, 0.72);
+  border-right:2.5px solid rgba(255, 183, 51, 0.72);
+  -webkit-mask:linear-gradient(90deg, #000 0 16px, transparent 16px calc(100% - 16px), #000 calc(100% - 16px));
+  mask:linear-gradient(90deg, #000 0 16px, transparent 16px calc(100% - 16px), #000 calc(100% - 16px));
+}
+.mt-car-center.is-locked::before,
+.mt-car-center.is-locked::after {
+  border-color:rgba(148, 163, 184, 0.50);
+}
+.mt-car-center-aura {
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  width:108px; height:42px; border-radius:50%; pointer-events:none; z-index:0;
+  background:radial-gradient(ellipse, rgba(255, 134, 48, 0.44) 0%, rgba(255, 86, 28, 0.14) 55%, transparent 78%);
+}
+.mt-car-center-ped {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:110px; height:72px; pointer-events:none; z-index:1;
+}
+.mt-car-center-ped svg {width:100%; height:100%; display:block;}
+.mt-car-center-spr {
+  position:relative; z-index:2;
+  width:86px; height:86px; margin-bottom:20px;
+  filter:drop-shadow(0 6px 5px rgba(0, 0, 0, 0.74));
+  transition:transform .12s ease;
+}
+.mt-car-center:hover .mt-car-center-spr {
+  filter:drop-shadow(0 0 10px rgba(255, 183, 51, 0.55)) drop-shadow(0 6px 5px rgba(0, 0, 0, 0.74));
+}
+.mt-car-center.is-locked .mt-car-center-spr {
+  filter:grayscale(0.55) brightness(0.74) drop-shadow(0 6px 5px rgba(0, 0, 0, 0.74));
+}
+.mt-car-center-spr svg {width:100%; height:100%; display:block;}
+
+.mt-skin-meta-center {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  margin-top:4px; width:100%; text-align:center;
+}
+.mt-skin-title-row {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  flex-wrap:wrap; max-width:100%;
+}
+.mt-skin-title-row .mt-avatar-sp {
+  font-size:8.8px !important; color:#FFE6C8 !important; letter-spacing:.8px;
+}
+.mt-skin-status-pill {
+  font-size:6px; letter-spacing:.6px; padding:2px 7px;
+  background:rgba(16, 44, 28, 0.88); border:1px solid rgba(74, 222, 128, 0.5); color:#86EFAC;
+}
+.mt-skin-status-pill.locked {
+  background:rgba(48, 16, 22, 0.90); border-color:rgba(248, 113, 113, 0.55); color:#FCA5A5;
+}
+.mt-skin-status-pill.gacha-locked {
+  background:rgba(48, 14, 46, 0.92); border-color:rgba(232, 121, 249, 0.6); color:#F5D0FE;
+}
+
+/* Arrow Navigation + SKINS Roster Popup Button */
+.mt-skin-nav-row {
+  display:grid; grid-template-columns:44px 1fr 44px; gap:7px;
+  width:100%; align-items:stretch;
+}
+.mt-car-arrow {
+  height:36px; padding:0; font-family:inherit; font-size:12px;
+  background:rgba(26, 13, 16, 0.92); color:#FFE2C4;
+  border:1.5px solid rgba(255, 148, 96, 0.42);
+  box-shadow:3px 3px 0 rgba(0, 0, 0, 0.55);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:transform .1s, border-color .12s, background .12s;
+}
+.mt-car-arrow:hover {
+  border-color:#FFB733; background:rgba(58, 22, 18, 0.96); color:#FFF; transform:translateY(-1px);
+}
+.mt-car-arrow:active {transform:translateY(1px);}
+
+.mt-skins-open-btn {
+  height:36px; padding:0 10px; font-family:inherit; font-size:8px; letter-spacing:.9px;
+  background:linear-gradient(180deg, rgba(46, 20, 22, 0.95), rgba(24, 11, 14, 0.96));
+  color:#FFF2E4; border:1.5px solid rgba(255, 168, 108, 0.46);
+  box-shadow:3px 3px 0 rgba(0, 0, 0, 0.55);
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+  transition:transform .1s, border-color .12s, background .12s;
+}
+.mt-skins-open-btn:hover {
+  border-color:#FFB733; background:linear-gradient(180deg, rgba(68, 28, 22, 0.96), rgba(36, 14, 16, 0.98));
+  color:#FFE8B2; transform:translateY(-1px);
+}
+
+/* Gacha Button Anchored Cleanly at the Very Bottom of WHO'S FORGING */
+.mt-skin-gacha-foot {
+  display:flex; flex-direction:column; gap:6px;
+  padding-top:8px; margin-top:2px;
+  border-top:1px solid rgba(255, 255, 255, 0.08);
+}
+.mt-skin-gacha-foot .mt-gacha-strip {
+  margin:0; gap:6px;
+}
+.mt-skin-gacha-foot .mt-gacha-open-btn {
+  height:32px; font-size:7px;
+}
+
+/* 3. Dedicated SKINS Roster Popup Modal (#mt-skins-modal) */
+#mt-skins-modal {
+  position:fixed; inset:0; z-index:92;
+  background:rgba(8, 3, 5, 0.84);
+  backdrop-filter:blur(5px);
+  display:flex; align-items:center; justify-content:center;
+  padding:14px;
+}
+#mt-skins-modal.hide {display:none !important;}
+.mt-skins-panel {
+  width:min(560px, 95vw);
+  max-height:90dvh;
+  display:flex; flex-direction:column; gap:11px;
+  padding:16px 16px 14px;
+  background-color:#1a0c0e;
+  background-image:url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:3.5px solid #6b382e;
+  box-shadow:0 0 0 3px #120607, 0 20px 52px rgba(0, 0, 0, 0.88), inset 0 0 34px rgba(255, 118, 28, 0.08);
+  overflow:hidden;
+}
+.mt-skins-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding-bottom:8px; border-bottom:2px solid rgba(255, 148, 96, 0.22);
+}
+.mt-skins-title {font-size:11px; color:#FFF4E6; letter-spacing:1.2px; text-shadow:2px 2px 0 #090304;}
+.mt-skins-sub {font-size:7px; color:#A8968D; margin-left:6px;}
+
+.mt-skins-cur-box {
+  display:flex; align-items:center; gap:14px;
+  padding:10px 12px;
+  background:radial-gradient(ellipse 65% 80% at 22% 58%, rgba(255, 118, 46, 0.20), rgba(14, 7, 10, 0.88) 72%);
+  border:1.5px solid rgba(255, 168, 96, 0.35);
+}
+.mt-skins-cur-stage {
+  position:relative; width:96px; height:88px; flex-shrink:0;
+  display:flex; align-items:flex-end; justify-content:center;
+  cursor:pointer;
+}
+.mt-skins-cur-ped {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:92px; height:60px; pointer-events:none; z-index:1;
+}
+.mt-skins-cur-ped svg {width:100%; height:100%; display:block;}
+.mt-skins-cur-spr {
+  position:relative; z-index:2; width:68px; height:68px; margin-bottom:16px;
+  filter:drop-shadow(0 5px 4px rgba(0, 0, 0, 0.72));
+}
+.mt-skins-cur-spr svg {width:100%; height:100%; display:block;}
+.mt-skins-cur-meta {
+  display:flex; flex-direction:column; gap:5px; min-width:0; flex:1;
+}
+.mt-skins-cur-k {font-size:6.5px; color:#FFB38A; letter-spacing:1px;}
+.mt-skins-cur-name {font-size:12px; color:#FFF; letter-spacing:.6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.mt-skins-cur-tip {font-size:6.5px; color:#A89488;}
+
+.mt-skins-scroll {
+  flex:1 1 auto; min-height:0; overflow-y:auto;
+  padding-right:4px;
+  display:flex; flex-direction:column; gap:10px;
+  scrollbar-width:thin;
+  scrollbar-color:#6b382e rgba(15, 8, 10, 0.6);
+}
+.mt-skins-sec-lbl {
+  font-size:7px; color:#D4A58C; letter-spacing:1.1px;
+  display:flex; align-items:center; gap:8px;
+}
+.mt-skins-sec-lbl::after {
+  content:""; flex:1; border-bottom:1.5px solid rgba(255, 148, 96, 0.20);
+}
+.mt-skins-modal-grid {
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px;
+}
+.mt-skins-modal-grid .mt-sp-btn {
+  padding:7px 4px 6px;
+  background:rgba(14, 8, 11, 0.88);
+  border:1.5px solid rgba(255, 255, 255, 0.10);
+}
+.mt-skins-modal-grid .mt-sp-btn svg {width:42px !important; height:42px !important;}
+.mt-skins-modal-grid .mt-sp-lbl {font-size:6px !important;}
+
+/* Mobile Responsiveness for Carousel & Skins Modal */
+@media (max-width: 960px) {
+  .mt-skin-carousel {min-height:112px; gap:6px;}
+  .mt-car-center {width:112px; height:108px;}
+  .mt-car-center-ped {width:106px; height:68px;}
+  .mt-car-center-spr {width:82px; height:82px; margin-bottom:18px;}
+  .mt-car-slot.side-1 {width:48px; height:72px;}
+  .mt-car-slot.side-1 .mt-car-spr {width:44px; height:44px;}
+  .mt-car-slot.side-2 {width:36px; height:60px;}
+  .mt-car-slot.side-2 .mt-car-spr {width:32px; height:32px;}
+}
+@media (max-width: 460px) {
+  .mt-skin-carousel {gap:2px; min-height:104px;}
+  .mt-car-center {width:102px; height:100px;}
+  .mt-car-center-ped {width:96px; height:62px;}
+  .mt-car-center-spr {width:76px; height:76px; margin-bottom:16px;}
+  .mt-car-slot.side-1 {width:42px; height:64px;}
+  .mt-car-slot.side-1 .mt-car-spr {width:38px; height:38px;}
+  .mt-car-slot.side-2 {width:30px; height:52px;}
+  .mt-car-slot.side-2 .mt-car-spr {width:26px; height:26px;}
+  .mt-skins-modal-grid {grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;}
+  .mt-skins-cur-box {gap:10px; padding:8px 10px;}
+  .mt-skins-cur-stage {width:78px; height:74px;}
+  .mt-skins-cur-ped {width:76px; height:50px;}
+  .mt-skins-cur-spr {width:56px; height:56px; margin-bottom:13px;}
+  .mt-skins-cur-name {font-size:10px;}
+}
+body.simple-buttons .mt-car-arrow,
+body.simple-buttons .mt-skins-open-btn,
+body.simple-buttons .mt-gacha-open-btn {
+  background:#261213 !important;
+  background-image:none !important;
+  color:#F5E8DC !important;
+  border:3px solid #6b382e !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404 !important;
+}
+
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -8612,6 +8985,7 @@ body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
         </svg>
         <span>EXIT</span>
       </button>
+      <button class="hide" id="mt-adm-btn" title="Open Live Admin Console">ADM</button>
     </div>
     <div class="mt-tb-center">
       <div class="mt-hub-logo">FORGUESS</div>
@@ -8636,21 +9010,30 @@ body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
   <!-- VIEW A: MOLTENTRIALS HUB (OUTSIDE THE LOBBY) -->
   <div id="trials-hub" class="hide">
     <div class="mt-col-left">
-      <div class="mt-card">
-        <div class="mt-card-h"><span>WHO'S FORGING</span><span style="color:#8F7E76;font-size:6.5px" id="mt-sp-count">6/8</span></div>
-        <div class="mt-avatar-row">
-          <div class="mt-avatar-stage" id="mt-avatar-preview" title="Click to swing hammer!"></div>
-          <div class="mt-avatar-meta">
-            <div class="mt-avatar-name" id="mt-hub-name">SMITH</div>
-            <div class="mt-avatar-sp" id="mt-hub-sp-name">FORGE BOY</div>
-            <div class="mt-avatar-tier hide" id="mt-hub-sp-tier"></div>
+      <div class="mt-card mt-skin-card">
+        <div class="mt-card-h"><span>WHO'S FORGING</span><span style="color:#8F7E76;font-size:6.5px" id="mt-sp-count">6/24</span></div>
+        <div class="mt-skin-player-name" id="mt-hub-name">SMITH</div>
+        <div class="mt-skin-stage-wrap">
+          <div class="mt-skin-carousel" id="mt-skin-carousel"></div>
+          <div class="mt-skin-meta-center">
+            <div class="mt-skin-title-row">
+              <span class="mt-avatar-sp" id="mt-hub-sp-name">FORGE BOY</span>
+              <span class="hide" id="mt-hub-sp-tier"></span>
+            </div>
+            <div class="mt-skin-status-pill" id="mt-hub-sp-status">EQUIPPED</div>
           </div>
         </div>
-        <div class="mt-gacha-strip">
-          <span class="mt-mp-streak-pill" id="mt-mp-streak-pill">WIN STREAK 0/5</span>
-          <button class="mt-gacha-open-btn" id="mt-open-gacha-btn">&#9733; VAULT SLOTS (<span id="mt-gacha-spins-lbl">0</span>)</button>
+        <div class="mt-skin-nav-row">
+          <button class="mt-car-arrow" id="mt-skin-prev" title="Previous skin" aria-label="Previous skin">&#9664;</button>
+          <button class="mt-skins-open-btn" id="mt-open-skins-btn">&#9874; SKINS</button>
+          <button class="mt-car-arrow" id="mt-skin-next" title="Next skin" aria-label="Next skin">&#9654;</button>
         </div>
-        <div class="mt-sprite-grid" id="mt-hub-sprites"></div>
+        <div class="mt-skin-gacha-foot">
+          <div class="mt-gacha-strip">
+            <span class="mt-mp-streak-pill" id="mt-mp-streak-pill">WIN STREAK 0/5</span>
+            <button class="mt-gacha-open-btn" id="mt-open-gacha-btn">&#9733; VAULT SLOTS (<span id="mt-gacha-spins-lbl">0</span>)</button>
+          </div>
+        </div>
       </div>
 
       <div class="mt-card">
@@ -8780,6 +9163,34 @@ body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
         <button class="mt-pill-btn" id="mt-exit-stay">STAY IN MATCH</button>
         <button class="mt-pill-btn bad" id="mt-exit-confirm">EXIT MATCH</button>
       </div>
+    </div>
+  </div>
+
+  <!-- SKINS ROSTER MODAL (Current Skin on Forging Platform + All Unlocked & Locked Skins) -->
+  <div id="mt-skins-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="mt-skins-title">
+    <div class="mt-skins-panel">
+      <div class="mt-skins-head">
+        <div>
+          <span class="mt-skins-title" id="mt-skins-title">APPRENTICE SKINS</span>
+          <span class="mt-skins-sub" id="mt-skins-modal-cnt">0/24</span>
+        </div>
+        <button class="mt-pill-btn" id="mt-skins-close" style="padding:5px 9px;font-size:8px">X</button>
+      </div>
+      <div class="mt-skins-cur-box">
+        <div class="mt-skins-cur-stage" id="mt-skins-cur-stage" title="Click to swing hammer!">
+          <div class="mt-skins-cur-spr mt-bob" id="mt-skins-cur-spr"></div>
+          <div class="mt-skins-cur-ped" id="mt-skins-cur-ped"></div>
+        </div>
+        <div class="mt-skins-cur-meta">
+          <div class="mt-skins-cur-k">CURRENT SKIN</div>
+          <div class="mt-skin-title-row" style="justify-content:flex-start">
+            <span class="mt-skins-cur-name" id="mt-skins-cur-name">FORGE BOY</span>
+            <span class="hide" id="mt-skins-cur-tier"></span>
+          </div>
+          <div class="mt-skins-cur-tip">Tap character to swing · Select any unlocked skin below</div>
+        </div>
+      </div>
+      <div class="mt-skins-scroll" id="mt-skins-scroll"></div>
     </div>
   </div>
 
@@ -8958,6 +9369,10 @@ body:focus, #stage:focus, #trials-view:focus {outline:none !important;}
       <span class="wgrip" aria-hidden="true">&#8942;&#8942;</span>
       <span id="adm-title">ADMIN EVENTS</span>
       <button class="wmini close" id="adm-close" title="Hide Admin Console">X</button>
+    </div>
+    <div id="adm-mt-sec" class="hide">
+      <div class="adm-sec" style="color:#FCA5A5">MOLTENTRIALS · ELIMINATE PLAYER</div>
+      <div class="adm-mt-list" id="adm-mt-list"></div>
     </div>
     <div class="adm-sec">GAMEPLAY EVENTS</div>
     <div class="adm-grid">
@@ -13572,6 +13987,7 @@ function renderMenu() {
   show('adminbtn', isAdm);
   if (!isAdm) adminDockOpen = false;
   show('admin-dock', isAdm && adminDockOpen);
+  if (S.phase !== 'trials_play') show('adm-mt-sec', false);
   show('adm-dock-super', isSuperAdm);
   show('adm-super-sec', isSuperAdm);
   if ($('adm-title')) {
@@ -14592,6 +15008,11 @@ function handleGlobalEscape(e) {
   if (qpModalOpen) { qpModalOpen = false; render(); return; }
   if (ALL_MODALS.some(id => $(id) && !$(id).classList.contains('hide'))) {
     closeAllModals();
+    return;
+  }
+  if (S.phase === 'trials_hub' && $('mt-skins-modal') && !$('mt-skins-modal').classList.contains('hide')) {
+    mtSkinsModalOpen = false;
+    show('mt-skins-modal', false);
     return;
   }
   if (S.phase === 'trials_lobby') {
@@ -17237,32 +17658,40 @@ function mtShowFeedback(kind, text) {
 
 function mtUpdateRtChip() {}
 
-function mtRenderSpriteGrid(containerId, currentId, onPick) {
-  const box = $(containerId);
-  if (!box) return;
-  const sprites = (S && S.trials && S.trials.sprites) || [];
-  box.innerHTML = sprites.map(sp => {
-    const sel = sp.id === currentId;
-    const locked = !sp.unlocked;
-    const reqShort = (sp.unlock && sp.unlock.short) ? sp.unlock.short : (sp.unlock && sp.unlock.min_streak ? `${sp.unlock.min_streak}D` : '');
-    const tip = locked && sp.unlock ? `Unlock ${sp.name} with a ${sp.unlock.label}!` : sp.name;
-    return `
-      <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}${sp.gacha ? ' gacha-skin' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
-        ${sp.tier
-          ? `<span class="mt-sp-tier t-${esc(sp.tier.toLowerCase())}">${esc(sp.tier)}</span>`
-          : `<span class="mt-sp-g ${sp.gender === 'female' ? 'f' : 'm'}">${sp.gender === 'female' ? 'F' : 'M'}</span>`}
-        ${locked ? `<span class="mt-sp-lock${sp.gacha ? ' gacha-lock' : ''}">&#128274;${esc(reqShort)}</span>` : ''}
-        ${TrialsArt.apprentice(sp.id, 'idle')}
-        <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
-      </button>
-    `;
-  }).join('');
-  box.querySelectorAll('.mt-sp-btn').forEach(btn => {
+let mtSkinsModalOpen = false;
+let mtHubPreviewId = '';
+let mtHubCarouselOrder = [];
+let mtHubCarouselSig = '';
+let mtHubSwingTimer = null;
+let mtModalSwingTimer = null;
+
+function mtBuildSpriteTileHtml(sp, currentId) {
+  const sel = sp.id === currentId;
+  const locked = !sp.unlocked;
+  const reqShort = (sp.unlock && sp.unlock.short) ? sp.unlock.short : (sp.unlock && sp.unlock.min_streak ? `${sp.unlock.min_streak}D` : '');
+  const tip = locked && sp.unlock ? `Unlock ${sp.name} with a ${sp.unlock.label}!` : sp.name;
+  return `
+    <button class="mt-sp-btn${sel ? ' selected' : ''}${locked ? ' locked' : ''}${sp.gacha ? ' gacha-skin' : ''}" data-sp="${esc(sp.id)}" title="${esc(tip)}">
+      ${sp.tier
+        ? `<span class="mt-sp-tier t-${esc(sp.tier.toLowerCase())}">${esc(sp.tier)}</span>`
+        : `<span class="mt-sp-g ${sp.gender === 'female' ? 'f' : 'm'}">${sp.gender === 'female' ? 'F' : 'M'}</span>`}
+      ${locked ? `<span class="mt-sp-lock${sp.gacha ? ' gacha-lock' : ''}">&#128274;${esc(reqShort)}</span>` : ''}
+      ${TrialsArt.apprentice(sp.id, 'idle')}
+      <span class="mt-sp-lbl">${esc(sp.name.toUpperCase())}</span>
+    </button>
+  `;
+}
+
+function mtBindSpriteButtons(container, onPick) {
+  if (!container) return;
+  container.querySelectorAll('.mt-sp-btn').forEach(btn => {
     btn.onclick = () => {
       if (btn.classList.contains('locked')) {
         if (btn.classList.contains('gacha-skin')) {
           const spCnt = (S && S.gacha && Number(S.gacha.spins || 0)) || 0;
           if (spCnt > 0) {
+            mtSkinsModalOpen = false;
+            show('mt-skins-modal', false);
             send('gacha_open');
           } else {
             mtShowFeedback('error', 'GACHA ONLY! Win 5x in a row in Multiplayer or finish a Daily to spin.');
@@ -17277,6 +17706,145 @@ function mtRenderSpriteGrid(containerId, currentId, onPick) {
       SoundFX.unlock();
       onPick(btn.dataset.sp);
     };
+  });
+}
+
+function mtRenderSpriteGrid(containerId, currentId, onPick) {
+  const box = $(containerId);
+  if (!box) return;
+  const sprites = (S && S.trials && S.trials.sprites) || [];
+  // Always list unlocked skins first, then locked skins!
+  const ordered = [
+    ...sprites.filter(s => s.unlocked),
+    ...sprites.filter(s => !s.unlocked),
+  ];
+  box.innerHTML = ordered.map(sp => mtBuildSpriteTileHtml(sp, currentId)).join('');
+  mtBindSpriteButtons(box, onPick);
+}
+
+function mtBuildHubCarouselOrder(sprites, anchorId) {
+  const unlocked = sprites.filter(s => s.unlocked);
+  const locked = sprites.filter(s => !s.unlocked);
+  // Rotate unlocked skins so anchorId sits in the middle of the unlocked group:
+  // guarantees unlocked skins immediately flank the current character FIRST before any locked skin!
+  let rotUnlocked = unlocked.slice();
+  const aIdx = rotUnlocked.findIndex(s => s.id === anchorId);
+  if (aIdx >= 0 && rotUnlocked.length > 1) {
+    const mid = Math.floor((rotUnlocked.length - 1) / 2);
+    const shift = (aIdx - mid + rotUnlocked.length) % rotUnlocked.length;
+    rotUnlocked = rotUnlocked.slice(shift).concat(rotUnlocked.slice(0, shift));
+  }
+  return [...rotUnlocked, ...locked].map(s => s.id);
+}
+
+function mtEquipHubSprite(spId, recenter = false) {
+  if (!spId || !S || !S.trials) return;
+  const sprites = S.trials.sprites || [];
+  const obj = sprites.find(s => s.id === spId);
+  if (!obj || !obj.unlocked) return;
+  S.trials.sprite = spId;
+  mtHubPreviewId = spId;
+  if (recenter) {
+    mtHubCarouselOrder = mtBuildHubCarouselOrder(sprites, spId);
+    mtHubCarouselSig = sprites.map(s => `${s.id}:${s.unlocked ? 1 : 0}`).join('|');
+  }
+  mtRenderHub();
+  if (mtSkinsModalOpen) mtRenderSkinsModal();
+  send('trials_sprite', { sprite: spId });
+}
+
+function mtSwingHubCenterCharacter(spId) {
+  SoundFX.unlock();
+  SoundFX.playAnvilPing(82);
+  const cen = $('mt-skin-carousel') ? $('mt-skin-carousel').querySelector('.mt-car-center') : null;
+  if (!cen) return;
+  const sprEl = cen.querySelector('.mt-car-center-spr');
+  const pedEl = cen.querySelector('.mt-car-center-ped');
+  if (sprEl) {
+    sprEl.innerHTML = TrialsArt.apprentice(spId, 'hammer');
+    sprEl.classList.remove('mt-bob', 'mt-hammer-anim');
+    void sprEl.offsetWidth;
+    sprEl.classList.add('mt-hammer-anim');
+  }
+  if (pedEl) pedEl.innerHTML = TrialsArt.pedestal('molten');
+  if (mtHubSwingTimer) clearTimeout(mtHubSwingTimer);
+  mtHubSwingTimer = setTimeout(() => {
+    mtHubSwingTimer = null;
+    const curCen = $('mt-skin-carousel') ? $('mt-skin-carousel').querySelector('.mt-car-center') : null;
+    if (!curCen) return;
+    const curId = curCen.dataset.sp || spId;
+    const curSpr = curCen.querySelector('.mt-car-center-spr');
+    const curPed = curCen.querySelector('.mt-car-center-ped');
+    if (curSpr) {
+      curSpr.innerHTML = TrialsArt.apprentice(curId, 'idle');
+      curSpr.classList.remove('mt-hammer-anim');
+      curSpr.classList.add('mt-bob');
+    }
+    if (curPed) curPed.innerHTML = TrialsArt.pedestal('idle');
+  }, 380);
+}
+
+function mtStepHubCarousel(delta) {
+  const sprites = (S && S.trials && S.trials.sprites) || [];
+  if (!sprites.length) return;
+  if (!mtHubCarouselOrder.length) {
+    mtHubCarouselOrder = mtBuildHubCarouselOrder(sprites, (S.trials && S.trials.sprite) || sprites[0].id);
+  }
+  const curId = mtHubPreviewId || (S.trials && S.trials.sprite) || mtHubCarouselOrder[0];
+  let idx = mtHubCarouselOrder.indexOf(curId);
+  if (idx < 0) idx = 0;
+  const n = mtHubCarouselOrder.length;
+  const nextId = mtHubCarouselOrder[(idx + delta + n) % n];
+  const nextObj = sprites.find(s => s.id === nextId);
+  SoundFX.unlock();
+  if (nextObj && nextObj.unlocked) {
+    mtEquipHubSprite(nextId, false);
+    SoundFX.playEvent({ kind: 'ready' });
+  } else {
+    mtHubPreviewId = nextId;
+    mtRenderHub();
+    SoundFX.playEvent({ kind: 'ready' });
+  }
+}
+
+function mtRenderSkinsModal() {
+  const modal = $('mt-skins-modal');
+  if (!modal) return;
+  const tr = (S && S.trials) || {};
+  const mySprite = tr.sprite || 'classic_brown';
+  const sprites = tr.sprites || [];
+  const unlocked = sprites.filter(s => s.unlocked);
+  const locked = sprites.filter(s => !s.unlocked);
+  const curObj = sprites.find(s => s.id === mySprite) || sprites[0];
+
+  if ($('mt-skins-modal-cnt')) $('mt-skins-modal-cnt').textContent = `${unlocked.length}/${sprites.length}`;
+  if ($('mt-skins-cur-spr')) $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(mySprite, 'idle');
+  if ($('mt-skins-cur-ped')) $('mt-skins-cur-ped').innerHTML = TrialsArt.pedestal('idle');
+  if ($('mt-skins-cur-name')) $('mt-skins-cur-name').textContent = (curObj ? curObj.name : mtGetSpriteName(mySprite)).toUpperCase();
+  if ($('mt-skins-cur-tier')) {
+    if (curObj && curObj.tier) {
+      $('mt-skins-cur-tier').innerHTML = `<span class="gc-tbadge t-${esc(curObj.tier.toLowerCase())}">TIER ${esc(curObj.tier)}</span>`;
+      show('mt-skins-cur-tier', true);
+    } else {
+      show('mt-skins-cur-tier', false);
+    }
+  }
+
+  const sc = $('mt-skins-scroll');
+  if (!sc) return;
+  let html = '';
+  if (unlocked.length) {
+    html += `<div class="mt-skins-sec-lbl">UNLOCKED (${unlocked.length})</div>`;
+    html += `<div class="mt-skins-modal-grid">${unlocked.map(sp => mtBuildSpriteTileHtml(sp, mySprite)).join('')}</div>`;
+  }
+  if (locked.length) {
+    html += `<div class="mt-skins-sec-lbl">LOCKED (${locked.length})</div>`;
+    html += `<div class="mt-skins-modal-grid">${locked.map(sp => mtBuildSpriteTileHtml(sp, mySprite)).join('')}</div>`;
+  }
+  sc.innerHTML = html;
+  mtBindSpriteButtons(sc, spId => {
+    mtEquipHubSprite(spId, true);
+    mtShowFeedback('ok', `EQUIPPED ${mtGetSpriteName(spId)}!`);
   });
 }
 
@@ -17299,19 +17867,105 @@ function mtRenderHub() {
   show('mt-code-box', false);
   show('mt-ready-chip', false);
   show('mt-leave-btn', false);
+  show('mt-adm-btn', false);
   show('mt-back-btn', true);
   $('mt-sp-count').textContent = `${unlockedCnt}/${sprites.length || 8}`;
   $('mt-hub-name').textContent = (S.name || 'SMITH').toUpperCase();
-  $('mt-hub-sp-name').textContent = mtGetSpriteName(mySprite);
-  const mySpObj = sprites.find(s => s.id === mySprite);
+
+  // Keep carousel order stable while browsing; rebuild when unlock set changes or first load
+  const curSig = sprites.map(s => `${s.id}:${s.unlocked ? 1 : 0}`).join('|');
+  if (mtHubCarouselSig !== curSig || !mtHubCarouselOrder.length) {
+    mtHubCarouselSig = curSig;
+    mtHubPreviewId = mySprite;
+    mtHubCarouselOrder = mtBuildHubCarouselOrder(sprites, mySprite);
+  }
+  if (!mtHubPreviewId || !sprites.some(s => s.id === mtHubPreviewId)) {
+    mtHubPreviewId = mySprite;
+  }
+
+  const focusId = mtHubPreviewId;
+  const focusObj = sprites.find(s => s.id === focusId) || sprites.find(s => s.id === mySprite) || sprites[0];
+  const focusUnlocked = !!(focusObj && focusObj.unlocked);
+  const focusEquipped = focusId === mySprite;
+
+  $('mt-hub-sp-name').textContent = (focusObj ? focusObj.name : mtGetSpriteName(focusId)).toUpperCase();
   if ($('mt-hub-sp-tier')) {
-    if (mySpObj && mySpObj.tier) {
-      $('mt-hub-sp-tier').innerHTML = `<span class="gc-tbadge t-${esc(mySpObj.tier.toLowerCase())}">${esc(mySpObj.tier)}</span> TIER ${esc(mySpObj.tier)} · ${esc((mySpObj.effect || '').toUpperCase())}`;
+    if (focusObj && focusObj.tier) {
+      $('mt-hub-sp-tier').innerHTML = `<span class="gc-tbadge t-${esc(focusObj.tier.toLowerCase())}">TIER ${esc(focusObj.tier)}</span>`;
       show('mt-hub-sp-tier', true);
     } else {
       show('mt-hub-sp-tier', false);
     }
   }
+  const stEl = $('mt-hub-sp-status');
+  if (stEl) {
+    stEl.className = 'mt-skin-status-pill';
+    if (focusUnlocked) {
+      stEl.textContent = focusEquipped ? 'EQUIPPED · TAP TO SWING' : 'UNLOCKED · TAP TO EQUIP';
+    } else if (focusObj && focusObj.gacha) {
+      stEl.classList.add('gacha-locked');
+      stEl.innerHTML = '&#128274; VAULT SLOTS EXCLUSIVE';
+    } else {
+      stEl.classList.add('locked');
+      const reqLbl = (focusObj && focusObj.unlock && focusObj.unlock.label) ? focusObj.unlock.label.toUpperCase() : 'DAILY STREAK';
+      stEl.innerHTML = `&#128274; ${esc(reqLbl)}`;
+    }
+  }
+
+  // Render 5-slot carousel with unlocked skins adjacent first, centered character on forging platform!
+  const carEl = $('mt-skin-carousel');
+  if (carEl && mtHubCarouselOrder.length) {
+    const n = mtHubCarouselOrder.length;
+    let cIdx = mtHubCarouselOrder.indexOf(focusId);
+    if (cIdx < 0) cIdx = 0;
+    const offsets = n >= 5 ? [-2, -1, 0, 1, 2] : (n >= 3 ? [-1, 0, 1] : [0]);
+    const byId = {};
+    sprites.forEach(s => { byId[s.id] = s; });
+
+    carEl.innerHTML = offsets.map(off => {
+      const spId = mtHubCarouselOrder[(cIdx + off + n) % n];
+      const sp = byId[spId];
+      if (!sp) return '';
+      const locked = !sp.unlocked;
+      if (off === 0) {
+        return `
+          <button class="mt-car-center${locked ? ' is-locked' : ''}" data-sp="${esc(sp.id)}" data-off="0" title="${locked ? 'Tap to test swing (locked skin)' : 'Tap to swing hammer!'}">
+            <div class="mt-car-center-aura"></div>
+            <div class="mt-car-center-ped">${TrialsArt.pedestal('idle')}</div>
+            <div class="mt-car-center-spr mt-bob">${TrialsArt.apprentice(sp.id, 'idle')}</div>
+          </button>
+        `;
+      }
+      const cls = Math.abs(off) === 1 ? 'side-1' : 'side-2';
+      return `
+        <button class="mt-car-slot ${cls}${locked ? ' locked' : ''}" data-sp="${esc(sp.id)}" data-off="${off}" title="${esc(sp.name)}">
+          ${locked ? '<span class="mt-car-side-lock">&#128274;</span>' : ''}
+          <div class="mt-car-spr">${TrialsArt.apprentice(sp.id, 'idle')}</div>
+          <div class="mt-car-side-ped"></div>
+        </button>
+      `;
+    }).join('');
+
+    const cenBtn = carEl.querySelector('.mt-car-center');
+    if (cenBtn) {
+      cenBtn.onclick = () => {
+        mtSwingHubCenterCharacter(cenBtn.dataset.sp || focusId);
+      };
+    }
+    carEl.querySelectorAll('.mt-car-slot').forEach(btn => {
+      btn.onclick = () => {
+        const off = Number(btn.dataset.off || 0);
+        if (off !== 0) mtStepHubCarousel(off);
+      };
+    });
+  }
+
+  if ($('mt-open-skins-btn')) {
+    $('mt-open-skins-btn').innerHTML = `&#9874; SKINS (${unlockedCnt}/${sprites.length || 24})`;
+  }
+  show('mt-skins-modal', mtSkinsModalOpen);
+  if (mtSkinsModalOpen) mtRenderSkinsModal();
+
   const gc = (S && S.gacha) || {};
   const mpWs = Number(gc.mp_win_streak || 0);
   const gcSpins = Number(gc.spins || 0);
@@ -17320,18 +17974,10 @@ function mtRenderHub() {
   }
   if ($('mt-gacha-spins-lbl')) $('mt-gacha-spins-lbl').textContent = String(gcSpins);
   if ($('mt-open-gacha-btn')) $('mt-open-gacha-btn').classList.toggle('has-spins', gcSpins > 0);
-  $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(mySprite, 'idle');
 
   const mPose = Date.now() < mtMasterSlamUntil ? 'slam' : 'idle';
   $('mt-hub-master-svg').innerHTML = TrialsArt.master(mPose);
   if ($('mt-hub-master-rock')) $('mt-hub-master-rock').innerHTML = TrialsArt.masterPlatform();
-
-  mtRenderSpriteGrid('mt-hub-sprites', mySprite, spId => {
-    // Instant optimistic UI update (<5ms!) while backend stores choice
-    if (S && S.trials) S.trials.sprite = spId;
-    mtRenderHub();
-    send('trials_sprite', { sprite: spId });
-  });
 
   if ($('mt-vis-lbl')) $('mt-vis-lbl').textContent = mtCreatePublic ? 'PUBLIC' : 'PRIVATE';
   if ($('mt-vis-dot')) $('mt-vis-dot').className = 'mt-vis-dot ' + (mtCreatePublic ? 'pub' : 'priv');
@@ -17425,6 +18071,7 @@ function mtRenderLobby() {
   show('mt-code-box', true);
   show('mt-ready-chip', true);
   show('mt-leave-btn', true);
+  show('mt-adm-btn', false);
   $('mt-code-val').textContent = room.code || '----';
   $('mt-vis-tag').textContent = isPublic ? 'PUBLIC' : 'PRIVATE';
   $('mt-vis-tag').className = 'mt-vis-tag ' + (isPublic ? 'pub' : 'priv');
@@ -17831,10 +18478,23 @@ function mtStopArenaTimers() {
 
 let mtPodiumPoseKey = '';
 let mtPodiumPoses = { p2: 'clap', p3: 'salute' };
+let mtConfettiFadeTimer = null;
+let mtConfettiClearTimer = null;
+
+function mtClearPodiumConfetti() {
+  if (mtConfettiFadeTimer) { clearTimeout(mtConfettiFadeTimer); mtConfettiFadeTimer = null; }
+  if (mtConfettiClearTimer) { clearTimeout(mtConfettiClearTimer); mtConfettiClearTimer = null; }
+  const box = $('mt-pod-confetti');
+  if (box) {
+    box.classList.remove('fading');
+    box.innerHTML = '';
+  }
+}
+
 function mtLaunchPodiumConfetti() {
   const box = $('mt-pod-confetti');
   if (!box) return;
-  box.innerHTML = '';
+  mtClearPodiumConfetti();
   const cols = ['#FFD700', '#FF6A2B', '#FFE066', '#5EEAD4', '#FF4D6D', '#C084FC', '#38BDF8', '#4ADE80', '#FFFFFF'];
   const count = isLowPower ? 26 : 64;
   let bits = '';
@@ -17849,18 +18509,26 @@ function mtLaunchPodiumConfetti() {
       const bx = Math.round(Math.cos(ang) * dist);
       const by = Math.round(Math.sin(ang) * dist - 70);
       const rot = Math.round((Math.random() - 0.5) * 720);
-      const dur = (1.5 + Math.random() * 1.4).toFixed(2);
+      const dur = (1.5 + Math.random() * 1.2).toFixed(2);
       const del = (Math.random() * 0.25).toFixed(2);
       bits += `<span class="mt-cf-burst" style="--bx:${bx}px;--by:${by}px;--br:${rot}deg;width:${w}px;height:${h}px;background:${col};animation-duration:${dur}s;animation-delay:${del}s"></span>`;
     } else {
       const left = (2 + Math.random() * 96).toFixed(1);
-      const dur = (2.8 + Math.random() * 2.6).toFixed(2);
-      const del = (Math.random() * 2.4).toFixed(2);
+      const dur = (2.3 + Math.random() * 1.3).toFixed(2);
+      const del = (Math.random() * 1.1).toFixed(2);
       const drift = Math.round((Math.random() - 0.5) * 90);
       bits += `<span class="mt-cf-rain" style="left:${left}%;--rx:${drift}px;width:${w}px;height:${h}px;background:${col};animation-duration:${dur}s;animation-delay:${del}s"></span>`;
     }
   }
   box.innerHTML = bits;
+  mtConfettiFadeTimer = setTimeout(() => {
+    mtConfettiFadeTimer = null;
+    if ($('mt-pod-confetti')) $('mt-pod-confetti').classList.add('fading');
+  }, 4100);
+  mtConfettiClearTimer = setTimeout(() => {
+    mtConfettiClearTimer = null;
+    mtClearPodiumConfetti();
+  }, 4850);
 }
 
 function mtResetMatchTracking(newMatchId) {
@@ -17888,6 +18556,7 @@ function mtResetMatchTracking(newMatchId) {
   mtLastSnapBroadcastVer = 0;
   if ($('mt-reveal-banner')) $('mt-reveal-banner').classList.add('hide');
   mtClearBotTimers();
+  mtClearPodiumConfetti();
   if ($('mt-guess-inp')) $('mt-guess-inp').value = '';
 }
 
@@ -18507,6 +19176,7 @@ function mtRenderArena() {
   show('mt-code-box', false);
   show('mt-ready-chip', true);
   show('mt-leave-btn', true);
+  show('mt-adm-btn', !!(S && S.admin_mode));
   $('mt-ready-txt').textContent = `${alivePlayers.length}/${players.length}`;
 
   // High-Visibility Prompt Card + NEW CATEGORY Badge
@@ -18695,8 +19365,13 @@ function mtRenderArena() {
       ? 'Tap to swing your hammer!'
       : (canTapSpirit ? (isMe ? 'Tap your Forge Spirit to cheer on the arena!' : 'Tap this Forge Spirit to make them cheer!') : '');
 
+    const adminKoBtn = (S && S.admin_mode && !isFinished && !isQuenched)
+      ? `<button class="mt-adm-ko" data-elim="${esc(pl.player_id)}" title="Admin: Eliminate ${esc(pl.name)}">KO</button>`
+      : '';
+
     ringHtml += `
       <div class="mt-seat${pos.top < 38 ? ' top-seat' : ''}${isMe ? ' me' : ''}${canTapSwing ? ' me-tap' : ''}${canTapSpirit ? ' spirit-tap' : ''}${isOnTrial ? ' on-trial' : ''}${isQuenched ? ' quenched' : ''}${isExited ? ' exited-spirit' : ''}" data-pid="${esc(pl.player_id)}" style="left:${pos.left.toFixed(2)}%;top:${pos.top.toFixed(2)}%" ${seatTitle ? `title="${seatTitle}"` : ''}>
+        ${adminKoBtn}
         <div class="mt-seat-visual">
           ${bubbleHtml}
           ${isOnTrial ? '<div class="mt-ped-aura"></div>' : ''}
@@ -18736,6 +19411,36 @@ function mtRenderArena() {
       mtSwingPlayerInArena(myId, true);
       TrialsRT.sendHammer(84);
     };
+  }
+  // Bind Admin Eliminate (KO) buttons on alive seats (bots & humans)
+  $('mt-arena-ring').querySelectorAll('button.mt-adm-ko[data-elim]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      SoundFX.unlock();
+      send('trials_admin_elim', { target_id: btn.dataset.elim });
+    };
+  });
+  // Populate live Admin Console MoltenTrials Eliminate list
+  const showAdmMt = !!(S && S.admin_mode && !isFinished && alivePlayers.length > 0);
+  show('adm-mt-sec', showAdmMt);
+  if (showAdmMt && $('adm-mt-list')) {
+    $('adm-mt-list').innerHTML = alivePlayers.map(pl => {
+      const tag = pl.is_bot
+        ? '<span class="adm-mt-tag">BOT</span>'
+        : (pl.player_id === myId ? '<span class="adm-mt-tag you">YOU</span>' : '');
+      return `
+        <div class="adm-mt-row">
+          <span class="adm-mt-name" title="${esc(pl.name)}">${esc(pl.name)}${tag}</span>
+          <button class="adm-mt-ko-btn" data-elim="${esc(pl.player_id)}">KO</button>
+        </div>
+      `;
+    }).join('');
+    $('adm-mt-list').querySelectorAll('button.adm-mt-ko-btn[data-elim]').forEach(btn => {
+      btn.onclick = () => {
+        SoundFX.unlock();
+        send('trials_admin_elim', { target_id: btn.dataset.elim });
+      };
+    });
   }
   // Bind Tap-to-Cheer on Forge Spirits (eliminated or exited players; local-only ethereal chime!)
   $('mt-arena-ring').querySelectorAll('.mt-seat.spirit-tap').forEach(spSeat => {
@@ -18967,6 +19672,8 @@ function renderTrials() {
   }
   if (!isHub) {
     mtHubDirectFetched = false;
+    mtSkinsModalOpen = false;
+    show('mt-skins-modal', false);
   } else if (lastPhase !== 'trials_hub' && $('trials-view')) {
     $('trials-view').scrollTop = 0;
   }
@@ -19164,15 +19871,62 @@ $('mt-copy-code').onclick = () => {
   }
 };
 
-$('mt-avatar-preview').onclick = () => {
-  SoundFX.unlock();
-  SoundFX.playAnvilPing(78);
-  const sp = (S && S.trials && S.trials.sprite) || 'classic_brown';
-  $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(sp, 'hammer');
-  setTimeout(() => {
-    if ($('mt-avatar-preview')) $('mt-avatar-preview').innerHTML = TrialsArt.apprentice(sp, 'idle');
-  }, 420);
-};
+if ($('mt-skin-prev')) $('mt-skin-prev').onclick = () => mtStepHubCarousel(-1);
+if ($('mt-skin-next')) $('mt-skin-next').onclick = () => mtStepHubCarousel(1);
+if ($('mt-open-skins-btn')) {
+  $('mt-open-skins-btn').onclick = () => {
+    SoundFX.unlock();
+    mtSkinsModalOpen = true;
+    show('mt-skins-modal', true);
+    mtRenderSkinsModal();
+  };
+}
+if ($('mt-skins-close')) {
+  $('mt-skins-close').onclick = () => {
+    mtSkinsModalOpen = false;
+    show('mt-skins-modal', false);
+  };
+}
+if ($('mt-skins-modal')) {
+  $('mt-skins-modal').onclick = e => {
+    if (e.target === $('mt-skins-modal')) {
+      mtSkinsModalOpen = false;
+      show('mt-skins-modal', false);
+    }
+  };
+}
+if ($('mt-skins-cur-stage')) {
+  $('mt-skins-cur-stage').onclick = () => {
+    SoundFX.unlock();
+    SoundFX.playAnvilPing(82);
+    const sp = (S && S.trials && S.trials.sprite) || 'classic_brown';
+    if ($('mt-skins-cur-spr')) {
+      $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(sp, 'hammer');
+      $('mt-skins-cur-spr').classList.remove('mt-bob', 'mt-hammer-anim');
+      void $('mt-skins-cur-spr').offsetWidth;
+      $('mt-skins-cur-spr').classList.add('mt-hammer-anim');
+    }
+    if ($('mt-skins-cur-ped')) $('mt-skins-cur-ped').innerHTML = TrialsArt.pedestal('molten');
+    if (mtModalSwingTimer) clearTimeout(mtModalSwingTimer);
+    mtModalSwingTimer = setTimeout(() => {
+      mtModalSwingTimer = null;
+      const curSp = (S && S.trials && S.trials.sprite) || sp;
+      if ($('mt-skins-cur-spr')) {
+        $('mt-skins-cur-spr').innerHTML = TrialsArt.apprentice(curSp, 'idle');
+        $('mt-skins-cur-spr').classList.remove('mt-hammer-anim');
+        $('mt-skins-cur-spr').classList.add('mt-bob');
+      }
+      if ($('mt-skins-cur-ped')) $('mt-skins-cur-ped').innerHTML = TrialsArt.pedestal('idle');
+    }, 380);
+  };
+}
+if ($('mt-adm-btn')) {
+  $('mt-adm-btn').onclick = () => {
+    SoundFX.unlock();
+    adminDockOpen = !adminDockOpen;
+    show('admin-dock', !!(S && S.admin_mode) && adminDockOpen);
+  };
+}
 
 $('mt-hub-master').onclick = mtTriggerMasterClickSlam;
 
@@ -19762,7 +20516,7 @@ function gcAnimateRoll(roll) {
       if ($('gc-win-art')) $('gc-win-art').innerHTML = TrialsArt.apprentice(sp.id, 'hammer');
       if ($('gc-win-kicker')) $('gc-win-kicker').innerHTML = isDup ? '&#9733; DUPLICATE JACKPOT · +1 FREE SPIN! &#9733;' : '&#9733; NEW MYTHIC SKIN UNLOCKED! &#9733;';
       if ($('gc-win-name')) $('gc-win-name').textContent = sp.name.toUpperCase();
-      if ($('gc-win-meta')) $('gc-win-meta').innerHTML = `<span class="gc-tbadge t-${esc(String(sp.tier || 'S').toLowerCase())}">${esc(sp.tier || 'S')}</span> TIER ${esc(sp.tier || 'S')} · ${esc((sp.effect || '').toUpperCase())}`;
+      if ($('gc-win-meta')) $('gc-win-meta').innerHTML = `<span class="gc-tbadge t-${esc(String(sp.tier || 'S').toLowerCase())}">TIER ${esc(sp.tier || 'S')}</span>`;
       if ($('gc-equip-btn')) {
         $('gc-equip-btn').dataset.skinId = sp.id;
         $('gc-equip-btn').textContent = 'EQUIP SKIN';
@@ -19798,12 +20552,11 @@ function renderGachaVaultGrid() {
     const isOwned = ownedSet.has(sp.id);
     const tCls = String(sp.tier || 'S').toLowerCase();
     return `
-      <div class="gc-vcard${isOwned ? ' owned' : ''}" data-gs="${esc(sp.id)}" title="${esc(sp.name)} · ${esc(sp.effect || '')}">
+      <div class="gc-vcard${isOwned ? ' owned' : ''}" data-gs="${esc(sp.id)}" title="${esc(sp.name)}">
         <span class="gc-tbadge t-${tCls}">${esc(sp.tier || 'S')}</span>
         <span class="gc-vown">${isOwned ? '&#10003;' : '&#128274;'}</span>
         <div class="gc-vart">${TrialsArt.apprentice(sp.id, 'idle')}</div>
         <div class="gc-vname">${esc(sp.name.toUpperCase())}</div>
-        <div class="gc-vefx">${esc((sp.effect || '').toUpperCase())}</div>
       </div>
     `;
   }).join('');
@@ -19876,7 +20629,11 @@ if ($('gc-equip-btn')) {
     SoundFX.unlock();
     $('gc-equip-btn').textContent = 'EQUIPPED!';
     $('gc-equip-btn').disabled = true;
-    if (S && S.trials) S.trials.sprite = sid;
+    if (S && S.trials) {
+      S.trials.sprite = sid;
+      mtHubPreviewId = sid;
+      mtHubCarouselSig = '';
+    }
     send('gacha_equip', { sprite: sid });
   };
 }
