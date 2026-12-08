@@ -13571,7 +13571,7 @@ function renderHome() {
   const dDoneCnt = (S.daily_done ? 1 : 0) + (S.daily_word_done ? 1 : 0);
   b.disabled = false;
   if (dDoneCnt >= 2) {
-    b.innerHTML = `<div class="mode-main">DAILY COMPLETE</div><div class="mode-sub">2 / 2 DONE TODAY · VIEW STATUS</div>`;
+    b.innerHTML = `<div class="mode-main">DAILY</div><div class="mode-sub">2 / 2 DONE TODAY · VIEW STATUS</div>`;
   } else if (dDoneCnt === 1) {
     const remTxt = S.daily_word_done ? 'DAILY QUICKPLAY READY' : 'DAILY WORD READY';
     b.innerHTML = `<div class="mode-main">DAILY</div><div class="mode-sub">1 / 2 DONE · ${remTxt}</div>`;
