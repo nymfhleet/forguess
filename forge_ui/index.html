@@ -14409,8 +14409,8 @@ function handleGlobalEscape(e) {
       show('mt-lobby-sp-pop', false);
       return;
     }
-    if (typeof mtLobbySettingsOpen !== 'undefined' && mtLobbySettingsOpen) {
-      mtLobbySettingsOpen = false;
+    if (typeof mtSettingsOpen !== 'undefined' && mtSettingsOpen) {
+      mtSettingsOpen = false;
       show('mt-lobby-panel', false);
       if ($('mt-open-settings')) $('mt-open-settings').classList.remove('active');
       return;
@@ -17175,25 +17175,6 @@ function mtRenderLobby() {
   // Render Circular Arena Ring: Master Blacksmith centered on Rock Dais + Anvil, 2..8 Pedestal Seats
   const bySeat = {};
   players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
-  const exitedSpirits = Array.isArray(gs.exited_spirits) ? gs.exited_spirits : [];
-  exitedSpirits.forEach(sp => {
-    if (!sp || !sp.player_id) return;
-    const sIdx = Number(sp.seat_idx);
-    if (!bySeat[sIdx]) {
-      bySeat[sIdx] = {
-        player_id: sp.player_id,
-        name: sp.name || 'SMITH',
-        sprite: sp.sprite || 'classic_brown',
-        seat_idx: sIdx,
-        alive: false,
-        exited: true,
-        is_host: false,
-        lives_left: 0,
-        golden_lives: 0,
-        temper: 0,
-      };
-    }
-  });
   const now = Date.now();
   const mPose = now < mtMasterSlamUntil ? 'slam' : 'idle';
   const cdHtml = (isPublic && players.length >= 2 && mtAutoStartSec > 0)
@@ -18334,6 +18315,25 @@ function mtRenderArena() {
   // Render Circular Arena Ring: Master Blacksmith dead-centered on Rock Platform + Anvil
   const bySeat = {};
   players.forEach(pl => { bySeat[Number(pl.seat_idx)] = pl; });
+  const exitedSpirits = Array.isArray(gs.exited_spirits) ? gs.exited_spirits : [];
+  exitedSpirits.forEach(sp => {
+    if (!sp || !sp.player_id) return;
+    const sIdx = Number(sp.seat_idx);
+    if (!bySeat[sIdx]) {
+      bySeat[sIdx] = {
+        player_id: sp.player_id,
+        name: sp.name || 'SMITH',
+        sprite: sp.sprite || 'classic_brown',
+        seat_idx: sIdx,
+        alive: false,
+        exited: true,
+        is_host: false,
+        lives_left: 0,
+        golden_lives: 0,
+        temper: 0,
+      };
+    }
+  });
   const now = Date.now();
   const activePunish = !!(mtPunishAnim && now < mtPunishAnim.until);
   const activeCoords = mtSeatCoords(activeSeat, maxSeats);
