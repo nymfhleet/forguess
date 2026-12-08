@@ -5758,12 +5758,17 @@ def handle_event(ev: dict) -> None:
     elif a == "trials_del_bot":
         if ss.trials_code:
             cached = {"room": ss.trials_room, "players": ss.trials_players} if ss.trials_room else None
-            snap, err = trials_store.remove_bot(ss.trials_code, get_trials_player_id(), str(ev.get("bot_id", "")), cached_snap=cached)
+            snap, err = trials_store.remove_bot(
+                ss.trials_code,
+                get_trials_player_id(),
+                str(ev.get("bot_id", "")),
+                cached_snap=cached,
+                extra_bot_ids=(ev.get("bot_ids") if isinstance(ev.get("bot_ids"), list) else None),
+            )
             if err:
                 set_trials_feedback("error", err)
             else:
                 _apply_trials_snapshot(snap)
-                trigger_sfx("ready")
     elif a == "trials_start":
         if ss.trials_code:
             cached = {"room": ss.trials_room, "players": ss.trials_players} if ss.trials_room else None

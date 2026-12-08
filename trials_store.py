@@ -1215,7 +1215,14 @@ def add_bot(code: str, host_id: str, cached_snap: dict | None = None) -> tuple:
     return join_room(c, bot_id, bot_name, sprite=random.choice(starter_sprites), is_bot=True, prefetched_snap=snap)
 
 
-def remove_bot(code: str, host_id: str, bot_player_id: str, cached_snap: dict | None = None) -> tuple:
+def remove_bot(
+    code: str,
+    host_id: str,
+    bot_player_id: str,
+    cached_snap: dict | None = None,
+    extra_bot_ids: list | None = None,
+) -> tuple:
+    """Instant (<1ms) Host-only bot removal: commits DELETE + version bump sequentially in background."""
     url, key = _creds()
     if not url or not key:
         return None, "Supabase cloud is not configured."
@@ -1230,15 +1237,51 @@ def remove_bot(code: str, host_id: str, bot_player_id: str, cached_snap: dict | 
     players = list(snap.get("players") or [])
     if room.get("host_id") != str(host_id or ""):
         return None, "Only the Host can remove bots."
-    bot_row = next((p for p in players if p.get("player_id") == bot_player_id and p.get("is_bot")), None)
-    if not bot_row:
+
+    target_ids = set()
+    if bot_player_id:
+        target_ids.add(str(bot_player_id).strip())
+    if isinstance(extra_bot_ids, list):
+        for bid in extra_bot_ids:
+            s = str(bid or "").strip()
+            if s:
+                target_ids.add(s)
+
+    bot_rows = [p for p in players if p.get("is_bot") and str(p.get("player_id", "")) in target_ids]
+    if not bot_rows:
         return {"room": room, "players": players}, ""
-    q_id = urllib.parse.quote(bot_row["id"], safe="")
-    _http("DELETE", f"{url}/rest/v1/trial_players?id=eq.{q_id}", key)
-    players = [p for p in players if p.get("player_id") != bot_player_id]
-    bump_patch = _bump_room_async(c, int(room.get("version", 1)))
+
+    del_row_ids = [str(b["id"]) for b in bot_rows if b.get("id")]
+    del_pids = {str(b.get("player_id", "")) for b in bot_rows}
+    players = [p for p in players if str(p.get("player_id", "")) not in del_pids]
+
+    next_v = int(room.get("version", 1)) + 1
+    now_iso = _iso_now()
     room_out = dict(room)
-    room_out.update(bump_patch)
+    room_out["version"] = next_v
+    room_out["updated_at"] = now_iso
+
+    def _bg_del(_u=url, _k=key, _c=c, _rids=del_row_ids, _nv=next_v, _ts=now_iso):
+        try:
+            for rid in _rids:
+                q_id = urllib.parse.quote(rid, safe="")
+                _http("DELETE", f"{_u}/rest/v1/trial_players?id=eq.{q_id}", _k, timeout=4.5)
+            q_c = urllib.parse.quote(_c, safe="")
+            _http(
+                "PATCH",
+                f"{_u}/rest/v1/trial_rooms?code=eq.{q_c}",
+                _k,
+                payload={"version": _nv, "updated_at": _ts},
+                timeout=4.0,
+            )
+        except Exception:
+            pass
+
+    try:
+        _BG_POOL.submit(_bg_del)
+    except Exception:
+        _bg_del()
+
     return {"room": room_out, "players": players}, ""
 
 
