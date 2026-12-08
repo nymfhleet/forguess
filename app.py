@@ -4733,7 +4733,7 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
     # Auto-resolve severely overdue turn on sync so a player's timer can NEVER extend indefinitely!
     dl_ms = int(gs.get("turn_deadline_ms", 0) or 0)
     t_seq_cur = int(gs.get("turn_seq", 0) or 0)
-    if dl_ms > 0 and t_seq_cur > 0 and int(time.time() * 1000) > dl_ms + 2200:
+    if dl_ms > 0 and t_seq_cur > 0 and int(time.time() * 1000) > dl_ms + 3100:
         to_snap, _ = _trials_resolve_timeout(code, t_seq_cur)
         if to_snap:
             return to_snap

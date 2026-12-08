@@ -12419,19 +12419,18 @@ const SoundFX = (() => {
       else fire();
     },
     playYourTurn: () => {
-      // Distinct, punchy "YOUR TURN!" forge bell + bright rising fifth chime (local-only, unmistakable)
+      // Unmistakable high-register forged-bell double-chime (E6 -> B6) played in clean air after flame FX
       if (muted) return;
       const c = ensureCtx();
       if (!c) return;
       const fire = () => {
-        // Crisp steel-bell transient tap
-        noiseBurst(0.024, 0.055, 0, 2600);
-        // Bright ascending forge-bell two-note fanfare (D5 -> A5 -> D6 shimmer)
-        tone(587.33, 0.14, 'triangle', 0.135, 0.00, 594);
-        tone(1174.66, 0.12, 'sine', 0.065, 0.00, 1188);
-        tone(880.00, 0.22, 'triangle', 0.155, 0.085, 892);
-        tone(1760.00, 0.19, 'sine', 0.080, 0.085, 1782);
-        tone(1174.66, 0.26, 'sine', 0.060, 0.155, 1185);
+        // Strike 1: bright E6 bell + B6 harmonic overtone
+        tone(1318.51, 0.16, 'sine', 0.17, 0.00, 1326);
+        tone(2637.02, 0.13, 'triangle', 0.085, 0.00, 2650);
+        // Strike 2: rising B6 + E7 bell ring
+        tone(1975.53, 0.24, 'sine', 0.19, 0.11, 1986);
+        tone(2637.02, 0.28, 'triangle', 0.095, 0.11, 2648);
+        tone(3951.07, 0.22, 'sine', 0.055, 0.12, 3965);
       };
       if (c.state === 'suspended') c.resume().then(fire).catch(() => {});
       else fire();
@@ -19865,6 +19864,16 @@ let mtLastUrgentTickKey = '';
 let mtLastSnapBroadcastVer = 0;
 let mtPlayedSfxEvIds = new Set();
 let mtLastMyTurnCueKey = '';
+let mtLastMyTurnStartMs = 0;
+let mtLastPunishSfxAt = 0;
+let mtTypingGraceTurnKey = '';
+let mtTypingGraceStartMs = 0;
+let mtTypingGraceUntilMs = 0;
+
+function mtPlayLavaPunishWithStamp() {
+  mtLastPunishSfxAt = Date.now();
+  SoundFX.playLavaPunish();
+}
 
 function mtMasterDirFromCoords(xPct, yPct) {
   const dx = Number(xPct) - 50;
@@ -20106,21 +20115,36 @@ function mtTickArenaFuse() {
   const isMyTurnTick = !!(gs.active_player_id && gs.active_player_id === myIdNow);
   // Active player triggers immediately at 0s (auto-submitting any typed word on their bar!);
   // Non-active observers wait 1.25s so the active player's buzzer-beater answer always gets priority!
-  const triggerThreshold = isMyTurnTick ? 0.04 : -0.75;
+  // Active player triggers at 0s (or after keystroke-completion grace if mid-word);
+  // Non-active observers wait 2.35s so they never cut off an active player's typing grace window!
+  const triggerThreshold = isMyTurnTick ? 0.04 : -2.35;
   const tKey = `${Number(gs.match_id || 0)}:${tSeq}`;
-  if (rem <= triggerThreshold && tSeq > 0 && (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100)) {
-    mtTimeoutKey = tKey;
-    mtTimeoutSentAt = nowLocal;
-    let buzzerWord = '';
-    if (isMyTurnTick && $('mt-guess-inp')) {
-      buzzerWord = ($('mt-guess-inp').value || '').trim();
-      if (buzzerWord) {
-        mtLastSubmittedWord = buzzerWord;
-        $('mt-guess-inp').value = '';
-        TrialsRT.sendTyping('', true);
+  const draftNow = (isMyTurnTick && $('mt-guess-inp')) ? ($('mt-guess-inp').value || '').trim() : '';
+  if (rem <= triggerThreshold && tSeq > 0) {
+    if (isMyTurnTick && draftNow.length >= 2) {
+      if (mtTypingGraceTurnKey !== tKey) {
+        mtTypingGraceTurnKey = tKey;
+        mtTypingGraceStartMs = nowLocal;
+        mtTypingGraceUntilMs = nowLocal + 850;
+      }
+      const hardCapMs = mtTypingGraceStartMs + 1850;
+      if (nowLocal < Math.min(mtTypingGraceUntilMs, hardCapMs)) {
+        return;
       }
     }
-    send('trials_timeout', buzzerWord ? { turn_seq: tSeq, last_word: buzzerWord } : { turn_seq: tSeq });
+    if (mtTimeoutKey !== tKey || (nowLocal - mtTimeoutSentAt) > 1100) {
+        mtTimeoutSentAt = nowLocal;
+      let buzzerWord = '';
+      if (isMyTurnTick && $('mt-guess-inp')) {
+        buzzerWord = ($('mt-guess-inp').value || '').trim();
+        if (buzzerWord) {
+          mtLastSubmittedWord = buzzerWord;
+          $('mt-guess-inp').value = '';
+          TrialsRT.sendTyping('', true);
+        }
+      }
+      send('trials_timeout', buzzerWord ? { turn_seq: tSeq, last_word: buzzerWord } : { turn_seq: tSeq });
+    }
   }
 }
 
@@ -20247,16 +20271,7 @@ function mtRenderArena() {
   const amAlive = !!(meRow && meRow.alive);
   const isMyTurn = !isFinished && (activeId === myId) && amAlive;
 
-  // Play distinct local turn cue whenever it becomes YOUR turn to strike!
-  if (isMyTurn && tSeq > 0) {
-    const myTurnKey = `${incomingMatchId}:${tSeq}:${myId}`;
-    if (mtLastMyTurnCueKey !== myTurnKey) {
-      mtLastMyTurnCueKey = myTurnKey;
-      setTimeout(() => SoundFX.playYourTurn(), 55);
-    }
-  } else if (!isMyTurn) {
-    mtLastMyTurnCueKey = '';
-  }
+  // (Turn cue is scheduled right after gs.last_event below so mtLastPunishSfxAt is already updated!)
 
   // Clear stale typing from previous turns whenever turn_seq advances!
   if (tSeq !== mtLastSeenTurnSeq) {
@@ -20324,7 +20339,7 @@ function mtRenderArena() {
         yPct: sc.top,
       };
       mtMasterSlamUntil = Date.now() + 1050;
-      playOnce(() => SoundFX.playLavaPunish());
+      playOnce(() => mtPlayLavaPunishWithStamp());
       TrialsRT.sendSfx('lava_punish', 10, 2, le.id);
       TrialsRT.sendStateBump('punish');
       const arenaEl = $('trials-arena');
@@ -20365,6 +20380,29 @@ function mtRenderArena() {
       playOnce(() => SoundFX.playEvent({ kind: 'hint', heat: 70, intensity: 1 }));
       TrialsRT.sendSfx('hint', 70, 1, le.id);
     }
+  }
+
+  // Play distinct local turn bell AFTER gs.last_event has stamped mtLastPunishSfxAt,
+  // dynamically deferring until the 620ms flame-engulf eruption finishes!
+  if (isMyTurn && tSeq > 0) {
+    const myTurnKey = `${incomingMatchId}:${tSeq}:${myId}`;
+    if (mtLastMyTurnCueKey !== myTurnKey) {
+      mtLastMyTurnCueKey = myTurnKey;
+      mtLastMyTurnStartMs = Date.now();
+      const scheduleTurnBell = () => {
+        if (mtLastMyTurnCueKey !== myTurnKey) return;
+        const sincePunish = Date.now() - mtLastPunishSfxAt;
+        if (sincePunish < 620) {
+          setTimeout(scheduleTurnBell, 640 - sincePunish);
+          return;
+        }
+        SoundFX.playYourTurn();
+      };
+      const initSince = Date.now() - mtLastPunishSfxAt;
+      setTimeout(scheduleTurnBell, initSince < 620 ? (640 - initSince) : 70);
+    }
+  } else if (!isMyTurn) {
+    mtLastMyTurnCueKey = '';
   }
 
   // Clean Top Header
@@ -20964,7 +21002,7 @@ TrialsRT.onEvent((evType, payload) => {
     const tag = payload.evId ? `${mId}:${payload.evId}` : '';
     if (tag && mtPlayedSfxEvIds.has(tag)) return;
     if (tag) mtPlayedSfxEvIds.add(tag);
-    if (payload.kind === 'lava_punish') SoundFX.playLavaPunish();
+    if (payload.kind === 'lava_punish') mtPlayLavaPunishWithStamp();
     else if (payload.kind === 'free_hint') {
       SoundFX.playEvent({ kind: 'guess', heat: Number(payload.heat || 75), intensity: 1 });
       setTimeout(() => SoundFX.playFreeHint(), 120);
@@ -21268,6 +21306,9 @@ function mtSubmitArenaGuess() {
 $('mt-guess-inp').oninput = () => {
   if (!mtIsMyTurnNow()) return; // Keep pre-written text private until it's your turn!
   const val = $('mt-guess-inp').value || '';
+  if (mtTypingGraceTurnKey && val.trim().length >= 2) {
+    mtTypingGraceUntilMs = Math.min(mtTypingGraceStartMs + 1850, Date.now() + 700);
+  }
   const myId = (S && S.trials && S.trials.player_id) || '';
   if (myId) {
     mtLiveTyping[myId] = { text: val, ts: Date.now() };
