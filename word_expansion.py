@@ -3184,6 +3184,124 @@ SYNTHETIC_VOCAB = {
 
 
 # ===========================================================================
+# 5B. MAINSTREAM vs. CHALLENGE WORD TIER AUDIT
+# ===========================================================================
+# Everyday & widely recognized words (including beloved Pinoy staples) stay in
+# the default "mainstream" rotation. Non-mainstream / niche names (deep-cut
+# athletes, stadiums, retro consoles, lore-heavy pop culture, obscure peaks,
+# niche culinary/science/literary terms) are gated into "challenge" rotation:
+#   - High streaks in Unlimited Mode (respecting Unlimited difficulty)
+#   - Occasional (~1 in 3 runs) in Quickplay; exactly 1 per 7-round Daily
+#   - Multiplayer lobbies explicitly set to Word Difficulty = HARD
+CHALLENGE_TARGETS = {
+    # Core word_expansion.py niche / deep-cut terms
+    "fjord", "halberd", "fresco", "barometer",
+    "tenacious", "arid", "cartographer", "gramophone", "metronome",
+    "peaky blinders", "the mandalorian", "black mirror",
+    "gojo", "tanjiro",
+    "elden ring", "animal crossing", "stardew valley", "god of war", "cyberpunk",
+    "twice", "linkin park", "nirvana",
+    "chainsaw man", "fullmetal alchemist", "spy family", "solo leveling",
+    "evangelion", "cowboy bebop", "haikyuu", "your name",
+    "middle earth", "hyrule", "one ring", "master sword", "mjolnir", "death star",
+
+    # word_packs/world.py
+    "santorini", "sicily", "tasmania", "galapagos", "corsica", "yucatan", "ibiza",
+    "matterhorn", "krakatoa", "aconcagua", "denali", "etna", "rainier", "annapurna", "mauna loa",
+    "kalahari", "atacama", "mojave", "black forest", "serengeti", "patagonia", "taiga", "namib",
+    "abbey road", "champs elysees", "bourbon street", "red square", "trafalgar square", "rialto bridge",
+    "lisbon", "reykjavik", "vienna", "buenos aires", "nairobi",
+
+    # word_packs/history.py
+    "babylon", "carthage", "ottoman", "byzantine", "sumeria", "phoenicia",
+    "papyrus", "phonograph", "cotton gin", "seismograph", "astrolabe", "aqueduct",
+    "iliad", "don quixote", "monte cristo", "les miserables", "crime and punishment", "war and peace",
+    "guernica", "venus de milo", "great wave", "girl with a pearl", "night watch", "birth of venus", "persistence of memory",
+    "golden fleece", "rosetta stone", "dead sea scrolls", "terracotta army", "ark of covenant", "aegis", "caduceus",
+
+    # word_packs/science.py
+    "cobalt", "tungsten",
+    "hemoglobin", "enzyme", "synapse", "platelet", "cerebellum",
+    "titan", "europa", "voyager", "sputnik", "cassini", "james webb",
+    "neural network", "quantum computing", "open source", "ransomware", "compiler", "api",
+    "entropy", "photon", "doppler effect", "buoyancy", "refraction", "resonance", "thermodynamics",
+
+    # word_packs/language.py
+    "stoic", "eccentric", "pragmatic", "maverick", "prodigy", "altruist", "nomad",
+    "zesty", "pungent", "muffled", "gritty", "shrill", "briny",
+    "delegate", "mediate", "strategize", "empathize", "reconcile", "pioneer",
+    "melancholy", "ethereal", "rustic", "solemn", "bohemian", "noir",
+    "hit the sack", "burn bridges", "elephant in the room", "wild goose chase",
+
+    # word_packs/nature.py
+    "brachiosaurus", "ankylosaurus", "spinosaurus", "trilobite", "plesiosaur",
+    "dachshund", "maine coon", "sphynx",
+    "saffron", "truffle", "shiitake",
+    "pangolin", "anglerfish", "mantis shrimp", "nautilus", "quokka",
+
+    # word_packs/craft.py
+    "catan", "clue", "risk", "go",
+    "recliner", "tapestry", "futon",
+    "embroidery", "easel", "scrapbooking", "birdwatching",
+    "monocle", "cufflinks", "beret", "locket", "fedora",
+
+    # word_packs/pop.py
+    "ganondorf", "sephiroth", "magneto", "samwise",
+    "atari", "sega genesis", "dreamcast", "space invaders", "contra", "mega man",
+    "hamilton", "phantom of the opera", "wicked", "smells like teen spirit", "abbey road album", "purple rain",
+
+    # word_packs/sports.py
+    "jiu jitsu", "capoeira", "kendo", "aikido",
+    "pole vault", "bobsled", "curling", "rowing",
+    "hat trick", "photo finish", "triple double", "alley oop", "grand slam",
+    "serena williams", "michael phelps", "simone biles", "roger federer", "pele",
+    "wimbledon", "tour de france", "madison square garden", "wembley", "fenway park", "monaco grand prix", "boston marathon", "camp nou", "x games",
+    "puck", "cleats", "kettlebell", "mouthguard", "batting helmet",
+
+    # word_packs/cuisine.py
+    "falafel", "samosa", "banh mi", "arancini", "elote", "gyros",
+    "tteokbokki", "okonomiyaki",
+    "risotto", "gnocchi", "enchilada", "goulash", "schnitzel", "moussaka", "ratatouille dish", "focaccia",
+    "turmeric", "cardamom", "tahini", "nutmeg",
+    "baklava", "creme brulee", "cannoli", "pavlova", "eclair",
+    "earl grey", "oolong", "french press", "affogato",
+
+    # word_packs/pinoy.py (Pinoy household icons stay mainstream; deeper festivals/folklore/Asian crafts are challenge)
+    "ati atihan", "panagbenga", "pahiyas",
+    "bakunawa", "sarimanok", "mariang makiling", "bernardo carpio", "tik tik",
+    "rivermaya",
+    "holi", "songkran", "hanami", "kintsugi", "batik", "shadow puppet", "ikebana", "chuseok",
+    "angkor wat", "petra", "borobudur", "ha long bay", "fushimi inari", "potala palace", "shibuya sky",
+}
+
+
+# Canonicalized lookup so entries with leading articles ("the mandalorian") or
+# British/US spelling variants ("earl grey" -> "earl gray") match canonical_phrase() reliably.
+_CHALLENGE_TARGETS_CANON = {
+    canonical_phrase(x) for x in CHALLENGE_TARGETS if canonical_phrase(x)
+}
+
+
+def is_challenge_target(target: str) -> bool:
+    """Return True if an expanded target word is classified as non-mainstream / challenge tier."""
+    ct = canonical_phrase(target)
+    return bool(ct) and ct in _CHALLENGE_TARGETS_CANON
+
+
+def target_tier(target: str) -> str:
+    return "challenge" if is_challenge_target(target) else "mainstream"
+
+
+def _tag_clue_tiers() -> None:
+    """Ensure every target entry in EXTRA_CLUES carries an explicit 'tier' tag ('mainstream' or 'challenge')."""
+    for blk in EXTRA_CLUES:
+        t_map = blk.get("targets") or {}
+        for tgt, info in t_map.items():
+            if isinstance(info, dict) and not info.get("tier"):
+                info["tier"] = target_tier(tgt)
+
+
+# ===========================================================================
 # 6. AUTO-MERGE MODULAR word_packs/*.py EXPANSIONS (Zero meta.json Rebuild!)
 # ===========================================================================
 EXTRA_PACK_CATEGORIES = {}
@@ -3240,10 +3358,14 @@ def _merge_modular_packs() -> None:
 
 def expansion_summary() -> dict:
     """Return quick counts of expanded categories, targets, riddles, and synthetic vectors."""
+    all_t = [t for b in EXTRA_CLUES for t in b["targets"]]
+    ch_n = sum(1 for b in EXTRA_CLUES for t, info in b["targets"].items() if (isinstance(info, dict) and info.get("tier") == "challenge") or is_challenge_target(t))
     return {
         "modules": list(LOADED_PACK_MODULES),
         "categories": len(EXTRA_CLUES),
-        "targets": sum(len(b["targets"]) for b in EXTRA_CLUES),
+        "targets": len(all_t),
+        "mainstream_targets": len(all_t) - ch_n,
+        "challenge_targets": ch_n,
         "riddles": len(EXTRA_RIDDLES),
         "synthetic_vocab": len(SYNTHETIC_VOCAB),
         "synonym_groups": len(ANSWER_SYNONYM_GROUPS),
@@ -3251,3 +3373,4 @@ def expansion_summary() -> dict:
 
 
 _merge_modular_packs()
+_tag_clue_tiers()

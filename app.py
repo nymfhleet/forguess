@@ -98,7 +98,7 @@ DIFFICULTIES = {
         "id": "custom",
         "name": "CUSTOM FORGE",
         "short": "CUSTOM",
-        "desc": "Uses your own Round Timer, Lives & Hints sliders from Settings.",
+        "desc": "",
         "color": "#00E8FF",
         "time": None,
         "lives": None,
@@ -254,11 +254,15 @@ PACK_BY_ID = {p["id"]: p for p in THEMED_PACKS}
 RANK_ANCHORS = [(1, 97), (5, 92), (20, 84), (75, 73), (250, 59), (800, 43), (2500, 26), (8000, 14)]
 CORE_HEAT = 78
 DESC_HEAT = 68
-DESC_GENERIC_HEAT = 54
+DESC_GENERIC_HEAT = 48
 DESC_SYN_HEAT = 62
 LOOSE_HEAT = 52
 PARTIAL_WORD_HEAT = 80
 SIBLING_CAP = 79
+CATEGORY_HYPERNYM_CAP = 42
+HYPERNYM_NO_CLUE_CAP = 58
+BROAD_HYPERNYM_CAP = 56
+GENERIC_TRAIT_CAP = 60
 CONTRAST_CAP = 20
 FALLBACK_VEC_HEAT = 15
 MIN_TARGETS_PER_CLUE = 4
@@ -639,6 +643,197 @@ FUNCTION_FILLER_WORDS = {
     "adjective", "noun", "verb", "adverb", "pronoun", "grammar", "example",
 }
 
+# Broad umbrella hypernyms & high-frequency general terms that should NEVER spike to
+# Piping Hot / Scorching (75-93°) unless they are part of the exact target phrase.
+BROAD_HYPERNYMS = {
+    # Living things & biology umbrellas
+    "animal", "animals", "creature", "creatures", "beast", "beasts", "wildlife",
+    "mammal", "mammals", "reptile", "reptiles", "amphibian", "amphibians",
+    "insect", "insects", "bug", "bugs", "bird", "birds", "fish", "species",
+    "organism", "living", "alive", "life", "nature", "natural", "plant", "plants",
+    "tree", "trees", "flower", "flowers", "flora", "fauna", "pet", "pets", "breed",
+    # Food & drink umbrellas
+    "food", "foods", "dish", "dishes", "meal", "meals", "snack", "snacks",
+    "cuisine", "edible", "eat", "eating", "drink", "drinks", "beverage", "beverages",
+    "fruit", "fruits", "vegetable", "vegetables", "veggie", "herb", "herbs",
+    "dessert", "desserts", "pastry", "pastries", "sweet", "sweets", "treat",
+    "spice", "spices", "sauce", "sauces", "condiment", "ingredient", "flavor",
+    "taste", "tasty", "delicious", "savory", "yummy", "cooking", "cooked", "delicacy",
+    # Places, geography & structures umbrellas
+    "place", "places", "location", "area", "region", "country", "countries",
+    "nation", "nations", "state", "city", "cities", "town", "capital", "megacity",
+    "world", "earth", "globe", "land", "landform", "island", "peninsula", "mountain",
+    "landmark", "wonder", "building", "buildings", "structure", "house", "home",
+    "room", "stadium", "arena", "street", "bridge", "square", "site", "geography",
+    # People, roles & fiction umbrellas
+    "person", "people", "human", "humans", "man", "woman", "child", "character",
+    "characters", "fictional", "fiction", "hero", "heroes", "superhero", "superheroes",
+    "villain", "villains", "sidekick", "icon", "legend", "athlete", "player", "players",
+    "artist", "singer", "musician", "band", "group", "team", "job", "role", "career",
+    "profession", "occupation", "worker", "figure", "historical", "famous", "celebrity",
+    # Media, entertainment & sports umbrellas
+    "movie", "movies", "film", "films", "cinema", "show", "shows", "series", "tv",
+    "television", "anime", "manga", "cartoon", "animation", "animated", "comic",
+    "comics", "game", "games", "gaming", "videogame", "franchise", "console",
+    "music", "musical", "song", "songs", "album", "instrument", "instruments", "audio",
+    "sound", "art", "artwork", "sculpture", "painting", "book", "books", "novel",
+    "story", "stories", "epic", "literature", "literary", "media", "entertainment",
+    "sport", "sports", "match", "competition", "event", "olympic", "play", "hobby",
+    "craft", "pastime", "festival", "holiday", "tradition", "culture", "cultural",
+    # Objects, tools, clothing, vehicles & materials umbrellas
+    "tool", "tools", "weapon", "weapons", "defense", "gadget", "device", "machine",
+    "equipment", "gear", "artifact", "relic", "invention", "creation", "product",
+    "vehicle", "vehicles", "transport", "transportation", "ride", "clothing", "clothes",
+    "garment", "apparel", "outfit", "footwear", "eyewear", "accessory", "furniture",
+    "decor", "material", "fabric", "metal", "wood", "stone", "rock", "mineral",
+    "element", "compound", "liquid", "solid", "gas", "matter", "energy", "force",
+    # Abstract, science, weather & generic quality umbrellas
+    "science", "scientific", "technology", "tech", "computing", "computer", "digital",
+    "internet", "online", "space", "cosmos", "cosmic", "universe", "planet", "sky",
+    "weather", "climate", "history", "ancient", "modern", "classic", "traditional",
+    "myth", "mythical", "mythology", "folklore", "fantasy", "magic", "magical",
+    "emotion", "feeling", "mood", "vibe", "atmosphere", "trait", "personality",
+    "action", "activity", "move", "movement", "concept", "phenomenon", "idea",
+    "law", "theory", "study", "field", "unit", "measurement", "idiom", "expression",
+    "phrase", "color", "colour", "shape", "size", "style", "type", "kind", "form",
+    "time", "day", "night", "year", "era", "water", "fire", "air", "power",
+    "popular", "common", "special", "normal", "general", "basic", "simple", "main",
+    "major", "real", "great", "good", "bad", "nice", "cool", "fun", "best", "top",
+}
+
+# Maps category label keywords -> immediate umbrella hypernyms/synonyms so repeating
+# the category (or a direct umbrella synonym like "nation" for "A country" or "film"
+# for "A movie or TV series") is caught cleanly even if not verbatim in the title.
+CATEGORY_HYPERNYM_EXPANSIONS = {
+    "country": {"nation", "state", "land", "place", "world", "geography"},
+    "city": {"town", "metropolis", "capital", "megacity", "urban", "place", "location"},
+    "capital": {"city", "town", "metropolis", "country", "nation", "place"},
+    "megacity": {"city", "town", "metropolis", "capital", "urban", "place"},
+    "landmark": {"monument", "place", "wonder", "site", "building", "structure", "location", "tourist"},
+    "wonder": {"landmark", "monument", "place", "site", "structure"},
+    "island": {"land", "landform", "place", "coast", "ocean", "sea", "geography"},
+    "peninsula": {"land", "landform", "island", "place", "coast", "geography"},
+    "mountain": {"peak", "volcano", "summit", "hill", "landform", "rock", "nature"},
+    "peak": {"mountain", "summit", "volcano", "landform", "nature"},
+    "volcano": {"mountain", "peak", "landform", "nature"},
+    "landform": {"geography", "nature", "land", "place", "terrain", "earth"},
+    "desert": {"landform", "biome", "nature", "place", "region", "landscape"},
+    "forest": {"landform", "biome", "nature", "trees", "woods", "place"},
+    "reef": {"ocean", "sea", "marine", "nature", "underwater", "place"},
+    "river": {"water", "waterway", "region", "geography", "nature", "place"},
+    "sea": {"ocean", "water", "marine", "aquatic", "nature"},
+    "fruit": {"food", "produce", "plant", "edible", "sweet", "eat"},
+    "vegetable": {"food", "produce", "plant", "edible", "veggie", "herb", "eat"},
+    "herb": {"plant", "spice", "food", "seasoning", "vegetable", "edible"},
+    "dessert": {"food", "sweet", "sweets", "cake", "pastry", "treat", "candy", "snack", "eat"},
+    "sweet": {"food", "dessert", "candy", "treat", "snack", "sugary", "eat"},
+    "cake": {"dessert", "sweet", "pastry", "food", "baked", "treat"},
+    "drink": {"beverage", "liquid", "refreshment", "cup", "sip", "thirst"},
+    "beverage": {"drink", "liquid", "refreshment"},
+    "coffee": {"drink", "beverage", "cafe", "brew", "caffeine"},
+    "tea": {"drink", "beverage", "cafe", "brew"},
+    "dish": {"food", "meal", "cuisine", "plate", "recipe", "cooking", "eat", "edible", "delicacy"},
+    "food": {"dish", "meal", "snack", "cuisine", "edible", "eat", "cooking"},
+    "snack": {"food", "dish", "treat", "eat", "street", "bite"},
+    "pastry": {"bread", "food", "baked", "bakery", "dessert", "dough"},
+    "bread": {"pastry", "food", "baked", "bakery", "dough"},
+    "spice": {"seasoning", "sauce", "condiment", "flavor", "herb", "food", "ingredient"},
+    "sauce": {"condiment", "spice", "seasoning", "dip", "food", "flavor"},
+    "condiment": {"sauce", "spice", "seasoning", "food", "flavor"},
+    "animal": {"creature", "mammal", "beast", "wildlife", "pet", "living", "organism", "nature"},
+    "creature": {"animal", "beast", "wildlife", "living", "organism", "being", "monster"},
+    "bird": {"animal", "creature", "wildlife", "avian", "feathers", "wings", "fly", "flying"},
+    "reptile": {"animal", "creature", "amphibian", "wildlife", "scales", "cold"},
+    "bug": {"insect", "animal", "creature", "critter", "pest"},
+    "dinosaur": {"prehistoric", "reptile", "animal", "creature", "fossil", "extinct", "beast"},
+    "dog": {"animal", "pet", "canine", "puppy", "breed", "mammal"},
+    "cat": {"animal", "pet", "feline", "kitten", "breed", "mammal"},
+    "breed": {"animal", "pet", "dog", "cat", "species", "mammal"},
+    "tree": {"plant", "wood", "flora", "nature", "forest", "leaves", "green"},
+    "plant": {"tree", "flower", "flora", "herb", "nature", "green", "botany"},
+    "flower": {"plant", "bloom", "blossom", "flora", "petal", "garden", "nature"},
+    "weather": {"climate", "storm", "sky", "atmosphere", "nature", "rain", "wind", "air"},
+    "climate": {"weather", "atmosphere", "nature", "season", "environment"},
+    "space": {"cosmos", "cosmic", "universe", "galaxy", "astronomy", "celestial", "sky", "star"},
+    "planet": {"space", "cosmos", "world", "astronomy", "orbit", "celestial"},
+    "spacecraft": {"space", "rocket", "ship", "astronomy", "orbit", "nasa"},
+    "science": {"scientific", "study", "research", "field", "knowledge", "theory", "nature"},
+    "physics": {"science", "scientific", "force", "energy", "law", "wave", "matter"},
+    "biology": {"science", "anatomy", "body", "human", "organ", "cell", "living", "medical"},
+    "anatomy": {"body", "human", "biology", "organ", "medical", "science"},
+    "element": {"chemical", "chemistry", "science", "metal", "matter", "atom", "periodic"},
+    "technology": {"tech", "digital", "computer", "computing", "modern", "electronic", "device", "machine"},
+    "computing": {"computer", "tech", "technology", "digital", "software", "code", "coding", "data"},
+    "coding": {"code", "programming", "computer", "software", "tech", "digital"},
+    "cybersecurity": {"security", "computer", "tech", "digital", "internet", "network", "cyber"},
+    "rock": {"stone", "mineral", "metal", "gem", "earth", "geology", "material"},
+    "mineral": {"rock", "stone", "crystal", "gem", "metal", "earth", "material"},
+    "metal": {"rock", "mineral", "alloy", "material", "element", "iron", "steel"},
+    "movie": {"film", "cinema", "show", "series", "television", "tv", "entertainment", "media", "blockbuster"},
+    "film": {"movie", "cinema", "show", "animated", "animation", "entertainment", "media"},
+    "series": {"show", "tv", "television", "movie", "film", "drama", "sitcom", "streaming"},
+    "anime": {"manga", "cartoon", "animation", "animated", "japan", "japanese", "show", "series"},
+    "animated": {"animation", "cartoon", "anime", "movie", "film", "disney", "pixar"},
+    "superhero": {"hero", "character", "fictional", "comic", "comics", "marvel", "dc", "powers"},
+    "character": {"fictional", "hero", "villain", "person", "figure", "cartoon", "movie", "story"},
+    "villain": {"character", "enemy", "evil", "antagonist", "bad", "fictional", "boss"},
+    "sidekick": {"character", "partner", "helper", "companion", "fictional", "hero"},
+    "game": {"videogame", "gaming", "play", "franchise", "entertainment", "board", "card", "console"},
+    "franchise": {"game", "series", "brand", "media", "entertainment"},
+    "console": {"game", "gaming", "retro", "video", "arcade", "electronic", "device"},
+    "music": {"song", "band", "singer", "artist", "musician", "album", "audio", "sound", "genre"},
+    "band": {"music", "group", "singer", "musician", "artist", "song", "concert"},
+    "song": {"music", "track", "hit", "album", "singer", "melody", "lyrics", "musical"},
+    "album": {"music", "song", "record", "artist", "band", "hit"},
+    "instrument": {"music", "musical", "sound", "play", "band", "orchestra", "tool"},
+    "sport": {"game", "athletics", "competition", "match", "play", "exercise", "activity", "team"},
+    "sports": {"sport", "game", "athletics", "competition", "match", "play", "team"},
+    "athlete": {"player", "sports", "sport", "champion", "star", "legend", "person"},
+    "stadium": {"arena", "venue", "field", "court", "sports", "sport", "place", "building"},
+    "arena": {"stadium", "venue", "sports", "sport", "place", "building"},
+    "equipment": {"gear", "tool", "item", "object", "device", "sports"},
+    "gear": {"equipment", "tool", "device", "item", "object", "apparatus"},
+    "tool": {"workshop", "equipment", "gear", "device", "instrument", "item", "object", "hardware"},
+    "weapon": {"defense", "combat", "war", "battle", "medieval", "arms", "tool", "fight"},
+    "gadget": {"device", "tool", "machine", "appliance", "item", "object", "vintage", "tech"},
+    "vehicle": {"transport", "transportation", "machine", "ride", "travel", "car", "craft"},
+    "clothing": {"clothes", "apparel", "garment", "wear", "outfit", "fashion", "fabric", "attire"},
+    "footwear": {"shoes", "clothing", "wear", "apparel", "fashion", "accessory"},
+    "accessory": {"clothing", "wear", "fashion", "item", "jewelry", "gear"},
+    "furniture": {"home", "decor", "house", "room", "interior", "object", "wood"},
+    "building": {"structure", "place", "architecture", "house", "site", "location"},
+    "room": {"house", "home", "building", "interior", "space", "place"},
+    "kitchen": {"cooking", "cook", "food", "utensil", "tool", "home", "appliance"},
+    "job": {"role", "career", "profession", "occupation", "worker", "work", "person", "people"},
+    "role": {"job", "career", "profession", "occupation", "person", "character"},
+    "body": {"human", "anatomy", "organ", "part", "biology", "person"},
+    "emotion": {"feeling", "mood", "mind", "mental", "human", "heart", "state"},
+    "feeling": {"emotion", "mood", "mind", "mental", "human", "heart", "state"},
+    "mood": {"vibe", "atmosphere", "feeling", "emotion", "tone", "style"},
+    "action": {"verb", "move", "movement", "activity", "do", "physical", "motion"},
+    "verb": {"action", "word", "activity", "move", "do"},
+    "adjective": {"word", "trait", "descriptive", "quality", "feeling", "style"},
+    "trait": {"personality", "quality", "character", "archetype", "adjective", "person"},
+    "idiom": {"phrase", "expression", "saying", "proverb", "figure", "words", "language"},
+    "expression": {"idiom", "phrase", "saying", "words", "language"},
+    "history": {"historical", "ancient", "past", "era", "empire", "civilization", "culture"},
+    "civilization": {"empire", "ancient", "history", "historical", "kingdom", "culture", "people"},
+    "myth": {"mythical", "mythology", "legend", "legendary", "folklore", "fantasy", "story", "magic"},
+    "mythical": {"myth", "mythology", "legend", "legendary", "folklore", "fantasy", "creature", "monster"},
+    "folklore": {"myth", "mythical", "mythology", "legend", "story", "tradition", "culture"},
+    "artifact": {"relic", "object", "ancient", "treasure", "item", "legendary", "history"},
+    "novel": {"book", "story", "literature", "literary", "classic", "epic", "fiction", "read"},
+    "artwork": {"art", "painting", "sculpture", "masterpiece", "museum", "classic", "artist"},
+    "festival": {"holiday", "celebration", "event", "tradition", "culture", "parade", "party"},
+    "hobby": {"craft", "pastime", "activity", "art", "fun", "leisure"},
+    "craft": {"hobby", "art", "skill", "handmade", "tradition", "activity"},
+    "philippine": {"philippines", "filipino", "pinoy", "asia", "asian", "culture"},
+    "filipino": {"philippines", "philippine", "pinoy", "asia", "asian", "culture"},
+    "asian": {"asia", "culture", "tradition", "eastern", "oriental"},
+    "internet": {"online", "web", "app", "digital", "social", "media", "website", "platform"},
+    "invention": {"breakthrough", "technology", "device", "machine", "science", "history", "discovery"},
+}
+
 
 def word_forms(w: str) -> set:
     forms = {w, w + "s", w + "es"}
@@ -878,6 +1073,12 @@ def plain_tip(relation: str, vec_heat: float) -> str:
         return "Shares a key quality with the target"
     if relation == "loose":
         return "Loosely connected to the target"
+    if relation == "hypernym_cat":
+        return "Too broad — already in the category"
+    if relation == "hypernym_domain":
+        return "Right broad category — narrow it down!"
+    if relation == "hypernym_broad":
+        return "Broad umbrella word — be more specific"
     if relation == "contrast":
         return "Opposite or mismatched domain"
     if relation == "sibling":
@@ -1084,23 +1285,66 @@ def load_engine() -> dict:
     }
 
 
+def is_challenge_word(target: str, info: dict | None = None) -> bool:
+    """True if `target` is a non-mainstream / challenge word from the expanded library."""
+    if isinstance(info, dict) and info.get("tier") == "challenge":
+        return True
+    return word_expansion.is_challenge_target(target)
+
+
+def _cat_targets_by_tier(cat_entry: dict, want_challenge: bool) -> list:
+    rel = cat_entry.get("rel") or {}
+    return [
+        t for t in cat_entry["targets"]
+        if is_challenge_word(t, rel.get(t)) == bool(want_challenge)
+    ]
+
+
 def make_daily_plan(engine: dict, rng: random.Random) -> list:
+    """
+    Deterministic 7-round Daily Quickplay / Archive plan:
+    - 6 mainstream rounds + exactly 1 challenge word (placed on a level 2/3 round when available).
+    """
     clues = engine["clues"]
-    used, plan = set(), []
+    used, plan_cis = set(), []
     for level, count in LEVEL_PLAN:
         pool = [i for i, c in enumerate(clues) if c["level"] == level and i not in used]
         for ci in rng.sample(pool, min(count, len(pool))):
             used.add(ci)
-            plan.append(ci)
+            plan_cis.append(ci)
     rest = [i for i in range(len(clues)) if i not in used]
-    while len(plan) < DAILY_ROUNDS and rest:
+    while len(plan_cis) < DAILY_ROUNDS and rest:
         ci = rest.pop(rng.randrange(len(rest)))
-        plan.append(ci)
-    return [(ci, rng.choice(clues[ci]["targets"])) for ci in plan[:DAILY_ROUNDS]]
+        plan_cis.append(ci)
+    plan_cis = plan_cis[:DAILY_ROUNDS]
+
+    # Pick exactly 1 challenge slot across the 7 rounds (preferring a level 2/3 category with challenge words)
+    ch_candidates = [idx for idx, ci in enumerate(plan_cis) if _cat_targets_by_tier(clues[ci], True)]
+    if not ch_candidates:
+        # Swap one level 2/3 slot with an unused category that has challenge words so every 7-round Daily gets 1
+        ch_cat_pool = [i for i, c in enumerate(clues) if i not in used and _cat_targets_by_tier(c, True)]
+        if ch_cat_pool and plan_cis:
+            swap_slot = len(plan_cis) - 1
+            plan_cis[swap_slot] = rng.choice(ch_cat_pool)
+            ch_candidates = [swap_slot]
+
+    pref_ch = [idx for idx in ch_candidates if clues[plan_cis[idx]]["level"] >= 2]
+    ch_slot = rng.choice(pref_ch or ch_candidates) if ch_candidates else -1
+
+    out = []
+    for idx, ci in enumerate(plan_cis):
+        c = clues[ci]
+        if idx == ch_slot:
+            ch_ts = _cat_targets_by_tier(c, True)
+            out.append((ci, rng.choice(ch_ts or c["targets"])))
+        else:
+            ms_ts = _cat_targets_by_tier(c, False)
+            out.append((ci, rng.choice(ms_ts or c["targets"])))
+    return out
 
 
 def make_daily_word_plan(engine: dict, day_str: str) -> list:
-    """Pick 1 deterministic single-word Word of the Day, distinct from today's 7 Daily Quickplay targets."""
+    """Pick 1 deterministic mainstream single-word Word of the Day, distinct from today's 7 Daily Quickplay targets."""
     clues = engine["clues"]
     dq_targets = {t for _, t in make_daily_plan(engine, random.Random(f"forguess-{day_str}"))}
     rng = random.Random(f"forguess-wotd-{day_str}")
@@ -1108,9 +1352,16 @@ def make_daily_word_plan(engine: dict, day_str: str) -> list:
         (ci, t)
         for ci, c in enumerate(clues)
         if c["level"] in (1, 2)
-        for t in c["targets"]
+        for t in _cat_targets_by_tier(c, False)
         if " " not in t and t not in dq_targets
     ]
+    if not pool:
+        pool = [
+            (ci, t)
+            for ci, c in enumerate(clues)
+            for t in _cat_targets_by_tier(c, False)
+            if " " not in t and t not in dq_targets
+        ]
     if not pool:
         pool = [
             (ci, t)
@@ -1177,31 +1428,42 @@ def _pick_least_recent(candidates: list, recent_list: list, rng: random.Random):
 def make_quickplay_plan(engine: dict, rng: random.Random, recent_words: list | None = None) -> list:
     """
     Anti-repeat randomized 7-round Quickplay plan.
-    Uses balanced category variety across all levels while actively avoiding recently played words.
+    Uses mainstream words by default, sprinkling 1 challenge word only occasionally (~35% of runs).
     """
     clues = engine["clues"]
     recent_list = list(recent_words) if recent_words is not None else _recent_words_history()
     recent_set = set(recent_list)
     used_cats, used_targets, plan = set(), set(), []
 
-    def _pick_from_level_pool(pool_cis: list, need: int, fresh_only: bool = False) -> None:
+    include_one_challenge = rng.random() < 0.35
+    challenge_quota = 1 if include_one_challenge else 0
+
+    def _pick_from_level_pool(
+        pool_cis: list,
+        need: int,
+        fresh_only: bool = False,
+        want_challenge: bool = False,
+        allow_any_tier: bool = False,
+    ) -> int:
         nonlocal plan
         if not pool_cis or need <= 0:
-            return
-        fresh_cis = [ci for ci in pool_cis if any(normalize_phrase(t) not in recent_set and t not in used_targets for t in clues[ci]["targets"])]
+            return 0
+        def _elig(ci_i: int) -> list:
+            c = clues[ci_i]
+            base = c["targets"] if allow_any_tier else _cat_targets_by_tier(c, want_challenge)
+            out_t = [t for t in base if t not in used_targets]
+            if fresh_only:
+                out_t = [t for t in out_t if normalize_phrase(t) not in recent_set]
+            return out_t
+
+        fresh_cis = [ci for ci in pool_cis if _elig(ci)]
         order = list(fresh_cis)
         rng.shuffle(order)
-        if not fresh_only:
-            fallback_cis = [ci for ci in pool_cis if ci not in set(order)]
-            rng.shuffle(fallback_cis)
-            order.extend(fallback_cis)
         picked = 0
         for ci in order:
             if picked >= need or len(plan) >= DAILY_ROUNDS:
                 break
-            cands = [t for t in clues[ci]["targets"] if t not in used_targets]
-            if fresh_only:
-                cands = [t for t in cands if normalize_phrase(t) not in recent_set]
+            cands = _elig(ci)
             if not cands:
                 continue
             chosen_t = _pick_least_recent(cands, recent_list, rng)
@@ -1209,28 +1471,44 @@ def make_quickplay_plan(engine: dict, rng: random.Random, recent_words: list | N
             used_targets.add(chosen_t)
             plan.append((ci, chosen_t))
             picked += 1
+        return picked
 
-    # Pass 1: Pull fresh (non-recent) words following LEVEL_PLAN balance
+    # Optional single occasional challenge word (from level 2/3 or any challenge category)
+    if challenge_quota > 0:
+        ch_pool = [i for i, c in enumerate(clues) if c["level"] >= 2 and i not in used_cats]
+        got_ch = _pick_from_level_pool(ch_pool, 1, fresh_only=True, want_challenge=True)
+        if not got_ch:
+            ch_any = [i for i in range(len(clues)) if i not in used_cats]
+            got_ch = _pick_from_level_pool(ch_any, 1, fresh_only=False, want_challenge=True)
+        challenge_quota = max(0, challenge_quota - got_ch)
+
+    # Pass 1: Pull fresh mainstream words following LEVEL_PLAN balance
     for level, count in LEVEL_PLAN:
+        adj_count = max(0, count - (1 if (level == 2 and len(plan) == 1) else 0))
         pool = [i for i, c in enumerate(clues) if c["level"] == level and i not in used_cats]
-        _pick_from_level_pool(pool, count, fresh_only=True)
+        _pick_from_level_pool(pool, adj_count, fresh_only=True, want_challenge=False)
 
-    # Pass 2: Fill remaining slots from any fresh categories before ever repeating a recent word
+    # Pass 2: Fill remaining slots from any fresh mainstream categories
     if len(plan) < DAILY_ROUNDS:
         rest = [i for i in range(len(clues)) if i not in used_cats]
-        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=True)
+        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=True, want_challenge=False)
 
-    # Pass 3: If entire library was cycled, draw oldest-seen words across unused categories
+    # Pass 3: If mainstream fresh pool was cycled, draw oldest-seen mainstream words
     if len(plan) < DAILY_ROUNDS:
         rest = [i for i in range(len(clues)) if i not in used_cats]
-        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=False)
+        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=False, want_challenge=False)
+
+    # Pass 4: Ultimate fallback across any tier
+    if len(plan) < DAILY_ROUNDS:
+        rest = [i for i in range(len(clues)) if i not in used_cats]
+        _pick_from_level_pool(rest, DAILY_ROUNDS - len(plan), fresh_only=False, allow_any_tier=True)
 
     rng.shuffle(plan)
     return plan[:DAILY_ROUNDS]
 
 
 def make_random_word_plan(engine: dict, exclude_target: str = "", recent_words: list | None = None) -> list:
-    """Pick 1 random single-word target for Quickplay One-Word using category-balanced anti-repeat memory."""
+    """Pick 1 random single-word target for Quickplay One-Word (mainstream by default, rare challenge ~12%)."""
     clues = engine["clues"]
     recent_list = list(recent_words) if recent_words is not None else _recent_words_history()
     if exclude_target:
@@ -1239,25 +1517,35 @@ def make_random_word_plan(engine: dict, exclude_target: str = "", recent_words: 
             recent_list.append(ne)
     recent_set = set(recent_list)
     rng = random.Random()
+    want_challenge = rng.random() < 0.12
 
-    cat_buckets = []
-    for ci, c in enumerate(clues):
-        single_ts = [t for t in c["targets"] if " " not in t and normalize_phrase(t) != normalize_phrase(exclude_target)]
-        if not single_ts:
-            continue
-        fresh_ts = [t for t in single_ts if normalize_phrase(t) not in recent_set]
-        cat_buckets.append((ci, single_ts, fresh_ts))
+    def _pick_for_tier(use_ch: bool | None):
+        cat_buckets = []
+        for ci, c in enumerate(clues):
+            base_ts = c["targets"] if use_ch is None else _cat_targets_by_tier(c, use_ch)
+            single_ts = [t for t in base_ts if " " not in t and normalize_phrase(t) != normalize_phrase(exclude_target)]
+            if not single_ts:
+                continue
+            fresh_ts = [t for t in single_ts if normalize_phrase(t) not in recent_set]
+            cat_buckets.append((ci, single_ts, fresh_ts))
 
-    fresh_buckets = [(ci, fts) for ci, _, fts in cat_buckets if fts]
-    if fresh_buckets:
-        weights = [math.sqrt(len(fts)) for _, fts in fresh_buckets]
-        ci, fts = rng.choices(fresh_buckets, weights=weights, k=1)[0]
-        return [(ci, rng.choice(fts))]
+        fresh_buckets = [(ci, fts) for ci, _, fts in cat_buckets if fts]
+        if fresh_buckets:
+            weights = [math.sqrt(len(fts)) for _, fts in fresh_buckets]
+            ci, fts = rng.choices(fresh_buckets, weights=weights, k=1)[0]
+            return (ci, rng.choice(fts))
+        all_cands = [(ci, t) for ci, sts, _ in cat_buckets for t in sts]
+        if all_cands:
+            return _pick_least_recent(all_cands, recent_list, rng)
+        return None
 
-    all_cands = [(ci, t) for ci, sts, _ in cat_buckets for t in sts]
-    if not all_cands:
+    picked = _pick_for_tier(True if want_challenge else False)
+    if not picked:
+        picked = _pick_for_tier(False if want_challenge else None)
+    if not picked:
         all_cands = [(ci, t) for ci, c in enumerate(clues) for t in c["targets"]]
-    return [_pick_least_recent(all_cands, recent_list, rng)]
+        picked = _pick_least_recent(all_cands, recent_list, rng)
+    return [picked]
 
 
 def make_pack_plan(engine: dict, pack_id: str, rng: random.Random, recent_words: list | None = None) -> list:
@@ -1272,23 +1560,84 @@ def make_pack_plan(engine: dict, pack_id: str, rng: random.Random, recent_words:
     recent_list = list(recent_words) if recent_words is not None else _recent_words_history()
     plan = []
     used_targets = set()
+
+    # Occasional (~35%) single challenge word in Category Pack Quickplay runs
+    if rng.random() < 0.35:
+        ch_cis = [ci for ci in allowed_cis if _cat_targets_by_tier(clues[ci], True)]
+        if ch_cis:
+            ci_ch = rng.choice(ch_cis)
+            t_ch = _pick_least_recent(_cat_targets_by_tier(clues[ci_ch], True), recent_list, rng)
+            if t_ch:
+                used_targets.add(t_ch)
+                plan.append((ci_ch, t_ch))
+
     order = list(allowed_cis)
     rng.shuffle(order)
-    while len(plan) < DAILY_ROUNDS:
-        progressed = False
-        for ci in order:
-            if len(plan) >= DAILY_ROUNDS:
+    # Fill remaining slots from mainstream words first, then fall back to any pack words if needed
+    for allow_any in (False, True):
+        while len(plan) < DAILY_ROUNDS:
+            progressed = False
+            for ci in order:
+                if len(plan) >= DAILY_ROUNDS:
+                    break
+                base_ts = clues[ci]["targets"] if allow_any else _cat_targets_by_tier(clues[ci], False)
+                t_pool = [t for t in base_ts if t not in used_targets]
+                if t_pool:
+                    t = _pick_least_recent(t_pool, recent_list, rng)
+                    used_targets.add(t)
+                    plan.append((ci, t))
+                    progressed = True
+            rng.shuffle(order)
+            if not progressed:
                 break
-            t_pool = [t for t in clues[ci]["targets"] if t not in used_targets]
-            if t_pool:
-                t = _pick_least_recent(t_pool, recent_list, rng)
-                used_targets.add(t)
-                plan.append((ci, t))
-                progressed = True
-        rng.shuffle(order)
-        if not progressed:
+        if len(plan) >= DAILY_ROUNDS:
             break
+    rng.shuffle(plan)
     return plan[:DAILY_ROUNDS]
+
+
+def _should_roll_challenge(
+    mode_context: str = "unlimited",
+    difficulty: str = "normal",
+    streak: int = 0,
+    word_difficulty: str = "normal",
+) -> str:
+    """
+    Decide target tier policy for endless/multiplayer picks:
+      - 'mainstream_only': strictly mainstream words (fallback to all only if exhausted)
+      - 'challenge_prefer': pick a challenge word for this round (fallback to mainstream if exhausted)
+    """
+    if mode_context == "trials":
+        if str(word_difficulty or "normal").strip().lower() == "hard":
+            return "challenge_prefer" if random.random() < 0.45 else "mainstream_only"
+        return "mainstream_only"
+
+    # Unlimited Mode: streak-gated challenge spikes while respecting Easy / Normal / Hard / Custom!
+    st = max(0, int(streak or 0))
+    diff = str(difficulty or "normal").strip().lower()
+    if diff == "easy":
+        if st >= 15:
+            p_ch = 0.40
+        elif st >= 8:
+            p_ch = 0.25
+        else:
+            p_ch = 0.0
+    elif diff == "hard":
+        if st >= 6:
+            p_ch = 0.55
+        elif st >= 3:
+            p_ch = 0.40
+        else:
+            p_ch = 0.20
+    else:  # normal / custom
+        if st >= 12:
+            p_ch = 0.45
+        elif st >= 5:
+            p_ch = 0.30
+        else:
+            p_ch = 0.0
+
+    return "challenge_prefer" if (p_ch > 0.0 and random.random() < p_ch) else "mainstream_only"
 
 
 def pick_endless_round(
@@ -1299,9 +1648,13 @@ def pick_endless_round(
     difficulty: str = "normal",
     pack_id: str = "",
     global_recent: list | None = None,
+    streak: int = 0,
+    word_difficulty: str = "normal",
+    mode_context: str = "unlimited",
 ) -> tuple:
     """
     Category-balanced, anti-repeat shuffle-bag selector for Unlimited, Category Packs & MoltenTrials.
+    Respects mainstream vs. challenge tier gating based on Unlimited streak/difficulty or Lobby word_difficulty.
     """
     clues = engine["clues"]
     pack = PACK_BY_ID.get(pack_id) if pack_id else None
@@ -1323,15 +1676,27 @@ def pick_endless_round(
     avoid_n = max(1, min(8, len(pool) - 1)) if len(pool) > 2 else 1
     recent_cat_set = set(list(recent_cats or [])[-avoid_n:])
 
-    def _collect_buckets(use_levels: bool, avoid_cats: bool, avoid_global: bool) -> list:
+    tier_policy = _should_roll_challenge(
+        mode_context=mode_context,
+        difficulty=difficulty,
+        streak=streak,
+        word_difficulty=word_difficulty,
+    )
+    # Ordered tier passes: preferred tier first, fallback tier second so packs can never starve!
+    tier_passes = [True, False, None] if tier_policy == "challenge_prefer" else [False, None]
+
+    def _collect_buckets(use_levels: bool, avoid_cats: bool, avoid_global: bool, want_ch) -> list:
         buckets = []
         for ci, c in pool:
             if use_levels and c["level"] not in pref_levels:
                 continue
             if avoid_cats and ci in recent_cat_set:
                 continue
+            rel = c.get("rel") or {}
             ts = []
             for t in c["targets"]:
+                if want_ch is not None and is_challenge_word(t, rel.get(t)) != want_ch:
+                    continue
                 nt = normalize_phrase(t)
                 if nt in seen_norm:
                     continue
@@ -1351,21 +1716,41 @@ def pick_endless_round(
         (False, True, False),
         (False, False, False),
     ]
-    for ul, ac, ag in tiers:
-        buckets = _collect_buckets(ul, ac, ag)
-        if buckets:
-            weights = [math.sqrt(len(ts)) for _, ts in buckets]
-            ci, ts = random.choices(buckets, weights=weights, k=1)[0]
-            if not ag and g_recent_list:
-                return (ci, _pick_least_recent(ts, g_recent_list, random))
-            return (ci, random.choice(ts))
+    for want_ch in tier_passes:
+        for ul, ac, ag in tiers:
+            buckets = _collect_buckets(ul, ac, ag, want_ch)
+            if buckets:
+                weights = [math.sqrt(len(ts)) for _, ts in buckets]
+                ci, ts = random.choices(buckets, weights=weights, k=1)[0]
+                if not ag and g_recent_list:
+                    return (ci, _pick_least_recent(ts, g_recent_list, random))
+                return (ci, random.choice(ts))
 
     seen_targets.clear()
-    all_cands = [(ci, t) for ci, c in pool for t in c["targets"]]
+    ms_all = [(ci, t) for ci, c in pool for t in _cat_targets_by_tier(c, False)]
+    all_cands = ms_all if (tier_policy == "mainstream_only" and ms_all) else [(ci, t) for ci, c in pool for t in c["targets"]]
     return _pick_least_recent(all_cands, g_recent_list, random)
 
 
-def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
+def _build_category_hypernym_stems(category: str, target: str) -> set:
+    """Build stems for words that merely repeat the category or its immediate umbrella class."""
+    cat_toks = [t for t in content_tokens(category) if len(t) >= 3]
+    out = set()
+    for tok in cat_toks:
+        out |= word_stems(tok)
+        for st_t in list(word_stems(tok)):
+            exp = CATEGORY_HYPERNYM_EXPANSIONS.get(st_t)
+            if exp:
+                for ew in exp:
+                    out |= word_stems(ew)
+    # Never penalize tokens that are literally part of the secret target phrase itself!
+    t_stems = set()
+    for tt in content_tokens(target):
+        t_stems |= word_stems(tt)
+    return out - t_stems
+
+
+def build_ctx(engine: dict, clue_idx: int, target: str, no_clues: bool = False) -> dict:
     V, w2i = engine["V"], engine["w2i"]
     cat_entry = engine["clues"][clue_idx]
     info = cat_entry["rel"][target]
@@ -1379,6 +1764,7 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
 
     # Strictly category-based food check (never let generic adjectives like 'fresh' turn non-foods into foods!)
     is_food = cat_entry["category"] in FOOD_CATEGORIES
+    cat_hypernym_stems = _build_category_hypernym_stems(cat_entry["category"], target)
 
     # Build target's clean WordNet trait profile from the target word itself + curated descriptors
     t_groups = set(groups_of(target))
@@ -1415,12 +1801,24 @@ def build_ctx(engine: dict, clue_idx: int, target: str) -> dict:
         "t_lex_stems": t_lex_stems,
         "opposing": opposing,
         "is_food": is_food,
+        "no_clues": bool(no_clues),
+        "cat_hypernym_stems": cat_hypernym_stems,
+        "is_challenge": is_challenge_word(target, info),
     }
     if engine["status"] == "glove" and v_t is not None:
-        # Target-dominant centroid: keep 84% weight on the secret word and skip overly generic desc tokens
+        # Target-dominant centroid: keep 84% weight on the secret word and skip broad hypernyms/generic tokens
         v_c = 0.84 * v_t.astype(np.float64)
-        core_vecs = [V[w2i[w]] for w in core if w in w2i]
-        desc_vecs = [V[w2i[w]] for w in desc if w in w2i and w not in GENERIC_TRAIT_WORDS]
+        def _is_sharp(w_str: str) -> bool:
+            nw = normalize_phrase(w_str)
+            if nw in GENERIC_TRAIT_WORDS or nw in BROAD_HYPERNYMS:
+                return False
+            if word_stems(nw) & cat_hypernym_stems:
+                return False
+            return True
+        sharp_core = [V[w2i[w]] for w in core if w in w2i and _is_sharp(w)]
+        core_vecs = sharp_core if sharp_core else [V[w2i[w]] for w in core if w in w2i]
+        sharp_desc = [V[w2i[w]] for w in desc if w in w2i and _is_sharp(w)]
+        desc_vecs = sharp_desc if sharp_desc else [V[w2i[w]] for w in desc if w in w2i and w not in GENERIC_TRAIT_WORDS]
         if core_vecs:
             mc = np.mean(core_vecs, axis=0)
             v_c += 0.10 * (mc / (np.linalg.norm(mc) + 1e-9))
@@ -1507,7 +1905,41 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
     is_sibling = any(same_word(word, s) for s in ctx["siblings"])
     is_filler = (norm_w in FUNCTION_FILLER_WORDS) and not desc_match and not core_match and not loose_match and not partial_match
 
-    # Smooth vector-anchored blending (no blind 84-point teleports for weak matches!)
+    # Chunk 4: General-Word & Hypernym Detection (never penalize exact partial target tokens!)
+    cat_h_stems = ctx.get("cat_hypernym_stems")
+    if cat_h_stems is None:
+        cat_h_stems = _build_category_hypernym_stems(ctx.get("category", ""), ctx.get("target", ""))
+
+    def _tok_is_cat_h(tok: str) -> bool:
+        return bool(word_stems(tok) & cat_h_stems)
+
+    def _tok_is_broad(tok: str) -> bool:
+        return (tok in BROAD_HYPERNYMS) or (tok in GENERIC_TRAIT_WORDS) or (tok in FUNCTION_FILLER_WORDS)
+
+    non_empty_toks = g_tokens if g_tokens else ([norm_w] if norm_w else [])
+    is_cat_hypernym = (
+        (not partial_match)
+        and bool(non_empty_toks)
+        and all(_tok_is_cat_h(tk) or tk in FUNCTION_FILLER_WORDS for tk in non_empty_toks)
+        and any(_tok_is_cat_h(tk) for tk in non_empty_toks)
+    )
+    is_broad_hypernym = (
+        (not partial_match)
+        and (not is_cat_hypernym)
+        and bool(non_empty_toks)
+        and all(_tok_is_broad(tk) or _tok_is_cat_h(tk) for tk in non_empty_toks)
+        and any((tk in BROAD_HYPERNYMS) or _tok_is_cat_h(tk) for tk in non_empty_toks)
+    )
+    is_generic_only = (
+        (not partial_match)
+        and (not is_cat_hypernym)
+        and (not is_broad_hypernym)
+        and bool(non_empty_toks)
+        and all((tk in GENERIC_TRAIT_WORDS) or (tk in FUNCTION_FILLER_WORDS) for tk in non_empty_toks)
+    )
+    is_no_clues = bool(ctx.get("no_clues", False))
+
+    # Smooth vector-anchored blending (block broad/category hypernyms from CORE/DESC teleports!)
     heat = vec_heat
     rel = None
 
@@ -1517,26 +1949,25 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
         p_floor = PARTIAL_WORD_HEAT * p_scale + (0.28 * vec_heat if p_scale < 1.0 else 0.14 * vec_heat)
         heat = max(heat, min(p_cap, max(vec_heat + 18.0 * p_scale, p_floor)))
         rel = "partial"
-    if core_match:
+    if core_match and not is_cat_hypernym and not is_broad_hypernym and not is_generic_only:
         heat = max(heat, min(93.0, max(vec_heat + 18.0, CORE_HEAT + 0.18 * vec_heat)))
         rel = rel or "core"
-    if desc_match:
-        is_gen = (norm_w in GENERIC_TRAIT_WORDS)
-        if is_gen:
-            heat = max(heat, min(74.0, max(vec_heat + 12.0, DESC_GENERIC_HEAT + 0.24 * vec_heat)))
+    if desc_match and not is_cat_hypernym and not is_broad_hypernym:
+        if is_generic_only or (norm_w in GENERIC_TRAIT_WORDS):
+            heat = max(heat, min(float(GENERIC_TRAIT_CAP), max(vec_heat + 8.0, DESC_GENERIC_HEAT + 0.20 * vec_heat)))
             rel = rel or "desc_generic"
         else:
             heat = max(heat, min(87.0, max(vec_heat + 16.0, DESC_HEAT + 0.22 * vec_heat)))
             rel = rel or "desc"
-    elif shared_trait and not is_contrast:
-        if shared_groups <= GENERIC_GROUPS:
-            heat = max(heat, min(68.0, max(vec_heat + 8.0, 48.0 + 0.24 * vec_heat)))
+    elif shared_trait and not is_contrast and not is_cat_hypernym and not is_broad_hypernym:
+        if shared_groups <= GENERIC_GROUPS or is_generic_only:
+            heat = max(heat, min(58.0, max(vec_heat + 6.0, 44.0 + 0.20 * vec_heat)))
             rel = rel or "desc_generic"
         else:
             heat = max(heat, min(83.0, max(vec_heat + 14.0, DESC_SYN_HEAT + 0.22 * vec_heat)))
             rel = rel or "desc_syn"
-    elif loose_match and not is_contrast:
-        heat = max(heat, min(76.0, max(vec_heat + 10.0, LOOSE_HEAT + 0.24 * vec_heat)))
+    elif loose_match and not is_contrast and not is_cat_hypernym and not is_broad_hypernym:
+        heat = max(heat, min(74.0, max(vec_heat + 9.0, LOOSE_HEAT + 0.22 * vec_heat)))
         rel = rel or "loose"
 
     if is_contrast:
@@ -1544,6 +1975,34 @@ def score_guess(engine: dict, ctx: dict, word: str) -> dict:
         rel = "contrast"
     elif is_filler:
         heat = min(heat * 0.45, 22.0)
+    elif is_cat_hypernym:
+        if is_no_clues:
+            # In Daily Word / Quickplay One-Word (no visible category), hitting the umbrella class gives a fair Warm signal
+            heat = min(float(HYPERNYM_NO_CLUE_CAP), max(46.0, vec_heat * 0.78))
+            rel = "hypernym_domain"
+        else:
+            # In Clue & Multiplayer modes, echoing the already-shown category stays Chilly (< 46° MP pass threshold)
+            if vec_heat > 32.0:
+                heat = min(float(CATEGORY_HYPERNYM_CAP), 26.0 + (vec_heat - 32.0) * 0.26)
+            else:
+                heat = min(float(CATEGORY_HYPERNYM_CAP), max(22.0, vec_heat * 0.85))
+            rel = "hypernym_cat"
+    elif is_broad_hypernym:
+        # Broad umbrella words ("food", "water", "classic", "animal") cap cleanly in the Warm band (max 56°)
+        has_curated_link = core_match or desc_match or loose_match or shared_trait
+        if has_curated_link:
+            base_b = max(vec_heat, 46.0)
+            heat = min(float(BROAD_HYPERNYM_CAP), 44.0 + max(0.0, base_b - 44.0) * 0.26)
+        else:
+            if vec_heat > 40.0:
+                heat = min(float(BROAD_HYPERNYM_CAP), 40.0 + (vec_heat - 40.0) * 0.28)
+            else:
+                heat = vec_heat * 0.88
+        rel = "hypernym_broad"
+    elif is_generic_only and not is_sibling:
+        if heat > float(GENERIC_TRAIT_CAP):
+            heat = min(float(GENERIC_TRAIT_CAP), 48.0 + (heat - 48.0) * 0.28)
+            rel = rel or "desc_generic"
     elif is_sibling and not core_match and not desc_match and not partial_match:
         if heat > SIBLING_CAP:
             heat = float(SIBLING_CAP)
@@ -1676,7 +2135,14 @@ def closest_words_for_ctx(ctx: dict, engine: dict, k: int = 3) -> list:
         w = words[int(ci)]
         if not w or len(w) < 3 or not w.isalpha():
             continue
-        if is_correct_answer(w, target) or w in t_toks or w in STOP_WORDS or w in FUNCTION_FILLER_WORDS:
+        if (
+            is_correct_answer(w, target)
+            or w in t_toks
+            or w in STOP_WORDS
+            or w in FUNCTION_FILLER_WORDS
+            or w in BROAD_HYPERNYMS
+            or (word_stems(w) & (ctx.get("cat_hypernym_stems") or set()))
+        ):
             continue
         ws = word_stems(w)
         if ws & seen_stems:
@@ -2383,13 +2849,20 @@ def begin_round(keep_fx: bool = False) -> None:
         clue_idx, target = g["plan"][g["idx"]]
     else:
         clue_idx, target = pick_endless_round(
-            engine, g["seen_targets"], g["recent_cats"], g["idx"], g.get("difficulty", "normal"), g.get("pack_id", "")
+            engine,
+            g["seen_targets"],
+            g["recent_cats"],
+            g["idx"],
+            g.get("difficulty", "normal"),
+            g.get("pack_id", ""),
+            streak=int(g.get("streak", 0) or 0),
+            mode_context="unlimited",
         )
         g["seen_targets"].add(target)
         g["recent_cats"].append(clue_idx)
     if not g.get("is_real_daily") and g.get("mode") != "archive":
         record_recent_word(target, clue_idx)
-    ss.ctx = build_ctx(engine, clue_idx, target)
+    ss.ctx = build_ctx(engine, clue_idx, target, no_clues=bool(g.get("no_clues", False)))
     ss.round = {
         "category": ss.ctx["category"],
         "clue": ss.ctx["clue"],
@@ -3710,8 +4183,20 @@ def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, set
         cp = str(cfg.get("category_pack", "all") or "all")
         pack_id = "" if cp == "all" else (cp if cp in PACK_BY_ID else "")
     diff = "easy"
+    word_diff = str(cfg.get("word_difficulty", "normal") or "normal").strip().lower()
+    if word_diff not in ("normal", "hard"):
+        word_diff = "normal"
     seen_set = set(seen_targets or [])
-    clue_idx, target = pick_endless_round(engine, seen_set, list(recent_cats or []), int(round_idx), diff, pack_id)
+    clue_idx, target = pick_endless_round(
+        engine,
+        seen_set,
+        list(recent_cats or []),
+        int(round_idx),
+        diff,
+        pack_id,
+        word_difficulty=word_diff,
+        mode_context="trials",
+    )
     record_recent_word(target, clue_idx)
     ctx = build_ctx(engine, clue_idx, target)
     return clue_idx, target, ctx
@@ -4027,6 +4512,10 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 badges.append({"kind": "sibling", "text": "SAME REALM"})
         if sc.get("relation") == "contrast":
             badges.append({"kind": "contrast", "text": "OPPOSITE"})
+        elif sc.get("relation") == "hypernym_cat":
+            badges.append({"kind": "contrast", "text": "TOO BROAD"})
+        elif sc.get("relation") == "hypernym_broad":
+            badges.append({"kind": "sibling", "text": "BROAD"})
 
     if prev_heat is not None and heat > prev_heat:
         gs["rising_streak"] = int(gs.get("rising_streak", 0)) + 1
@@ -4221,7 +4710,14 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["strikes_to_rotate"] = 2 if alive_cnt <= 2 else 3
             gs["max_word_turns"] = _trials_word_turn_cap(alive_cnt)
             gs["siblings_used"] = 0
-            gs["bellows_used"] = 0
+            # Chunk 2: Multiplayer 2-Hint Cap — NO refill on category rotation; refill +1 ONLY on Exact Forge!
+            prev_b_used = max(0, min(TRIALS_MAX_BELLOWS, int(gs.get("bellows_used", 0))))
+            mp_hint_refilled = False
+            if is_exact and prev_b_used > 0:
+                gs["bellows_used"] = max(0, prev_b_used - 1)
+                mp_hint_refilled = True
+            else:
+                gs["bellows_used"] = prev_b_used
             gs["hints"] = []
             gs["guesses"] = []
             gs["last_word_heat"] = 0
@@ -4235,7 +4731,8 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             if is_exact:
                 ev_kind = "exact"
                 via_txt = f" (via “{word.upper()}”)" if not same_word(word, prev_target) else ""
-                ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl})!"
+                refill_txt = f" · +1 HINT ({TRIALS_MAX_BELLOWS - gs['bellows_used']}/{TRIALS_MAX_BELLOWS})" if mp_hint_refilled else ""
+                ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl}){refill_txt}!"
             else:
                 ev_kind = "rotate"
                 ev_txt = f"{actor['name']} passed ({heat}°) · Word was “{prev_target.upper()}” · New Category!"
@@ -4330,9 +4827,9 @@ def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | No
     if h_mode == "off":
         return snap, "Hints are disabled in this room."
 
-    used = int(gs.get("bellows_used", 0))
+    used = max(0, int(gs.get("bellows_used", 0)))
     if used >= TRIALS_MAX_BELLOWS:
-        return snap, "Max clues used on this word (2/2)."
+        return snap, "No hints left (0/2) — Forge the exact word to refill +1!"
 
     actor = next((p for p in players if p.get("player_id") == actor_id), None)
     if not actor or not actor.get("alive"):
@@ -4354,11 +4851,13 @@ def _trials_resolve_bellows(code: str, actor_id: str, prefetched_snap: dict | No
     target = str(gs.get("target", "") or "")
     clue_idx = int(gs.get("clue_idx", 0) or 0)
     ctx = build_ctx(engine, clue_idx, target)
-    already = {h.get("text", "") for h in (gs.get("hints") or [])}
+    cur_word_hints = list(gs.get("hints") or [])
+    already = {h.get("text", "") for h in cur_word_hints}
+    word_paid_hints = sum(1 for h in cur_word_hints if not h.get("free"))
 
     hint_text = None
     badge_lbl = "COMPASS"
-    if used == 0:
+    if word_paid_hints == 0:
         cw, ch = _pick_compass_word(ctx, gs.get("guesses", []), engine)
         if cw:
             cand = f"Compass: “{cw}” · {ch}°"
@@ -4613,7 +5112,8 @@ def _trials_resolve_timeout(
             gs["strikes_to_rotate"] = 2 if len(alive_after) <= 2 else 3
             gs["max_word_turns"] = _trials_word_turn_cap(len(alive_after))
             gs["siblings_used"] = 0
-            gs["bellows_used"] = 0
+            # Chunk 2: Do NOT refill hints on strike rotation — only Exact Forge restores +1 hint (cap 2)
+            gs["bellows_used"] = max(0, min(TRIALS_MAX_BELLOWS, int(gs.get("bellows_used", 0))))
             gs["hints"] = []
             gs["guesses"] = []
             gs["last_word_heat"] = 0
@@ -5323,6 +5823,14 @@ def handle_event(ev: dict) -> None:
             ss.pending_unl_pack_id = ""
             ss.phase = "home"
         else:
+            if diff_id == "custom" and any(k in ev for k in ("time", "lives", "hints")):
+                ss.cfg = {
+                    "time": int(min(120, max(10, ev.get("time", ss.cfg["time"])))),
+                    "attempts": ATTEMPTS_FIXED,
+                    "lives": int(min(10, max(1, ev.get("lives", ss.cfg["lives"])))),
+                    "hints": int(min(20, max(0, ev.get("hints", ss.cfg["hints"])))),
+                }
+                save_player()
             ss.pending_unl_pack_id = ""
             mode_to_run = "pack_unlimited" if pid else "unlimited"
             start_game(mode_to_run, ss.pending_unl_name or ss.player.get("name", "PLAYER"), pack_id=pid, difficulty=diff_id)

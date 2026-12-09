@@ -295,6 +295,7 @@ TRIAL_PRESETS = {
         "category_pack": "all",
         "category_packs": ["all"],
         "difficulty": "easy",
+        "word_difficulty": "normal",
         "auto_start": False,
     },
     "blitz": {
@@ -310,6 +311,7 @@ TRIAL_PRESETS = {
         "category_pack": "all",
         "category_packs": ["all"],
         "difficulty": "easy",
+        "word_difficulty": "normal",
         "auto_start": False,
     },
     "hardcore": {
@@ -325,6 +327,7 @@ TRIAL_PRESETS = {
         "category_pack": "all",
         "category_packs": ["all"],
         "difficulty": "easy",
+        "word_difficulty": "hard",
         "auto_start": False,
     },
 }
@@ -332,6 +335,7 @@ TRIAL_PRESETS = {
 DEFAULT_SETTINGS = dict(TRIAL_PRESETS["standard"])
 VALID_HINTS_MODES = {"bellows", "free", "off"}
 VALID_DIFFICULTIES = {"easy", "normal", "hard"}
+VALID_WORD_DIFFICULTIES = {"normal", "hard"}
 
 
 def is_cloud_ready() -> bool:
@@ -496,6 +500,9 @@ def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
     if hints_mode not in VALID_HINTS_MODES:
         hints_mode = "bellows"
     diff = "easy"
+    word_diff = str(merged.get("word_difficulty", "normal") or "normal").strip().lower()
+    if word_diff not in VALID_WORD_DIFFICULTIES:
+        word_diff = "normal"
 
     raw_packs = merged.get("category_packs")
     if isinstance(raw_packs, list) and raw_packs:
@@ -538,6 +545,7 @@ def sanitize_settings(raw: dict | None = None, is_public: bool = True) -> dict:
         "category_pack": cat_pack,
         "category_packs": clean_packs,
         "difficulty": diff,
+        "word_difficulty": word_diff,
         "auto_start": bool(True if is_public else merged.get("auto_start", False)),
     }
     return out

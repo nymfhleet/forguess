@@ -9216,6 +9216,192 @@ body.compact-mode #trials-arena .mt-dock-btn {width:84px !important; min-width:8
   pointer-events:none !important;
 }
 
+
+/* ============================================================================
+   v15.68 CHUNK 3: CUSTOM FORGE BLUE WINDOW-BAR CARD, INTEGRATED PLAY SETUP
+   & MAIN MENU CLEANUP (NO GAME-SETUP BUTTONS)
+   ============================================================================ */
+/* 1. Custom Forge Blue Window-Bar Card in #diff-overlay (Matches exact card dimensions!) */
+.diff-card.is-custom {
+  padding:0 !important;
+  gap:0 !important;
+  overflow:hidden;
+  background-color:#0b1a29 !important;
+  background-image:linear-gradient(180deg, rgba(12, 34, 54, 0.72), rgba(8, 19, 32, 0.88)), url(assets/forge_plate.png) !important;
+  background-size:64px 64px !important;
+  box-shadow:0 -4px 0 0 #00E8FF, 0 4px 0 0 #00E8FF, -4px 0 0 0 #00E8FF, 4px 0 0 0 #00E8FF, 0 0 24px rgba(0, 232, 255, 0.28), 10px 10px 0 0 rgba(0,0,0,.55) !important;
+}
+.diff-card.is-custom:hover {
+  box-shadow:0 -4px 0 0 #7DD3FC, 0 4px 0 0 #7DD3FC, -4px 0 0 0 #7DD3FC, 4px 0 0 0 #7DD3FC, 0 0 32px rgba(56, 189, 248, 0.45), 10px 12px 0 0 rgba(0,0,0,.6) !important;
+}
+.dc-winbar {
+  width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:7px 10px;
+  background:linear-gradient(90deg, #0284C7 0%, #0EA5E9 52%, #00E8FF 100%);
+  border-bottom:3px solid #082f49;
+  box-shadow:inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  flex-shrink:0;
+}
+.dc-winbar-t {
+  font-size:8.5px; color:#041624; letter-spacing:.9px;
+  text-shadow:0 1px 0 rgba(255, 255, 255, 0.45);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.dc-winbar-dots {
+  display:inline-flex; align-items:center; gap:4px; flex-shrink:0;
+}
+.dc-winbar-dots span {
+  width:7px; height:7px; display:inline-block;
+  background:#072338; box-shadow:inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.dc-custom-body {
+  width:100%; flex:1;
+  display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+  gap:10px; padding:14px 16px 18px;
+}
+.dc-custom-ico {
+  width:52px; height:52px;
+  display:flex; align-items:center; justify-content:center;
+  margin:2px 0;
+  filter:drop-shadow(0 0 12px rgba(0, 232, 255, 0.50)) drop-shadow(3px 3px 0 #041320);
+}
+.dc-custom-ico svg {width:100%; height:100%; display:block; image-rendering:pixelated;}
+.diff-card.is-custom .dc-stats {
+  background:rgba(5, 17, 29, 0.86);
+  box-shadow:inset 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+body.simple-buttons .diff-card.is-custom {
+  background:#0d2133 !important;
+  border:3px solid #38BDF8 !important;
+  box-shadow:0 0 0 2px #071420, 4px 4px 0 #040c14 !important;
+}
+body.simple-buttons .diff-card.is-custom .dc-winbar {
+  background:#0ea5e9 !important;
+}
+
+/* 2. Integrated Custom Forge Settings + Play View inside #diff-overlay */
+#custom-setup-view {
+  width:min(640px, 95vw);
+  background-color:#0b1a29;
+  background-image:linear-gradient(180deg, rgba(12, 34, 54, 0.78), rgba(7, 17, 29, 0.92)), url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:4px solid #00E8FF;
+  box-shadow:0 0 0 4px #06131f, 0 0 36px rgba(0, 232, 255, 0.26), 12px 12px 0 0 rgba(0,0,0,.62);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+#custom-setup-view.hide {display:none !important;}
+.cs-winbar {
+  width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px;
+  background:linear-gradient(90deg, #0284C7 0%, #0EA5E9 55%, #00E8FF 100%);
+  border-bottom:3px solid #082f49;
+  box-shadow:inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.cs-winbar-left {
+  display:flex; align-items:center; gap:9px; min-width:0;
+}
+.cs-winbar-ico {width:20px; height:20px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+.cs-winbar-ico svg {width:100%; height:100%; display:block;}
+.cs-winbar-title {
+  font-size:11px; color:#041624; letter-spacing:1.2px;
+  text-shadow:0 1px 0 rgba(255, 255, 255, 0.45);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.cs-body {
+  padding:18px 20px 18px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.cs-meta-pills {
+  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+}
+.cs-pill {
+  font-size:8.5px; padding:5px 10px; letter-spacing:.7px;
+  background:rgba(5, 17, 29, 0.90);
+  border:2px solid rgba(56, 189, 248, 0.45);
+  color:#BAE6FD;
+}
+.cs-pill b {color:#00E8FF;}
+.cs-sliders {
+  background:rgba(6, 16, 27, 0.86);
+  border:2px solid rgba(56, 189, 248, 0.32);
+  padding:10px 16px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.cs-sl-row {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  font-size:10.5px; color:#E0F2FE;
+}
+.cs-sl-row b {color:#00E8FF;}
+.cs-sl-row input[type=range] {
+  width:240px; max-width:55%; accent-color:#00E8FF; cursor:pointer;
+}
+.cs-acts {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.cs-play-btn {
+  grid-column:1 / -1;
+  height:56px !important;
+  margin-top:0 !important;
+  font-size:14px !important;
+  letter-spacing:1.5px !important;
+  background:linear-gradient(180deg, #0284C7 0%, #0369A1 100%) !important;
+  border:3px solid #7DD3FC !important;
+  color:#FFFFFF !important;
+  box-shadow:0 0 22px rgba(0, 232, 255, 0.35), 5px 5px 0 #04101a !important;
+}
+.cs-play-btn:hover {
+  filter:brightness(1.15);
+  border-color:#E0F2FE !important;
+  color:#FFF !important;
+}
+.cs-sub-btn {
+  height:44px !important;
+  margin-top:0 !important;
+  font-size:9.5px !important;
+  background:#112638 !important;
+  border:2.5px solid #38BDF8 !important;
+  color:#BAE6FD !important;
+}
+.cs-sub-btn:hover {
+  background:#183750 !important;
+  color:#FFFFFF !important;
+  border-color:#7DD3FC !important;
+}
+
+/* Mobile Responsive Adjustments for Custom Forge Card & Setup+Play View */
+@media (max-width: 980px) {
+  #diff-overlay .diff-card.is-custom {
+    padding:0 !important;
+    gap:0 !important;
+  }
+  #diff-overlay .dc-winbar {padding:5px 7px;}
+  #diff-overlay .dc-winbar-t {font-size:7px; letter-spacing:.5px;}
+  #diff-overlay .dc-winbar-dots span {width:5px; height:5px;}
+  #diff-overlay .dc-custom-body {padding:8px 8px 9px; gap:6px;}
+  #diff-overlay .dc-custom-ico {width:34px; height:34px; margin:0;}
+  #custom-setup-view {width:min(540px, 95vw);}
+  .cs-winbar {padding:8px 10px;}
+  .cs-winbar-title {font-size:9px; letter-spacing:.7px;}
+  .cs-body {padding:12px 12px 13px; gap:10px;}
+  .cs-pill {font-size:7px; padding:4px 7px;}
+  .cs-sliders {padding:9px 11px; gap:10px;}
+  .cs-sl-row {flex-direction:column; align-items:stretch; gap:7px; font-size:9px;}
+  .cs-sl-row input[type=range] {width:100%; max-width:100%;}
+  .cs-play-btn {height:48px !important; font-size:11.5px !important;}
+  .cs-sub-btn {height:38px !important; font-size:8px !important;}
+}
+@media (max-width: 600px) {
+  #diff-overlay .dc-custom-ico {width:28px; height:28px;}
+  .cs-acts {grid-template-columns:1fr 1fr; gap:8px;}
+  .cs-sub-btn {font-size:7.2px !important; padding:0 4px;}
+}
+
+/* 3. Clean Main Menu vertical balance after removing GAME-SETUP buttons */
+#qpbtn, #catbtn {top:856px;}
+body.compact-home-ui #home-compact-dock {top:616px !important;}
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -9496,9 +9682,7 @@ body.compact-mode #trials-arena .mt-dock-btn {width:84px !important; min-width:8
         <button class="abs btn emerald" id="qpbtn"></button>
         <button class="abs btn royal" id="catbtn"></button>
       </div>
-      <div id="m-home-sub" class="desk-contents">
-        <button class="abs btn cyan" id="setupbtn">&#9874; GAME-SETUP</button>
-      </div>
+      <!-- GAME-SETUP moved inside Unlimited -> Custom Forge card (v15.68 Chunk 3) -->
       <!-- COMPACT HOME MODE (2 Rectangular Mode Cards with Brief Descriptions + Full GAME-SETUP Button) -->
       <div id="home-compact-dock" class="hide">
         <div class="hc-squares">
@@ -9532,7 +9716,6 @@ body.compact-mode #trials-arena .mt-dock-btn {width:84px !important; min-width:8
             </div>
           </button>
         </div>
-        <button class="btn cyan hc-setup-full" id="hc-setup">&#9874; GAME-SETUP</button>
       </div>
     </div>
 
@@ -10287,6 +10470,44 @@ body.compact-mode #trials-arena .mt-dock-btn {width:84px !important; min-width:8
     <div class="pu-title">UNLIMITED MODE</div>
     <div class="pu-sub">CHOOSE YOUR CHALLENGE — TIMER, LIVES, HINTS, ATTEMPTS &amp; SCORE MULTIPLIER ALL ADAPT</div>
     <div class="diff-grid" id="diff-grid"></div>
+    <div id="custom-setup-view" class="hide">
+      <div class="cs-winbar">
+        <div class="cs-winbar-left">
+          <span class="cs-winbar-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="2" y="2" width="4" height="2" fill="#041624"/>
+              <rect x="2" y="4" width="2" height="2" fill="#041624"/>
+              <rect x="4" y="4" width="2" height="2" fill="#E0F2FE"/>
+              <rect x="5" y="5" width="3" height="3" fill="#041624"/>
+              <rect x="7" y="7" width="3" height="3" fill="#041624"/>
+              <rect x="9" y="9" width="3" height="3" fill="#041624"/>
+              <rect x="11" y="11" width="3" height="3" fill="#041624"/>
+              <rect x="6" y="6" width="2" height="2" fill="#E0F2FE"/>
+              <rect x="8" y="8" width="2" height="2" fill="#E0F2FE"/>
+              <rect x="10" y="10" width="2" height="2" fill="#E0F2FE"/>
+            </svg>
+          </span>
+          <span class="cs-winbar-title">CUSTOM FORGE &middot; CONFIGURE &amp; PLAY</span>
+        </div>
+        <div class="dc-winbar-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+      <div class="cs-body">
+        <div class="cs-meta-pills">
+          <span class="cs-pill">ATTEMPTS: <b>5 / WORD</b></span>
+          <span class="cs-pill">MULTIPLIER: <b>1x SCORE</b></span>
+        </div>
+        <div class="cs-sliders">
+          <div class="cs-sl-row"><span>ROUND TIMER <b id="cs-tval">30</b>s</span><input type="range" id="cs-trange" min="10" max="120" step="5" value="30"></div>
+          <div class="cs-sl-row"><span>STARTING LIVES <b id="cs-lval">5</b> HEARTS</span><input type="range" id="cs-lrange" min="1" max="10" step="1" value="5"></div>
+          <div class="cs-sl-row"><span>FREE HINTS <b id="cs-hval">4</b></span><input type="range" id="cs-hrange" min="0" max="20" step="1" value="4"></div>
+        </div>
+        <div class="cs-acts">
+          <button class="k-cta cs-play-btn" id="cs-play">&#9654; START FORGING</button>
+          <button class="k-cta cs-sub-btn" id="cs-reset">RESET DEFAULTS</button>
+          <button class="k-cta cs-sub-btn" id="cs-back">&larr; DIFFICULTIES</button>
+        </div>
+      </div>
+    </div>
     <button class="k-cta" id="diff-cancel" style="max-width:300px;margin-top:6px">&larr; BACK TO MAIN MENU</button>
   </div>
 </div>
@@ -13465,6 +13686,7 @@ function render() {
   document.body.classList.toggle('blur-bg', showAuth || showBtnStyle || dailyModalOpen || qpModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
   show('auth-overlay', showAuth);
   if (showAuth) renderAuthModal(mustAuth);
+  if (p !== 'difficulty') customForgeSetupOpen = false;
   show('diff-overlay', p === 'difficulty');
   show('intro-overlay', p === 'intro');
   show('pu-overlay', p === 'powerup');
@@ -13738,11 +13960,66 @@ function renderQpPicker() {
   $('pick-qp-7r').onclick = () => { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay', name: getPlayerName()}); };
 }
 
+let customForgeSetupOpen = false;
+
+const CUSTOM_TOOL_PIXEL_SVG = `
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">
+  <!-- Pixel Crossed Wrench & Hammer Icon -->
+  <rect x="4" y="3" width="6" height="2" fill="#00E8FF"/>
+  <rect x="3" y="5" width="3" height="3" fill="#00E8FF"/>
+  <rect x="8" y="5" width="3" height="4" fill="#38BDF8"/>
+  <rect x="5" y="7" width="4" height="3" fill="#7DD3FC"/>
+  <rect x="7" y="9" width="4" height="3" fill="#38BDF8"/>
+  <rect x="10" y="12" width="4" height="3" fill="#00E8FF"/>
+  <rect x="13" y="15" width="4" height="3" fill="#38BDF8"/>
+  <rect x="16" y="18" width="4" height="3" fill="#00E8FF"/>
+  <rect x="17" y="19" width="2" height="1" fill="#E0F2FE"/>
+  <!-- Hammer Head & Handle -->
+  <rect x="14" y="3" width="7" height="4" fill="#E0F2FE"/>
+  <rect x="15" y="4" width="5" height="2" fill="#7DD3FC"/>
+  <rect x="13" y="5" width="2" height="2" fill="#38BDF8"/>
+  <rect x="15" y="7" width="3" height="2" fill="#0284C7"/>
+  <rect x="13" y="9" width="3" height="2" fill="#38BDF8"/>
+  <rect x="7" y="14" width="3" height="3" fill="#0284C7"/>
+  <rect x="4" y="17" width="4" height="4" fill="#0EA5E9"/>
+  <rect x="5" y="18" width="2" height="2" fill="#BAE6FD"/>
+</svg>`;
+
+function syncCustomSetupSliders() {
+  const cfg = (S && S.cfg) || { time: 30, lives: 5, hints: 4 };
+  const t = Number(cfg.time !== undefined ? cfg.time : 30);
+  const l = Number(cfg.lives !== undefined ? cfg.lives : 5);
+  const h = Number(cfg.hints !== undefined ? cfg.hints : 4);
+  if ($('cs-trange')) { $('cs-trange').value = t; $('cs-tval').textContent = t; }
+  if ($('cs-lrange')) { $('cs-lrange').value = l; $('cs-lval').textContent = l; }
+  if ($('cs-hrange')) { $('cs-hrange').value = h; $('cs-hval').textContent = h; }
+}
+
+function openCustomForgeSetup() {
+  customForgeSetupOpen = true;
+  syncCustomSetupSliders();
+  renderDifficulty();
+}
+
 function renderDifficulty() {
   const diffs = S.difficulties || [];
   const pp = S.pending_pack;
   const kEl = document.querySelector('#diff-overlay .pu-kicker');
   const tEl = document.querySelector('#diff-overlay .pu-title');
+  const subEl = document.querySelector('#diff-overlay .pu-sub');
+  if (customForgeSetupOpen) {
+    kEl.textContent = pp ? `⚒ ${pp.name} · CUSTOM FORGE ⚒` : '⚒ CUSTOM FORGE · RULES & PLAY ⚒';
+    kEl.style.color = '#00E8FF';
+    tEl.textContent = 'CUSTOM FORGE';
+    if (subEl) subEl.textContent = 'TUNE YOUR TIMER, LIVES & HINTS — THEN STRIKE START FORGING';
+    show('diff-grid', false);
+    show('custom-setup-view', true);
+    show('diff-cancel', false);
+    return;
+  }
+  show('diff-grid', true);
+  show('custom-setup-view', false);
+  show('diff-cancel', true);
   if (pp) {
     kEl.textContent = '⚒ CATEGORY UNLIMITED · SELECT DIFFICULTY ⚒';
     kEl.style.color = pp.color || '#FFD700';
@@ -13752,8 +14029,30 @@ function renderDifficulty() {
     kEl.style.color = '#FFD700';
     tEl.textContent = 'UNLIMITED MODE';
   }
+  if (subEl) subEl.textContent = 'CHOOSE YOUR CHALLENGE — TIMER, LIVES, HINTS, ATTEMPTS & SCORE MULTIPLIER ALL ADAPT';
   $('diff-grid').innerHTML = diffs.map((d, idx) => {
     const multStr = d.diff_mult.toFixed(2).replace(/0$/, '') + 'x';
+    if (d.id === 'custom') {
+      return `
+        <button class="diff-card is-custom" data-diff="custom" style="--dc:#00E8FF">
+          <div class="dc-winbar">
+            <span class="dc-winbar-t">CUSTOM FORGE</span>
+            <span class="dc-winbar-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </div>
+          <div class="dc-custom-body">
+            <span class="dc-tag">${esc(d.short)} · ${multStr} PTS</span>
+            <div class="dc-custom-ico">${CUSTOM_TOOL_PIXEL_SVG}</div>
+            <div class="dc-stats">
+              <div>TIMER: <b>${d.time}s</b></div>
+              <div>LIVES: <b>${d.lives} HEARTS</b></div>
+              <div>HINTS: <b>${d.hints} FREE</b></div>
+              <div>ATTEMPTS: <b>${d.attempts} / WORD</b></div>
+            </div>
+            <div class="pu-key">[ PRESS ${idx + 1} ]</div>
+          </div>
+        </button>
+      `;
+    }
     return `
       <button class="diff-card" data-diff="${esc(d.id)}" style="--dc:${d.color}">
         <span class="dc-tag">${esc(d.short)} · ${multStr} PTS</span>
@@ -13770,7 +14069,14 @@ function renderDifficulty() {
     `;
   }).join('');
   $('diff-grid').querySelectorAll('.diff-card').forEach(btn => {
-    btn.onclick = () => { SoundFX.unlock(); send('pick_diff', {difficulty: btn.dataset.diff}); };
+    btn.onclick = () => {
+      SoundFX.unlock();
+      if (btn.dataset.diff === 'custom') {
+        openCustomForgeSetup();
+        return;
+      }
+      send('pick_diff', {difficulty: btn.dataset.diff});
+    };
   });
 }
 
@@ -15197,12 +15503,6 @@ const TutEngine = (() => {
       body: 'Play repeatable 7-round Quickplay anytime (2 free hints total), or pick one of 6 themed realms in Categories right beside it!',
     },
     {
-      sel: '#setupbtn',
-      kicker: 'UI TOUR · CUSTOMIZE',
-      title: 'GAME-SETUP',
-      body: 'Tune your own Round Timer, Starting Lives, and Free Hints for Custom Forge runs anytime before playing.',
-    },
-    {
       sel: '#hud-tl',
       kicker: 'UI TOUR · CONTROLS',
       title: 'MENU, LEADERBOARD & SETTINGS',
@@ -15875,8 +16175,23 @@ window.addEventListener('keydown', e => {
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); clearFinalRevealAutoAdvance(); send('next');
   } else if (S.phase === 'difficulty') {
-    const map = {'1': 'easy', '2': 'normal', '3': 'hard', '4': 'custom'};
-    if (map[e.key]) { SoundFX.unlock(); send('pick_diff', {difficulty: map[e.key]}); }
+    if (customForgeSetupOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        customForgeSetupOpen = false;
+        renderDifficulty();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if ($('cs-play')) $('cs-play').click();
+      }
+    } else {
+      const map = {'1': 'easy', '2': 'normal', '3': 'hard', '4': 'custom'};
+      if (map[e.key]) {
+        SoundFX.unlock();
+        if (map[e.key] === 'custom') openCustomForgeSetup();
+        else send('pick_diff', {difficulty: map[e.key]});
+      }
+    }
   } else if (S.phase === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked});
   } else if (S.phase === 'powerup' && S.powerup) {
@@ -15887,6 +16202,7 @@ window.addEventListener('keydown', e => {
 });
 function optimisticCancelDiff() {
   SoundFX.unlock();
+  customForgeSetupOpen = false;
   if (S) {
     S = Object.assign({}, S, { phase: 'home', pending_pack: null });
     show('diff-overlay', false);
@@ -15952,7 +16268,39 @@ $('daily-cancel').onclick = () => { dailyModalOpen = false; if (S) render(); };
 $('qp-cancel').onclick = () => { qpModalOpen = false; if (S) render(); };
 $('finalhome').onclick = () => { SoundFX.unlock(); send('home'); };
 $('finallab').onclick = () => { SoundFX.unlock(); send('lab'); };
-$('setupbtn').onclick = () => { SoundFX.unlock(); openModal('gamesetup'); };
+if ($('setupbtn')) $('setupbtn').onclick = () => { SoundFX.unlock(); openModal('gamesetup'); };
+if ($('cs-trange')) $('cs-trange').oninput = e => { $('cs-tval').textContent = e.target.value; };
+if ($('cs-lrange')) $('cs-lrange').oninput = e => { $('cs-lval').textContent = e.target.value; };
+if ($('cs-hrange')) $('cs-hrange').oninput = e => { $('cs-hval').textContent = e.target.value; };
+if ($('cs-reset')) $('cs-reset').onclick = () => {
+  SoundFX.unlock();
+  $('cs-trange').value = 30; $('cs-tval').textContent = 30;
+  $('cs-lrange').value = 5;  $('cs-lval').textContent = 5;
+  $('cs-hrange').value = 4;  $('cs-hval').textContent = 4;
+  if (S && S.cfg) { S.cfg.time = 30; S.cfg.lives = 5; S.cfg.hints = 4; }
+  send('cfg', {time: 30, lives: 5, hints: 4});
+};
+if ($('cs-back')) $('cs-back').onclick = () => {
+  SoundFX.unlock();
+  customForgeSetupOpen = false;
+  if (S && S.cfg && $('cs-trange')) {
+    const t = +$('cs-trange').value, l = +$('cs-lrange').value, h = +$('cs-hrange').value;
+    S.cfg.time = t; S.cfg.lives = l; S.cfg.hints = h;
+    if (Array.isArray(S.difficulties)) {
+      const cd = S.difficulties.find(x => x.id === 'custom');
+      if (cd) { cd.time = t; cd.lives = l; cd.hints = h; }
+    }
+    send('cfg', {time: t, lives: l, hints: h});
+  }
+  renderDifficulty();
+};
+if ($('cs-play')) $('cs-play').onclick = () => {
+  SoundFX.unlock();
+  const t = +$('cs-trange').value, l = +$('cs-lrange').value, h = +$('cs-hrange').value;
+  if (S && S.cfg) { S.cfg.time = t; S.cfg.lives = l; S.cfg.hints = h; }
+  customForgeSetupOpen = false;
+  send('pick_diff', {difficulty: 'custom', time: t, lives: l, hints: h});
+};
 $('setupclose').onclick = () => show('gamesetup', false);
 $('gs-done').onclick = () => show('gamesetup', false);
 $('gs-to-settings').onclick = () => openModal('settings');
@@ -16281,7 +16629,7 @@ $('hc-single').onclick = () => {
 $('hc-multi').onclick = () => {
   if ($('mtbtn')) $('mtbtn').onclick();
 };
-$('hc-setup').onclick = () => {
+if ($('hc-setup')) $('hc-setup').onclick = () => {
   SoundFX.unlock();
   openModal('gamesetup');
 };
@@ -18785,7 +19133,7 @@ function mtEnterLobbyOptimistic({ code, isPublic, isHost, hostName, maxSeats, st
     preset: 'standard', max_seats: 6, start_hearts: 3, max_extra_hearts: 3,
     extra_heart_win: true, extra_heart_win_target: 3, fuse_sec: 16,
     temper_threshold: 150, hints_mode: 'bellows', category_pack: 'all',
-    category_packs: ['all'], difficulty: 'easy', auto_start: false,
+    category_packs: ['all'], difficulty: 'easy', word_difficulty: 'normal', auto_start: false,
   };
   const hearts = Number(startHearts || stdPreset.start_hearts || 3);
   const seatsMax = Math.max(2, Number(maxSeats || stdPreset.max_seats || 6));
@@ -19334,7 +19682,7 @@ function mtRenderLobby() {
           });
           // Detect ONLY the settings whose values actually changed so ONLY those glow!
           const changed = new Set();
-          ['start_hearts', 'max_extra_hearts', 'extra_heart_win', 'extra_heart_win_target', 'fuse_sec', 'temper_threshold', 'hints_mode'].forEach(k => {
+          ['start_hearts', 'max_extra_hearts', 'extra_heart_win', 'extra_heart_win_target', 'fuse_sec', 'temper_threshold', 'hints_mode', 'word_difficulty'].forEach(k => {
             if (String(cfg[k]) !== String(nextSettings[k])) changed.add(k);
           });
           mtPresetChangedKeys = changed;
@@ -19353,6 +19701,7 @@ function mtRenderLobby() {
       });
 
       const curHints = String(cfg.hints_mode || 'bellows');
+      const curWordDiff = String(cfg.word_difficulty || 'normal').toLowerCase() === 'hard' ? 'hard' : 'normal';
       const minSeats = Math.max(2, players.length);
       $('mt-settings-grid').innerHTML = `
         <div class="mt-set-cell">
@@ -19404,6 +19753,15 @@ function mtRenderLobby() {
             <option value="off" ${curHints === 'off' ? 'selected' : ''}>OFF</option>
           </select>
           ${curHints === 'bellows' ? '<div class="mt-auto-seat-note">-25T OR -2s FUSE</div>' : ''}
+        </div>
+        <div class="mt-set-cell mt-set-wide${glowFor('word_difficulty')}">
+          <div class="mt-set-lbl-row">
+            <span class="mt-set-lbl">WORD DIFFICULTY &middot; <span style="color:${curWordDiff === 'hard' ? '#FF6B81' : '#34D399'}">${curWordDiff === 'hard' ? 'HARD (INCLUDES CHALLENGE WORDS)' : 'NORMAL (EASY · MAINSTREAM)'}</span></span>
+            <div class="mt-win-ctrls">
+              <button class="mt-win-tog${curWordDiff === 'normal' ? ' on' : ''}" data-wdiff="normal">NORMAL (EASY)</button>
+              <button class="mt-win-tog${curWordDiff === 'hard' ? ' on' : ''}" data-wdiff="hard" style="${curWordDiff === 'hard' ? 'border-color:#FF4D6D;color:#FFE4EA;background:rgba(255,77,109,0.22)' : ''}">HARD</button>
+            </div>
+          </div>
         </div>
         <div class="mt-set-cell mt-set-wide${glowFor('extra_heart_win') || glowFor('extra_heart_win_target')}">
           <div class="mt-set-lbl-row">
@@ -19464,6 +19822,19 @@ function mtRenderLobby() {
           TrialsRT.sendStateBump('settings');
         };
       }
+      $('mt-settings-grid').querySelectorAll('button[data-wdiff]').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.unlock();
+          const nextWd = btn.dataset.wdiff === 'hard' ? 'hard' : 'normal';
+          if (nextWd === curWordDiff) return;
+          const patch = { preset: 'custom', word_difficulty: nextWd };
+          mtPresetFlashUntil = 0;
+          room.settings = Object.assign({}, cfg, patch);
+          mtRenderLobby();
+          send('trials_settings', { settings: patch });
+          TrialsRT.sendStateBump('settings');
+        };
+      });
       const hwBtn = $('mt-tog-heart-win');
       if (hwBtn) {
         hwBtn.onclick = () => {
@@ -20756,11 +21127,12 @@ function mtRenderArena() {
     show('mt-hint-col', showBel);
     if (showBel) {
       const myT = Number((meRow && meRow.temper) || 0);
+      const bLeft = Math.max(0, bMax - bUsed);
       const costLbl = hMode === 'free' ? 'FREE' : (myT >= 25 ? '-25T' : '-2s');
-      $('mt-bellows-btn').disabled = bUsed >= bMax;
+      $('mt-bellows-btn').disabled = bLeft <= 0;
       $('mt-bellows-btn').textContent = 'HINT';
       if ($('mt-hint-sub')) {
-        $('mt-hint-sub').textContent = bUsed >= bMax ? `${bMax}/${bMax} USED` : `${bUsed}/${bMax} · ${costLbl}`;
+        $('mt-hint-sub').textContent = bLeft <= 0 ? `0/${bMax} · FORGE +1` : `${bLeft}/${bMax} · ${costLbl}`;
       }
     }
 
