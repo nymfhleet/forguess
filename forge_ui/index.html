@@ -9402,6 +9402,88 @@ body.simple-buttons .diff-card.is-custom .dc-winbar {
 /* 3. Clean Main Menu vertical balance after removing GAME-SETUP buttons */
 #qpbtn, #catbtn {top:856px;}
 body.compact-home-ui #home-compact-dock {top:616px !important;}
+
+/* ============================================================================
+   v15.68 HOTFIX: SNAPPY GPU-COMPOSITED HOVER ANIMATIONS (ZERO MULTIPLAYER LAG)
+   ============================================================================ */
+/* 1. Kill the 600ms background-color lag on .btn & promote main menu buttons */
+.btn {
+  transition:transform .09s ease-out, filter .09s ease-out, background-color .10s ease-out, border-color .10s ease-out, box-shadow .10s ease-out !important;
+}
+#begin, #unl, #mtbtn, #qpbtn, #catbtn, .hc-sq-btn {
+  transform:translateZ(0);
+  will-change:transform;
+}
+#mtbtn {
+  box-shadow:0 -4px 0 0 #FF6A2B, 0 4px 0 0 #FF6A2B, -4px 0 0 0 #FF6A2B, 4px 0 0 0 #FF6A2B, 0 0 18px rgba(255,90,42,0.32), 6px 6px 0 0 rgba(0,0,0,.52);
+}
+#mtbtn:hover:not(:disabled) {
+  transform:translate3d(0, -4px, 0) !important;
+  filter:brightness(1.16);
+  box-shadow:0 -4px 0 0 #FFB733, 0 4px 0 0 #FFB733, -4px 0 0 0 #FFB733, 4px 0 0 0 #FFB733, 0 0 20px rgba(255,140,42,0.44), 6px 8px 0 0 rgba(0,0,0,.58);
+}
+#begin:hover:not(:disabled), #unl:hover:not(:disabled) {
+  transform:translate3d(0, -4px, 0) !important;
+}
+#qpbtn:hover:not(:disabled), #catbtn:hover:not(:disabled), .hc-sq-btn:hover {
+  transform:translate3d(0, -4px, 0) !important;
+}
+.hc-sq-btn {
+  transition:transform .09s ease-out, filter .09s ease-out, border-color .10s ease-out, background-color .10s ease-out !important;
+}
+body.simple-buttons .btn,
+body.simple-buttons .hc-sq-btn,
+body.simple-buttons .mt-pill-btn,
+body.simple-buttons .mt-create-highlight,
+body.simple-buttons .mt-begin-big,
+body.simple-buttons .mt-util-btn,
+body.simple-buttons .mt-dock-btn,
+body.simple-buttons .mt-vis-toggle-btn {
+  transition:transform .08s ease-out, background-color .08s ease-out, border-color .08s ease-out !important;
+}
+
+/* 2. Stop full-screen SVG filter:brightness() thrashing inside MoltenTrials (#trials-view) */
+@keyframes mtPulseLava {
+  0%, 100% {opacity:0.76;}
+  50%      {opacity:1;}
+}
+#mt-backdrop {
+  contain:strict;
+  transform:translateZ(0);
+}
+#mt-backdrop-svg {
+  will-change:auto;
+  transform:translateZ(0);
+}
+#trials-view .mt-pill-btn,
+#trials-view .mt-create-highlight,
+#trials-view .mt-begin-big,
+#trials-view .mt-util-btn,
+#trials-view .mt-vis-toggle-btn,
+#trials-view .mt-sp-btn,
+#trials-view .mt-car-arrow,
+#trials-view .mt-skins-open-btn,
+#trials-view .mt-gacha-open-btn,
+#trials-view .mt-dock-btn,
+#trials-view .mt-pcard,
+#trials-view .mt-cat-chip,
+#trials-view .mt-win-tog,
+#trials-view .mt-step-btn,
+#trials-view .mt-cheer-btn,
+#trials-view #mt-leave-btn,
+#trials-view #mt-back-btn,
+#trials-view #mt-wlog-tog,
+#trials-view #mt-adm-btn {
+  transition:transform .08s ease-out, background-color .08s ease-out, border-color .08s ease-out, color .08s ease-out !important;
+  will-change:transform;
+}
+#trials-hub .mt-room-row {
+  transition:background-color .08s ease-out !important;
+}
+.diff-card, .daily-card, .pu-card, .sp-mode-btn, .k-tile, .pk-btn {
+  transition:transform .09s ease-out, filter .09s ease-out, border-color .09s ease-out, background-color .09s ease-out !important;
+  will-change:transform;
+}
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -11192,6 +11274,315 @@ const LS_BTN_STYLE_KEY = 'forguess_btn_style_v1';
 const LS_COMPACT_HOME_KEY = 'forguess_compact_home_v1';
 let localSimpleBtnsOverride = null;  // { val, until }
 let localCompactHomeOverride = null; // { val, until }
+let localPrefOverrides = {};         // { [key]: { val, until } }
+let normalPendingNav = null;         // { targetPhases: [...], until: ms, minIdx?: number, fromPhase?: string }
+let cachedSoloMeta = { boards: null, packs: null, archive: null };
+
+function getEffectivePref(key, fallback) {
+  const ov = localPrefOverrides[key];
+  if (ov && Date.now() < ov.until) return ov.val;
+  if (S && S[key] !== undefined && S[key] !== null) return !!S[key];
+  return fallback;
+}
+
+function optimisticTogglePref(key, nextVal) {
+  SoundFX.unlock();
+  const val = !!nextVal;
+  localPrefOverrides[key] = { val, until: Date.now() + 1800 };
+  if (S) S[key] = val;
+  if (key === 'low_power') {
+    isLowPower = val;
+    document.body.classList.toggle('low-power', val);
+    setToggleUI('tog-lowpower', 'row-lowpower', val);
+  } else if (key === 'blur_bg') {
+    isBlurEnabled = val && !isLowPower;
+    document.body.classList.toggle('no-blur', !isBlurEnabled);
+    setToggleUI('tog-blur', 'row-blur', val);
+  } else if (key === 'colorblind') {
+    isColorblind = val;
+    document.body.classList.toggle('colorblind', val);
+    setToggleUI('tog-colorblind', 'row-colorblind', val);
+  } else if (key === 'fast_pace') {
+    setToggleUI('tog-fast', 'row-fast', val);
+    if ($('res-fastbtn')) {
+      $('res-fastbtn').classList.toggle('on', val);
+      const stEl = $('res-fastbtn').querySelector('.rf-state');
+      if (stEl) stEl.textContent = val ? 'ON' : 'OFF';
+    }
+  } else if (key === 'show_math') {
+    setToggleUI('tog-math', 'row-math', val);
+  } else if (key === 'preview_corrections') {
+    setToggleUI('tog-corr', 'row-corr', val);
+  } else if (key === 'clear_rejected') {
+    setToggleUI('tog-clear', 'row-clear', val);
+  } else if (key === 'skip_unl_intro') {
+    setToggleUI('tog-intro', 'row-intro', val);
+  } else if (key === 'admin_mode') {
+    setToggleUI('tog-admin', 'row-admin', val);
+    if ($('adminbtn')) show('adminbtn', !!(S && S.admin_unlocked) && val);
+    if (!val) { adminDockOpen = false; show('admin-dock', false); }
+  }
+  send('pref', {key, value: val});
+}
+
+function optimisticStartMode(mode, opts = {}) {
+  SoundFX.unlock();
+  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (S.daily_locked && ['reveal', 'play', 'result', 'powerup'].includes(S.phase)) return;
+  closeAllModals();
+  dailyModalOpen = false;
+  qpModalOpen = false;
+  customForgeSetupOpen = false;
+  hintConfirmOpen = false;
+  clearFinalRevealAutoAdvance();
+
+  const pname = getPlayerName();
+  const isUnlimited = (mode === 'unlimited' || mode === 'pack_unlimited');
+  const isOneWord = (mode === 'daily_word' || mode === 'quickplay_word');
+  const fixedRounds = !isUnlimited;
+  const diffId = opts.difficulty || (isUnlimited ? 'normal' : (isOneWord ? mode : 'daily'));
+  const diffObj = (S.difficulties || []).find(d => d.id === diffId) || {};
+  const cfg = S.cfg || { time: 30, lives: 5, hints: 4 };
+  const dCfg = S.daily_cfg || { time: 30, attempts: 5, hints: 2 };
+
+  let timeTot = dCfg.time || 30, attTot = 5, livesMax = 0, hintsTot = dCfg.hints || 2, diffMult = 1.0;
+  if (isUnlimited) {
+    if (diffId === 'custom') {
+      timeTot = Number(opts.time !== undefined ? opts.time : (cfg.time || 30));
+      livesMax = Number(opts.lives !== undefined ? opts.lives : (cfg.lives || 5));
+      hintsTot = Number(opts.hints !== undefined ? opts.hints : (cfg.hints || 4));
+      attTot = 5;
+    } else {
+      timeTot = Number(diffObj.time || 30);
+      livesMax = Number(diffObj.lives || 5);
+      hintsTot = Number(diffObj.hints !== undefined ? diffObj.hints : 4);
+      attTot = Number(diffObj.attempts || 5);
+    }
+    diffMult = Number(diffObj.diff_mult || 1.0);
+  } else if (isOneWord) {
+    timeTot = 0; attTot = 30; livesMax = 0; hintsTot = 0;
+  }
+
+  let modeLabel = 'FORGUESS';
+  const pkObj = opts.pack_id ? ((S.packs || cachedSoloMeta.packs || []).find(p => p.id === opts.pack_id) || S.pending_pack) : null;
+  if (mode === 'daily') modeLabel = 'DAILY QUICKPLAY';
+  else if (mode === 'daily_word') modeLabel = 'DAILY WORD';
+  else if (mode === 'quickplay_word') modeLabel = 'QUICKPLAY · ONE WORD';
+  else if (mode === 'quickplay') modeLabel = 'QUICKPLAY';
+  else if (mode === 'archive') modeLabel = `ARCHIVE · ${opts.archive_date || ''}`;
+  else if (mode === 'pack') modeLabel = `${(pkObj && pkObj.name) || 'CATEGORIES'} · QUICKPLAY`;
+  else if (mode === 'pack_unlimited') modeLabel = `${(pkObj && pkObj.name) || 'CATEGORIES'} · ${(diffObj.short || diffId).toUpperCase()}`;
+  else modeLabel = `UNLIMITED · ${(diffObj.short || diffId).toUpperCase()}`;
+
+  const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
+  const nowMs = Date.now() + offset;
+
+  normalPendingNav = {
+    targetPhases: ['reveal', 'play', 'intro'],
+    until: Date.now() + 3200,
+    expectFreshGame: true,
+  };
+
+  S = Object.assign({}, S, {
+    phase: 'reveal',
+    optimistic_loading: true,
+    name: pname,
+    game_mode: mode,
+    mode_label: modeLabel,
+    pack_id: opts.pack_id || '',
+    difficulty: diffId,
+    difficulty_name: diffObj.name || (isUnlimited ? diffId.toUpperCase() : 'STANDARD'),
+    difficulty_short: diffObj.short || (isUnlimited ? diffId.toUpperCase() : 'DAILY'),
+    difficulty_color: diffObj.color || '#FFB733',
+    diff_mult: diffMult,
+    is_daily: fixedRounds,
+    is_real_daily: (mode === 'daily' || mode === 'daily_word'),
+    daily_locked: (mode === 'daily' || mode === 'daily_word'),
+    no_clues: isOneWord,
+    staged_hints: isOneWord,
+    untimed: isOneWord,
+    total_rounds: isOneWord ? 1 : (fixedRounds ? (S.rounds || 7) : 0),
+    idx: 0,
+    results: [],
+    last_round: null,
+    guesses: [],
+    hints: [],
+    category: isOneWord ? (mode === 'quickplay_word' ? 'RANDOM MYSTERY WORD' : 'MYSTERY WORD OF THE DAY') : 'IGNITING FORGE...',
+    clue: '',
+    word_count: 1,
+    attempts_total: attTot,
+    attempts_used: 0,
+    time_total: timeTot,
+    lives_max: livesMax,
+    lives_left: livesMax,
+    golden_lives: 0,
+    game_hints_total: hintsTot,
+    game_hints_left: hintsTot,
+    can_use_hint: false,
+    streak: 0,
+    bonus_mult: 0,
+    best_streak: 0,
+    streak_tier: { idx: 0, name: 'COLD IRON', mult: 1.0, bonus_mult: 0, color: '#8A7C78', next_at: 1, is_high: false },
+    streak_cue: null,
+    score_total: 0,
+    best_heat: 0,
+    best_tier: 0,
+    flash: null,
+    pending_correction: null,
+    play_at_ms: nowMs + revealMs,
+    start_ms: 0,
+    deadline_ms: 0,
+    pending_pack: null,
+  });
+
+  try { SoundFX.playEvent({ kind: 'start' }); } catch (_) {}
+  try { handleForgeFX({ kind: 'pull_out', heat: 0, intensity: 1 }); } catch (_) {}
+  render();
+
+  if (opts.action === 'pick_diff') {
+    const payload = { difficulty: diffId };
+    if (diffId === 'custom') {
+      payload.time = timeTot;
+      payload.lives = livesMax;
+      payload.hints = hintsTot;
+    }
+    send('pick_diff', payload);
+  } else if (opts.action === 'replay_quickplay') {
+    send('replay_quickplay');
+  } else if (opts.action === 'replay_quickplay_word') {
+    send('replay_quickplay_word');
+  } else if (opts.action === 'end_restart') {
+    send('end_restart');
+  } else {
+    const payload = { mode, name: pname };
+    if (opts.archive_date) payload.archive_date = opts.archive_date;
+    if (opts.pack_id) payload.pack_id = opts.pack_id;
+    if (opts.difficulty) payload.difficulty = opts.difficulty;
+    send('start', payload);
+  }
+}
+
+function optimisticExitToHome(actionName = 'home') {
+  SoundFX.unlock();
+  if (S && S.daily_locked) return;
+  closeAllModals();
+  dailyModalOpen = false;
+  qpModalOpen = false;
+  customForgeSetupOpen = false;
+  hintConfirmOpen = false;
+  clearFinalRevealAutoAdvance();
+  ForgeFX.clearCritBanner();
+
+  normalPendingNav = {
+    targetPhases: ['home'],
+    until: Date.now() + 2600,
+  };
+
+  const baseHome = lastFullHomeState || S || {};
+  S = Object.assign({}, baseHome, {
+    phase: 'home',
+    optimistic_loading: false,
+    fx: null,
+    flash: null,
+    pending_pack: null,
+    daily_locked: false,
+    simple_buttons: getEffectiveSimpleBtns(),
+    compact_home: getEffectiveCompactHome(),
+    low_power: getEffectivePref('low_power', !!(S && S.low_power)),
+    blur_bg: getEffectivePref('blur_bg', S ? S.blur_bg !== false : true),
+    colorblind: getEffectivePref('colorblind', !!(S && S.colorblind)),
+    fast_pace: getEffectivePref('fast_pace', !!(S && S.fast_pace)),
+    boards: (S && S.boards) || cachedSoloMeta.boards || baseHome.boards,
+    packs: (S && S.packs) || cachedSoloMeta.packs || baseHome.packs,
+    archive: (S && S.archive) || cachedSoloMeta.archive || baseHome.archive,
+  });
+  render();
+  send(actionName);
+}
+
+function optimisticNextRound() {
+  if (!S || S.phase !== 'result') return;
+  SoundFX.unlock();
+  clearFinalRevealAutoAdvance();
+  const isFinalRound = S.is_daily
+    ? ((S.idx || 0) >= ((S.total_rounds || S.rounds || 7) - 1))
+    : ((S.lives_left || 0) <= 0 && (S.golden_lives || 0) <= 0);
+  if (isFinalRound) {
+    if ($('next')) {
+      $('next').disabled = true;
+      $('next').textContent = 'LOADING RESULTS...';
+    }
+    send('next');
+    return;
+  }
+  const nextIdx = (S.idx || 0) + 1;
+  const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
+  const nowMs = Date.now() + offset;
+  normalPendingNav = {
+    targetPhases: ['reveal', 'play', 'final'],
+    minIdx: nextIdx,
+    until: Date.now() + 2800,
+  };
+  S = Object.assign({}, S, {
+    phase: 'reveal',
+    optimistic_loading: true,
+    idx: nextIdx,
+    guesses: [],
+    hints: [],
+    category: 'NEXT FORGE...',
+    clue: '',
+    word_count: 1,
+    attempts_used: 0,
+    best_heat: 0,
+    best_tier: 0,
+    flash: null,
+    pending_correction: null,
+    play_at_ms: nowMs + revealMs,
+    start_ms: 0,
+    deadline_ms: 0,
+  });
+  render();
+  send('next');
+}
+
+function optimisticPickPowerup(choice) {
+  if (!S || S.phase !== 'powerup') return;
+  SoundFX.unlock();
+  SmithTalk.say('powerup_pick', 'streak', 4, 2600);
+  try { SoundFX.playEvent({ kind: 'powerup_pick' }); } catch (_) {}
+  const nextIdx = (S.idx || 0) + 1;
+  const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
+  const nowMs = Date.now() + offset;
+  const nextLives = (choice === 'heart' && (S.lives_left || 0) < (S.lives_max || 5)) ? (S.lives_left || 0) + 1 : (S.lives_left || 0);
+  const nextGold = (choice === 'heart' && (S.lives_left || 0) >= (S.lives_max || 5)) ? (S.golden_lives || 0) + 1 : (S.golden_lives || 0);
+  const nextHints = choice === 'hints' ? (S.game_hints_left || 0) + ((S.powerup && S.powerup.bonus_hints) || 3) : (S.game_hints_left || 0);
+  normalPendingNav = {
+    targetPhases: ['reveal', 'play'],
+    minIdx: nextIdx,
+    until: Date.now() + 2800,
+  };
+  S = Object.assign({}, S, {
+    phase: 'reveal',
+    optimistic_loading: true,
+    idx: nextIdx,
+    lives_left: nextLives,
+    golden_lives: nextGold,
+    game_hints_left: nextHints,
+    guesses: [],
+    hints: [],
+    category: 'NEXT FORGE...',
+    clue: '',
+    attempts_used: 0,
+    best_heat: 0,
+    best_tier: 0,
+    powerup: null,
+    play_at_ms: nowMs + revealMs,
+    start_ms: 0,
+    deadline_ms: 0,
+  });
+  render();
+  send('powerup', {choice});
+}
 function getEffectiveSimpleBtns() {
   if (localSimpleBtnsOverride && Date.now() < localSimpleBtnsOverride.until) return !!localSimpleBtnsOverride.val;
   if (S && typeof S.simple_buttons === 'boolean') return S.simple_buttons;
@@ -13262,11 +13653,13 @@ function attachParentEscBridge() {
       }
       const handler = e => {
         if (!e || e.key !== 'Escape') return;
+        if (e.repeat || e.__forguessEscHandled) return;
         const t = e.target;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
         if (typeof handleGlobalEscape === 'function' && typeof S !== 'undefined' && S) {
-          focusGameWindow(true);
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
           handleGlobalEscape(e);
+          focusGameWindow(true);
         }
       };
       win.__forguessParentEsc = handler;
@@ -13298,8 +13691,27 @@ window.addEventListener('message', e => {
       TutEngine.setSavedRealState(incomingS);
       return;
     }
+    if (incomingS.boards) cachedSoloMeta.boards = incomingS.boards;
+    else if (cachedSoloMeta.boards) incomingS.boards = cachedSoloMeta.boards;
+    if (incomingS.packs) cachedSoloMeta.packs = incomingS.packs;
+    else if (cachedSoloMeta.packs) incomingS.packs = cachedSoloMeta.packs;
+    if (incomingS.archive) cachedSoloMeta.archive = incomingS.archive;
+    else if (cachedSoloMeta.archive) incomingS.archive = cachedSoloMeta.archive;
+
     if (!['trials_hub', 'trials_lobby', 'trials_play'].includes(incomingS.phase)) {
       lastFullHomeState = Object.assign({}, incomingS);
+    }
+    if (typeof normalPendingNav !== 'undefined' && normalPendingNav) {
+      const hitPhase = normalPendingNav.targetPhases.includes(incomingS.phase);
+      const hitIdx = (normalPendingNav.minIdx === undefined) || (Number(incomingS.idx || 0) >= normalPendingNav.minIdx) || incomingS.phase === 'final';
+      if (hitPhase && hitIdx) {
+        normalPendingNav = null;
+      } else if (Date.now() < normalPendingNav.until) {
+        // Ignore stale pre-transition Streamlit frame while optimistic screen is active
+        return;
+      } else {
+        normalPendingNav = null;
+      }
     }
     if (typeof mtPendingLobbyEnter !== 'undefined' && mtPendingLobbyEnter) {
       if (incomingS.phase === 'trials_lobby' || incomingS.phase === 'trials_play') {
@@ -13716,6 +14128,11 @@ function render() {
     TrialsRT.resetKnownVersion(0);
     TrialsRT.disconnect();
   }
+  Object.keys(localPrefOverrides).forEach(k => {
+    const ov = localPrefOverrides[k];
+    if (ov && Date.now() < ov.until) S[k] = ov.val;
+    else delete localPrefOverrides[k];
+  });
   isLowPower = !!S.low_power;
   isBlurEnabled = (S.blur_bg !== false) && !isLowPower;
   isColorblind = !!S.colorblind;
@@ -13923,9 +14340,9 @@ function renderDailyPicker() {
     </button>
   `;
   const bw = $('pick-daily-word');
-  if (bw && !dwDone) bw.onclick = () => { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily_word', name: getPlayerName()}); };
+  if (bw && !dwDone) bw.onclick = () => optimisticStartMode('daily_word');
   const bq = $('pick-daily-qp');
-  if (bq && !dqDone) bq.onclick = () => { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); };
+  if (bq && !dqDone) bq.onclick = () => optimisticStartMode('daily');
 }
 
 function openQpPicker() {
@@ -13956,8 +14373,8 @@ function renderQpPicker() {
       <div class="pu-key">[ PRESS 2 ]</div>
     </button>
   `;
-  $('pick-qp-word').onclick = () => { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay_word', name: getPlayerName()}); };
-  $('pick-qp-7r').onclick = () => { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay', name: getPlayerName()}); };
+  $('pick-qp-word').onclick = () => optimisticStartMode('quickplay_word');
+  $('pick-qp-7r').onclick = () => optimisticStartMode('quickplay');
 }
 
 let customForgeSetupOpen = false;
@@ -14075,7 +14492,12 @@ function renderDifficulty() {
         openCustomForgeSetup();
         return;
       }
-      send('pick_diff', {difficulty: btn.dataset.diff});
+      const pkId = (S && S.pending_pack && S.pending_pack.id) ? S.pending_pack.id : '';
+      optimisticStartMode(pkId ? 'pack_unlimited' : 'unlimited', {
+        action: 'pick_diff',
+        difficulty: btn.dataset.diff,
+        pack_id: pkId,
+      });
     };
   });
 }
@@ -14453,9 +14875,9 @@ function renderPowerup() {
   `;
 
   const bh = $('pu-heart');
-  if (bh && pu.heart_can) bh.onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'heart'}); };
-  $('pu-hints').onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'hints'}); };
-  $('pu-mult').onclick = () => { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'mult'}); };
+  if (bh && pu.heart_can) bh.onclick = () => optimisticPickPowerup('heart');
+  $('pu-hints').onclick = () => optimisticPickPowerup('hints');
+  $('pu-mult').onclick = () => optimisticPickPowerup('mult');
 }
 
 let finalRevealTimer = null;
@@ -15172,10 +15594,7 @@ function renderMenu() {
     </button>
   `).join('');
   $('archgrid').querySelectorAll('.arch-card').forEach(btn => {
-    btn.onclick = () => {
-      closeAllModals(); SoundFX.unlock();
-      send('start', {mode: 'archive', archive_date: btn.dataset.adate, name: getPlayerName()});
-    };
+    btn.onclick = () => optimisticStartMode('archive', { archive_date: btn.dataset.adate });
   });
 
   // 4. CATEGORIES modal grid (Quickplay 7R + Unlimited per realm!)
@@ -15211,7 +15630,7 @@ function renderMenu() {
         const pkObj = (S.packs || []).find(x => x.id === pid) || { id: pid, name: pid.toUpperCase(), color: '#FFB733' };
         openUnlimitedDiffOptimistic(pkObj);
       } else {
-        send('start', {mode: 'pack', pack_id: pid, name: getPlayerName()});
+        optimisticStartMode('pack', { pack_id: pid });
       }
     };
   });
@@ -15288,7 +15707,7 @@ function tick() {
     $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
     $('pts').innerHTML = `<span style="color:#FFD166">· ${shown}</span>`;
     if (shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
-    if (left <= 0 && (sent.reveal !== S.play_at_ms || Date.now() - sent.revealAt > 2000)) { sent.reveal = S.play_at_ms; sent.revealAt = Date.now(); send('reveal_done'); }
+    if (!S.optimistic_loading && left <= 0 && (sent.reveal !== S.play_at_ms || Date.now() - sent.revealAt > 2000)) { sent.reveal = S.play_at_ms; sent.revealAt = Date.now(); send('reveal_done'); }
   } else if (S.phase === 'play') {
     const isDemo = (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive());
     const isTutPaused = isDemo || !!S.timer_paused || (typeof TutEngine !== 'undefined' && TutEngine.isOpen());
@@ -16072,9 +16491,27 @@ $('guess').addEventListener('keydown', e => {
   if (e.key === 'Enter') submitGuess();
 });
 
+let lastGlobalEscAt = 0;
 function handleGlobalEscape(e) {
-  if (!S) return;
+  if (!S || !e) return;
+  if (e.repeat || e.__forguessEscHandled) {
+    e.preventDefault();
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    return;
+  }
+  const nowEsc = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if (nowEsc - lastGlobalEscAt < 180) {
+    e.preventDefault();
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    return;
+  }
+  e.__forguessEscHandled = true;
+  lastGlobalEscAt = nowEsc;
   e.preventDefault();
+  if (e.stopPropagation) e.stopPropagation();
+  if (e.stopImmediatePropagation) e.stopImmediatePropagation();
 
   // 1. Close topmost popup / overlay / confirmation dialog first
   if (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) {
@@ -16137,10 +16574,14 @@ function handleGlobalEscape(e) {
   // 2. Screen-level Esc behavior: back to previous page OR open Menu
   const p = S.phase;
   if (p === 'difficulty') {
+    if (typeof customForgeSetupOpen !== 'undefined' && customForgeSetupOpen) {
+      customForgeSetupOpen = false;
+      renderDifficulty();
+      return;
+    }
     optimisticCancelDiff();
   } else if (p === 'intro') {
-    SoundFX.unlock();
-    send('home');
+    optimisticExitToHome('home');
   } else if (p === 'trials_hub') {
     mtExitToMainMenu();
   } else if (p === 'trials_lobby') {
@@ -16162,25 +16603,21 @@ window.addEventListener('keydown', e => {
   if (!S) return;
   if (e.key === 'Escape') { handleGlobalEscape(e); return; }
   if (dailyModalOpen) {
-    if (e.key === '1' && !S.daily_word_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily_word', name: getPlayerName()}); }
-    else if (e.key === '2' && !S.daily_done) { dailyModalOpen = false; SoundFX.unlock(); send('start', {mode: 'daily', name: getPlayerName()}); }
+    if (e.key === '1' && !S.daily_word_done) optimisticStartMode('daily_word');
+    else if (e.key === '2' && !S.daily_done) optimisticStartMode('daily');
     return;
   }
   if (qpModalOpen) {
-    if (e.key === '1') { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay_word', name: getPlayerName()}); }
-    else if (e.key === '2') { qpModalOpen = false; SoundFX.unlock(); send('start', {mode: 'quickplay', name: getPlayerName()}); }
+    if (e.key === '1') optimisticStartMode('quickplay_word');
+    else if (e.key === '2') optimisticStartMode('quickplay');
     return;
   }
   if (anyModalOpen()) return;
   if (S.phase === 'result' && (e.key === 'Enter' || e.key === ' ')) {
-    e.preventDefault(); clearFinalRevealAutoAdvance(); send('next');
+    e.preventDefault(); optimisticNextRound();
   } else if (S.phase === 'difficulty') {
     if (customForgeSetupOpen) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        customForgeSetupOpen = false;
-        renderDifficulty();
-      } else if (e.key === 'Enter') {
+      if (e.key === 'Enter') {
         e.preventDefault();
         if ($('cs-play')) $('cs-play').click();
       }
@@ -16189,20 +16626,29 @@ window.addEventListener('keydown', e => {
       if (map[e.key]) {
         SoundFX.unlock();
         if (map[e.key] === 'custom') openCustomForgeSetup();
-        else send('pick_diff', {difficulty: map[e.key]});
+        else {
+          const pkId = (S && S.pending_pack && S.pending_pack.id) ? S.pending_pack.id : '';
+          optimisticStartMode(pkId ? 'pack_unlimited' : 'unlimited', {
+            action: 'pick_diff',
+            difficulty: map[e.key],
+            pack_id: pkId,
+          });
+        }
       }
     }
   } else if (S.phase === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); SoundFX.unlock(); send('intro_done', {skip: $('intro-skip').checked});
   } else if (S.phase === 'powerup' && S.powerup) {
-    if (e.key === '1' && S.powerup.heart_can) { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'heart'}); }
-    else if (e.key === '2') { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'hints'}); }
-    else if (e.key === '3') { SoundFX.unlock(); SmithTalk.say('powerup_pick', 'streak', 4, 2600); send('powerup', {choice: 'mult'}); }
+    if (e.key === '1' && S.powerup.heart_can) optimisticPickPowerup('heart');
+    else if (e.key === '2') optimisticPickPowerup('hints');
+    else if (e.key === '3') optimisticPickPowerup('mult');
   }
 });
 function optimisticCancelDiff() {
   SoundFX.unlock();
+  closeAllModals();
   customForgeSetupOpen = false;
+  normalPendingNav = { targetPhases: ['home'], until: Date.now() + 2400 };
   if (S) {
     S = Object.assign({}, S, { phase: 'home', pending_pack: null });
     show('diff-overlay', false);
@@ -16254,19 +16700,23 @@ $('hintbtn').onclick = () => {
   }
   send('hint');
 };
-$('next').onclick = () => { SoundFX.unlock(); clearFinalRevealAutoAdvance(); send('next'); };
-$('res-fastbtn').onclick = () => { SoundFX.unlock(); send('pref', {key: 'fast_pace', value: !(S && S.fast_pace)}); };
+$('next').onclick = () => optimisticNextRound();
+$('res-fastbtn').onclick = () => optimisticTogglePref('fast_pace', !getEffectivePref('fast_pace', !!(S && S.fast_pace)));
 $('again').onclick = () => {
   SoundFX.unlock();
-  if (S && S.game_mode === 'quickplay_word') send('replay_quickplay_word');
-  else if (S && S.game_mode === 'quickplay') send('replay_quickplay');
-  else if (S && S.game_mode === 'daily_word') send('start', {mode: S.daily_done ? 'quickplay' : 'daily', name: getPlayerName()});
-  else if (S && S.game_mode === 'daily') send('start', {mode: S.daily_word_done ? 'quickplay' : 'daily_word', name: getPlayerName()});
-  else send('restart_unlimited');
+  if (S && S.game_mode === 'quickplay_word') optimisticStartMode('quickplay_word', { action: 'replay_quickplay_word' });
+  else if (S && S.game_mode === 'quickplay') optimisticStartMode('quickplay', { action: 'replay_quickplay' });
+  else if (S && S.game_mode === 'daily_word') optimisticStartMode(S.daily_done ? 'quickplay' : 'daily');
+  else if (S && S.game_mode === 'daily') optimisticStartMode(S.daily_word_done ? 'quickplay' : 'daily_word');
+  else {
+    const pkId = (S && S.pack_id) ? S.pack_id : '';
+    const pkObj = pkId ? ((S.packs || cachedSoloMeta.packs || []).find(x => x.id === pkId) || { id: pkId, name: pkId.toUpperCase(), color: '#FFB733' }) : null;
+    openUnlimitedDiffOptimistic(pkObj);
+  }
 };
 $('daily-cancel').onclick = () => { dailyModalOpen = false; if (S) render(); };
 $('qp-cancel').onclick = () => { qpModalOpen = false; if (S) render(); };
-$('finalhome').onclick = () => { SoundFX.unlock(); send('home'); };
+$('finalhome').onclick = () => optimisticExitToHome('home');
 $('finallab').onclick = () => { SoundFX.unlock(); send('lab'); };
 if ($('setupbtn')) $('setupbtn').onclick = () => { SoundFX.unlock(); openModal('gamesetup'); };
 if ($('cs-trange')) $('cs-trange').oninput = e => { $('cs-tval').textContent = e.target.value; };
@@ -16295,11 +16745,17 @@ if ($('cs-back')) $('cs-back').onclick = () => {
   renderDifficulty();
 };
 if ($('cs-play')) $('cs-play').onclick = () => {
-  SoundFX.unlock();
   const t = +$('cs-trange').value, l = +$('cs-lrange').value, h = +$('cs-hrange').value;
   if (S && S.cfg) { S.cfg.time = t; S.cfg.lives = l; S.cfg.hints = h; }
-  customForgeSetupOpen = false;
-  send('pick_diff', {difficulty: 'custom', time: t, lives: l, hints: h});
+  const pkId = (S && S.pending_pack && S.pending_pack.id) ? S.pending_pack.id : '';
+  optimisticStartMode(pkId ? 'pack_unlimited' : 'unlimited', {
+    action: 'pick_diff',
+    difficulty: 'custom',
+    pack_id: pkId,
+    time: t,
+    lives: l,
+    hints: h,
+  });
 };
 $('setupclose').onclick = () => show('gamesetup', false);
 $('gs-done').onclick = () => show('gamesetup', false);
@@ -16355,7 +16811,11 @@ function openUnlimitedDiffOptimistic(packObj = null) {
   SoundFX.unlock();
   if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
   closeAllModals();
+  dailyModalOpen = false;
+  qpModalOpen = false;
+  customForgeSetupOpen = false;
   const pname = getPlayerName();
+  normalPendingNav = { targetPhases: ['difficulty'], until: Date.now() + 2400 };
   S = Object.assign({}, S, { phase: 'difficulty', name: pname, pending_pack: packObj || null });
   render();
   send('choose_unl', packObj ? {name: pname, pack_id: packObj.id} : {name: pname});
@@ -16371,6 +16831,10 @@ if ($('mtbtn')) {
     SoundFX.unlock();
     if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
     // Instant optimistic transition into MoltenTrials Hub (<5ms!)
+    closeAllModals();
+    dailyModalOpen = false;
+    qpModalOpen = false;
+    normalPendingNav = { targetPhases: ['trials_hub', 'trials_lobby', 'trials_play'], until: Date.now() + 2600 };
     S = Object.assign({}, S, { phase: 'trials_hub' });
     render();
     send('open_trials');
@@ -16469,10 +16933,7 @@ $('mt-qp').onclick = () => {
   closeAllModals(); SoundFX.unlock();
   openQpPicker();
 };
-$('mt-unl').onclick = () => {
-  closeAllModals(); SoundFX.unlock();
-  send('choose_unl', {name: getPlayerName()});
-};
+$('mt-unl').onclick = () => openUnlimitedDiffOptimistic(null);
 $('mt-archive').onclick = () => openModal('archive');
 $('mt-packs').onclick = () => openModal('packs');
 $('mt-profile').onclick = () => openModal('profile');
@@ -16482,9 +16943,16 @@ $('mt-faq').onclick = () => openModal('faq');
 $('mt-data').onclick = () => { show('data-msg', false); openModal('datamodal'); };
 $('menutut').onclick = () => { if (S && S.daily_locked) return; closeAllModals(); SoundFX.unlock(); TutEngine.startDemo(); };
 $('menulab').onclick = () => { closeAllModals(); if (TutEngine.isDemoActive()) TutEngine.exitDemo(true); send('lab'); };
-$('menuendrestart').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_restart'); };
+$('menuendrestart').onclick = () => {
+  const mode = (S && S.pack_id) ? 'pack_unlimited' : 'unlimited';
+  optimisticStartMode(mode, {
+    action: 'end_restart',
+    difficulty: (S && S.difficulty) || 'normal',
+    pack_id: (S && S.pack_id) || '',
+  });
+};
 $('menuendrun').onclick = () => { closeAllModals(); SoundFX.unlock(); send('end_run'); };
-$('menuquit').onclick = () => { if (S && S.daily_locked) return; closeAllModals(); send('quit'); };
+$('menuquit').onclick = () => optimisticExitToHome('quit');
 if ($('menu-mt-exit')) {
   $('menu-mt-exit').onclick = () => {
     closeAllModals();
@@ -16501,9 +16969,9 @@ if ($('menu-mt-home')) {
 }
 
 // SETTINGS sliding pixel toggle switches
-$('tog-lowpower').onclick = () => send('pref', {key: 'low_power', value: !(S && S.low_power)});
-$('tog-blur').onclick = () => send('pref', {key: 'blur_bg', value: !(S && S.blur_bg !== false)});
-$('tog-colorblind').onclick = () => send('pref', {key: 'colorblind', value: !(S && S.colorblind)});
+$('tog-lowpower').onclick = () => optimisticTogglePref('low_power', !getEffectivePref('low_power', false));
+$('tog-blur').onclick = () => optimisticTogglePref('blur_bg', !getEffectivePref('blur_bg', true));
+$('tog-colorblind').onclick = () => optimisticTogglePref('colorblind', !getEffectivePref('colorblind', false));
 
 // SIMPLE BUTTONS & COMPACT MODE optimistic instant toggles (<5ms, zero flip-back!)
 $('tog-simplebtns').onclick = () => {
@@ -16595,25 +17063,13 @@ function renderSinglePlayerModes() {
   `;
 
   if ($('sp-m-dword') && !dwDone) {
-    $('sp-m-dword').onclick = () => {
-      SoundFX.unlock(); closeAllModals();
-      send('start', {mode: 'daily_word', name: getPlayerName()});
-    };
+    $('sp-m-dword').onclick = () => optimisticStartMode('daily_word');
   }
   if ($('sp-m-dqp') && !dqDone) {
-    $('sp-m-dqp').onclick = () => {
-      SoundFX.unlock(); closeAllModals();
-      send('start', {mode: 'daily', name: getPlayerName()});
-    };
+    $('sp-m-dqp').onclick = () => optimisticStartMode('daily');
   }
-  $('sp-m-qp1').onclick = () => {
-    SoundFX.unlock(); closeAllModals();
-    send('start', {mode: 'quickplay_word', name: getPlayerName()});
-  };
-  $('sp-m-qp7').onclick = () => {
-    SoundFX.unlock(); closeAllModals();
-    send('start', {mode: 'quickplay', name: getPlayerName()});
-  };
+  $('sp-m-qp1').onclick = () => optimisticStartMode('quickplay_word');
+  $('sp-m-qp7').onclick = () => optimisticStartMode('quickplay');
   $('sp-m-unl').onclick = () => openUnlimitedDiffOptimistic(null);
   $('sp-m-cats').onclick = () => { SoundFX.unlock(); openModal('packs'); };
   $('sp-m-arch').onclick = () => { SoundFX.unlock(); openModal('archive'); };
@@ -16635,7 +17091,7 @@ if ($('hc-setup')) $('hc-setup').onclick = () => {
 };
 
 // ADMIN MODE toggle, Floating Dock & Event Triggers (v15.7)
-$('tog-admin').onclick = () => send('pref', {key: 'admin_mode', value: !(S && S.admin_mode)});
+$('tog-admin').onclick = () => optimisticTogglePref('admin_mode', !getEffectivePref('admin_mode', false));
 $('adminbtn').onclick = () => {
   SoundFX.unlock();
   adminDockOpen = !adminDockOpen;
@@ -16859,11 +17315,11 @@ document.querySelectorAll('.adm-btn[data-afx]').forEach(btn => {
   head.addEventListener('pointercancel', endDrag);
 })();
 
-$('tog-corr').onclick = () => send('pref', {key: 'preview_corrections', value: !(S && S.preview_corrections !== false)});
-$('tog-clear').onclick = () => send('pref', {key: 'clear_rejected', value: !(S && S.clear_rejected)});
-$('tog-fast').onclick = () => send('pref', {key: 'fast_pace', value: !(S && S.fast_pace)});
-$('tog-math').onclick = () => send('pref', {key: 'show_math', value: !(S && S.show_math)});
-$('tog-intro').onclick = () => send('pref', {key: 'skip_unl_intro', value: !(S && S.skip_unl_intro)});
+$('tog-corr').onclick = () => optimisticTogglePref('preview_corrections', !getEffectivePref('preview_corrections', true));
+$('tog-clear').onclick = () => optimisticTogglePref('clear_rejected', !getEffectivePref('clear_rejected', false));
+$('tog-fast').onclick = () => optimisticTogglePref('fast_pace', !getEffectivePref('fast_pace', false));
+$('tog-math').onclick = () => optimisticTogglePref('show_math', !getEffectivePref('show_math', false));
+$('tog-intro').onclick = () => optimisticTogglePref('skip_unl_intro', !getEffectivePref('skip_unl_intro', false));
 $('tog-chatter').onclick = () => SmithTalk.toggle();
 $('tog-sfx').onclick = () => SoundFX.toggle();
 $('tog-ham').onclick = () => SoundFX.setHammer(!SoundFX.isHammerOn());
@@ -21398,6 +21854,9 @@ TrialsRT.onEvent((evType, payload) => {
 // Wire MoltenTrials static button listeners
 function mtExitToMainMenu() {
   SoundFX.unlock();
+  closeAllModals();
+  dailyModalOpen = false;
+  qpModalOpen = false;
   ForgeFX.clearCritBanner();
   show('mt-exit-modal', false);
   mtStopTimers();
@@ -21423,6 +21882,7 @@ $('mt-back-btn').onclick = mtExitToMainMenu;
 function mtOptimisticExitToHub() {
   mtPendingLobbyEnter = null;
   SoundFX.unlock();
+  closeAllModals();
   ForgeFX.clearCritBanner();
   show('mt-exit-modal', false);
   mtStopTimers();

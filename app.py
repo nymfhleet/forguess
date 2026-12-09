@@ -2908,7 +2908,7 @@ def open_difficulty_select(name: str, pack_id: str = "") -> None:
     ss.pending_unl_pack_id = pack_id if pack_id in PACK_BY_ID else ""
     if clean != prev_name:
         ss.player["name"] = clean
-        save_player()
+        save_player(async_cloud=True)
     ss.phase = "difficulty"
 
 
@@ -2921,8 +2921,9 @@ def start_game(
     difficulty: str = "normal",
 ) -> None:
     name = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
-    ss.player["name"] = name
-    save_player()
+    if name != str(ss.player.get("name", "") or ""):
+        ss.player["name"] = name
+        save_player(async_cloud=True)
     if mode == "daily" and daily_done():
         return
     if mode == "daily_word" and daily_word_done():
@@ -5830,7 +5831,7 @@ def handle_event(ev: dict) -> None:
                     "lives": int(min(10, max(1, ev.get("lives", ss.cfg["lives"])))),
                     "hints": int(min(20, max(0, ev.get("hints", ss.cfg["hints"])))),
                 }
-                save_player()
+                save_player(async_cloud=True)
             ss.pending_unl_pack_id = ""
             mode_to_run = "pack_unlimited" if pid else "unlimited"
             start_game(mode_to_run, ss.pending_unl_name or ss.player.get("name", "PLAYER"), pack_id=pid, difficulty=diff_id)
@@ -5853,7 +5854,7 @@ def handle_event(ev: dict) -> None:
     elif a == "intro_done" and ss.phase == "intro":
         if bool(ev.get("skip")):
             ss.player["skip_unl_intro"] = True
-            save_player()
+            save_player(async_cloud=True)
         trigger_sfx("start")
         begin_round()
     elif a == "pref":
@@ -5863,31 +5864,31 @@ def handle_event(ev: dict) -> None:
             if not is_admin_unlocked():
                 return
             ss.player["admin_mode"] = v
-            save_player()
+            save_player(async_cloud=True)
         elif k in ("fast_pace", "low_power", "blur_bg", "colorblind", "simple_buttons", "compact_home", "preview_corrections", "clear_rejected", "skip_unl_intro", "skip_feature_tips"):
             ss.player[k] = v
             if k == "simple_buttons":
                 ss.player["button_style_chosen"] = True
-            save_player()
+            save_player(async_cloud=True)
             if k == "preview_corrections" and not v:
                 ss.pending_correction = None
         elif k == "show_math":
             ss.show_math = v
     elif a == "skip_intro":
         ss.player["skip_unl_intro"] = bool(ev.get("value"))
-        save_player()
+        save_player(async_cloud=True)
     elif a == "fast_pace":
         ss.player["fast_pace"] = bool(ev.get("value"))
-        save_player()
+        save_player(async_cloud=True)
     elif a == "set_smith_skin":
         chosen = sanitize_smith_skin(str(ev.get("skin", "classic") or "classic"), ss.player, is_admin=is_admin_active())
         ss.player["smith_skin"] = chosen
-        save_player()
+        save_player(async_cloud=True)
         trigger_sfx("ready")
     elif a == "set_button_style":
         ss.player["simple_buttons"] = bool(ev.get("simple", False))
         ss.player["button_style_chosen"] = True
-        save_player()
+        save_player(async_cloud=True)
         trigger_sfx("ready")
     elif a == "refresh_lb":
         leaderboard_store.refresh_cache()
@@ -6118,10 +6119,10 @@ def handle_event(ev: dict) -> None:
             "lives": int(min(10, max(1, ev.get("lives", ss.cfg["lives"])))),
             "hints": int(min(20, max(0, ev.get("hints", ss.cfg["hints"])))),
         }
-        save_player()
+        save_player(async_cloud=True)
     elif a == "name":
         ss.player["name"] = str(ev.get("name", ""))[:20]
-        save_player()
+        save_player(async_cloud=True)
     elif a == "math":
         ss.show_math = bool(ev.get("value"))
     elif a == "open_trials":
@@ -6629,13 +6630,28 @@ def build_state() -> dict:
         note = f"{len(engine['missing'])} curated words are not in the vocabulary."
     daily = ss.player.get("daily") if daily_done() else None
     dword = ss.player.get("daily_word") if daily_word_done() else None
-    rec = record_longest_streak(ss.player)
+    in_active_solo = p in ("reveal", "play", "result", "powerup")
+    if in_active_solo:
+        rec = {
+            "streak": int(ss.player.get("longest_streak", 0) or 0),
+            "tier": str(ss.player.get("longest_streak_tier", "COLD IRON") or "COLD IRON"),
+            "holder": str(ss.player.get("longest_streak_holder", ss.player.get("name", "")) or ""),
+        }
+    else:
+        rec = record_longest_streak(ss.player)
     pstats = ensure_stats(ss.player)
     arch_done = ss.player.get("archive_done", {}) if isinstance(ss.player.get("archive_done"), dict) else {}
     packs_done = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
     packs_unl_done = ss.player.get("packs_unl_done", {}) if isinstance(ss.player.get("packs_unl_done"), dict) else {}
     all_packs_done = set(packs_done.keys()) | set(packs_unl_done.keys())
     pending_pk_obj = PACK_BY_ID.get(ss.pending_unl_pack_id) if ss.pending_unl_pack_id else None
+    packs_list = None if in_active_solo else packs_summary()
+    archive_list = None if in_active_solo else archive_summary()
+    boards_obj = None if in_active_solo else {
+        "daily": slim(board("daily", today())),
+        "daily_word": slim(board("daily_word", today())),
+        "free": slim(board("free")),
+    }
 
     state = {
         "phase": p,
@@ -6711,13 +6727,13 @@ def build_state() -> dict:
             **pstats,
             "archive_completed": len(arch_done),
             "packs_completed": len(all_packs_done),
-            "total_packs": len(packs_summary()),
+            "total_packs": len(packs_list) if packs_list is not None else len(THEMED_PACKS),
             "total_categories": len(engine["clues"]),
             "total_targets": sum(len(c["targets"]) for c in engine["clues"]),
         },
-        "packs": packs_summary(),
-        "archive": archive_summary(),
-        "boards": {"daily": slim(board("daily", today())), "daily_word": slim(board("daily_word", today())), "free": slim(board("free"))},
+        "packs": packs_list,
+        "archive": archive_list,
+        "boards": boards_obj,
         "tiers": [{"emoji": t[2], "name": t[3], "tagline": t[4]} for t in TIERS],
         "show_math": bool(ss.show_math),
         "engine_status": engine["status"],
