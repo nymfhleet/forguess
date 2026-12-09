@@ -9404,47 +9404,94 @@ body.simple-buttons .diff-card.is-custom .dc-winbar {
 body.compact-home-ui #home-compact-dock {top:616px !important;}
 
 /* ============================================================================
-   v15.68 HOTFIX: SNAPPY GPU-COMPOSITED HOVER ANIMATIONS (ZERO MULTIPLAYER LAG)
+   v15.68 HOTFIX v2: CATEGORIES-STYLE BUTTER-SMOOTH HOVER LOGIC ACROSS ALL UI
+   (Zero filter:brightness(), zero box-shadow transitions, pure GPU transform + crisp tint!)
    ============================================================================ */
-/* 1. Kill the 600ms background-color lag on .btn & promote main menu buttons */
+/* 1. Apply exact Categories (.pk-btn / .pack-card) transition & hover model globally */
 .btn {
-  transition:transform .09s ease-out, filter .09s ease-out, background-color .10s ease-out, border-color .10s ease-out, box-shadow .10s ease-out !important;
+  transition:transform .10s ease-out, background-color .12s ease-out, border-color .12s ease-out, color .12s ease-out !important;
 }
+.btn:hover:not(:disabled) {
+  filter:none !important;
+}
+/* Crisp, instant hover feedback via background tint + GPU translateY (zero filter/shadow repaint!) */
+.btn.red:hover:not(:disabled)     {background-color:#4b1a1c !important;}
+.btn.amber:hover:not(:disabled)   {background-color:#492312 !important;}
+.btn.emerald:hover:not(:disabled) {background-color:#154234 !important;}
+.btn.royal:hover:not(:disabled)   {background-color:#3a1d47 !important;}
+.btn.cyan:hover:not(:disabled)    {background-color:#193947 !important;}
+.btn.dark:hover:not(:disabled)    {background-color:#3d1d1f !important;}
+.btn.acc:hover:not(:disabled)     {background-color:#c94a1c !important;}
+.btn.forge-next:hover:not(:disabled) {background-color:#ff9424 !important;}
+
+/* Main Menu Mode Buttons: identical lightweight GPU hover (matches #catbtn / Categories smoothness!) */
 #begin, #unl, #mtbtn, #qpbtn, #catbtn, .hc-sq-btn {
-  transform:translateZ(0);
+  transform:translate3d(0, 0, 0);
   will-change:transform;
 }
 #mtbtn {
-  box-shadow:0 -4px 0 0 #FF6A2B, 0 4px 0 0 #FF6A2B, -4px 0 0 0 #FF6A2B, 4px 0 0 0 #FF6A2B, 0 0 18px rgba(255,90,42,0.32), 6px 6px 0 0 rgba(0,0,0,.52);
+  background:#36110e !important;
+  background-image:linear-gradient(rgba(82, 24, 18, 0.48), rgba(34, 10, 11, 0.62)), url(assets/forge_plate.png) !important;
+  background-size:64px 64px !important;
+  box-shadow:0 -4px 0 0 #FF6A2B, 0 4px 0 0 #FF6A2B, -4px 0 0 0 #FF6A2B, 4px 0 0 0 #FF6A2B, 10px 10px 0 0 rgba(0,0,0,.44) !important;
 }
 #mtbtn:hover:not(:disabled) {
   transform:translate3d(0, -4px, 0) !important;
-  filter:brightness(1.16);
-  box-shadow:0 -4px 0 0 #FFB733, 0 4px 0 0 #FFB733, -4px 0 0 0 #FFB733, 4px 0 0 0 #FFB733, 0 0 20px rgba(255,140,42,0.44), 6px 8px 0 0 rgba(0,0,0,.58);
+  filter:none !important;
+  background-color:#541b14 !important;
+  background-image:linear-gradient(rgba(116, 36, 22, 0.52), rgba(52, 16, 14, 0.62)), url(assets/forge_plate.png) !important;
+  box-shadow:0 -4px 0 0 #FFB733, 0 4px 0 0 #FFB733, -4px 0 0 0 #FFB733, 4px 0 0 0 #FFB733, 10px 10px 0 0 rgba(0,0,0,.48) !important;
 }
-#begin:hover:not(:disabled), #unl:hover:not(:disabled) {
+#begin:hover:not(:disabled),
+#unl:hover:not(:disabled),
+#qpbtn:hover:not(:disabled),
+#catbtn:hover:not(:disabled) {
   transform:translate3d(0, -4px, 0) !important;
-}
-#qpbtn:hover:not(:disabled), #catbtn:hover:not(:disabled), .hc-sq-btn:hover {
-  transform:translate3d(0, -4px, 0) !important;
-}
-.hc-sq-btn {
-  transition:transform .09s ease-out, filter .09s ease-out, border-color .10s ease-out, background-color .10s ease-out !important;
-}
-body.simple-buttons .btn,
-body.simple-buttons .hc-sq-btn,
-body.simple-buttons .mt-pill-btn,
-body.simple-buttons .mt-create-highlight,
-body.simple-buttons .mt-begin-big,
-body.simple-buttons .mt-util-btn,
-body.simple-buttons .mt-dock-btn,
-body.simple-buttons .mt-vis-toggle-btn {
-  transition:transform .08s ease-out, background-color .08s ease-out, border-color .08s ease-out !important;
+  filter:none !important;
 }
 
-/* 2. Stop full-screen SVG filter:brightness() thrashing inside MoltenTrials (#trials-view) */
+/* Compact Main Menu Cards: same zero-filter, zero-shadow-transition hover */
+.hc-sq-btn {
+  transition:transform .10s ease-out, background-color .12s ease-out, border-color .12s ease-out !important;
+}
+.hc-sq-btn:hover {
+  transform:translate3d(0, -3px, 0) !important;
+  filter:none !important;
+}
+.hc-sq-btn.sp:hover {
+  background:linear-gradient(180deg, rgba(72, 32, 30, 0.98), rgba(38, 16, 18, 0.99)) !important;
+}
+.hc-sq-btn.mp:hover {
+  background:linear-gradient(180deg, rgba(96, 28, 20, 0.98), rgba(46, 14, 15, 0.99)) !important;
+}
+
+/* Modal & Overlay Cards (Daily, Quickplay, Unlimited, Power-Ups, SP Modes, Menu Tiles):
+   Exact Categories smoothness — crisp translateY + background tint, NO filter:brightness(), NO scale() blur! */
+.diff-card, .daily-card, .pu-card, .sp-mode-btn, .k-tile, .pk-btn, .arch-card, .pack-card {
+  transition:transform .10s ease-out, border-color .12s ease-out, background-color .12s ease-out, color .12s ease-out !important;
+  will-change:transform;
+}
+.diff-card:hover:not(:disabled),
+.daily-card:hover:not(:disabled),
+.pu-card:hover:not(:disabled) {
+  transform:translate3d(0, -5px, 0) !important;
+  filter:none !important;
+  background-color:#35191c !important;
+}
+.diff-card.is-custom:hover:not(:disabled) {
+  transform:translate3d(0, -5px, 0) !important;
+  filter:none !important;
+  background-color:#112a40 !important;
+}
+.sp-mode-btn:hover:not(:disabled) {
+  transform:translate3d(0, -2px, 0) !important;
+  filter:none !important;
+  background-color:rgba(46, 24, 28, 0.97) !important;
+}
+
+/* 2. Multiplayer (#trials-view): Exact Categories Smoothness + Zero SVG/Backdrop Filter Thrashing! */
 @keyframes mtPulseLava {
-  0%, 100% {opacity:0.76;}
+  0%, 100% {opacity:0.78;}
   50%      {opacity:1;}
 }
 #mt-backdrop {
@@ -9454,6 +9501,11 @@ body.simple-buttons .mt-vis-toggle-btn {
 #mt-backdrop-svg {
   will-change:auto;
   transform:translateZ(0);
+}
+/* Remove expensive live backdrop-filter blur behind modals (matches Categories #packs crisp scrim!) */
+#mt-podium, #mt-idle-modal, #mt-exit-modal, #mt-skins-modal, #gacha-overlay {
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
 }
 #trials-view .mt-pill-btn,
 #trials-view .mt-create-highlight,
@@ -9474,15 +9526,38 @@ body.simple-buttons .mt-vis-toggle-btn {
 #trials-view #mt-back-btn,
 #trials-view #mt-wlog-tog,
 #trials-view #mt-adm-btn {
-  transition:transform .08s ease-out, background-color .08s ease-out, border-color .08s ease-out, color .08s ease-out !important;
+  transition:transform .09s ease-out, background-color .10s ease-out, border-color .10s ease-out, color .10s ease-out !important;
   will-change:transform;
+}
+#trials-view .mt-create-highlight:hover:not(:disabled),
+#trials-view .mt-begin-big:hover:not(:disabled),
+#trials-view .mt-cheer-btn:hover:not(:disabled),
+#trials-arena .mt-dock-btn:hover:not(:disabled),
+#trials-view .mt-pill-btn:hover:not(:disabled) {
+  filter:none !important;
+}
+#trials-view .mt-create-highlight:hover:not(:disabled) {
+  transform:translate3d(0, -2px, 0) !important;
+  background:linear-gradient(180deg, rgba(235, 92, 46, 0.96), rgba(176, 52, 24, 0.98)) !important;
+  border-color:#FFD166 !important;
+}
+#trials-view .mt-begin-big:hover:not(:disabled) {
+  transform:translate3d(0, -2px, 0) !important;
+  background:linear-gradient(180deg, rgba(235, 92, 46, 0.96), rgba(172, 48, 22, 0.98)) !important;
+  border-color:#FFD166 !important;
 }
 #trials-hub .mt-room-row {
   transition:background-color .08s ease-out !important;
 }
-.diff-card, .daily-card, .pu-card, .sp-mode-btn, .k-tile, .pk-btn {
-  transition:transform .09s ease-out, filter .09s ease-out, border-color .09s ease-out, background-color .09s ease-out !important;
-  will-change:transform;
+body.simple-buttons .btn,
+body.simple-buttons .hc-sq-btn,
+body.simple-buttons .mt-pill-btn,
+body.simple-buttons .mt-create-highlight,
+body.simple-buttons .mt-begin-big,
+body.simple-buttons .mt-util-btn,
+body.simple-buttons .mt-dock-btn,
+body.simple-buttons .mt-vis-toggle-btn {
+  transition:transform .09s ease-out, background-color .10s ease-out, border-color .10s ease-out !important;
 }
 </style>
 </head>
@@ -11277,6 +11352,8 @@ let localCompactHomeOverride = null; // { val, until }
 let localPrefOverrides = {};         // { [key]: { val, until } }
 let normalPendingNav = null;         // { targetPhases: [...], until: ms, minIdx?: number, fromPhase?: string }
 let cachedSoloMeta = { boards: null, packs: null, archive: null };
+let optimisticSfxGuard = null;       // { kind: string, until: ms } — prevents double sound when server confirms!
+let optimisticFxGuard = null;        // { kind: string, until: ms } — prevents double FX when server confirms!
 
 function getEffectivePref(key, fallback) {
   const ov = localPrefOverrides[key];
@@ -11435,9 +11512,11 @@ function optimisticStartMode(mode, opts = {}) {
     pending_pack: null,
   });
 
+  optimisticSfxGuard = { kind: 'start', until: Date.now() + 4500 };
+  optimisticFxGuard = { kind: 'pull_out', until: Date.now() + 4500 };
+  render();
   try { SoundFX.playEvent({ kind: 'start' }); } catch (_) {}
   try { handleForgeFX({ kind: 'pull_out', heat: 0, intensity: 1 }); } catch (_) {}
-  render();
 
   if (opts.action === 'pick_diff') {
     const payload = { difficulty: diffId };
@@ -11549,6 +11628,7 @@ function optimisticPickPowerup(choice) {
   if (!S || S.phase !== 'powerup') return;
   SoundFX.unlock();
   SmithTalk.say('powerup_pick', 'streak', 4, 2600);
+  optimisticSfxGuard = { kind: 'powerup_pick', until: Date.now() + 4500 };
   try { SoundFX.playEvent({ kind: 'powerup_pick' }); } catch (_) {}
   const nextIdx = (S.idx || 0) + 1;
   const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
@@ -11987,6 +12067,12 @@ const ForgeFX = (() => {
         clearedLowPower = true;
       }
       setTimeout(() => requestAnimationFrame(loop), 250);
+      return;
+    }
+    const inTrialsNow = !!(S && (S.phase === 'trials_hub' || S.phase === 'trials_lobby' || S.phase === 'trials_play'));
+    const pausedByOverlay = document.hidden || inTrialsNow || document.body.classList.contains('blur-bg') || (typeof anyModalOpen === 'function' && anyModalOpen());
+    if (pausedByOverlay) {
+      setTimeout(() => requestAnimationFrame(loop), 180);
       return;
     }
     clearedLowPower = false;
@@ -13385,7 +13471,7 @@ const SmithTalk = (() => {
   }
 
   function onStateUpdate() {
-    if (!S) return;
+    if (!S || S.optimistic_loading) return;
     const p = S.phase;
     const rKey = `${p === 'home' ? 'home' : (S.idx + '-' + (S.category || ''))}`;
 
@@ -13802,13 +13888,21 @@ window.addEventListener('message', e => {
     render();
     if (S.sfx && S.sfx.id && S.sfx.id !== lastSfxId) {
       lastSfxId = S.sfx.id;
-      if (!['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase)) {
+      const skipDupSfx = !!(optimisticSfxGuard && S.sfx.kind === optimisticSfxGuard.kind && Date.now() < optimisticSfxGuard.until);
+      if (skipDupSfx) {
+        optimisticSfxGuard = null;
+      } else if (!['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase)) {
         SoundFX.playEvent(S.sfx);
       }
     }
     if (S.fx && S.fx.id && S.fx.id !== lastFxId) {
       lastFxId = S.fx.id;
-      handleForgeFX(S.fx);
+      const skipDupFx = !!(optimisticFxGuard && S.fx.kind === optimisticFxGuard.kind && Date.now() < optimisticFxGuard.until);
+      if (skipDupFx) {
+        optimisticFxGuard = null;
+      } else {
+        handleForgeFX(S.fx);
+      }
     }
   }
 });
@@ -15706,7 +15800,7 @@ function tick() {
     $('timebar').style.transform = 'scaleX(1)';
     $('timebar').classList.remove('low'); $('timernum').classList.remove('low');
     $('pts').innerHTML = `<span style="color:#FFD166">· ${shown}</span>`;
-    if (shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
+    if (!S.optimistic_loading && shown > 0 && shown !== lastRevealSec) { lastRevealSec = shown; SoundFX.tickCountdown(); }
     if (!S.optimistic_loading && left <= 0 && (sent.reveal !== S.play_at_ms || Date.now() - sent.revealAt > 2000)) { sent.reveal = S.play_at_ms; sent.revealAt = Date.now(); send('reveal_done'); }
   } else if (S.phase === 'play') {
     const isDemo = (typeof TutEngine !== 'undefined' && TutEngine.isDemoActive());
