@@ -10333,35 +10333,41 @@ body.mobile-mode #mtbtn .mode-sub {
   font-size:8px;
 }
 
+#settings .k-divider {
+  font-size:10px;
+}
+#settings .k-foot {
+  font-size:9px;
+}
 #settings .st-row-item {
-  padding:9px 11px;
-  margin-bottom:6px;
+  padding:10px 12px;
+  margin-bottom:7px;
   gap:12px;
 }
 #settings .st-name {
-  font-size:10px;
+  font-size:11.5px;
   margin-bottom:4px;
 }
 #settings .st-desc {
-  font-size:8px;
-  line-height:1.5;
+  font-size:9.4px;
+  line-height:1.55;
 }
 #settings .px-toggle {
-  width:78px;
-  height:34px;
+  width:80px;
+  height:35px;
   padding:3px;
 }
 #settings .px-toggle .knob {
-  width:34px;
-  height:22px;
-  font-size:8px;
+  width:35px;
+  height:23px;
+  font-size:8.5px;
 }
 #settings .px-toggle.on .knob {
-  transform:translateX(32px);
+  transform:translateX(33px);
 }
 #settings .k-cta {
-  height:40px;
-  font-size:10px;
+  height:42px;
+  font-size:11px;
 }
 
 /* 6. Compact Mobile MENU & SETTINGS Modals (Takes up noticeably less screen space & clears Manage app pill!) */
@@ -10412,13 +10418,102 @@ body.mobile-mode #mtbtn .mode-sub {
   #menu .k-foot,
   #settings .k-foot {margin-top:8px; font-size:7px;}
 
-  #settings .st-row-item {padding:7px 8px; margin-bottom:5px; gap:8px;}
-  #settings .st-name {font-size:8.5px; margin-bottom:3px;}
-  #settings .st-desc {font-size:7px; line-height:1.45;}
-  #settings .px-toggle {width:66px; height:28px; padding:2px;}
-  #settings .px-toggle .knob {width:28px; height:18px; font-size:7px;}
+  #settings .k-eyebrow {font-size:8.5px;}
+  #settings .k-title {font-size:18.5px;}
+  #settings .k-divider {font-size:8.8px;}
+  #settings .k-foot {font-size:8px;}
+  #settings .st-row-item {padding:8px 9px; margin-bottom:6px; gap:9px;}
+  #settings .st-name {font-size:10px; margin-bottom:3px;}
+  #settings .st-desc {font-size:8.4px; line-height:1.5;}
+  #settings .px-toggle {width:68px; height:30px; padding:2px;}
+  #settings .px-toggle .knob {width:30px; height:20px; font-size:7.8px;}
   #settings .px-toggle.on .knob {transform:translateX(28px);}
-  #settings .k-cta {height:34px; font-size:8.5px;}
+  #settings .k-cta {height:36px; font-size:9.5px;}
+}
+
+/* 7. Mobile Mode Picker Popups (#daily-overlay, #qp-overlay, #diff-overlay): shrink boxes slightly */
+@media (max-width: 720px) {
+  #daily-overlay .pu-wrap,
+  #qp-overlay .pu-wrap {
+    width:min(310px, 84vw) !important;
+    gap:8px !important;
+  }
+  #diff-overlay .pu-wrap {
+    width:min(340px, 86vw) !important;
+    gap:8px !important;
+  }
+  #daily-overlay .pu-kicker,
+  #qp-overlay .pu-kicker,
+  #diff-overlay .pu-kicker {
+    font-size:7.6px !important;
+  }
+  #daily-overlay .pu-title,
+  #qp-overlay .pu-title,
+  #diff-overlay .pu-title {
+    font-size:15px !important;
+  }
+  #daily-overlay .pu-sub,
+  #qp-overlay .pu-sub,
+  #diff-overlay .pu-sub {
+    font-size:7px !important;
+    line-height:1.45 !important;
+  }
+  #daily-overlay .daily-grid,
+  #qp-overlay .daily-grid {
+    gap:9px !important;
+  }
+  #daily-overlay .daily-card,
+  #qp-overlay .daily-card {
+    padding:10px 10px 9px !important;
+    gap:6px !important;
+  }
+  #daily-overlay .daily-card .dc-tag,
+  #qp-overlay .daily-card .dc-tag {
+    font-size:7.2px !important;
+    padding:2.5px 6px !important;
+  }
+  #daily-overlay .daily-card .dc-name,
+  #qp-overlay .daily-card .dc-name {
+    font-size:10.5px !important;
+  }
+  #daily-overlay .daily-card .dc-stats,
+  #qp-overlay .daily-card .dc-stats {
+    font-size:7.2px !important;
+    padding:6px 6px !important;
+    gap:3px !important;
+  }
+  #daily-overlay .daily-card .pu-stat,
+  #qp-overlay .daily-card .pu-stat {
+    font-size:7.2px !important;
+    padding:5px 6px !important;
+  }
+  #diff-overlay .diff-grid {
+    gap:8px !important;
+  }
+  #diff-overlay .diff-card {
+    padding:9px 7px 8px !important;
+    gap:5px !important;
+  }
+  #diff-overlay .dc-tag {
+    font-size:6.8px !important;
+    padding:2.5px 5px !important;
+  }
+  #diff-overlay .dc-name {
+    font-size:8.8px !important;
+  }
+  #diff-overlay .dc-stats {
+    font-size:6.6px !important;
+    padding:5px 5px !important;
+    gap:3px !important;
+  }
+  #daily-cancel,
+  #qp-cancel,
+  #diff-cancel {
+    max-width:215px !important;
+    height:34px !important;
+    font-size:8.2px !important;
+    margin-top:2px !important;
+  }
 }
 </style>
 </head>
@@ -17972,6 +18067,39 @@ $('again').onclick = () => {
 };
 $('daily-cancel').onclick = () => { dailyModalOpen = false; if (S) render(); };
 $('qp-cancel').onclick = () => { qpModalOpen = false; if (S) render(); };
+
+// Tap outside buttons/cards to dismiss mode picker & dialog pop-up overlays
+$('daily-overlay').addEventListener('click', e => {
+  if (!e.target.closest('button, a, input, select, textarea, .daily-card')) {
+    dailyModalOpen = false;
+    if (S) render();
+  }
+});
+$('qp-overlay').addEventListener('click', e => {
+  if (!e.target.closest('button, a, input, select, textarea, .daily-card')) {
+    qpModalOpen = false;
+    if (S) render();
+  }
+});
+$('diff-overlay').addEventListener('click', e => {
+  if (!e.target.closest('button, a, input, select, textarea, .diff-card, #custom-setup-view')) {
+    optimisticCancelDiff();
+  }
+});
+$('auth-overlay').addEventListener('click', e => {
+  const closeBtn = $('auth-close');
+  if (closeBtn && !closeBtn.classList.contains('hide') && !e.target.closest('.auth-panel')) {
+    authModalOpen = false;
+    if (S) render();
+  }
+});
+if ($('gacha-overlay')) {
+  $('gacha-overlay').addEventListener('click', e => {
+    if (!gcSpinning && !e.target.closest('.gc-cabinet') && $('gc-close')) {
+      $('gc-close').click();
+    }
+  });
+}
 $('finalhome').onclick = () => optimisticExitToHome('home');
 $('finallab').onclick = () => { SoundFX.unlock(); send('lab'); };
 if ($('setupbtn')) $('setupbtn').onclick = () => { SoundFX.unlock(); openModal('gamesetup'); };
