@@ -7055,15 +7055,16 @@ body.mobile-mode #stage-inner #card {
   z-index:9;
 }
 
-/* ---- 2. MOBILE KEYBOARD-ONLY PINNED CATEGORY + HEAT METER (body.kb-open) ---- */
+/* ---- 2. MOBILE KEYBOARD-ONLY PINNED CATEGORY + HEAT METER (BELOW TOP HUD — ZERO OVERLAP!) ---- */
 @media (max-width: 720px) {
   body.kb-open #trials-view.is-play #mt-cat-heat-wrap {
     position:fixed !important;
-    top:var(--vv-top, 0px) !important;
+    top:calc(var(--vv-top, 0px) + var(--kb-mt-top, 42px)) !important;
     left:0 !important; right:0 !important;
-    z-index:65 !important;
-    padding:6px 8px 8px !important;
+    z-index:34 !important;
+    padding:5px 8px 7px !important;
     background:rgba(14, 7, 9, 0.96) !important;
+    border-top:1px solid rgba(255, 148, 86, 0.22) !important;
     border-bottom:2px solid rgba(255, 148, 86, 0.45) !important;
     box-shadow:0 10px 26px rgba(0, 0, 0, 0.82) !important;
   }
@@ -7071,27 +7072,45 @@ body.mobile-mode #stage-inner #card {
     margin:0 auto !important;
     width:100% !important;
   }
+  body.kb-open #trials-view.is-play #mt-prompt-card {
+    max-height:max(78px, calc(var(--vv-h, 100dvh) - var(--kb-mt-top, 42px) - 132px)) !important;
+    overflow-y:auto !important;
+  }
   body.kb-open #trials-view.is-play #mt-univ-meter {
     width:100% !important;
     margin:5px auto 0 !important;
   }
   body.kb-open #trials-view.is-play #trials-arena {
-    padding-top:118px !important;
+    padding-top:calc(var(--kb-mt-cat-h, 118px) + 6px) !important;
+    padding-bottom:84px !important;
+  }
+  /* Never show bottom-docked pinned previous words below the typing box while keyboard is on screen! */
+  body.kb-open #trials-arena > #mt-word-log.mobile-docked-bottom {
+    display:none !important;
+  }
+  body.kb-open #trials-view.is-play.has-pinned-log {
+    overflow:hidden !important;
+  }
+  body.kb-open #trials-view.is-play.has-pinned-log #trials-arena {
+    min-height:0 !important;
+    height:calc(var(--vv-h, 100dvh) - var(--kb-mt-top, 42px)) !important;
+    overflow:hidden !important;
   }
 }
 
 body.mobile-mode.kb-open #solo-cat-heat-wrap {
   position:fixed !important;
-  top:var(--vv-top, 0px) !important;
+  top:calc(var(--vv-top, 0px) + var(--kb-hud-top, 68px)) !important;
   left:0 !important; right:0 !important;
-  z-index:125 !important;
+  z-index:105 !important;
   display:flex !important;
   flex-direction:column !important;
   align-items:center !important;
   gap:5px !important;
-  padding:6px 10px 8px !important;
+  padding:5px 10px 7px !important;
   background:rgba(14, 7, 9, 0.96) !important;
-  border-bottom:2px solid rgba(255, 148, 86, 0.35) !important;
+  border-top:1px solid rgba(255, 148, 86, 0.22) !important;
+  border-bottom:2px solid rgba(255, 148, 86, 0.38) !important;
   box-shadow:0 10px 26px rgba(0, 0, 0, 0.82) !important;
 }
 body.mobile-mode.kb-open #solo-cat-heat-wrap #card,
@@ -7100,8 +7119,26 @@ body.mobile-mode.kb-open #solo-cat-heat-wrap #track {
   max-width:520px !important;
   margin:0 !important;
 }
+body.mobile-mode.kb-open #solo-cat-heat-wrap #card {
+  max-height:max(70px, calc(var(--vv-h, 100dvh) - var(--kb-hud-top, 68px) - 134px)) !important;
+  overflow-y:auto !important;
+}
 body.mobile-mode.kb-open #stage-inner.in-game-scroll {
-  padding-top:138px !important;
+  padding-top:calc(var(--kb-hud-top, 68px) + var(--kb-cat-h, 112px) + 6px) !important;
+  padding-bottom:88px !important;
+}
+body.mobile-mode.kb-open #segs,
+body.mobile-mode.kb-open #roundlabel {
+  display:none !important;
+}
+/* Never show bottom-docked pinned previous words below the typing box while keyboard is on screen! */
+body.kb-open #stage-inner > #words.mobile-docked-bottom {
+  display:none !important;
+}
+body.mobile-mode.kb-open.kb-lifted #stage-inner.in-game-scroll {
+  height:var(--vv-h, 100dvh) !important;
+  min-height:0 !important;
+  overflow-y:hidden !important;
 }
 
 /* ---- 3. MULTIPLAYER CATEGORY BOX MATCHED TO SINGLE-PLAYER #card DESIGN & MOBILE SIZE ---- */
@@ -7344,7 +7381,7 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
 
 /* ---- 2. MOBILE KEYBOARD-OPEN: LIFT HINT + TYPE + STRIKE BAR ABOVE KEYBOARD! ---- */
 @media (max-width: 720px) {
-  body.kb-open #trials-view.is-play #mt-arena-dock {
+  body.kb-open.kb-lifted #trials-view.is-play #mt-arena-dock {
     position:fixed !important;
     left:0 !important; right:0 !important;
     top:calc(var(--vv-top, 0px) + var(--vv-h, 100dvh)) !important;
@@ -7365,7 +7402,7 @@ body.simple-buttons #trials-arena .mt-dock-btn.bellows:hover:not(:disabled) {
   }
 }
 
-body.mobile-mode.kb-open #m-bottom-dock {
+body.mobile-mode.kb-open.kb-lifted #m-bottom-dock {
   position:fixed !important;
   left:0 !important; right:0 !important;
   top:calc(var(--vv-top, 0px) + var(--vv-h, 100dvh)) !important;
@@ -9559,6 +9596,371 @@ body.simple-buttons .mt-dock-btn,
 body.simple-buttons .mt-vis-toggle-btn {
   transition:transform .09s ease-out, background-color .10s ease-out, border-color .10s ease-out !important;
 }
+
+/* ============================================================================
+   v15.69 CHUNK 1: MOBILE WORDS-OPEN CLIPPING FIXES, SMOOTH BOOT FADE,
+   SUBTLE DIFFICULTY HOVER (NO ZOOM) & CALM CUSTOM FORGE BORDER
+   ============================================================================ */
+/* 1. Smooth initial reveal once saved button style & layout are synced */
+#stage, #hud-layer {
+  transition:opacity .22s ease-out !important;
+}
+body.loading #stage,
+body.loading #hud-layer {
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+/* 2. Difficulty Picker: ZERO hover zoom/lift — crisp, instant subtle border highlight only! */
+.diff-card {
+  transition:border-color .10s ease-out, background-color .10s ease-out, box-shadow .10s ease-out !important;
+  will-change:auto !important;
+}
+.diff-card:hover:not(:disabled) {
+  transform:none !important;
+  filter:none !important;
+  background-color:#2c1518 !important;
+  box-shadow:0 -4px 0 0 #FFF1CC, 0 4px 0 0 #FFF1CC, -4px 0 0 0 #FFF1CC, 4px 0 0 0 #FFF1CC, 10px 10px 0 0 rgba(0,0,0,.55) !important;
+}
+body.simple-buttons .diff-card:hover:not(:disabled) {
+  transform:none !important;
+  filter:none !important;
+  background-color:#35191a !important;
+  border-color:#d48b63 !important;
+  box-shadow:0 0 0 2px #120607, 4px 4px 0 #0a0404 !important;
+}
+
+/* Calm, non-blinding Custom Difficulty card & opened Custom Forge setup view */
+.diff-card.is-custom {
+  box-shadow:0 -4px 0 0 #3882B8, 0 4px 0 0 #3882B8, -4px 0 0 0 #3882B8, 4px 0 0 0 #3882B8, 10px 10px 0 0 rgba(0,0,0,.55) !important;
+}
+.diff-card.is-custom:hover:not(:disabled) {
+  transform:none !important;
+  filter:none !important;
+  background-color:#102538 !important;
+  box-shadow:0 -4px 0 0 #7CC4EE, 0 4px 0 0 #7CC4EE, -4px 0 0 0 #7CC4EE, 4px 0 0 0 #7CC4EE, 10px 10px 0 0 rgba(0,0,0,.55) !important;
+}
+.diff-card.is-custom .dc-winbar {
+  background:linear-gradient(90deg, #1b4f78 0%, #256a9c 55%, #2f82ba 100%) !important;
+  border-bottom-color:#0b2336 !important;
+  box-shadow:inset 0 2px 0 rgba(255, 255, 255, 0.16) !important;
+}
+.diff-card.is-custom .dc-winbar-t {
+  color:#E6F4FF !important;
+  text-shadow:1px 1px 0 #071928 !important;
+}
+.diff-card.is-custom .dc-custom-ico {
+  filter:drop-shadow(2px 2px 0 #041320) !important;
+}
+body.simple-buttons .diff-card.is-custom {
+  background:#0e2030 !important;
+  border:3px solid #3c759e !important;
+  box-shadow:0 0 0 2px #071420, 4px 4px 0 #040c14 !important;
+}
+body.simple-buttons .diff-card.is-custom:hover:not(:disabled) {
+  background:#142c42 !important;
+  border-color:#72b4de !important;
+  box-shadow:0 0 0 2px #071420, 4px 4px 0 #040c14 !important;
+}
+body.simple-buttons .diff-card.is-custom .dc-winbar {
+  background:#1f5882 !important;
+}
+#custom-setup-view {
+  border:3px solid #3882B8 !important;
+  box-shadow:0 0 0 3px #06131f, 10px 10px 0 0 rgba(0,0,0,.62) !important;
+}
+#custom-setup-view .cs-winbar {
+  background:linear-gradient(90deg, #1b4f78 0%, #256a9c 55%, #2f82ba 100%) !important;
+  border-bottom-color:#0b2336 !important;
+  box-shadow:inset 0 2px 0 rgba(255, 255, 255, 0.16) !important;
+}
+#custom-setup-view .cs-winbar-title {
+  color:#E6F4FF !important;
+  text-shadow:1px 1px 0 #071928 !important;
+}
+#custom-setup-view .cs-play-btn {
+  border:3px solid #59a8d8 !important;
+  box-shadow:5px 5px 0 #04101a !important;
+}
+#custom-setup-view .cs-play-btn:hover {
+  filter:none !important;
+  background:linear-gradient(180deg, #0b90cf 0%, #0673ad 100%) !important;
+  border-color:#a5daf7 !important;
+}
+@media (max-width: 980px) {
+  #diff-overlay .diff-card:hover:not(:disabled) {
+    box-shadow:0 -3px 0 0 #FFF1CC, 0 3px 0 0 #FFF1CC, -3px 0 0 0 #FFF1CC, 3px 0 0 0 #FFF1CC, 5px 5px 0 0 rgba(0,0,0,.55) !important;
+  }
+  #diff-overlay .diff-card.is-custom {
+    box-shadow:0 -3px 0 0 #3882B8, 0 3px 0 0 #3882B8, -3px 0 0 0 #3882B8, 3px 0 0 0 #3882B8, 5px 5px 0 0 rgba(0,0,0,.55) !important;
+  }
+  #diff-overlay .diff-card.is-custom:hover:not(:disabled) {
+    box-shadow:0 -3px 0 0 #7CC4EE, 0 3px 0 0 #7CC4EE, -3px 0 0 0 #7CC4EE, 3px 0 0 0 #7CC4EE, 5px 5px 0 0 rgba(0,0,0,.55) !important;
+  }
+}
+
+/* 3. Mobile Clippings Fixes (When Words Log Is Open / Pinned & In-Game Scroll) */
+/* Start mobile in-game & final scroll container CLEANLY BELOW the fixed top HUD so scrolled content NEVER clips under Menu/SFX/Settings/ADM/Score/Words! */
+body.mobile-mode:not(.kb-open) #stage-inner.in-game-scroll,
+body.mobile-mode:not(.kb-open) #stage-inner.in-final-scroll {
+  position:fixed !important;
+  left:0 !important; right:0 !important;
+  top:var(--mob-hud-h, 80px) !important;
+  bottom:0 !important;
+  height:auto !important;
+  min-height:0 !important;
+  padding-top:6px !important;
+}
+body.mobile-mode #stage-inner.in-game-scroll {
+  gap:5px !important;
+}
+/* Give #smith-bubble wide readable lines (2-3 lines instead of 6 tall narrow lines) & guaranteed top lane above Blacksmith */
+body.mobile-mode #smithy-row.in-game-row {
+  padding-top:60px !important;
+  margin:4px 0 2px 0 !important;
+}
+body.mobile-mode #smith-bubble {
+  left:50% !important;
+  top:16% !important;
+  max-width:min(288px, 90vw) !important;
+  min-width:136px !important;
+  font-size:7px !important;
+  line-height:1.45 !important;
+  padding:5px 9px !important;
+}
+/* Ensure mobile placeholder never cuts off inside #guess */
+body.mobile-mode #guess::placeholder {
+  font-size:9px !important;
+}
+body.mobile-mode #m-bottom-dock {
+  gap:5px !important;
+  padding-top:2px !important;
+}
+body.mobile-mode #stage-inner.has-pinned-words #m-bottom-dock {
+  margin-top:4px !important;
+  padding-bottom:8px !important;
+}
+body.mobile-mode #stage-inner > #words.mobile-docked-bottom {
+  margin-top:6px !important;
+}
+
+/* ============================================================================
+   v15.69 CHUNK 2: BLACKSMITH ROUND-END REVEAL BUBBLE (NORMAL + FAST PACE + MOBILE)
+   ============================================================================ */
+#smith-bubble.is-reveal {
+  font-size:10.5px !important;
+  padding:10px 15px !important;
+  max-width:390px !important;
+  letter-spacing:.45px !important;
+}
+body.compact-mode #smith-bubble.is-reveal {
+  font-size:9px !important;
+  padding:8px 12px !important;
+  max-width:300px !important;
+}
+body.mobile-mode #smith-bubble.is-reveal {
+  font-size:7.6px !important;
+  padding:6px 10px !important;
+  max-width:min(300px, 92vw) !important;
+}
+
+/* ============================================================================
+   v15.69 CHUNK 3: DECLINABLE FIRST-TIME TUTORIAL POPUP, POST-GAME LEADERBOARD
+   CLAIM CARD & NO-LOGIN MULTIPLAYER NICKNAME BOX + CORNER SIGN IN (MOBILE-OPT)
+   ============================================================================ */
+
+/* 1. Declinable First-Time Tutorial Popup (#tut-welcome-overlay) */
+#tut-welcome-overlay {
+  z-index:345;
+  background:rgba(7, 3, 10, 0.80) !important;
+}
+.tut-wel-card {
+  width:min(490px, 94vw);
+  padding:24px 24px 20px;
+  background-color:#1a0d0f;
+  background-image:url(assets/forge_plate.png);
+  background-size:64px 64px;
+  image-rendering:pixelated;
+  border:3.5px solid #FF9F1C;
+  box-shadow:0 0 0 3px #120607, 0 20px 52px rgba(0, 0, 0, 0.88), inset 0 0 36px rgba(255, 138, 36, 0.09);
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px;
+}
+.tut-wel-kicker {font-size:8.5px; color:#00E8FF; letter-spacing:1.6px;}
+.tut-wel-title {font-size:clamp(15px, 3vw, 20px); color:#FFF4E6; line-height:1.45; text-shadow:3px 3px 0 #090304;}
+.tut-wel-desc {font-size:8.8px; color:#D8C6BA; line-height:1.8;}
+.tut-wel-acts {
+  width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;
+}
+.tut-wel-btn {
+  height:46px; padding:0 10px; font-family:inherit; font-size:9px; letter-spacing:.8px;
+  cursor:pointer; border:2.5px solid #6b382e; background:#261214; color:#D8C4B8;
+  box-shadow:4px 4px 0 #090304;
+  transition:border-color .12s, background-color .12s, color .12s;
+}
+.tut-wel-btn:hover {border-color:#FF8200; background:#3a1b18; color:#FFF;}
+.tut-wel-btn.primary {
+  background:linear-gradient(180deg, #b84416 0%, #7d260c 100%);
+  border-color:#FFB733; color:#FFF7DC;
+}
+.tut-wel-btn.primary:hover {background:linear-gradient(180deg, #d1511c 0%, #962f10 100%); border-color:#FFE066; color:#FFF;}
+
+/* 2. Post-Game Leaderboard Nickname / Login Section (#final-lb-claim) */
+.final-claim-box {
+  margin-top:16px;
+  padding:12px 13px;
+  background:rgba(24, 13, 18, 0.94);
+  border:2.5px solid #FF9F1C;
+  box-shadow:4px 4px 0 #090304, inset 0 0 18px rgba(255, 159, 28, 0.08);
+  display:flex; flex-direction:column; gap:8px;
+}
+.final-claim-box.claimed {
+  border-color:#34D399;
+  background:rgba(12, 32, 24, 0.92);
+}
+.fc-title {font-size:9.5px; color:#FFD166; letter-spacing:.8px; line-height:1.45;}
+.final-claim-box.claimed .fc-title {color:#6EE7B7;}
+.fc-sub {font-size:7.6px; color:#C9B6AA; line-height:1.6;}
+.fc-row {
+  display:flex; align-items:stretch; gap:7px; width:100%;
+}
+.fc-inp {
+  flex:1 1 0; min-width:0; height:38px; padding:0 10px;
+  background:#12080a; border:2px solid #6b382e; color:#FFF;
+  font-family:inherit; font-size:10.5px; outline:none;
+}
+.fc-inp:focus {border-color:#FF9F1C;}
+.fc-btn {
+  height:38px; padding:0 11px; flex-shrink:0;
+  font-family:inherit; font-size:8px; letter-spacing:.6px; cursor:pointer;
+  border:2px solid #FF9F1C; background:#451b0e; color:#FFF3CC;
+  box-shadow:2px 2px 0 #090304;
+}
+.fc-btn:hover {background:#5e2512; border-color:#FFE066; color:#FFF;}
+.fc-login-btn {
+  width:100%; height:34px; font-family:inherit; font-size:7.8px; letter-spacing:.7px;
+  cursor:pointer; border:2px solid #00879F; background:#10252f; color:#BAE6FD;
+  box-shadow:2px 2px 0 #090304;
+}
+.fc-login-btn:hover {border-color:#00E8FF; background:#163847; color:#FFF;}
+
+/* 3. Multiplayer Hub WHO'S FORGING: Inline Nickname Input + Corner SIGN IN + Edit Icon */
+.mt-skin-card {
+  position:relative !important;
+  overflow:visible !important;
+}
+.mt-corner-signin {
+  position:absolute;
+  top:-11px; right:10px; z-index:8;
+  height:22px; padding:0 8px;
+  font-family:inherit; font-size:6.2px; letter-spacing:.8px;
+  background:#1a0e12; color:#FFD166;
+  border:1.5px solid #FF9452;
+  box-shadow:2px 2px 0 rgba(0, 0, 0, 0.72);
+  cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:border-color .12s, background-color .12s, color .12s;
+}
+.mt-corner-signin:hover {
+  background:#3b1a14; border-color:#FFE066; color:#FFF;
+}
+.mt-corner-signin.hide {display:none !important;}
+
+.mt-name-edit-row {
+  display:flex; align-items:stretch; gap:6px; width:100%;
+  margin:2px 0 1px;
+}
+.mt-name-edit-row.hide {display:none !important;}
+.mt-hub-nick-inp {
+  flex:1 1 0; min-width:0; height:32px; padding:0 9px;
+  background:rgba(10, 6, 9, 0.90);
+  border:1.5px solid rgba(255, 148, 96, 0.42);
+  color:#FFF7F0; font-family:inherit; font-size:9px; letter-spacing:.5px;
+  outline:none;
+}
+.mt-hub-nick-inp:focus {border-color:#FFB733;}
+.mt-hub-nick-inp::placeholder {color:#7D6C65; font-size:7.2px;}
+.mt-hub-nick-save {
+  height:32px; padding:0 10px; flex-shrink:0;
+  font-family:inherit; font-size:7.2px; letter-spacing:.7px;
+  background:#451b11; border:1.5px solid #FF9452; color:#FFF3D6;
+  cursor:pointer;
+}
+.mt-hub-nick-save:hover {background:#5e2516; border-color:#FFD166; color:#FFF;}
+
+.mt-name-display-row {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  width:100%; min-height:24px; padding:2px 4px 0;
+}
+.mt-name-display-row.hide {display:none !important;}
+.mt-name-display-row .mt-skin-player-name {
+  padding:0 !important;
+  max-width:calc(100% - 34px);
+}
+.mt-nick-edit-btn {
+  width:24px; height:24px; padding:0; flex-shrink:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(24, 13, 16, 0.90);
+  border:1.5px solid rgba(255, 148, 96, 0.36);
+  color:#FFD8B8; font-size:11px; line-height:1;
+  cursor:pointer;
+  transition:border-color .12s, background-color .12s, color .12s;
+}
+.mt-nick-edit-btn:hover {border-color:#FFB733; background:#3b1b16; color:#FFF;}
+
+/* Mobile Responsiveness for Chunk 3 UI */
+@media (max-width: 600px) {
+  .tut-wel-card {padding:18px 15px 16px; gap:10px;}
+  .tut-wel-desc {font-size:7.8px; line-height:1.7;}
+  .tut-wel-acts {grid-template-columns:1fr; gap:8px;}
+  .tut-wel-btn {height:42px; font-size:8.5px;}
+  .fc-inp {font-size:14px; height:38px;}
+  .fc-btn {font-size:7.5px; padding:0 9px;}
+  .mt-hub-nick-inp {font-size:13px; height:34px;}
+  .mt-hub-nick-save {height:34px; font-size:7px;}
+  .mt-corner-signin {top:-10px; right:8px; height:20px; font-size:5.8px; padding:0 7px;}
+}
+
+/* ============================================================================
+   v15.69 CHUNK 4: 2-PLAYER SUDDEN DEATH MODE ARENA STYLING (PC + MOBILE)
+   ============================================================================ */
+@keyframes mtSdPulse {
+  0%, 100% {filter:brightness(1);}
+  50%      {filter:brightness(1.18);}
+}
+.mt-sd-pill {
+  display:inline-block;
+  margin-left:7px;
+  padding:2px 7px;
+  font-size:6.8px;
+  letter-spacing:.9px;
+  background:#5c0d14;
+  border:1.5px solid #FF3B3B;
+  color:#FFF0B8;
+  box-shadow:0 0 12px rgba(255, 59, 59, 0.65);
+  animation:mtSdPulse 0.85s steps(2) infinite;
+}
+#trials-arena #mt-prompt-card.sudden-death {
+  box-shadow:
+    0 calc(-4px * var(--ui-scale, 0.72)) 0 0 #FF3B3B,
+    0 calc(4px * var(--ui-scale, 0.72)) 0 0 #FF3B3B,
+    calc(-4px * var(--ui-scale, 0.72)) 0 0 0 #FF3B3B,
+    calc(4px * var(--ui-scale, 0.72)) 0 0 0 #FF3B3B,
+    0 0 26px rgba(255, 59, 59, 0.42),
+    calc(10px * var(--ui-scale, 0.72)) calc(10px * var(--ui-scale, 0.72)) 0 0 rgba(0, 0, 0, 0.50) !important;
+}
+#trials-arena.sudden-death .mt-fuse-bar-wrap #mt-fuse-bar {
+  background:linear-gradient(90deg, #FF2A3C 0%, #FFB733 100%) !important;
+}
+body.low-power .mt-sd-pill {animation:none !important; box-shadow:none !important;}
+@media (max-width: 720px) {
+  .mt-sd-pill {
+    margin-left:4px;
+    padding:1.5px 5px;
+    font-size:5.4px;
+    letter-spacing:.5px;
+    border-width:1px;
+  }
+}
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -10106,8 +10508,16 @@ body.simple-buttons .mt-vis-toggle-btn {
   <div id="trials-hub" class="hide">
     <div class="mt-col-left">
       <div class="mt-card mt-skin-card">
+        <button class="mt-corner-signin hide" id="mt-corner-signin" title="Sign in or create an account">SIGN IN</button>
         <div class="mt-card-h"><span>WHO'S FORGING</span><span style="color:#8F7E76;font-size:6.5px" id="mt-sp-count">6/24</span></div>
-        <div class="mt-skin-player-name" id="mt-hub-name">SMITH</div>
+        <div class="mt-name-edit-row hide" id="mt-hub-name-edit-row">
+          <input class="mt-hub-nick-inp" id="mt-hub-nick-inp" maxlength="20" placeholder="ENTER NICKNAME..." autocomplete="off" spellcheck="false">
+          <button class="mt-hub-nick-save" id="mt-hub-nick-save">SAVE</button>
+        </div>
+        <div class="mt-name-display-row" id="mt-hub-name-show-row">
+          <div class="mt-skin-player-name" id="mt-hub-name">SMITH</div>
+          <button class="mt-nick-edit-btn" id="mt-hub-nick-edit" title="Edit nickname" aria-label="Edit nickname">&#9998;</button>
+        </div>
         <div class="mt-skin-stage-wrap">
           <div class="mt-skin-carousel" id="mt-skin-carousel"></div>
           <div class="mt-skin-meta-center">
@@ -10563,6 +10973,19 @@ body.simple-buttons .mt-vis-toggle-btn {
 </div>
 
 <!-- FIRST-LOGIN PREFERRED BUTTON STYLE PROMPT -->
+<!-- FIRST-VISIT DECLINABLE TUTORIAL POPUP (v15.69 Chunk 3) -->
+<div id="tut-welcome-overlay" class="blur-overlay hide" role="dialog" aria-modal="true" aria-labelledby="tut-wel-title">
+  <div class="tut-wel-card">
+    <div class="tut-wel-kicker">&#9874; WELCOME TO FORGUESS &#9874;</div>
+    <div class="tut-wel-title" id="tut-wel-title">FIRST TIME AT THE FORGE?</div>
+    <div class="tut-wel-desc">Take a quick interactive tour of the heat meter, hints, and game modes — or jump straight into forging!</div>
+    <div class="tut-wel-acts">
+      <button class="tut-wel-btn primary" id="tut-wel-start">OPEN TUTORIAL</button>
+      <button class="tut-wel-btn" id="tut-wel-decline">NO THANKS</button>
+    </div>
+  </div>
+</div>
+
 <div id="btn-style-overlay" class="blur-overlay hide">
   <div class="pu-wrap" style="width:min(760px, 94vw)">
     <div class="pu-kicker">&#9874; FIRST-TIME PREFERENCE &#9874;</div>
@@ -11141,7 +11564,7 @@ body.simple-buttons .mt-vis-toggle-btn {
   </div>
   <div class="faq-item">
     <div class="faq-q">WHAT WORDS CAN I GUESS?</div>
-    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Daily Quickplay & Quickplay include 2 free hints total across all 7 rounds (plus auto-hints). Daily Word &amp; Quickplay One-Word give 30 attempts with zero clues — plus 3 optional escalating hints (Stage 1 Riddle: -2 tries, Stage 2 Category &amp; Traits: -4 tries, Stage 3 Clue &amp; Letter Pattern: -8 tries)!</div>
+    <div class="faq-a">Single words OR multi-word phrases! Try nouns, adjectives ("tall", "spiky"), verbs, countries, landmarks, or phrases like "ice cream", "eiffel tower", and "black hole" (combined as composite 100D vectors). Daily Quickplay & Quickplay include 2 free hints total across all 7 rounds (plus auto-hints). Daily Word &amp; Quickplay One-Word give 30 attempts with zero clues — plus 3 optional escalating hints (Stage 1 Riddle: -5 tries, Stage 2 Category &amp; Traits: -9 tries, Stage 3 Clue &amp; Letter Pattern: -13 tries — leaving 3 tries!)!</div>
   </div>
   <div class="faq-item">
     <div class="faq-q">HOW DO STREAKS &amp; POWER-UPS WORK IN UNLIMITED?</div>
@@ -11347,6 +11770,28 @@ let lastFullHomeState = null;
 let btnStyleDismissedLocal = false;
 const LS_BTN_STYLE_KEY = 'forguess_btn_style_v1';
 const LS_COMPACT_HOME_KEY = 'forguess_compact_home_v1';
+const LS_TUT_PROMPT_KEY = 'forguess_tut_prompt_v1';
+let tutWelcomeDismissedLocal = false;
+let mtHubEditingName = false;
+let bootRevealTimer = null;
+function readLocalSavedBool(lsKey, guestField) {
+  try {
+    const raw = localStorage.getItem(lsKey);
+    if (raw !== null) return raw === '1';
+    const rg = localStorage.getItem(LS_GUEST_KEY);
+    if (rg) {
+      const g = JSON.parse(rg);
+      if (g && typeof g[guestField] === 'boolean') return g[guestField];
+    }
+  } catch (_) {}
+  return null;
+}
+(() => {
+  const sb = readLocalSavedBool(LS_BTN_STYLE_KEY, 'simple_buttons');
+  const ch = readLocalSavedBool(LS_COMPACT_HOME_KEY, 'compact_home');
+  if (sb !== null) document.body.classList.toggle('simple-buttons', sb);
+  if (ch !== null) document.body.classList.toggle('compact-home-ui', ch);
+})();
 let localSimpleBtnsOverride = null;  // { val, until }
 let localCompactHomeOverride = null; // { val, until }
 let localPrefOverrides = {};         // { [key]: { val, until } }
@@ -11395,16 +11840,20 @@ function optimisticTogglePref(key, nextVal) {
   } else if (key === 'skip_unl_intro') {
     setToggleUI('tog-intro', 'row-intro', val);
   } else if (key === 'admin_mode') {
+    localPrefOverrides.admin_mode = { val, until: Date.now() + 3500 };
     setToggleUI('tog-admin', 'row-admin', val);
+    show('admin-panel', val);
     if ($('adminbtn')) show('adminbtn', !!(S && S.admin_unlocked) && val);
+    if ($('mt-adm-btn')) show('mt-adm-btn', !!(S && S.phase === 'trials_play' && S.admin_unlocked && val));
     if (!val) { adminDockOpen = false; show('admin-dock', false); }
+    if (isMobile) requestAnimationFrame(syncMobileHudClearance);
   }
   send('pref', {key, value: val});
 }
 
 function optimisticStartMode(mode, opts = {}) {
   SoundFX.unlock();
-  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (!S) return;
   if (S.daily_locked && ['reveal', 'play', 'result', 'powerup'].includes(S.phase)) return;
   closeAllModals();
   dailyModalOpen = false;
@@ -11451,17 +11900,16 @@ function optimisticStartMode(mode, opts = {}) {
   else if (mode === 'pack_unlimited') modeLabel = `${(pkObj && pkObj.name) || 'CATEGORIES'} · ${(diffObj.short || diffId).toUpperCase()}`;
   else modeLabel = `UNLIMITED · ${(diffObj.short || diffId).toUpperCase()}`;
 
-  const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
   const nowMs = Date.now() + offset;
 
   normalPendingNav = {
-    targetPhases: ['reveal', 'play', 'intro'],
+    targetPhases: ['play', 'intro'],
     until: Date.now() + 3200,
     expectFreshGame: true,
   };
 
   S = Object.assign({}, S, {
-    phase: 'reveal',
+    phase: 'play',
     optimistic_loading: true,
     name: pname,
     game_mode: mode,
@@ -11506,9 +11954,9 @@ function optimisticStartMode(mode, opts = {}) {
     best_tier: 0,
     flash: null,
     pending_correction: null,
-    play_at_ms: nowMs + revealMs,
-    start_ms: 0,
-    deadline_ms: 0,
+    play_at_ms: nowMs,
+    start_ms: nowMs,
+    deadline_ms: timeTot > 0 ? (nowMs + timeTot * 1000) : 0,
     pending_pack: null,
   });
 
@@ -11587,23 +12035,76 @@ function optimisticNextRound() {
     ? ((S.idx || 0) >= ((S.total_rounds || S.rounds || 7) - 1))
     : ((S.lives_left || 0) <= 0 && (S.golden_lives || 0) <= 0);
   if (isFinalRound) {
-    if ($('next')) {
-      $('next').disabled = true;
-      $('next').textContent = 'LOADING RESULTS...';
+    const resList = Array.isArray(S.results) ? S.results : [];
+    const acc = resList.reduce((a, x) => a + Number(x.points || 0), 0);
+    const spd = resList.reduce((a, x) => a + Number(x.speed_bonus || 0), 0);
+    const stb = resList.reduce((a, x) => a + Number(x.strike_bonus || 0), 0);
+    const skb = resList.reduce((a, x) => a + Number(x.streak_bonus || 0), 0);
+    const totTime = resList.reduce((a, x) => a + Number(x.elapsed || 0), 0);
+    const solvedCnt = resList.filter(x => x.solved).length;
+    const finScore = Math.round((acc + spd + stb + skb) * 10) / 10;
+    const totR = S.is_daily ? (S.total_rounds || S.rounds || resList.length || 7) : resList.length;
+    const totGuesses = resList.reduce((a, x) => a + Number(x.guess_count || x.attempts || 0), 0);
+    const avgCos = resList.length ? resList.reduce((a, x) => a + Number(x.best_cos || 0), 0) / resList.length : 0;
+    const avgAng = resList.length ? resList.reduce((a, x) => a + Number(x.avg_angle || 90), 0) / resList.length : 90;
+    const avgDist = resList.length ? resList.reduce((a, x) => a + Number(x.avg_dist || 1.414), 0) / resList.length : 1.414;
+    const gMode = S.game_mode || (S.is_daily ? 'daily' : 'unlimited');
+    const prevGacha = S.gacha ? Object.assign({}, S.gacha) : null;
+    const claimedToday = (prevGacha && Array.isArray(prevGacha.daily_claimed_today)) ? prevGacha.daily_claimed_today : [];
+    const willOpenGacha = (gMode === 'daily' || gMode === 'daily_word') && !claimedToday.includes(gMode);
+    if (prevGacha && willOpenGacha) {
+      prevGacha.open = true;
+      prevGacha.spins = Number(prevGacha.spins || 0) + 1;
+      prevGacha.reason = gMode === 'daily_word' ? 'DAILY WORD COMPLETE!' : 'DAILY FORGE COMPLETE!';
+      prevGacha.last_roll = null;
+      prevGacha.daily_claimed_today = claimedToday.concat([gMode]);
     }
+    normalPendingNav = {
+      targetPhases: ['final'],
+      until: Date.now() + 3500,
+    };
+    S = Object.assign({}, S, {
+      phase: 'final',
+      optimistic_loading: false,
+      gacha: prevGacha || S.gacha,
+      final: {
+        accuracy: acc,
+        bonus: spd,
+        strike_bonus: stb,
+        streak_bonus: skb,
+        final: finScore,
+        time: totTime,
+        rank: 1,
+        solved_count: solvedCnt,
+        rounds_played: resList.length,
+        best_streak: S.best_streak || 0,
+        best_streak_tier_name: (S.streak_tier && S.streak_tier.name) || 'COLD IRON',
+        all_time_streak: Math.max(S.longest_streak || 0, S.best_streak || 0),
+        all_time_streak_tier: S.longest_streak_tier || 'COLD IRON',
+        new_record: !!S.new_record,
+        max_accuracy: totR * 100,
+        max_bonus: S.untimed ? 0 : totR * 25,
+        entry_id: '__opt__',
+        total_guesses: totGuesses,
+        avg_cos: Math.round(avgCos * 1000) / 1000,
+        avg_angle: Math.round(avgAng * 10) / 10,
+        avg_dist: Math.round(avgDist * 1000) / 1000,
+      },
+    });
+    render();
     send('next');
     return;
   }
   const nextIdx = (S.idx || 0) + 1;
-  const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
   const nowMs = Date.now() + offset;
+  const tTot = Number(S.time_total || 0);
   normalPendingNav = {
-    targetPhases: ['reveal', 'play', 'final'],
+    targetPhases: ['play', 'final'],
     minIdx: nextIdx,
     until: Date.now() + 2800,
   };
   S = Object.assign({}, S, {
-    phase: 'reveal',
+    phase: 'play',
     optimistic_loading: true,
     idx: nextIdx,
     guesses: [],
@@ -11616,9 +12117,9 @@ function optimisticNextRound() {
     best_tier: 0,
     flash: null,
     pending_correction: null,
-    play_at_ms: nowMs + revealMs,
-    start_ms: 0,
-    deadline_ms: 0,
+    play_at_ms: nowMs,
+    start_ms: nowMs,
+    deadline_ms: tTot > 0 ? (nowMs + tTot * 1000) : 0,
   });
   render();
   send('next');
@@ -11631,18 +12132,18 @@ function optimisticPickPowerup(choice) {
   optimisticSfxGuard = { kind: 'powerup_pick', until: Date.now() + 4500 };
   try { SoundFX.playEvent({ kind: 'powerup_pick' }); } catch (_) {}
   const nextIdx = (S.idx || 0) + 1;
-  const revealMs = (getEffectivePref('fast_pace', false) ? 1150 : 3000);
   const nowMs = Date.now() + offset;
+  const tTot = Number(S.time_total || 0);
   const nextLives = (choice === 'heart' && (S.lives_left || 0) < (S.lives_max || 5)) ? (S.lives_left || 0) + 1 : (S.lives_left || 0);
   const nextGold = (choice === 'heart' && (S.lives_left || 0) >= (S.lives_max || 5)) ? (S.golden_lives || 0) + 1 : (S.golden_lives || 0);
   const nextHints = choice === 'hints' ? (S.game_hints_left || 0) + ((S.powerup && S.powerup.bonus_hints) || 3) : (S.game_hints_left || 0);
   normalPendingNav = {
-    targetPhases: ['reveal', 'play'],
+    targetPhases: ['play'],
     minIdx: nextIdx,
     until: Date.now() + 2800,
   };
   S = Object.assign({}, S, {
-    phase: 'reveal',
+    phase: 'play',
     optimistic_loading: true,
     idx: nextIdx,
     lives_left: nextLives,
@@ -11656,28 +12157,33 @@ function optimisticPickPowerup(choice) {
     best_heat: 0,
     best_tier: 0,
     powerup: null,
-    play_at_ms: nowMs + revealMs,
-    start_ms: 0,
-    deadline_ms: 0,
+    play_at_ms: nowMs,
+    start_ms: nowMs,
+    deadline_ms: tTot > 0 ? (nowMs + tTot * 1000) : 0,
   });
   render();
   send('powerup', {choice});
 }
 function getEffectiveSimpleBtns() {
   if (localSimpleBtnsOverride && Date.now() < localSimpleBtnsOverride.until) return !!localSimpleBtnsOverride.val;
+  if (S && S.profile_synced && typeof S.simple_buttons === 'boolean') return S.simple_buttons;
+  const saved = readLocalSavedBool(LS_BTN_STYLE_KEY, 'simple_buttons');
+  if (saved !== null) return saved;
   if (S && typeof S.simple_buttons === 'boolean') return S.simple_buttons;
-  try { if (localStorage.getItem(LS_BTN_STYLE_KEY) !== null) return localStorage.getItem(LS_BTN_STYLE_KEY) === '1'; } catch (_) {}
   return false;
 }
 function getEffectiveCompactHome() {
   if (localCompactHomeOverride && Date.now() < localCompactHomeOverride.until) return !!localCompactHomeOverride.val;
+  if (S && S.profile_synced && typeof S.compact_home === 'boolean') return S.compact_home;
+  const saved = readLocalSavedBool(LS_COMPACT_HOME_KEY, 'compact_home');
+  if (saved !== null) return saved;
   if (S && typeof S.compact_home === 'boolean') return S.compact_home;
-  try { if (localStorage.getItem(LS_COMPACT_HOME_KEY) !== null) return localStorage.getItem(LS_COMPACT_HOME_KEY) === '1'; } catch (_) {}
   return false;
 }
 function isAuthOpen() { return !$('auth-overlay').classList.contains('hide'); }
 function isBtnStyleOpen() { return $('btn-style-overlay') && !$('btn-style-overlay').classList.contains('hide'); }
-function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || dailyModalOpen || qpModalOpen || ($('mt-exit-modal') && !$('mt-exit-modal').classList.contains('hide')) || ($('mt-idle-modal') && !$('mt-idle-modal').classList.contains('hide')) || ($('gacha-overlay') && !$('gacha-overlay').classList.contains('hide')) || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
+function isTutWelcomeOpen() { return $('tut-welcome-overlay') && !$('tut-welcome-overlay').classList.contains('hide'); }
+function anyModalOpen() { return isAuthOpen() || isBtnStyleOpen() || isTutWelcomeOpen() || dailyModalOpen || qpModalOpen || ($('mt-exit-modal') && !$('mt-exit-modal').classList.contains('hide')) || ($('mt-idle-modal') && !$('mt-idle-modal').classList.contains('hide')) || ($('gacha-overlay') && !$('gacha-overlay').classList.contains('hide')) || (typeof TutEngine !== 'undefined' && TutEngine.isOpen()) || ALL_MODALS.some(id => !$(id).classList.contains('hide')); }
 function closeAllModals() { ALL_MODALS.forEach(id => show(id, false)); }
 function openModal(id) { closeAllModals(); show(id, true); }
 
@@ -12003,58 +12509,46 @@ const ForgeFX = (() => {
 
   function triggerCritStrike(intensity, label) {
     const lv = clamp(intensity || 1, 1, 4);
-    const titles = [
-      'CRITICAL STRIKE!',
-      'TEMPER BREAKER!',
-      '⚡ ANVIL SHATTER! ⚡',
-      '★ SOULFORGE MASTERWORK! ★',
-    ];
-    const ban = $('crit-banner');
-    if (critBannerTimer) { clearTimeout(critBannerTimer); critBannerTimer = null; }
-    $('crit-title').textContent = titles[lv - 1];
-    $('crit-sub').textContent = label || 'PERFECTLY FORGED!';
-    ban.classList.remove('show');
-    void ban.offsetWidth;
-    ban.classList.add('show');
-    critBannerTimer = setTimeout(() => {
-      ban.classList.remove('show');
-      critBannerTimer = null;
-    }, 1220);
+    clearCritBanner();
     if (isLowPower) return;
+    // Toned-down, lag-free warm anvil flash (zero blinding blackout or DOM reflow spike)
     const fl = $('crit-flash');
-    fl.style.background = lv >= 3
-      ? 'radial-gradient(circle, rgba(8,0,2,.9) 0%, rgba(200,15,35,.68) 55%, rgba(0,0,0,.92) 100%)'
-      : 'radial-gradient(circle, rgba(12,0,4,.72) 0%, rgba(225,35,45,.42) 65%, rgba(0,0,0,.78) 100%)';
-    fl.style.opacity = '1';
-    setTimeout(() => { fl.style.transition = 'opacity .32s steps(5)'; fl.style.opacity = '0'; }, 95);
-    setTimeout(() => { fl.style.transition = 'none'; }, 450);
+    if (fl) {
+      fl.style.transition = 'none';
+      fl.style.background = 'radial-gradient(circle at 50% 62%, rgba(255, 198, 92, 0.24) 0%, rgba(255, 108, 42, 0.10) 46%, rgba(0, 0, 0, 0) 78%)';
+      fl.style.opacity = '1';
+      setTimeout(() => { fl.style.transition = 'opacity .22s ease-out'; fl.style.opacity = '0'; }, 55);
+      setTimeout(() => { fl.style.transition = 'none'; }, 310);
+    }
 
-    shakeStage(lv >= 2 ? 'heavy' : 'light');
+    shakeStage('light');
 
-    const [ax, ay] = smithyPoint(95, 50);
-    const origins = lv >= 3 ? [[ax, ay], [canvas.width * 0.5, canvas.height * 0.55]] : [[ax, ay]];
-    const boltCount = 5 + lv * 4;
-    origins.forEach(([ox, oy]) => {
-      const mSc = isMobile ? 0.45 : (isCompact ? 0.72 : 1);
-      rings.push({x: ox, y: oy, r: 12 * mSc, maxR: (170 + lv * 65) * mSc, color: '#080204', life: 22, maxLife: 22, thick: Math.max(4, 12 * mSc)});
-      rings.push({x: ox, y: oy, r: 8 * mSc, maxR: (190 + lv * 75) * mSc, color: '#FF2A3C', life: 26, maxLife: 26, thick: Math.max(3, 6 * mSc)});
-      for (let i = 0; i < boltCount; i++) {
-        const ang = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.4;
-        const len = (130 + Math.random() * (95 + lv * 55)) * mSc;
-        const ex = ox + Math.cos(ang) * len;
-        const ey = oy + Math.sin(ang) * len;
-        spawnLightning(ox, oy, ex, ey, '#050102', 9 + lv, 20 + Math.random() * 10);
-        spawnLightning(ox, oy, ex, ey, i % 3 === 0 ? '#FFD166' : '#FF1E38', 4, 22 + Math.random() * 10);
-      }
-      const spCount = 26 + lv * 14;
-      for (let i = 0; i < spCount; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 5 + Math.random() * (10 + lv * 3);
-        const col = i % 3 === 0 ? '#060203' : (i % 3 === 1 ? '#FF2A3C' : '#FFF3B0');
-        spawnParticle(ox, oy, Math.cos(ang) * spd, Math.sin(ang) * spd,
-          i % 4 === 0 ? 9 : 6, col, 28 + Math.random() * 24, 0.16, 0.96);
-      }
+    const [ox, oy] = smithyPoint(95, 50);
+    const mSc = isMobile ? 0.48 : (isCompact ? 0.72 : 1);
+    rings.push({
+      x: ox, y: oy,
+      r: 8 * mSc,
+      maxR: (92 + lv * 18) * mSc,
+      color: lv >= 3 ? '#FFD166' : '#FF9F1C',
+      life: 18, maxLife: 18,
+      thick: Math.max(2, 4 * mSc),
     });
+    const sparkArcs = 2 + Math.min(2, lv);
+    for (let i = 0; i < sparkArcs; i++) {
+      const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+      const len = (54 + Math.random() * 44) * mSc;
+      spawnLightning(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len, i % 2 === 0 ? '#FFF3B0' : '#FF9F1C', 2.5, 11 + Math.random() * 6);
+    }
+    const spCount = 14 + lv * 4;
+    for (let i = 0; i < spCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2.8 + Math.random() * (5.5 + lv * 1.2);
+      const col = i % 3 === 0 ? '#FFF7C2' : (i % 3 === 1 ? '#FFB733' : '#FF7B00');
+      spawnParticle(
+        ox, oy, Math.cos(ang) * spd, Math.sin(ang) * spd - 1.2,
+        i % 3 === 0 ? 5 : 4, col, 20 + Math.random() * 14, 0.14, 0.95
+      );
+    }
   }
 
   let clearedLowPower = false;
@@ -13413,28 +13907,61 @@ const SmithTalk = (() => {
     return String(tpl).replace(/\{(\w+)\}/g, (_, k) => (map[k] !== undefined ? map[k] : ''));
   }
 
-  function say(key, mood = 'normal', prio = 2, durMs = 3400, vars = null) {
-    if (!chatterOn) return;
+  let lastRevealedRoundIdx = -1;
+  function showBubbleText(text, mood = 'normal', prio = 2, durMs = 3400, opts = {}) {
+    const forceShow = !!opts.force;
+    const sticky = !!opts.sticky;
+    const isReveal = !!opts.isReveal;
+    if (!chatterOn && !forceShow) return;
     if (!S || !['home', 'reveal', 'play', 'result'].includes(S.phase)) return;
     if (anyModalOpen() || (S && ['trials_hub', 'trials_lobby', 'trials_play'].includes(S.phase))) return;
     const now = Date.now();
-    if (now < lockedUntil && prio < currentPrio) return;
-    const text = fmt(pick(key), vars);
+    if (!forceShow && now < lockedUntil && prio < currentPrio) return;
     const el = $('smith-bubble');
     const txt = $('smith-bubble-txt');
     if (!el || !txt) return;
-    txt.textContent = text;
-    el.className = 'mood-' + mood;
+    txt.textContent = String(text || '');
+    el.className = 'mood-' + mood + (isReveal ? ' is-reveal' : '');
     show('smith-bubble', true);
     void el.offsetWidth;
     el.classList.add('show');
     currentPrio = prio;
-    lockedUntil = now + Math.min(durMs, 2200);
+    const lockMs = opts.lockMs !== undefined ? Number(opts.lockMs) : Math.min(durMs, 2200);
+    lockedUntil = now + Math.max(0, lockMs);
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => {
-      show('smith-bubble', false);
-      currentPrio = 0;
-    }, durMs);
+    if (!sticky) {
+      hideTimer = setTimeout(() => {
+        show('smith-bubble', false);
+        currentPrio = 0;
+      }, durMs);
+    }
+  }
+
+  function say(key, mood = 'normal', prio = 2, durMs = 3400, vars = null) {
+    showBubbleText(fmt(pick(key), vars), mood, prio, durMs, {});
+  }
+
+  function sayRoundReveal(word, solved, reason, opts = {}) {
+    const w = String(word || '').trim().toUpperCase();
+    if (!w) return;
+    let msg;
+    let mood;
+    if (solved) {
+      msg = `Forged! It was "${w}"!`;
+      mood = (!S.is_daily && (S.streak || 0) >= 3) ? 'streak' : 'hot';
+    } else if (reason === 'timeout') {
+      msg = `Time's up! It was "${w}".`;
+      mood = opts.warn ? 'warn' : 'cold';
+    } else {
+      msg = `Out of tries! It was "${w}".`;
+      mood = opts.warn ? 'warn' : 'cold';
+    }
+    showBubbleText(msg, mood, 6, opts.durMs || 3200, {
+      force: true,
+      sticky: !!opts.sticky,
+      isReveal: true,
+      lockMs: opts.lockMs !== undefined ? opts.lockMs : (opts.sticky ? 0 : 900),
+    });
   }
 
   function markActive() { lastInteractionTs = Date.now(); }
@@ -13476,8 +14003,10 @@ const SmithTalk = (() => {
     const rKey = `${p === 'home' ? 'home' : (S.idx + '-' + (S.category || ''))}`;
 
     if (p === 'home') {
-      lastGuessCount = 0; lastHintCount = 0; lastRoundKey = ''; warned8 = false; warned3 = false;
-      if (S.auth_ready && !welcomedHome && !anyModalOpen()) {
+      lastGuessCount = 0; lastHintCount = 0; lastRoundKey = ''; lastRevealedRoundIdx = -1; warned8 = false; warned3 = false;
+      clearTimeout(hideTimer);
+      show('smith-bubble', false);
+      if (S.profile_synced && !welcomedHome && !anyModalOpen()) {
         welcomedHome = true;
         const ds = S.daily_streak && S.daily_streak.count ? S.daily_streak.count : 0;
         setTimeout(() => {
@@ -13490,24 +14019,37 @@ const SmithTalk = (() => {
       return;
     }
 
-    if (p === 'reveal' && lastRoundKey !== rKey) {
-      lastRoundKey = rKey;
-      lastGuessCount = 0;
-      lastHintCount = 0;
-      warned8 = false;
-      warned3 = false;
-      markActive();
-      if (!S.is_daily && (S.lives_left === 1 && (S.golden_lives || 0) === 0)) {
-        say('heart_last', 'warn', 4, 3200);
-      } else {
-        say('round_start', 'normal', 2, 2600);
-      }
-      lastPhaseSpoken = p;
-      return;
-    }
-
     if (p === 'play') {
-      if (lastPhaseSpoken !== 'play') markActive();
+      const isFreshRound = (lastRoundKey !== rKey);
+      if (isFreshRound) {
+        lastRoundKey = rKey;
+        lastGuessCount = 0;
+        lastHintCount = 0;
+        warned8 = false;
+        warned3 = false;
+        if ((S.results || []).length === 0) lastRevealedRoundIdx = -1;
+        markActive();
+        // Fast Pace optimization: if a round just finished and auto-advanced straight into the next round,
+        // announce the previous word cleanly via the Blacksmith bubble instead of overwriting it with generic intro chatter!
+        const lr = S.last_round;
+        if (lr && typeof lr.round_idx === 'number' && lr.round_idx > lastRevealedRoundIdx) {
+          lastRevealedRoundIdx = lr.round_idx;
+          sayRoundReveal(lr.word, !!lr.solved, lr.reason || (lr.solved ? 'solved' : 'attempts'), {
+            sticky: false,
+            durMs: 3000,
+            lockMs: 700,
+            warn: !!(lr.broke_streak || lr.life_lost),
+          });
+        } else if (!S.is_daily && (S.lives_left === 1 && (S.golden_lives || 0) === 0)) {
+          say('heart_last', 'warn', 4, 3000);
+        } else {
+          // Clear any sticky reveal bubble from the prior round before speaking fresh round intro
+          clearTimeout(hideTimer);
+          say('round_start', 'normal', 2, 2400);
+        }
+      } else if (lastPhaseSpoken !== 'play') {
+        markActive();
+      }
       const gs = S.guesses || [];
       const hs = S.hints || [];
 
@@ -13551,31 +14093,18 @@ const SmithTalk = (() => {
 
     if (p === 'result' && lastPhaseSpoken !== 'result') {
       markActive();
-      if (S.solved) {
-        if (!S.is_daily && (S.streak || 0) >= 5) {
-          say('streak_high', 'streak', 5, 3600);
-        } else if (S.attempts_used <= 1) {
-          say('solved_oneshot', 'crit', 5, 3500);
-        } else if (!S.is_daily && (S.streak || 0) >= 2) {
-          say('streak_up', 'streak', 4, 3300);
-        } else {
-          say('solved', 'hot', 4, 3200);
-        }
-      } else {
-        if (S.round_streak_cue && S.round_streak_cue.kind === 'broken') {
-          say('streak_broken', 'warn', 5, 3600);
-        } else if (S.golden_lost) {
-          say('heart_gold_lost', 'streak', 5, 3500);
-        } else if (S.life_lost && S.lives_left === 1 && (S.golden_lives || 0) === 0) {
-          say('heart_last', 'warn', 5, 3600);
-        } else if (S.life_lost) {
-          say('heart_lost', 'warn', 4, 3400);
-        } else if (S.reason === 'timeout') {
-          say('timeout', 'cold', 4, 3200);
-        } else {
-          say('timeout', 'cold', 4, 3200);
-        }
+      if (S.last_round && typeof S.last_round.round_idx === 'number') {
+        lastRevealedRoundIdx = Math.max(lastRevealedRoundIdx, S.last_round.round_idx);
       }
+      const warnMood = !!(
+        (S.round_streak_cue && S.round_streak_cue.kind === 'broken')
+        || S.life_lost
+        || S.golden_lost
+      );
+      sayRoundReveal(S.target || (S.last_round && S.last_round.word) || '', !!S.solved, S.reason || (S.solved ? 'solved' : 'attempts'), {
+        sticky: true,
+        warn: warnMood,
+      });
       lastPhaseSpoken = p;
       return;
     }
@@ -13763,8 +14292,26 @@ window.addEventListener('message', e => {
   const d = e.data;
   if (d && d.type === 'streamlit:render' && d.args && d.args.state) {
     if (readyTimer) { clearInterval(readyTimer); readyTimer = null; }
-    document.body.classList.remove('loading');
-    show('boot', false);
+    const incomingSynced = !!d.args.state.profile_synced;
+    if (incomingSynced) {
+      if (bootRevealTimer) { clearTimeout(bootRevealTimer); bootRevealTimer = null; }
+      try {
+        if (typeof d.args.state.simple_buttons === 'boolean') {
+          localStorage.setItem(LS_BTN_STYLE_KEY, d.args.state.simple_buttons ? '1' : '0');
+        }
+        if (typeof d.args.state.compact_home === 'boolean') {
+          localStorage.setItem(LS_COMPACT_HOME_KEY, d.args.state.compact_home ? '1' : '0');
+        }
+      } catch (_) {}
+      document.body.classList.remove('loading');
+      show('boot', false);
+    } else if (!bootRevealTimer) {
+      bootRevealTimer = setTimeout(() => {
+        bootRevealTimer = null;
+        document.body.classList.remove('loading');
+        show('boot', false);
+      }, 1500);
+    }
     if (!initialFocusDone) {
       initialFocusDone = true;
       attachParentEscBridge();
@@ -13985,6 +14532,21 @@ function applyWordsPosition() {
   wEl.style.left = pos.x + 'px';
   wEl.style.top = pos.y + 'px';
 }
+let _lastRoundScrollKey = '';
+function syncMobileHudClearance() {
+  if (!isMobile || document.body.classList.contains('kb-open')) return;
+  const tl = $('hud-tl'), tr = $('hud-tr');
+  let maxBot = 74;
+  if (tl && !tl.classList.contains('hide')) {
+    const r = tl.getBoundingClientRect();
+    if (r.height > 0) maxBot = Math.max(maxBot, Math.ceil(r.bottom));
+  }
+  if (tr && !tr.classList.contains('hide')) {
+    const r = tr.getBoundingClientRect();
+    if (r.height > 0) maxBot = Math.max(maxBot, Math.ceil(r.bottom));
+  }
+  document.documentElement.style.setProperty('--mob-hud-h', clamp(maxBot + 8, 72, 146) + 'px');
+}
 function syncWordsDrawerUI() {
   const wEl = $('words'), tBtn = $('wordstog'), pBtn = $('wpinbtn'), sRow = $('smithy-row');
   const stageIn = $('stage-inner'), hudLayer = $('hud-layer');
@@ -14002,6 +14564,7 @@ function syncWordsDrawerUI() {
     wEl.classList.remove('mobile-docked-bottom');
   }
   if (stageIn) stageIn.classList.toggle('has-pinned-words', dockMobileBottom);
+  if (isMobile) requestAnimationFrame(syncMobileHudClearance);
 
   show('words', visible);
   wEl.classList.toggle('unpinned-drawer', !wordsPinned);
@@ -14162,18 +14725,41 @@ function render() {
   syncWordsDrawerUI();
   $('stage-inner').classList.toggle('in-game-scroll', inGame);
   $('stage-inner').classList.toggle('in-final-scroll', p === 'final');
+  if (isMobile) {
+    const rScrollKey = inGame ? `${S.game_mode || ''}:${S.idx || 0}` : p;
+    if (rScrollKey !== _lastRoundScrollKey) {
+      _lastRoundScrollKey = rScrollKey;
+      if ($('stage-inner')) $('stage-inner').scrollTop = 0;
+    }
+    requestAnimationFrame(syncMobileHudClearance);
+  }
   show('home-profile-bar', onStart);
   show('game-tr-wrap', inGame);
   show('hud-bl', onStart);
   show('hud-br', onStart);
 
-  const mustAuth = !!(S.profile_synced && !S.auth_ready);
-  const showAuth = mustAuth || authModalOpen;
+  // Never auto-open the login popup when no account is saved — players can jump straight in!
+  const mustAuth = false;
+  const showAuth = !!authModalOpen;
   if (!onStart) { dailyModalOpen = false; qpModalOpen = false; }
   show('daily-overlay', dailyModalOpen && onStart && !showAuth);
   if (dailyModalOpen && onStart && !showAuth) renderDailyPicker();
   show('qp-overlay', qpModalOpen && onStart && !showAuth);
   if (qpModalOpen && onStart && !showAuth) renderQpPicker();
+  let localTutPromptSeen = false;
+  try { localTutPromptSeen = localStorage.getItem(LS_TUT_PROMPT_KEY) === '1'; } catch (_) {}
+  const showTutWelcome = !!(
+    S.profile_synced
+    && !S.seen_ui_tour
+    && !tutWelcomeDismissedLocal
+    && !localTutPromptSeen
+    && p === 'home'
+    && !showAuth
+    && !dailyModalOpen
+    && !qpModalOpen
+    && !ALL_MODALS.some(id => $(id) && !$(id).classList.contains('hide'))
+  );
+  show('tut-welcome-overlay', showTutWelcome);
   let localStyleChosen = false;
   try { localStyleChosen = localStorage.getItem(LS_BTN_STYLE_KEY) !== null; } catch (_) {}
   const showBtnStyle = !!(
@@ -14184,14 +14770,15 @@ function render() {
     && !localStyleChosen
     && onStart
     && !showAuth
+    && !showTutWelcome
     && !dailyModalOpen
     && !qpModalOpen
     && p === 'home'
   );
   show('btn-style-overlay', showBtnStyle);
-  document.body.classList.toggle('blur-bg', showAuth || showBtnStyle || dailyModalOpen || qpModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
+  document.body.classList.toggle('blur-bg', showAuth || showTutWelcome || showBtnStyle || dailyModalOpen || qpModalOpen || p === 'powerup' || p === 'intro' || p === 'difficulty');
   show('auth-overlay', showAuth);
-  if (showAuth) renderAuthModal(mustAuth);
+  if (showAuth) renderAuthModal(false);
   if (p !== 'difficulty') customForgeSetupOpen = false;
   show('diff-overlay', p === 'difficulty');
   show('intro-overlay', p === 'intro');
@@ -14278,6 +14865,7 @@ function render() {
     SmithTalk.onStateUpdate();
   }
   if (typeof TutEngine !== 'undefined') TutEngine.onRender();
+  const curPlayRoundKey = (p === 'play') ? `${S.game_mode || ''}:${S.idx || 0}` : '';
   if (lastPhase !== p) {
     ForgeFX.clearCritBanner();
     show('mt-exit-modal', false);
@@ -14286,8 +14874,11 @@ function render() {
     lastPhase = p;
     lastRevealSec = -1;
     lastPlayTickSec = -1;
-    if (p === 'play' && !isMobile) setTimeout(() => $('guess').focus(), 50);
+    if (p === 'play' && !isMobile) setTimeout(() => $('guess').focus(), 40);
+  } else if (p === 'play' && !isMobile && curPlayRoundKey && curPlayRoundKey !== window._lastPlayFocusKey) {
+    setTimeout(() => { if ($('guess') && !anyModalOpen()) $('guess').focus(); }, 40);
   }
+  window._lastPlayFocusKey = curPlayRoundKey;
   tick();
 }
 
@@ -14396,7 +14987,7 @@ function renderAuthModal(mustAuth) {
 
 
 function openDailyPicker() {
-  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (!S) return;
   closeAllModals();
   dailyModalOpen = true;
   render();
@@ -14417,7 +15008,7 @@ function renderDailyPicker() {
       <div class="dc-name">DAILY WORD</div>
       <div class="dc-stats">
         <div>1 WORD · <b>30 TRIES</b> · UNTIMED</div>
-        <div>3 STAGED HINTS (<b>-2 / -4 / -8</b>)</div>
+        <div>3 STAGED HINTS (<b>-5 / -9 / -13</b>)</div>
       </div>
       ${dwDoneLine}
       <div class="pu-key">[ PRESS 1 ]</div>
@@ -14440,7 +15031,7 @@ function renderDailyPicker() {
 }
 
 function openQpPicker() {
-  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (!S) return;
   closeAllModals();
   dailyModalOpen = false;
   qpModalOpen = true;
@@ -14453,7 +15044,7 @@ function renderQpPicker() {
       <div class="dc-name">ONE WORD</div>
       <div class="dc-stats">
         <div>1 WORD · <b>30 TRIES</b> · UNTIMED</div>
-        <div>3 STAGED HINTS (<b>-2 / -4 / -8</b>)</div>
+        <div>3 STAGED HINTS (<b>-5 / -9 / -13</b>)</div>
       </div>
       <div class="pu-key">[ PRESS 1 ]</div>
     </button>
@@ -14996,8 +15587,7 @@ function startFinalRevealAutoAdvance() {
       if ($('next')) $('next').textContent = `SEE RESULTS > (${finalRevealSec}s)`;
     } else {
       clearFinalRevealAutoAdvance();
-      if ($('next')) $('next').textContent = 'LOADING RESULTS...';
-      if (S && S.phase === 'result') send('next');
+      if (S && S.phase === 'result') optimisticNextRound();
     }
   }, 1000);
 }
@@ -15092,29 +15682,14 @@ function renderGame() {
   $('scoreval').textContent = Math.round(S.score_total);
   renderMergedScoreStreak(res);
 
-  // Center card
-  $('card').classList.toggle('result-mode', res);
-  $('bulls').classList.toggle('hide', !(res && S.solved));
+  // Center card: keep steady category/clue layout on round end (Blacksmith speech bubble announces the revealed word!)
+  $('card').classList.remove('result-mode');
+  show('bulls', false);
   const wc = S.word_count || 1;
   show('cardwc', !res && wc > 1);
   if (wc > 1) $('cardwc').textContent = `${wc} WORDS`;
-  show('cardhints', !res);
-  if (res) {
-    const outOfLives = !S.is_daily && (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
-    $('cardlabel').textContent = S.solved ? (S.streak_eval || 'FORGED!') : (outOfLives ? 'OUT OF LIVES' : 'ROUND OVER');
-    $('cluetext').style.fontSize = '34px';
-    $('cluetext').style.lineHeight = '42px';
-    $('cluetext').innerHTML = `${esc(cap(S.target))}<div style="font-size:12px;line-height:20px;color:#A89688;margin-top:12px">${esc(S.category)}</div>`;
-    const speedTxt = S.speed_bonus >= 1 ? ` +${Math.round(S.speed_bonus)} spd` : '';
-    const strikeTxt = S.strike_bonus >= 1 ? ` +${Math.round(S.strike_bonus)} strike` : '';
-    const stBonusTxt = S.streak_bonus >= 1 ? ` +${Math.round(S.streak_bonus)} streak` : '';
-    const lifeNote = S.golden_lost
-      ? ` · -1 PURPLE HEART (${S.golden_lives} purple left)`
-      : (S.life_lost ? ` · -1 LIFE (${S.lives_left} left)` : '');
-    $('cardhint').textContent = `+${Math.round(S.round_points)}${strikeTxt}${stBonusTxt}${speedTxt} pts · ${Math.round(S.elapsed)}s${lifeNote}`;
-    $('cardhint').style.color = S.golden_lost ? '#D8B4FE' : (S.life_lost ? '#ff8a8a' : '#D8C8BC');
-    $('cardhint').style.fontSize = '11px';
-  } else {
+  show('cardhints', true);
+  {
     const hints = S.hints || [];
     $('card').classList.toggle('has-staged-hints', !!(S.staged_hints && hints.length > 0));
     if (S.no_clues) {
@@ -15172,6 +15747,13 @@ function renderGame() {
         return `<div class="hline">${badge}<span>${esc(h.text)}</span></div>`;
       }).join('');
     }
+    if (res) {
+      const outOfLives = !S.is_daily && (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
+      show('cardtemp', true);
+      $('cardtemp').textContent = S.solved
+        ? (S.streak_eval || 'FORGED!')
+        : (outOfLives ? 'OUT OF LIVES' : (S.reason === 'timeout' ? "TIME'S UP" : 'OUT OF TRIES'));
+    }
   }
 
   show('trackcap', !res);
@@ -15197,9 +15779,15 @@ function renderGame() {
   } else if (res) {
     const barCol = heatColor(shownHeat);
     const tIdx = S.best_tier !== undefined ? S.best_tier : (last ? last.tier : 0);
-    $('tier').textContent = (S.tiers[tIdx].name).toUpperCase();
+    $('tier').textContent = S.solved ? 'FORGED!' : (S.tiers[tIdx].name).toUpperCase();
     $('pts').innerHTML = `<span>${Math.round(shownHeat)}°</span>`;
-    $('tipbar').textContent = S.round_streak_cue ? '' : (S.solved ? 'MASTERFULLY FORGED!' : 'Blade cooled in water — ready for the next forge!');
+    const speedTxt = S.speed_bonus >= 1 ? ` +${Math.round(S.speed_bonus)} spd` : '';
+    const strikeTxt = S.strike_bonus >= 1 ? ` +${Math.round(S.strike_bonus)} strike` : '';
+    const stBonusTxt = S.streak_bonus >= 1 ? ` +${Math.round(S.streak_bonus)} streak` : '';
+    const lifeNote = S.golden_lost
+      ? ` · -1 PURPLE HEART`
+      : (S.life_lost ? ` · -1 LIFE (${S.lives_left} left)` : '');
+    $('tipbar').textContent = `+${Math.round(S.round_points || 0)}${strikeTxt}${stBonusTxt}${speedTxt} pts · ${Math.round(S.elapsed || 0)}s${lifeNote}`;
     $('tier').style.color = barCol;
   } else if (last) {
     const barCol = heatColor(shownHeat);
@@ -15323,7 +15911,7 @@ function renderGame() {
     $('res-faststate').textContent = fpOn ? 'ON' : 'OFF';
   }
   $('guess').disabled = p !== 'play';
-  $('strike').disabled = p !== 'play';
+  $('strike').disabled = p !== 'play' || !!S.optimistic_loading;
   const gameOver = S.is_daily ? (S.idx >= (S.total_rounds || S.rounds) - 1) : (S.lives_left <= 0 && (S.golden_lives || 0) <= 0);
   if (p === 'result' && gameOver) {
     startFinalRevealAutoAdvance();
@@ -15495,17 +16083,64 @@ function renderFinal() {
   renderFinalChart();
 
   const board = isDW ? (S.boards.daily_word || []) : (S.is_daily ? (S.boards.daily || []) : (S.boards.free || []));
+  const needsLbClaim = !!(
+    (!S.auth_ready || !String(S.name || '').trim())
+    || (f && f.can_claim_lb)
+  );
+  const claimHtml = needsLbClaim
+    ? `
+      <div class="final-claim-box" id="final-lb-claim">
+        <div class="fc-title">&#9733; POST RECORD TO LEADERBOARD</div>
+        <div class="fc-sub">Add a nickname or sign in to save this run and appear on the leaderboard!</div>
+        <div class="fc-row">
+          <input class="fc-inp" id="fc-nick-inp" maxlength="20" placeholder="ENTER NICKNAME..." value="${esc(S.name && S.name !== 'PLAYER' ? S.name : '')}" autocomplete="off" spellcheck="false">
+          <button class="fc-btn" id="fc-nick-save">SAVE &amp; POST</button>
+        </div>
+        <button class="fc-login-btn" id="fc-open-login">LOG IN / SIGN UP WITH ACCOUNT</button>
+      </div>
+    `
+    : (f && f._justClaimed
+      ? `<div class="final-claim-box claimed"><div class="fc-title">&#10003; RECORD SAVED AS ${esc(String(S.name || '').toUpperCase())}!</div><div class="fc-sub">Your run has been posted to the leaderboard.</div></div>`
+      : '');
+
   $('fside').innerHTML = `<div class="flabel">ROUND BREAKDOWN (${res.length}) · CLICK TO INSPECT MATH</div>` + res.map((r, i) =>
     `<div class="lbrow clickable" data-ridx="${i}" style="border-left:6px solid ${heatColor(r.solved ? 100 : r.best_heat)}">
       <span>R${i + 1}</span><span>${esc(r.target)}</span>
       <span class="insp-tag">MATH</span>
       <span>${Math.round((r.points || 0) + (r.speed_bonus || 0) + (r.strike_bonus || 0) + (r.streak_bonus || 0))}</span>
     </div>`).join('')
-    + `<div class="flabel" style="margin-top:22px">${isDW ? 'DAILY WORD BOARD' : 'LEADERBOARD'}</div>` + lbRows(board.slice(0, 5), f.entry_id, !S.is_daily, isDW);
+    + claimHtml
+    + `<div class="flabel" style="margin-top:18px">${isDW ? 'DAILY WORD BOARD' : 'LEADERBOARD'}</div>` + lbRows(board.slice(0, 5), f.entry_id, !S.is_daily, isDW);
 
   $('fside').querySelectorAll('.lbrow.clickable').forEach(el => {
     el.onclick = () => { SoundFX.unlock(); send('lab', {round_idx: +el.dataset.ridx}); };
   });
+
+  if (needsLbClaim) {
+    const fcInp = $('fc-nick-inp');
+    const doClaim = () => {
+      const nick = fcInp ? fcInp.value.trim().slice(0, 20) : '';
+      if (!nick) { if (fcInp) fcInp.focus(); return; }
+      SoundFX.unlock();
+      S.name = nick;
+      S.auth_ready = true;
+      if (!S.auth_mode) S.auth_mode = 'guest';
+      if (S.final) {
+        S.final.can_claim_lb = false;
+        S.final.lb_submitted = true;
+        S.final._justClaimed = true;
+      }
+      try {
+        const blob = Object.assign({}, S.player_blob || {}, { name: nick });
+        localStorage.setItem(LS_GUEST_KEY, JSON.stringify(blob));
+      } catch (_) {}
+      renderFinal();
+      send('claim_lb_score', { nickname: nick });
+    };
+    if ($('fc-nick-save')) $('fc-nick-save').onclick = doClaim;
+    if (fcInp) fcInp.addEventListener('keydown', e => { if (e.key === 'Enter') doClaim(); });
+    if ($('fc-open-login')) $('fc-open-login').onclick = () => { SoundFX.unlock(); openAuthModal('login'); };
+  }
 
   if (S.game_mode === 'quickplay_word') {
     $('again').textContent = 'PLAY ONE WORD AGAIN >';
@@ -16453,16 +17088,7 @@ const TutEngine = (() => {
     if (!S || demoActive || active) return;
     if (isAuthOpen() || ALL_MODALS.some(id => !$(id).classList.contains('hide'))) return;
 
-    // 1. One-time Home UI Tour (runs once after first login/guest entry, never again by default!)
-    if (S.phase === 'home' && S.profile_synced && S.auth_ready && !S.seen_ui_tour && !didTriggerUiTour) {
-      didTriggerUiTour = true;
-      setTimeout(() => {
-        if (S && S.phase === 'home' && S.auth_ready && !anyModalOpen() && !active && !demoActive) {
-          startTour('ui', UI_TOUR_STEPS);
-        }
-      }, 360);
-      return;
-    }
+    // 1. Home UI Tour is now offered via the declinable #tut-welcome-overlay popup on first visit.
 
     // 2. Interactive In-Game Unlimited Tour (backend paused timer & signaled active_tour === 'unlimited')
     if (S.phase === 'play' && S.active_tour === 'unlimited' && !didTriggerUnlTour) {
@@ -16625,7 +17251,11 @@ function handleGlobalEscape(e) {
     return;
   }
   if (isAuthOpen()) {
-    if (S.auth_ready) { authModalOpen = false; render(); }
+    authModalOpen = false; render();
+    return;
+  }
+  if (isTutWelcomeOpen()) {
+    if ($('tut-wel-decline')) $('tut-wel-decline').click();
     return;
   }
   if (isBtnStyleOpen()) return;
@@ -16866,6 +17496,12 @@ $('bl-archive').onclick = () => { SoundFX.unlock(); openModal('archive'); };
 $('br-faq').onclick = () => { SoundFX.unlock(); openModal('faq'); };
 $('wordstog').onclick = () => {
   if (TutEngine.isDemoActive()) TutEngine.notifyDemoAction('words');
+  const wEl = $('words');
+  if (document.body.classList.contains('kb-open') && wordsPinned && wEl && wEl.classList.contains('mobile-docked-bottom')) {
+    if ($('guess')) $('guess').blur();
+    setTimeout(() => { if (wEl && !wEl.classList.contains('hide')) wEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 200);
+    return;
+  }
   wordsUserTouched = true;
   if (wordsPinned) {
     wordsPinned = false;
@@ -16903,7 +17539,7 @@ $('qpbtn').onclick = () => {
 };
 function openUnlimitedDiffOptimistic(packObj = null) {
   SoundFX.unlock();
-  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (!S) return;
   closeAllModals();
   dailyModalOpen = false;
   qpModalOpen = false;
@@ -16917,13 +17553,13 @@ function openUnlimitedDiffOptimistic(packObj = null) {
 $('unl').onclick = () => openUnlimitedDiffOptimistic(null);
 $('catbtn').onclick = () => {
   SoundFX.unlock();
-  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (!S) return;
   openModal('packs');
 };
 if ($('mtbtn')) {
   $('mtbtn').onclick = () => {
     SoundFX.unlock();
-    if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+    if (!S) return;
     // Instant optimistic transition into MoltenTrials Hub (<5ms!)
     closeAllModals();
     dailyModalOpen = false;
@@ -16951,6 +17587,31 @@ $('prof-pill').onclick = e => {
   }
 };
 $('auth-close').onclick = () => { authModalOpen = false; if (S) render(); };
+if ($('tut-wel-start')) {
+  $('tut-wel-start').onclick = () => {
+    SoundFX.unlock();
+    tutWelcomeDismissedLocal = true;
+    try { localStorage.setItem(LS_TUT_PROMPT_KEY, '1'); } catch (_) {}
+    if (S) S.seen_ui_tour = true;
+    show('tut-welcome-overlay', false);
+    document.body.classList.remove('blur-bg');
+    send('tut_done', {kind: 'ui'});
+    if (typeof TutEngine !== 'undefined' && typeof TutEngine.startHomeTour === 'function') {
+      TutEngine.startHomeTour();
+    }
+  };
+}
+if ($('tut-wel-decline')) {
+  $('tut-wel-decline').onclick = () => {
+    SoundFX.unlock();
+    tutWelcomeDismissedLocal = true;
+    try { localStorage.setItem(LS_TUT_PROMPT_KEY, '1'); } catch (_) {}
+    if (S) S.seen_ui_tour = true;
+    show('tut-welcome-overlay', false);
+    render();
+    send('tut_done', {kind: 'ui'});
+  };
+}
 $('atab-guest').onclick = () => { show('auth-msg', false); setAuthTab('guest'); };
 $('atab-login').onclick = () => { show('auth-msg', false); setAuthTab('login'); };
 $('atab-signup').onclick = () => { show('auth-msg', false); setAuthTab('signup'); };
@@ -17172,7 +17833,7 @@ function renderSinglePlayerModes() {
 $('spmodes-close').onclick = closeAllModals;
 $('hc-single').onclick = () => {
   SoundFX.unlock();
-  if (!S || !S.auth_ready) { openAuthModal('guest'); return; }
+  if (!S) return;
   renderSinglePlayerModes();
   openModal('sp-modes-modal');
 };
@@ -17215,8 +17876,21 @@ $('adm-dock-inp').addEventListener('keydown', e => { if (e.key === 'Enter') subm
 $('adm-lock-btn').onclick = () => {
   SoundFX.unlock();
   adminDockOpen = false;
+  localPrefOverrides.admin_mode = { val: false, until: Date.now() + 4500 };
+  localPrefOverrides.admin_unlocked = { val: false, until: Date.now() + 4500 };
+  localPrefOverrides.admin_super = { val: false, until: Date.now() + 4500 };
+  if (S) {
+    S.admin_mode = false;
+    S.admin_unlocked = false;
+    S.admin_super = false;
+  }
   show('admin-dock', false);
+  show('admin-settings-sec', false);
+  show('admin-panel', false);
+  if ($('adminbtn')) show('adminbtn', false);
+  if ($('mt-adm-btn')) show('mt-adm-btn', false);
   closeAllModals();
+  if (isMobile) requestAnimationFrame(syncMobileHudClearance);
   send('admin_lock');
 };
 
@@ -19763,7 +20437,19 @@ function mtRenderHub() {
   show('mt-adm-btn', false);
   show('mt-back-btn', true);
   $('mt-sp-count').textContent = `${unlockedCnt}/${sprites.length || 8}`;
-  $('mt-hub-name').textContent = (S.name || 'SMITH').toUpperCase();
+  const savedHubName = String((S && S.name) || '').trim();
+  const hasSavedHubName = !!(savedHubName && (S.auth_ready || S.auth_mode === 'account' || S.auth_mode === 'guest'));
+  const showEditBox = (!hasSavedHubName || mtHubEditingName);
+  const showCornerSignIn = (!hasSavedHubName && S.auth_mode !== 'account');
+  show('mt-corner-signin', showCornerSignIn);
+  show('mt-hub-name-edit-row', showEditBox);
+  show('mt-hub-name-show-row', !showEditBox);
+  if ($('mt-hub-name')) $('mt-hub-name').textContent = (savedHubName || 'SMITH').toUpperCase();
+  if (showEditBox && $('mt-hub-nick-inp') && document.activeElement !== $('mt-hub-nick-inp')) {
+    if (mtHubEditingName && savedHubName && !$('mt-hub-nick-inp').value) {
+      $('mt-hub-nick-inp').value = savedHubName;
+    }
+  }
 
   // Keep carousel order stable while browsing; rebuild when unlock set changes or first load
   const curSig = sprites.map(s => `${s.id}:${s.unlocked ? 1 : 0}`).join('|');
@@ -19915,7 +20601,8 @@ function mtRenderHub() {
           fuseSec: pubMeta.fuse_sec || 16,
           existingPlayers: [],
         });
-        send('trials_join', { code: jCode, name: getPlayerName(), sprite: mySprite });
+        const joinName = mtResolveAndAutoSaveHubName();
+        send('trials_join', { code: jCode, name: joinName, sprite: mySprite });
         if (S && S.trials_rt && S.trials_rt.enabled) {
           TrialsRT.fetchRoomDirect(jCode, S.trials_rt).then(snap => {
             if (snap && snap.room && S && S.phase === 'trials_lobby' && S.trials && S.trials.code === jCode && S.trials.room && S.trials.room._optimistic) {
@@ -21346,20 +22033,26 @@ function mtRenderArena() {
   show('mt-adm-btn', !!(S && S.admin_mode));
   $('mt-ready-txt').textContent = `${alivePlayers.length}/${players.length}`;
 
-  // High-Visibility Prompt Card + NEW CATEGORY Badge
+  // High-Visibility Prompt Card + NEW CATEGORY & SUDDEN DEATH Badges
   const passHeat = Number(gs.pass_heat || 46);
   const wStrikes = Number(gs.word_strikes || 0);
-  const sLimit = Number(gs.strikes_to_rotate || (alivePlayers.length <= 2 ? 2 : 3));
+  const sLimit = Number(gs.strikes_to_rotate || 2);
   const wPasses = Number(gs.word_passes || 0);
   const rawMaxP = Number(gs.max_word_turns || 0);
-  const defPassCap = alivePlayers.length <= 2 ? 8 : (alivePlayers.length === 3 ? 9 : (alivePlayers.length === 4 ? 8 : 7));
+  const defPassCap = alivePlayers.length <= 2 ? 4 : (alivePlayers.length === 3 ? 6 : (alivePlayers.length === 4 ? 8 : Math.max(7, alivePlayers.length)));
   const maxPasses = rawMaxP > 0 ? rawMaxP : defPassCap;
+  const isSuddenDeath = !!gs.sudden_death;
   const prevRev = (gs.prev_round_reveal && typeof gs.prev_round_reveal === 'object' && gs.prev_round_reveal.word) ? gs.prev_round_reveal : null;
   const showNewCat = Date.now() < mtNewCatBadgeUntil;
-  const newCatPillHtml = showNewCat
-    ? `<span class="mt-new-cat-pill">${mtIsNarrowMobile() ? '&#9733; NEW' : '&#9733; NEW'}</span>`
+  const sdPillHtml = isSuddenDeath
+    ? `<span class="mt-sd-pill">&#9889; SUDDEN DEATH</span>`
     : '';
-  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${newCatPillHtml}`;
+  const newCatPillHtml = showNewCat && !isSuddenDeath
+    ? `<span class="mt-new-cat-pill">&#9733; NEW</span>`
+    : '';
+  if ($('mt-prompt-card')) $('mt-prompt-card').classList.toggle('sudden-death', isSuddenDeath);
+  if ($('trials-arena')) $('trials-arena').classList.toggle('sudden-death', isSuddenDeath);
+  $('mt-pc-round').innerHTML = `ROUND ${rIdx}${Number(gs.word_count || 1) > 1 ? ` · ${gs.word_count} WORDS` : ''}${sdPillHtml}${newCatPillHtml}`;
   $('mt-pc-pass').innerHTML = `PASS ${passHeat}&deg;+`;
   $('mt-pc-wave').textContent = `PASS ${wPasses}/${maxPasses} · HIT ${wStrikes}/${sLimit}`;
   $('mt-pc-cat').textContent = String(gs.category || 'MYSTERY WORD');
@@ -22027,11 +22720,81 @@ $('mt-vis-toggle').onclick = () => {
   if (S && S.phase === 'trials_hub') mtRenderHub();
 };
 
+function mtSaveHubNickname(rawVal, silent = false) {
+  const clean = String(rawVal || '').trim().slice(0, 20);
+  if (!clean) return '';
+  if (S) {
+    S.name = clean;
+    S.auth_ready = true;
+    if (!S.auth_mode) S.auth_mode = 'guest';
+    if (S.player_blob && typeof S.player_blob === 'object') S.player_blob.name = clean;
+  }
+  mtHubEditingName = false;
+  try {
+    const prevRaw = localStorage.getItem(LS_GUEST_KEY);
+    const prevObj = prevRaw ? JSON.parse(prevRaw) : {};
+    const merged = Object.assign({}, prevObj || {}, (S && S.player_blob) || {}, { name: clean });
+    localStorage.setItem(LS_GUEST_KEY, JSON.stringify(merged));
+  } catch (_) {}
+  if (!silent) {
+    send('name', { name: clean });
+    mtRenderHub();
+  }
+  return clean;
+}
+
+function mtResolveAndAutoSaveHubName() {
+  const inp = $('mt-hub-nick-inp');
+  const typed = inp ? inp.value.trim().slice(0, 20) : '';
+  const existing = String((S && S.name) || '').trim().slice(0, 20);
+  const chosen = typed || existing || 'SMITH';
+  mtSaveHubNickname(chosen, true);
+  return chosen;
+}
+
+if ($('mt-corner-signin')) {
+  $('mt-corner-signin').onclick = () => {
+    SoundFX.unlock();
+    openAuthModal('login');
+  };
+}
+if ($('mt-hub-nick-save')) {
+  $('mt-hub-nick-save').onclick = () => {
+    SoundFX.unlock();
+    const inp = $('mt-hub-nick-inp');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) {
+      if (inp) inp.focus();
+      mtShowFeedback('error', 'Enter a nickname to save!');
+      return;
+    }
+    mtSaveHubNickname(val, false);
+    SoundFX.playEvent({ kind: 'ready' });
+  };
+}
+if ($('mt-hub-nick-inp')) {
+  $('mt-hub-nick-inp').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && $('mt-hub-nick-save')) $('mt-hub-nick-save').click();
+  });
+}
+if ($('mt-hub-nick-edit')) {
+  $('mt-hub-nick-edit').onclick = () => {
+    SoundFX.unlock();
+    mtHubEditingName = true;
+    mtRenderHub();
+    const inp = $('mt-hub-nick-inp');
+    if (inp) {
+      inp.value = (S && S.name) || '';
+      setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    }
+  };
+}
+
 $('mt-create-btn').onclick = () => {
   SoundFX.unlock();
   const tr = (S && S.trials) || {};
   const sp = tr.sprite || 'classic_brown';
-  const pname = getPlayerName();
+  const pname = mtResolveAndAutoSaveHubName();
   const prefCode = mtGenRoomCode();
   SoundFX.playEvent({ kind: 'powerup_pick' });
   // Instant 0ms Lobby Entry — host stands on Seat 0 immediately while DB commits in ~200ms!
@@ -22072,7 +22835,7 @@ $('mt-join-btn').onclick = () => {
   $('mt-join-btn').textContent = '...';
   const tr = (S && S.trials) || {};
   const sp = tr.sprite || 'classic_brown';
-  const pname = getPlayerName();
+  const pname = mtResolveAndAutoSaveHubName();
   send('trials_join', { code, name: pname, sprite: sp });
   // Parallel direct browser lookup (~80-120ms): jump straight into the lobby as soon as Supabase confirms room!
   if (S && S.trials_rt && S.trials_rt.enabled) {
@@ -22300,6 +23063,12 @@ $('mt-ping-hammer').onclick = () => {
 // Wire Draggable & Pinnable Previous Words Drawer (#mt-word-log)
 $('mt-wlog-tog').onclick = () => {
   SoundFX.unlock();
+  const wl = $('mt-word-log');
+  if (document.body.classList.contains('kb-open') && mtWordLogPinned && wl && wl.classList.contains('mobile-docked-bottom')) {
+    if ($('mt-guess-inp')) $('mt-guess-inp').blur();
+    setTimeout(() => { if (wl && !wl.classList.contains('hide')) wl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 200);
+    return;
+  }
   mtWordLogUserTouched = true;
   if (mtWordLogPinned) {
     mtWordLogPinned = false;
@@ -22443,48 +23212,116 @@ document.querySelectorAll('.auth-eye-btn').forEach(btn => {
   };
 });
 
-/* ---------- Mobile Virtual Keyboard Detection (Pin Category + Heat Meter at Top AND Lift Hint/Type/Strike Above Keyboard!) ---------- */
+/* ---------- Mobile Virtual Keyboard Detection (Pin Category + Heat Meter Below Top HUD, Lift Dock Above Keyboard, Hide Bottom Pinned Words!) ---------- */
 (() => {
   let baseVpH = window.innerHeight || 720;
   let inpFocused = false;
   function isTypingInp(el) {
     return !!(el && (el.id === 'guess' || el.id === 'mt-guess-inp'));
   }
+  function getEffectiveViewport() {
+    const selfVv = window.visualViewport;
+    let effH = Math.round(selfVv ? selfVv.height : (window.innerHeight || baseVpH));
+    let effTop = selfVv ? Math.max(0, Math.round(selfVv.offsetTop || 0)) : 0;
+    // Inside Streamlit's 100dvh iframe on Android/iOS, window.visualViewport often stays full-screen
+    // while window.parent.visualViewport shrinks to the true visible area above the virtual keyboard!
+    try {
+      if (window.parent && window.parent !== window && window.parent.visualViewport) {
+        const pvv = window.parent.visualViewport;
+        const pH = Math.round(pvv.height || 0);
+        let frameTop = 0;
+        if (window.frameElement && window.frameElement.getBoundingClientRect) {
+          frameTop = Math.round(window.frameElement.getBoundingClientRect().top || 0);
+        }
+        const pTop = Math.max(0, Math.round((pvv.offsetTop || 0) - frameTop));
+        if (pH > 160 && pH < effH) {
+          effH = pH;
+          effTop = Math.max(effTop, pTop);
+        }
+      }
+    } catch (_) {}
+    return { effH, effTop };
+  }
+  function measureHudOffsets(inPlaySolo, inPlayMp, effTop) {
+    const root = document.documentElement;
+    const topPan = effTop || 0;
+    if (inPlaySolo) {
+      let hudBot = 0;
+      const tl = $('hud-tl'), tr = $('hud-tr');
+      if (tl && !tl.classList.contains('hide')) hudBot = Math.max(hudBot, Math.ceil(tl.getBoundingClientRect().bottom - topPan));
+      if (tr && !tr.classList.contains('hide')) hudBot = Math.max(hudBot, Math.ceil(tr.getBoundingClientRect().bottom - topPan));
+      const hudOffset = hudBot > 0 ? clamp(hudBot + 6, 6, 112) : 6;
+      root.style.setProperty('--kb-hud-top', hudOffset + 'px');
+      const wrap = $('solo-cat-heat-wrap');
+      if (wrap) {
+        const ch = Math.ceil(wrap.getBoundingClientRect().height || 112);
+        if (ch > 40) root.style.setProperty('--kb-cat-h', ch + 'px');
+      }
+    }
+    if (inPlayMp) {
+      let mtBot = 0;
+      const tb = document.querySelector('#trials-view .mt-topbar');
+      if (tb) mtBot = Math.max(0, Math.ceil(tb.getBoundingClientRect().bottom - topPan));
+      const mtOffset = mtBot > 0 ? clamp(mtBot + 4, 4, 76) : 4;
+      root.style.setProperty('--kb-mt-top', mtOffset + 'px');
+      const mwrap = $('mt-cat-heat-wrap');
+      if (mwrap) {
+        const mh = Math.ceil(mwrap.getBoundingClientRect().height || 118);
+        if (mh > 40) root.style.setProperty('--kb-mt-cat-h', mh + 'px');
+      }
+    }
+  }
   function updateKbPin() {
     const narrow = isMobile || (window.innerWidth || 1280) <= 720;
-    const vv = window.visualViewport;
-    const curH = Math.round(vv ? vv.height : (window.innerHeight || baseVpH));
-    const vvTop = vv ? Math.max(0, Math.round(vv.offsetTop || 0)) : 0;
-    if (!inpFocused && curH > baseVpH * 0.9) {
-      baseVpH = Math.max(baseVpH, curH);
+    const { effH, effTop } = getEffectiveViewport();
+    if (!inpFocused && effH > baseVpH * 0.9) {
+      baseVpH = Math.max(baseVpH, effH);
     }
-    const shrunk = !!(vv && baseVpH > 0 && curH < baseVpH * 0.80);
+    const shrunk = !!(baseVpH > 0 && effH < baseVpH * 0.84);
     const inPlaySolo = !!(S && ['play', 'reveal'].includes(S.phase));
     const inPlayMp = !!(S && S.phase === 'trials_play' && S.trials && S.trials.room && S.trials.room.status === 'playing');
     const kbOpen = !!(narrow && (inPlaySolo || inPlayMp) && inpFocused && (shrunk || ('ontouchstart' in window)));
+    const kbLifted = !!(kbOpen && shrunk);
     document.body.classList.toggle('kb-open', kbOpen);
-    document.documentElement.style.setProperty('--vv-top', vvTop + 'px');
-    document.documentElement.style.setProperty('--vv-h', curH + 'px');
+    document.body.classList.toggle('kb-lifted', kbLifted);
+    document.documentElement.style.setProperty('--vv-top', effTop + 'px');
+    document.documentElement.style.setProperty('--vv-h', effH + 'px');
+    if (kbOpen) {
+      measureHudOffsets(inPlaySolo, inPlayMp, effTop);
+      requestAnimationFrame(() => measureHudOffsets(inPlaySolo, inPlayMp, effTop));
+    }
   }
   document.addEventListener('focusin', e => {
     if (isTypingInp(e.target)) {
       inpFocused = true;
       updateKbPin();
-      setTimeout(updateKbPin, 220);
+      setTimeout(updateKbPin, 140);
+      setTimeout(updateKbPin, 340);
+      setTimeout(updateKbPin, 560);
     }
   });
   document.addEventListener('focusout', e => {
     if (isTypingInp(e.target)) {
-      inpFocused = false;
-      setTimeout(updateKbPin, 120);
+      setTimeout(() => {
+        if (!isTypingInp(document.activeElement)) {
+          inpFocused = false;
+          updateKbPin();
+        }
+      }, 160);
     }
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', updateKbPin);
     window.visualViewport.addEventListener('scroll', updateKbPin);
   }
+  try {
+    if (window.parent && window.parent !== window && window.parent.visualViewport) {
+      window.parent.visualViewport.addEventListener('resize', updateKbPin);
+      window.parent.visualViewport.addEventListener('scroll', updateKbPin);
+    }
+  } catch (_) {}
   window.addEventListener('resize', () => {
-    if (!inpFocused) baseVpH = window.innerHeight || baseVpH;
+    if (!inpFocused) baseVpH = getEffectiveViewport().effH || baseVpH;
     updateKbPin();
   });
 })();
@@ -22831,13 +23668,18 @@ function gcAnimateRoll(roll) {
   }, stopDurs[2] + 80));
 }
 
+let _gcVaultCacheKey = '';
 function renderGachaVaultGrid() {
   const grid = $('gc-vault-grid');
   if (!grid) return;
   const gc = (S && S.gacha) || {};
-  const ownedSet = new Set(Array.isArray(gc.owned) ? gc.owned : []);
+  const ownedArr = Array.isArray(gc.owned) ? gc.owned : [];
+  const ownedSet = new Set(ownedArr);
   const cat = gcCatalog();
   if ($('gc-owned-cnt')) $('gc-owned-cnt').textContent = `${ownedSet.size}/${cat.length} UNLOCKED`;
+  const cacheKey = `${cat.length}|${ownedArr.slice().sort().join(',')}`;
+  if (cacheKey === _gcVaultCacheKey && grid.childElementCount === cat.length) return;
+  _gcVaultCacheKey = cacheKey;
   grid.innerHTML = cat.map(sp => {
     const isOwned = ownedSet.has(sp.id);
     const tCls = String(sp.tier || 'S').toLowerCase();

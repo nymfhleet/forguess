@@ -55,6 +55,19 @@ DEFAULT_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 5, "hints": 4}
 DAILY_CFG = {"time": 30, "attempts": ATTEMPTS_FIXED, "lives": 0, "hints": 2}
 DAILY_WORD_ATTEMPTS = 30
 DAILY_WORD_CFG = {"time": 0, "attempts": DAILY_WORD_ATTEMPTS, "lives": 0, "hints": 0}
+# Penalizing 3-stage One-Word hint costs: 5 + 9 + 13 = 27 tries spent -> leaves 3 attempts left total out of 30!
+ONE_WORD_HINT_COSTS = {1: 5, 2: 9, 3: 13}
+ONE_WORD_MIN_TRIES_LEFT = 3
+
+
+def _one_word_stage_meta(stage: int):
+    meta = hint_library.get_stage_meta(stage)
+    if not meta:
+        return None
+    out = dict(meta)
+    if int(stage) in ONE_WORD_HINT_COSTS:
+        out["cost"] = int(ONE_WORD_HINT_COSTS[int(stage)])
+    return out
 
 # Unlimited Mode Difficulty Presets (all game systems adapt dynamically!)
 DIFFICULTIES = {
@@ -2493,33 +2506,64 @@ def sanitize_smith_skin(skin_id: str, player: dict, is_admin: bool = False) -> s
     return "classic"
 
 
-def load_scores() -> list:
-    return leaderboard_store.load_scores()
+_SCORES_MEM_CACHE = {"ts": 0.0, "data": None}
+_SCORES_CACHE_TTL = 20.0
+
+
+def _invalidate_scores_cache() -> None:
+    _SCORES_MEM_CACHE["ts"] = 0.0
+    _SCORES_MEM_CACHE["data"] = None
+
+
+def load_scores(force: bool = False) -> list:
+    now = time.time()
+    cached = _SCORES_MEM_CACHE.get("data")
+    if (not force) and isinstance(cached, list) and (now - float(_SCORES_MEM_CACHE.get("ts", 0.0)) < _SCORES_CACHE_TTL):
+        return list(cached)
+    data = leaderboard_store.load_scores()
+    if isinstance(data, list):
+        _SCORES_MEM_CACHE["data"] = list(data)
+        _SCORES_MEM_CACHE["ts"] = now
+        return list(data)
+    return []
 
 
 def sort_scores(scores: list) -> list:
     return sorted(scores, key=lambda d: (-float(d["score"]), float(d["time"])))
 
 
-def board(mode: str, day: str = "") -> list:
-    return [d for d in load_scores()
+def board(mode: str, day: str = "", scores_cache: list | None = None) -> list:
+    src = scores_cache if scores_cache is not None else load_scores()
+    return [d for d in src
             if d.get("mode", "free") == mode and (mode not in ("daily", "daily_word") or d.get("day") == day)]
 
 
-def save_score(entry: dict) -> None:
+def save_score(entry: dict, async_cloud: bool = False) -> None:
+    if isinstance(_SCORES_MEM_CACHE.get("data"), list):
+        _SCORES_MEM_CACHE["data"].append(dict(entry))
+        _SCORES_MEM_CACHE["ts"] = time.time()
+    if async_cloud:
+        entry_snap = dict(entry)
+        def _bg_score(_e=entry_snap):
+            try:
+                leaderboard_store.save_score(_e)
+            except Exception:
+                pass
+        threading.Thread(target=_bg_score, daemon=True).start()
+        return
     leaderboard_store.save_score(entry)
 
 
-def rank_for(score: float, total_time: float, mode: str, day: str) -> int:
-    better = sum(1 for d in board(mode, day) if (-float(d["score"]), float(d["time"])) < (-score, total_time))
+def rank_for(score: float, total_time: float, mode: str, day: str, scores_cache: list | None = None) -> int:
+    better = sum(1 for d in board(mode, day, scores_cache=scores_cache) if (-float(d["score"]), float(d["time"])) < (-score, total_time))
     return better + 1
 
 
-def record_longest_streak(player: dict) -> dict:
+def record_longest_streak(player: dict, scores_cache: list | None = None) -> dict:
     best = int(player.get("longest_streak", 0) or 0)
     tier = str(player.get("longest_streak_tier", "COLD IRON") or "COLD IRON")
     holder = str(player.get("longest_streak_holder", player.get("name", "")) or "")
-    for d in load_scores():
+    for d in (scores_cache if scores_cache is not None else load_scores()):
         s = int(d.get("best_streak", 0) or 0)
         if s > best:
             best = s
@@ -2890,24 +2934,33 @@ def begin_round(keep_fx: bool = False) -> None:
     }
     ss.pending_correction = None
     ss.last_rejected = None
-    ss.reveal_dur = REVEAL_SECONDS_FAST if is_fast_pace() else REVEAL_SECONDS
-    ss.reveal_ts = time.time()
+    ss.reveal_dur = 0.0
+    ss.reveal_ts = 0.0
     ss.tut_paused_ts = 0.0
     ss.active_tour = ""
     ss.flash = None
-    ss.phase = "reveal"
+    ss.round["start_ts"] = time.time()
+    ss.phase = "play"
+    sec_trig, _ = auto_hint_thresholds()
+    if ss.settings["time"] > 0 and ss.settings["time"] <= sec_trig and not (g and g.get("no_clues")):
+        grant_auto_hint(play_sfx=False)
+    if g and g.get("pending_unl_tour"):
+        g["pending_unl_tour"] = False
+        ss.active_tour = "unlimited"
+        pause_round_timer()
     prev_solved = bool(g.get("last_round") and g["last_round"].get("solved"))
     if not keep_fx and g.get("streak", 0) <= 0 and not prev_solved:
         trigger_fx("pull_out", heat=0, intensity=1)
 
 
 def open_difficulty_select(name: str, pack_id: str = "") -> None:
-    clean = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
-    prev_name = str(ss.player.get("name", "") or "")
+    prev_name = str(ss.player.get("name", "") or "").strip()[:20]
+    raw_n = str(name or "").strip()[:20]
+    clean = prev_name or (raw_n if raw_n.upper() != "PLAYER" else "") or "PLAYER"
     ss.pending_unl_name = clean
     ss.pending_unl_pack_id = pack_id if pack_id in PACK_BY_ID else ""
-    if clean != prev_name:
-        ss.player["name"] = clean
+    if raw_n and raw_n.upper() != "PLAYER" and raw_n != prev_name:
+        ss.player["name"] = raw_n
         save_player(async_cloud=True)
     ss.phase = "difficulty"
 
@@ -2920,10 +2973,16 @@ def start_game(
     pack_id: str = "",
     difficulty: str = "normal",
 ) -> None:
-    name = (name or ss.player.get("name", "") or "PLAYER").strip()[:20] or "PLAYER"
-    if name != str(ss.player.get("name", "") or ""):
-        ss.player["name"] = name
+    raw_in_name = str(name or "").strip()[:20]
+    saved_name = str(ss.player.get("name", "") or "").strip()[:20]
+    if raw_in_name and raw_in_name.upper() != "PLAYER" and raw_in_name != saved_name:
+        ss.player["name"] = raw_in_name
+        if not ss.auth.get("ready"):
+            ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+            ss.auth_rev += 1
         save_player(async_cloud=True)
+        saved_name = raw_in_name
+    name = saved_name or raw_in_name or "PLAYER"
     if mode == "daily" and daily_done():
         return
     if mode == "daily_word" and daily_word_done():
@@ -3150,7 +3209,7 @@ def finish_round(reason: str) -> None:
                 ss.player["longest_streak"] = g["streak"]
                 ss.player["longest_streak_tier"] = t_info["name"]
                 ss.player["longest_streak_holder"] = g["name"]
-                save_player()
+                save_player(async_cloud=True)
                 new_record = True
                 g["broke_record_in_run"] = True
 
@@ -3277,11 +3336,16 @@ def finish_round(reason: str) -> None:
         "round_idx": len(g["results"]) - 1,
         "word": r["target"],
         "solved": solved,
+        "reason": reason,
         "points": round_total_pts,
         "best_heat": 100 if solved else r["best_heat"],
         "sword_tier": sword_tier,
         "eval": streak_eval or ("FORGED!" if solved else "QUENCHED"),
         "broke_streak": broke_streak,
+        "life_lost": life_lost,
+        "golden_lost": golden_lost,
+        "lives_left": g.get("lives_left", 0),
+        "golden_lives": g.get("golden_lives", 0),
     }
 
     if solved:
@@ -3428,10 +3492,10 @@ def use_hint() -> None:
     if ss.phase != "play" or not g or not r:
         return
 
-    # 3-Stage Escalating Hint System for Daily Word & Quickplay One Word (costs 2 -> 4 -> 8 tries)
+    # 3-Stage Escalating Hint System for Daily Word & Quickplay One Word (costs 5 -> 9 -> 13 tries; leaves 3 tries out of 30!)
     if g.get("staged_hints"):
         next_stage = int(r.get("staged_hints_used", 0)) + 1
-        meta = hint_library.get_stage_meta(next_stage)
+        meta = _one_word_stage_meta(next_stage)
         if not meta:
             return
         cost = int(meta["cost"])
@@ -3455,12 +3519,13 @@ def use_hint() -> None:
             "auto": False,
             "stage": h["stage"],
             "badge": h["badge"],
-            "cost": h["cost"],
+            "cost": cost,
         })
         r["staged_hints_used"] = next_stage
         r["attempts_used"] += cost
         r["hint_attempts_spent"] = int(r.get("hint_attempts_spent", 0)) + cost
-        set_flash("auto", f"Unlocked Hint {h['stage']}/3 ({h['badge']}) · -{cost} tries")
+        rem_after = max(0, int(s["attempts"]) - int(r["attempts_used"]))
+        set_flash("auto", f"Unlocked Hint {h['stage']}/3 ({h['badge']}) · -{cost} tries ({rem_after} left)")
         trigger_sfx("hint")
         return
 
@@ -3517,10 +3582,15 @@ def finalize_game() -> None:
             pstats["best_unlimited"] = max(float(pstats.get("best_unlimited", 0.0)), final)
 
     board_mode = "daily" if g_mode == "daily" else ("daily_word" if g_mode == "daily_word" else ("free" if g_mode == "unlimited" else g_mode))
-    if len(res) > 0 and g_mode in ("daily", "daily_word", "unlimited"):
-        save_score({
+    scores_snap = load_scores()
+    has_identity = bool(ss.auth.get("ready") and str(ss.player.get("name", "") or "").strip())
+    is_lb_mode = (len(res) > 0 and g_mode in ("daily", "daily_word", "unlimited"))
+    lb_submitted = False
+    g["pending_lb_entry"] = None
+    if is_lb_mode:
+        new_entry = {
             "id": entry_id,
-            "name": g["name"],
+            "name": str(ss.player.get("name", "") or g["name"] or "PLAYER").strip()[:20],
             "score": final,
             "time": round(total_time, 1),
             "rounds": len(res),
@@ -3533,8 +3603,14 @@ def finalize_game() -> None:
             "mode": board_mode,
             "difficulty": diff_id if g_mode == "unlimited" else g_mode,
             "settings": settings_str,
-        })
-    rank = rank_for(final, total_time, board_mode, day) if board_mode in ("daily", "daily_word", "free") else 1
+        }
+        if has_identity:
+            save_score(new_entry, async_cloud=True)
+            scores_snap = scores_snap + [new_entry]
+            lb_submitted = True
+        else:
+            g["pending_lb_entry"] = new_entry
+    rank = rank_for(final, total_time, board_mode, day, scores_cache=scores_snap) if board_mode in ("daily", "daily_word", "free") else 1
 
     if g_mode == "daily":
         ss.player["daily"] = {"date": day, "score": final, "solved": solved_count}
@@ -3600,9 +3676,9 @@ def finalize_game() -> None:
             ss.gacha_reason = lbl_d
             ss.gacha_last_roll = None
             ss.gacha_open = True
-    save_player()
+    save_player(async_cloud=True)
 
-    rec = record_longest_streak(ss.player)
+    rec = record_longest_streak(ss.player, scores_cache=scores_snap)
     total_guesses = sum(int(x.get("guess_count", x.get("attempts", 0))) for x in res)
     avg_cos_run = float(np.mean([x.get("best_cos", 0.0) for x in res])) if res else 0.0
     avg_ang_run = float(np.mean([x.get("avg_angle", 90.0) for x in res])) if res else 90.0
@@ -3627,6 +3703,9 @@ def finalize_game() -> None:
         "max_accuracy": tot_r * 100,
         "max_bonus": 0 if g.get("untimed") else tot_r * TIME_BONUS_PER_ROUND,
         "entry_id": entry_id,
+        "lb_submitted": lb_submitted,
+        "can_claim_lb": bool(is_lb_mode and not lb_submitted),
+        "board_mode": board_mode,
         "total_guesses": total_guesses,
         "avg_cos": round(avg_cos_run, 3),
         "avg_angle": round(avg_ang_run, 1),
@@ -3713,6 +3792,30 @@ def apply_profile_blob(blob: dict, fallback_name: str = "") -> None:
         "hints": int(min(20, max(0, cfg.get("hints", DEFAULT_CFG["hints"])))),
     }
     ensure_stats(ss.player)
+
+
+def _submit_pending_lb_entry_if_any() -> bool:
+    """If the user just finished a game anonymously and now saved a nickname or logged in, post their score!"""
+    g = ss.game
+    if not isinstance(g, dict):
+        return False
+    pending = g.get("pending_lb_entry")
+    fin = g.get("final")
+    pname = str(ss.player.get("name", "") or "").strip()[:20]
+    if not isinstance(pending, dict) or not pname:
+        return False
+    entry = dict(pending)
+    entry["name"] = pname
+    save_score(entry, async_cloud=True)
+    g["pending_lb_entry"] = None
+    g["name"] = pname
+    if isinstance(fin, dict):
+        fin["lb_submitted"] = True
+        fin["can_claim_lb"] = False
+        bm = str(entry.get("mode", "") or "")
+        if bm in ("daily", "daily_word", "free"):
+            fin["rank"] = rank_for(float(entry.get("score", 0.0)), float(entry.get("time", 0.0)), bm, str(entry.get("day", today())))
+    return True
 
 
 def hydrate_browser_session(ev: dict) -> None:
@@ -3860,6 +3963,9 @@ def resolve_gacha_spin() -> dict | None:
 
 def _build_gacha_state() -> dict:
     owned = [s["id"] for s in trials_store.GACHA_SPRITES] if is_admin_active() else _player_gacha_owned()
+    claimed_map = ss.player.get("gacha_daily_claimed")
+    day_now = today()
+    claimed_today = [k for k, v in claimed_map.items() if v == day_now] if isinstance(claimed_map, dict) else []
     return {
         "open": bool(ss.get("gacha_open", False)),
         "spins": int(ss.player.get("gacha_spins", 0) or 0),
@@ -3867,6 +3973,7 @@ def _build_gacha_state() -> dict:
         "owned": owned,
         "pity": int(ss.player.get("gacha_pity", 0) or 0),
         "mp_win_streak": int(ss.player.get("mp_win_streak", 0) or 0),
+        "daily_claimed_today": claimed_today,
         "last_roll": ss.get("gacha_last_roll"),
         "catalog": list(trials_store.GACHA_SPRITES),
     }
@@ -3988,6 +4095,9 @@ def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
 # MOLTENTRIALS CHUNK 4: ACTIVE TRIAL ARENA GAMEPLAY ENGINE
 # ===========================================================================
 TRIALS_MAX_PASSES_PER_WORD = 3
+TRIALS_MAX_PUNISHMENTS_PER_CATEGORY = 2
+TRIALS_FREE_HINT_HEAT_GT = 85
+TRIALS_SUDDEN_DEATH_EXCHANGES = 2
 TRIALS_SIBLING_DECAY = 12
 TRIALS_BELLOWS_TEMPER_COST = 25.0
 TRIALS_BELLOWS_TIME_COST = 2.0
@@ -4097,12 +4207,17 @@ def _trials_tokens_match(tok_a: str, tok_b: str) -> bool:
     return False
 
 
-def _trials_fuse_sec(base_fuse: int, word_passes: int = 0) -> float:
+def _trials_fuse_sec(base_fuse: int, word_passes: int = 0, sudden_death: bool = False) -> float:
     """
     Per-category fuse timer: starts at full base_fuse on every fresh category (word_passes=0)
-    and trims gently per pass on the SAME category so switching categories always restores full reading time!
+    and trims gently per pass on the SAME category.
+    In 2-Player Sudden Death Mode, drastically shortens the timer (~45% of base fuse, down to 5.0s)!
     """
     base = float(base_fuse or 16)
+    if sudden_death:
+        sd_start = max(5.5, min(8.0, round(base * 0.45, 1)))
+        sd_floor = 5.0
+        return max(sd_floor, round(sd_start - max(0, int(word_passes or 0)) * 0.5, 1))
     floor_sec = max(7.5, round(base * 0.55, 1))
     return max(floor_sec, round(base - max(0, int(word_passes or 0)) * 0.65, 1))
 
@@ -4174,7 +4289,7 @@ def _trials_next_alive(players: list, cur_pid: str) -> dict | None:
     return alive[0]
 
 
-def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, settings: dict) -> tuple:
+def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, settings: dict, sudden_death: bool = False) -> tuple:
     cfg = settings if isinstance(settings, dict) else {}
     raw_packs = cfg.get("category_packs")
     if isinstance(raw_packs, list) and raw_packs and "all" not in raw_packs:
@@ -4184,10 +4299,40 @@ def _trials_pick_word(seen_targets: list, recent_cats: list, round_idx: int, set
         cp = str(cfg.get("category_pack", "all") or "all")
         pack_id = "" if cp == "all" else (cp if cp in PACK_BY_ID else "")
     diff = "easy"
-    word_diff = str(cfg.get("word_difficulty", "normal") or "normal").strip().lower()
+    word_diff = "normal" if sudden_death else str(cfg.get("word_difficulty", "normal") or "normal").strip().lower()
     if word_diff not in ("normal", "hard"):
         word_diff = "normal"
     seen_set = set(seen_targets or [])
+
+    if sudden_death:
+        # Sudden Death picks an easier Level-1 mainstream single-word target!
+        clues = engine["clues"]
+        pack = PACK_BY_ID.get(pack_id) if pack_id else None
+        seen_norm = {normalize_phrase(x) for x in seen_set}
+        rc_set = set(list(recent_cats or [])[-6:])
+        sd_cands = []
+        for pref_lv in ({1}, {1, 2}):
+            for avoid_cat in (True, False):
+                for ci, c in enumerate(clues):
+                    if pack and c["category"] not in pack["categories"]:
+                        continue
+                    if c["level"] not in pref_lv:
+                        continue
+                    if avoid_cat and ci in rc_set:
+                        continue
+                    for t in _cat_targets_by_tier(c, False):
+                        if " " not in t and normalize_phrase(t) not in seen_norm:
+                            sd_cands.append((ci, t))
+                if sd_cands:
+                    break
+            if sd_cands:
+                break
+        if sd_cands:
+            clue_idx, target = random.choice(sd_cands)
+            record_recent_word(target, clue_idx)
+            ctx = build_ctx(engine, clue_idx, target)
+            return clue_idx, target, ctx
+
     clue_idx, target = pick_endless_round(
         engine,
         seen_set,
@@ -4213,20 +4358,19 @@ def _trials_push_feed(gs: dict, kind: str, text: str, ts_ms: int) -> None:
 def _trials_word_turn_cap(alive_cnt: int) -> int:
     """
     Balanced lobby-size-aware PASS cap before revealing the word and advancing:
-      - 2 alive players:   8 passes (4 each)
-      - 3 alive players:   9 passes (3 full rotations)
+      - 2 alive players:   4 passes (2 full back-and-forth exchanges)
+      - 3 alive players:   6 passes (2 full rotations)
       - 4 alive players:   8 passes (2 full rotations)
-      - 5-8 alive players: 7 passes (~1-1.4 rotations)
-    Prevents categories from lingering endlessly when players keep trading passable words.
+      - 5-8 alive players: max(7, alive_cnt) (ensures 1 full rotation can always trigger)
     """
     n = int(alive_cnt or 2)
     if n <= 2:
-        return 8
+        return 4
     if n == 3:
-        return 9
+        return 6
     if n == 4:
         return 8
-    return 7
+    return max(7, n)
 
 
 def _trials_pick_leading_survivor(alive_players: list, fallback: dict) -> dict:
@@ -4336,7 +4480,7 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
     now_ms = int(time.time() * 1000)
     fuse_sec = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), 0)
     pass_h = _trials_pass_heat(int(ctx.get("level", 1)), "easy", 0)
-    strikes_limit = 2 if active_seats <= 2 else 3
+    strikes_limit = TRIALS_MAX_PUNISHMENTS_PER_CATEGORY
 
     gs = {
         "match_id": now_ms,
@@ -4353,11 +4497,14 @@ def _trials_start_match(code: str, actor_id: str, cached_snap: dict | None = Non
         "pass_heat": pass_h,
         "word_passes": 0,
         "word_rot_passers": [],
-        "high_heat_90_count": 0,
+        "high_heat_85_count": 0,
         "free_hint_rot_given": False,
-        "free_hint_90_given": False,
+        "free_hint_85_given": False,
+        "free_hint_punish_given": False,
         "word_strikes": 0,
         "strikes_to_rotate": strikes_limit,
+        "two_p_exchanges": 0,
+        "sudden_death": False,
         "max_word_turns": _trials_word_turn_cap(active_seats),
         "siblings_used": 0,
         "bellows_used": 0,
@@ -4564,21 +4711,21 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
     gs["last_word_text"] = word
     gs["last_word_by"] = actor["name"]
 
-    # Track 90°+ guesses & full-rotation passers for automatic Free Hint reveals!
+    # Track >85° guesses & full-rotation passers for automatic Free Hint reveals!
     free_hints_granted = []
     if not is_exact:
-        if heat >= 90:
-            gs["high_heat_90_count"] = int(gs.get("high_heat_90_count", 0) or 0) + 1
+        if heat > TRIALS_FREE_HINT_HEAT_GT:
+            gs["high_heat_85_count"] = int(gs.get("high_heat_85_count", gs.get("high_heat_90_count", 0)) or 0) + 1
         if passed:
             rot_passers = list(gs.get("word_rot_passers") or [])
             if actor_id not in rot_passers:
                 rot_passers.append(actor_id)
             gs["word_rot_passers"] = rot_passers
 
-        # Trigger 1: Word completed 1 full rotation (or 4 unique passers in 5+P lobbies)
+        # Trigger 1: Full rotation (every alive player has passed on this word)
         alive_ids_now = [p["player_id"] for p in players if p.get("alive")]
         rot_passers_now = [pid for pid in (gs.get("word_rot_passers") or []) if pid in alive_ids_now]
-        rot_needed = min(len(alive_ids_now), 4)
+        rot_needed = len(alive_ids_now)
         if (
             passed
             and not gs.get("free_hint_rot_given")
@@ -4593,18 +4740,18 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 gs["free_hint_rot_given"] = True
                 free_hints_granted.append("FULL ROTATION")
 
-        # Trigger 2: >= 3 guesses scoring 90°+ entered on this word!
+        # Trigger 2: >= 3 guesses scoring >85 pts entered on this word!
         if (
-            not gs.get("free_hint_90_given")
-            and int(gs.get("high_heat_90_count", 0) or 0) >= 3
+            not gs.get("free_hint_85_given")
+            and int(gs.get("high_heat_85_count", 0) or 0) >= 3
         ):
-            fh2 = _trials_pick_free_hint(ctx, gs, "FREE · 3x 90°+")
+            fh2 = _trials_pick_free_hint(ctx, gs, "FREE · 3x >85°")
             if fh2:
                 hints_cur = list(gs.get("hints") or [])
                 hints_cur.append(fh2)
                 gs["hints"] = hints_cur
-                gs["free_hint_90_given"] = True
-                free_hints_granted.append("3× 90°+")
+                gs["free_hint_85_given"] = True
+                free_hints_granted.append("3× >85°")
 
     p_patch = {
         **t_patch,
@@ -4689,10 +4836,23 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 "by": actor["name"],
                 "round_idx": int(gs.get("round_idx", 1)),
             }
+            # 2-Player Sudden Death progression: after 2 clean round exchanges with 2 alive players,
+            # trigger Sudden Death (easier word + 1 auto-hint + drastically shortened timer until someone is punished)!
+            was_sd = bool(gs.get("sudden_death", False))
+            if alive_cnt == 2:
+                new_exch = int(gs.get("two_p_exchanges", 0) or 0) + 1
+                gs["two_p_exchanges"] = new_exch
+                sd_active = bool(was_sd or new_exch >= TRIALS_SUDDEN_DEATH_EXCHANGES)
+            else:
+                gs["two_p_exchanges"] = 0
+                sd_active = False
+            gs["sudden_death"] = sd_active
+            sd_just_triggered = bool(sd_active and not was_sd)
+
             seen = list(gs.get("seen_targets") or [])
             rcats = list(gs.get("recent_cats") or [])
             new_ridx = int(gs.get("round_idx", 1)) + 1
-            nci, ntgt, nctx = _trials_pick_word(seen, rcats, new_ridx, settings)
+            nci, ntgt, nctx = _trials_pick_word(seen, rcats, new_ridx, settings, sudden_death=sd_active)
             seen.append(ntgt)
             rcats.append(int(nci))
             gs["round_idx"] = new_ridx
@@ -4704,14 +4864,15 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["word_count"] = int(nctx.get("word_count", 1))
             gs["word_passes"] = 0
             gs["word_rot_passers"] = []
-            gs["high_heat_90_count"] = 0
+            gs["high_heat_85_count"] = 0
             gs["free_hint_rot_given"] = False
-            gs["free_hint_90_given"] = False
+            gs["free_hint_85_given"] = False
+            gs["free_hint_punish_given"] = False
             gs["word_strikes"] = 0
-            gs["strikes_to_rotate"] = 2 if alive_cnt <= 2 else 3
+            gs["strikes_to_rotate"] = TRIALS_MAX_PUNISHMENTS_PER_CATEGORY
             gs["max_word_turns"] = _trials_word_turn_cap(alive_cnt)
             gs["siblings_used"] = 0
-            # Chunk 2: Multiplayer 2-Hint Cap — NO refill on category rotation; refill +1 ONLY on Exact Forge!
+            # Multiplayer 2-Hint Cap — NO refill on category rotation; refill +1 ONLY on Exact Forge!
             prev_b_used = max(0, min(TRIALS_MAX_BELLOWS, int(gs.get("bellows_used", 0))))
             mp_hint_refilled = False
             if is_exact and prev_b_used > 0:
@@ -4721,6 +4882,10 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 gs["bellows_used"] = prev_b_used
             gs["hints"] = []
             gs["guesses"] = []
+            if sd_active:
+                sd_hint = _trials_pick_free_hint(nctx, gs, "SUDDEN DEATH")
+                if sd_hint:
+                    gs["hints"] = [sd_hint]
             gs["last_word_heat"] = 0
             gs["last_word_tier"] = 0
             gs["last_word_text"] = ""
@@ -4729,14 +4894,15 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             gs["pass_heat"] = _trials_pass_heat(gs["level"], "easy", 0)
             gs["seen_targets"] = seen[-60:]
             gs["recent_cats"] = rcats[-20:]
+            sd_tag = " · ⚡ SUDDEN DEATH!" if sd_just_triggered else (" · ⚡ SUDDEN DEATH CONTINUES!" if sd_active else "")
             if is_exact:
                 ev_kind = "exact"
                 via_txt = f" (via “{word.upper()}”)" if not same_word(word, prev_target) else ""
                 refill_txt = f" · +1 HINT ({TRIALS_MAX_BELLOWS - gs['bellows_used']}/{TRIALS_MAX_BELLOWS})" if mp_hint_refilled else ""
-                ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl}){refill_txt}!"
+                ev_txt = f"{actor['name']} FORGED “{prev_target.upper()}”{via_txt} ({gain_lbl}){refill_txt}{sd_tag}!"
             else:
                 ev_kind = "rotate"
-                ev_txt = f"{actor['name']} passed ({heat}°) · Word was “{prev_target.upper()}” · New Category!"
+                ev_txt = f"{actor['name']} passed ({heat}°) · Word was “{prev_target.upper()}” · New Category{sd_tag}!"
         else:
             prev_target = ""
             # Same word stays active! Gently climb pass_heat (+3° up to 64°)
@@ -4745,9 +4911,13 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
             ev_kind = "pass"
             ev_txt = f"{actor['name']} struck “{word}” ({heat}°) · PASSED!"
 
-        # Reset fuse back to full base_fuse whenever a fresh category starts; gently scale by word_passes on same category!
+        # Reset fuse back to full base_fuse whenever a fresh category starts; Sudden Death drastically shortens timer!
         base_f = int(settings.get("fuse_sec", 16))
-        next_fuse = _trials_fuse_sec(base_f, 0 if (is_exact or hit_turn_cap) else int(gs.get("word_passes", 0)))
+        next_fuse = _trials_fuse_sec(
+            base_f,
+            0 if (is_exact or hit_turn_cap) else int(gs.get("word_passes", 0)),
+            sudden_death=bool(gs.get("sudden_death", False)),
+        )
         gs["fuse_sec"] = next_fuse
         gs["turn_started_ms"] = now_ms
         gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + (650 if (is_exact or hit_turn_cap) else 450)
@@ -5064,13 +5234,19 @@ def _trials_resolve_timeout(
         }
     else:
         nxt = _trials_next_alive(players_next, victim_id) or alive_after[0]
-        strikes_limit = int(gs.get("strikes_to_rotate") or (2 if len(alive_after) <= 2 else 3))
+        # Any punishment immediately ends Sudden Death and resets 2-player clean-exchange counter!
+        was_sd_before = bool(gs.get("sudden_death", False))
+        gs["sudden_death"] = False
+        gs["two_p_exchanges"] = 0
+
+        # Max 2 punishments per category across ALL lobby sizes!
+        strikes_limit = TRIALS_MAX_PUNISHMENTS_PER_CATEGORY
         new_strikes = int(gs.get("word_strikes", 0)) + 1
         should_rotate = (new_strikes >= strikes_limit)
 
-        # Reset fuse back to full base_fuse when strikes rotate to a new category!
+        # Reset fuse back to normal full base_fuse on rotation (or normal word_passes fuse after Sudden Death ends)
         base_f = int(settings.get("fuse_sec", 16))
-        next_fuse = _trials_fuse_sec(base_f, 0 if should_rotate else int(gs.get("word_passes", 0)))
+        next_fuse = _trials_fuse_sec(base_f, 0 if should_rotate else int(gs.get("word_passes", 0)), sudden_death=False)
 
         new_status = "playing"
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
@@ -5081,6 +5257,8 @@ def _trials_resolve_timeout(
         gs["turn_started_ms"] = now_ms
         gs["turn_deadline_ms"] = now_ms + int(next_fuse * 1000) + (650 if should_rotate else 450)
         quench_tag = " · QUENCHED!" if not still_alive else ""
+        sd_end_tag = " · SUDDEN DEATH ENDED" if was_sd_before else ""
+        punish_free_hint = ""
 
         if should_rotate:
             gs["prev_round_reveal"] = {
@@ -5094,7 +5272,7 @@ def _trials_resolve_timeout(
             seen = list(gs.get("seen_targets") or [])
             rcats = list(gs.get("recent_cats") or [])
             new_ridx = int(gs.get("round_idx", 1)) + 1
-            nci, ntgt, nctx = _trials_pick_word(seen, rcats, new_ridx, settings)
+            nci, ntgt, nctx = _trials_pick_word(seen, rcats, new_ridx, settings, sudden_death=False)
             seen.append(ntgt)
             rcats.append(int(nci))
             gs["round_idx"] = new_ridx
@@ -5106,14 +5284,15 @@ def _trials_resolve_timeout(
             gs["word_count"] = int(nctx.get("word_count", 1))
             gs["word_passes"] = 0
             gs["word_rot_passers"] = []
-            gs["high_heat_90_count"] = 0
+            gs["high_heat_85_count"] = 0
             gs["free_hint_rot_given"] = False
-            gs["free_hint_90_given"] = False
+            gs["free_hint_85_given"] = False
+            gs["free_hint_punish_given"] = False
             gs["word_strikes"] = 0
-            gs["strikes_to_rotate"] = 2 if len(alive_after) <= 2 else 3
+            gs["strikes_to_rotate"] = TRIALS_MAX_PUNISHMENTS_PER_CATEGORY
             gs["max_word_turns"] = _trials_word_turn_cap(len(alive_after))
             gs["siblings_used"] = 0
-            # Chunk 2: Do NOT refill hints on strike rotation — only Exact Forge restores +1 hint (cap 2)
+            # Multiplayer 2-Hint Cap — NO refill on strike rotation; only Exact Forge restores +1 hint (cap 2)
             gs["bellows_used"] = max(0, min(TRIALS_MAX_BELLOWS, int(gs.get("bellows_used", 0))))
             gs["hints"] = []
             gs["guesses"] = []
@@ -5125,13 +5304,23 @@ def _trials_resolve_timeout(
             gs["pass_heat"] = _trials_pass_heat(gs["level"], "easy", 0)
             gs["seen_targets"] = seen[-60:]
             gs["recent_cats"] = rcats[-20:]
-            ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}{quench_tag}) · Word was “{target.upper()}” · New Category!"
+            ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}{quench_tag}{sd_end_tag}) · Word was “{target.upper()}” · New Category!"
             prev_tgt = target
         else:
-            # Keep the SAME word & category until 2-3 apprentices are struck (or word is forged!)
+            # 1st punishment on this category -> automatically reveal 1 Free Hint!
             gs["word_strikes"] = new_strikes
             gs["strikes_to_rotate"] = strikes_limit
-            ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}{quench_tag}) · {nxt['name']}'s turn!"
+            if not gs.get("free_hint_punish_given") and clue_idx < len(engine["clues"]) and target in engine["clues"][clue_idx]["rel"]:
+                p_ctx = build_ctx(engine, clue_idx, target)
+                fh_p = _trials_pick_free_hint(p_ctx, gs, "FREE · PUNISH")
+                if fh_p:
+                    hints_cur = list(gs.get("hints") or [])
+                    hints_cur.append(fh_p)
+                    gs["hints"] = hints_cur
+                    gs["free_hint_punish_given"] = True
+                    punish_free_hint = "PUNISHMENT"
+            fh_tag = " · FREE HINT REVEALED!" if punish_free_hint else ""
+            ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}{quench_tag}{sd_end_tag}){fh_tag} · {nxt['name']}'s turn!"
             prev_tgt = ""
 
         gs["last_event"] = {
@@ -5147,6 +5336,7 @@ def _trials_resolve_timeout(
             "closest_words": [],
             "prev_target": prev_tgt,
             "rotated_by_strikes": bool(should_rotate),
+            "free_hint": punish_free_hint,
             "dmg_short": dmg_short,
             "dmg_purple": dmg_purple,
             "quenched": not still_alive,
@@ -5221,7 +5411,7 @@ def _trials_enforce_live_state(code: str, snap: dict | None) -> dict | None:
         nxt = alive_now[0]
         now_ms = int(time.time() * 1000)
         settings = room.get("settings") if isinstance(room.get("settings"), dict) else dict(trials_store.DEFAULT_SETTINGS)
-        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("word_passes", 0)))
+        next_fuse = _trials_fuse_sec(int(settings.get("fuse_sec", 16)), int(gs.get("word_passes", 0)), sudden_death=bool(gs.get("sudden_death", False)))
         gs["turn_seq"] = int(gs.get("turn_seq", 1)) + 1
         gs["active_player_id"] = nxt["player_id"]
         gs["active_seat_idx"] = int(nxt.get("seat_idx", 0))
@@ -5742,8 +5932,23 @@ def handle_event(ev: dict) -> None:
         ss.auth_rev += 1
         ss.auth_force_open = False
         ss.auth_cleared = False
-        save_player()
+        _submit_pending_lb_entry_if_any()
+        save_player(async_cloud=True)
         set_auth_feedback("ok", f"Welcome to the Forge, {nick}!", "guest")
+    elif a == "claim_lb_score":
+        nick = str(ev.get("nickname", "") or "").strip()[:20]
+        if not nick:
+            return
+        ss.player["name"] = nick
+        if not ss.auth.get("ready"):
+            ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+            ss.auth_rev += 1
+            ss.auth_cleared = False
+        if ss.game:
+            ss.game["name"] = nick
+        _submit_pending_lb_entry_if_any()
+        save_player(async_cloud=True)
+        trigger_sfx("powerup_pick")
     elif a == "auth_login":
         ident = str(ev.get("nickname") or ev.get("email") or "").strip()
         res = auth_store.login(ident, str(ev.get("password", "")))
@@ -5763,7 +5968,8 @@ def handle_event(ev: dict) -> None:
         ss.auth_rev += 1
         ss.auth_force_open = False
         ss.auth_cleared = False
-        save_player()
+        _submit_pending_lb_entry_if_any()
+        save_player(async_cloud=True)
         set_auth_feedback("ok", f"Welcome back, {ss.player.get('name', 'SMITH')}!", "login")
     elif a == "auth_signup":
         nick = str(ev.get("nickname", "")).strip()[:20]
@@ -5788,7 +5994,8 @@ def handle_event(ev: dict) -> None:
         ss.auth_rev += 1
         ss.auth_force_open = False
         ss.auth_cleared = False
-        save_player()
+        _submit_pending_lb_entry_if_any()
+        save_player(async_cloud=True)
         set_auth_feedback("ok", f"Account forged! Welcome, {nick}!", "signup")
     elif a == "auth_forgot":
         res = auth_store.forgot_password(str(ev.get("email", "")))
@@ -5808,7 +6015,7 @@ def handle_event(ev: dict) -> None:
         ss.auth = {"ready": False, "mode": "", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
         ss.auth_rev += 1
         ss.player_rev += 1
-        ss.auth_force_open = True
+        ss.auth_force_open = False
         ss.auth_cleared = True
         set_auth_feedback("info", "Signed out. Log in or enter as Guest to continue.", "guest")
     elif a == "choose_unl":
@@ -5891,6 +6098,7 @@ def handle_event(ev: dict) -> None:
         save_player(async_cloud=True)
         trigger_sfx("ready")
     elif a == "refresh_lb":
+        _invalidate_scores_cache()
         leaderboard_store.refresh_cache()
     elif a == "guess" and ss.phase == "play":
         submit_guess(str(ev.get("word", "")), force_accept=False)
@@ -6097,7 +6305,7 @@ def handle_event(ev: dict) -> None:
             ss.player["admin_unlocked"] = False
             ss.player["admin_super"] = False
             ss.player.pop("admin_code_used", None)
-            save_player()
+            save_player(async_cloud=True)
             trigger_sfx("ready")
             set_home_toast("info", "Admin access locked. Type an admin code in-game to re-enter.")
     elif a == "import_record":
@@ -6121,8 +6329,14 @@ def handle_event(ev: dict) -> None:
         }
         save_player(async_cloud=True)
     elif a == "name":
-        ss.player["name"] = str(ev.get("name", ""))[:20]
-        save_player(async_cloud=True)
+        clean_n = str(ev.get("name", "") or "").strip()[:20]
+        if clean_n:
+            ss.player["name"] = clean_n
+            if not ss.auth.get("ready"):
+                ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+                ss.auth_rev += 1
+                ss.auth_cleared = False
+            save_player(async_cloud=True)
     elif a == "math":
         ss.show_math = bool(ev.get("value"))
     elif a == "open_trials":
@@ -6158,7 +6372,15 @@ def handle_event(ev: dict) -> None:
             set_trials_feedback("error", err)
     elif a == "trials_create":
         pid = get_trials_player_id()
-        pname = str(ev.get("name") or ss.player.get("name") or "SMITH")
+        raw_pn = str(ev.get("name") or ss.player.get("name") or "").strip()[:20]
+        pname = raw_pn or "SMITH"
+        if raw_pn:
+            ss.player["name"] = raw_pn
+            if not ss.auth.get("ready"):
+                ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+                ss.auth_rev += 1
+                ss.auth_cleared = False
+            save_player(async_cloud=True)
         sp = trials_store.sanitize_sprite(ev.get("sprite") or ss.trials_sprite, ss.player, is_admin=is_admin_active())
         ss.trials_sprite = sp
         ss.player["trials_sprite"] = sp
@@ -6182,7 +6404,15 @@ def handle_event(ev: dict) -> None:
             trigger_sfx("powerup_pick")
     elif a == "trials_join":
         pid = get_trials_player_id()
-        pname = str(ev.get("name") or ss.player.get("name") or "SMITH")
+        raw_pn = str(ev.get("name") or ss.player.get("name") or "").strip()[:20]
+        pname = raw_pn or "SMITH"
+        if raw_pn:
+            ss.player["name"] = raw_pn
+            if not ss.auth.get("ready"):
+                ss.auth = {"ready": True, "mode": "guest", "user_id": "", "email": "", "access_token": "", "refresh_token": ""}
+                ss.auth_rev += 1
+                ss.auth_cleared = False
+            save_player(async_cloud=True)
         sp = trials_store.sanitize_sprite(ev.get("sprite") or ss.trials_sprite, ss.player, is_admin=is_admin_active())
         ss.trials_sprite = sp
         ss.player["trials_sprite"] = sp
@@ -6631,6 +6861,7 @@ def build_state() -> dict:
     daily = ss.player.get("daily") if daily_done() else None
     dword = ss.player.get("daily_word") if daily_word_done() else None
     in_active_solo = p in ("reveal", "play", "result", "powerup")
+    all_scores_snap = None if in_active_solo else load_scores()
     if in_active_solo:
         rec = {
             "streak": int(ss.player.get("longest_streak", 0) or 0),
@@ -6638,7 +6869,7 @@ def build_state() -> dict:
             "holder": str(ss.player.get("longest_streak_holder", ss.player.get("name", "")) or ""),
         }
     else:
-        rec = record_longest_streak(ss.player)
+        rec = record_longest_streak(ss.player, scores_cache=all_scores_snap)
     pstats = ensure_stats(ss.player)
     arch_done = ss.player.get("archive_done", {}) if isinstance(ss.player.get("archive_done"), dict) else {}
     packs_done = ss.player.get("packs_done", {}) if isinstance(ss.player.get("packs_done"), dict) else {}
@@ -6648,9 +6879,9 @@ def build_state() -> dict:
     packs_list = None if in_active_solo else packs_summary()
     archive_list = None if in_active_solo else archive_summary()
     boards_obj = None if in_active_solo else {
-        "daily": slim(board("daily", today())),
-        "daily_word": slim(board("daily_word", today())),
-        "free": slim(board("free")),
+        "daily": slim(board("daily", today(), scores_cache=all_scores_snap)),
+        "daily_word": slim(board("daily_word", today(), scores_cache=all_scores_snap)),
+        "free": slim(board("free", scores_cache=all_scores_snap)),
     }
 
     state = {
@@ -6833,7 +7064,7 @@ def build_state() -> dict:
         staged_max = len(hint_library.ONE_WORD_HINT_STAGES)
         next_staged_hint = None
         if g.get("staged_hints"):
-            nm = hint_library.get_stage_meta(staged_used + 1)
+            nm = _one_word_stage_meta(staged_used + 1)
             if nm:
                 att_left = max(0, int(s["attempts"]) - int(r["attempts_used"]))
                 cost = int(nm["cost"])
