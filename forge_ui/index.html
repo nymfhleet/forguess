@@ -9601,10 +9601,10 @@ body.simple-buttons .mt-vis-toggle-btn {
    v15.69 CHUNK 1: MOBILE WORDS-OPEN CLIPPING FIXES, SMOOTH BOOT FADE,
    SUBTLE DIFFICULTY HOVER (NO ZOOM) & CALM CUSTOM FORGE BORDER
    ============================================================================ */
-/* 1. Opening Screen: Blacksmith & warm forge show immediately; buttons & HUD fade in smoothly once synced */
+/* 1. Opening Screen: Blacksmith slides down into position first (PC/Compact); title, buttons & HUD fade in smoothly */
 #boot {display:none !important;}
-#rules, #begin, #unl, #mtbtn, #qpbtn, #catbtn, #home-compact-dock, #hud-layer {
-  transition:opacity .44s ease-out, transform .44s cubic-bezier(0.22, 1, 0.36, 1);
+#title, #subtitle, #rules, #begin, #unl, #mtbtn, #qpbtn, #catbtn, #home-compact-dock, #hud-layer {
+  transition:opacity .46s ease-out, transform .46s cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.loading #rules,
 body.loading #begin,
@@ -9616,6 +9616,11 @@ body.loading #home-compact-dock,
 body.loading #hud-layer {
   opacity:0 !important;
   pointer-events:none !important;
+}
+body:not(.mobile-mode).loading #title,
+body:not(.mobile-mode).loading #subtitle {
+  opacity:0 !important;
+  transform:translateY(-10px);
 }
 body.loading #begin,
 body.loading #unl,
@@ -9629,7 +9634,65 @@ body.compact-home-ui:not(.compact-mode):not(.mobile-mode).loading #home-compact-
   transform:translate(-50%, 14px);
 }
 
-/* 1b. Solo Round-End: Category bar removed on round end, slides back in smoothly on Next Round */
+/* Blacksmith opening slide-down (Desktop 1920x1080 & Compact PC — mobile untouched) */
+@keyframes smithyBootDropDesktop {
+  0%   {opacity:0; top:-180px;}
+  20%  {opacity:1;}
+  78%  {opacity:1; top:254px;}
+  100% {opacity:1; top:246px;}
+}
+@keyframes smithyBootDropCompact {
+  0%   {opacity:0; transform:translateY(-170px);}
+  22%  {opacity:1;}
+  78%  {opacity:1; transform:translateY(6px);}
+  100% {opacity:1; transform:translateY(0);}
+}
+body:not(.mobile-mode):not(.compact-mode) #smithy.home-mode.boot-drop {
+  animation:smithyBootDropDesktop 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body.compact-mode:not(.mobile-mode) #smithy-row.boot-drop {
+  animation:smithyBootDropCompact 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body.low-power #smithy.home-mode.boot-drop,
+body.low-power #smithy-row.boot-drop {
+  animation-duration:0.24s !important;
+}
+
+/* 1b. Solo Round-End: Category bar removed + Blacksmith slides up to center (PC/Compact); slides back on Next Round */
+body:not(.mobile-mode):not(.compact-mode) #smithy.game-mode {
+  transition:top .52s cubic-bezier(0.22, 1, 0.36, 1), left .45s ease, width .45s ease, height .45s ease;
+}
+body:not(.mobile-mode):not(.compact-mode) #smithy.game-mode.result-center {
+  top:356px !important;
+}
+body:not(.mobile-mode):not(.compact-mode) #streakcue.result-center {
+  top:726px !important;
+}
+body:not(.mobile-mode):not(.compact-mode) #crit-banner.result-center {
+  top:698px !important;
+}
+@keyframes smithyCompactSlideUp {
+  0%   {transform:translateY(115px);}
+  100% {transform:translateY(0);}
+}
+@keyframes smithyCompactSlideDown {
+  0%   {transform:translateY(-95px);}
+  100% {transform:translateY(0);}
+}
+body.compact-mode:not(.mobile-mode) #smithy-row.in-game-row.result-center {
+  animation:smithyCompactSlideUp 0.50s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body.compact-mode:not(.mobile-mode) #smithy-row.in-game-row.compact-return {
+  animation:smithyCompactSlideDown 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body.low-power #smithy.game-mode {
+  transition-duration:0.18s !important;
+}
+body.low-power #smithy-row.in-game-row.result-center,
+body.low-power #smithy-row.in-game-row.compact-return {
+  animation-duration:0.18s !important;
+}
+
 @keyframes soloCatSlideIn {
   0%   {opacity:0; transform:translateY(-48px);}
   65%  {opacity:1; transform:translateY(3px);}
@@ -10032,8 +10095,8 @@ body.low-power .mt-sd-pill {animation:none !important; box-shadow:none !importan
 
 
     <!-- SEAMLESS INTEGRATED SMITHY + SIDE-BY-SIDE FORGE LOG ROW -->
-    <div id="smithy-row" class="desk-contents">
-    <div id="smithy" class="home-mode">
+    <div id="smithy-row" class="desk-contents boot-drop">
+    <div id="smithy" class="home-mode boot-drop">
       <div id="smith-bubble" class="hide" aria-live="polite"><span id="smith-bubble-txt"></span></div>
       <div id="fire-glow"></div>
       <svg id="forge-svg" viewBox="0 0 158 82" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
@@ -14356,7 +14419,8 @@ window.addEventListener('message', e => {
         }
       } catch (_) {}
       if (document.body.classList.contains('loading')) {
-        const waitMs = Math.max(40, 280 - (Date.now() - bootStartMs));
+        const targetDelay = isMobile ? 220 : 440;
+        const waitMs = Math.max(40, targetDelay - (Date.now() - bootStartMs));
         bootRevealTimer = setTimeout(() => {
           bootRevealTimer = null;
           requestAnimationFrame(() => document.body.classList.remove('loading'));
@@ -14776,8 +14840,27 @@ function render() {
   show('final', p === 'final');
   show('smithy-row', onStart || inGame);
   show('smithy', onStart || inGame);
+  const isRoundEnd = (p === 'result');
+  const prevWasRoundEnd = $('smithy').classList.contains('result-center');
   $('smithy').classList.toggle('home-mode', onStart);
   $('smithy').classList.toggle('game-mode', inGame);
+  $('smithy').classList.toggle('result-center', isRoundEnd);
+  if ($('smithy-row')) {
+    $('smithy-row').classList.toggle('result-center', isRoundEnd);
+    if (prevWasRoundEnd && !isRoundEnd && inGame && isCompact && !isMobile) {
+      $('smithy-row').classList.remove('compact-return');
+      void $('smithy-row').offsetWidth;
+      $('smithy-row').classList.add('compact-return');
+      clearTimeout(window._compactReturnT);
+      window._compactReturnT = setTimeout(() => {
+        if ($('smithy-row')) $('smithy-row').classList.remove('compact-return');
+      }, 520);
+    } else if (!inGame || isRoundEnd) {
+      $('smithy-row').classList.remove('compact-return');
+    }
+  }
+  if ($('streakcue')) $('streakcue').classList.toggle('result-center', isRoundEnd);
+  if ($('crit-banner')) $('crit-banner').classList.toggle('result-center', isRoundEnd);
   syncWordsDrawerUI();
   $('stage-inner').classList.toggle('in-game-scroll', inGame);
   $('stage-inner').classList.toggle('in-final-scroll', p === 'final');
@@ -15472,7 +15555,7 @@ function updateForgeScene(hasInput, heat, res, solved, keepGold = false) {
     if (!res) $('smithy').classList.remove('st-quench');
   }
 }
-// Warm the opening Blacksmith hearth immediately so the smithy looks alive before buttons fade in!
+// Warm the opening Blacksmith hearth immediately so the smithy looks alive as it slides down!
 try {
   const _rg = localStorage.getItem(LS_GUEST_KEY);
   if (_rg) {
@@ -15481,6 +15564,10 @@ try {
   }
 } catch (_) {}
 updateForgeScene(true, 58, false, false);
+setTimeout(() => {
+  if ($('smithy')) $('smithy').classList.remove('boot-drop');
+  if ($('smithy-row')) $('smithy-row').classList.remove('boot-drop');
+}, 760);
 
 function renderMergedScoreStreak(res) {
   const box = $('scorebox');
