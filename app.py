@@ -2848,6 +2848,14 @@ def is_compact_home() -> bool:
     return bool(ss.player.get("compact_home", False))
 
 
+VALID_FONT_SIZES = ("small", "default", "large", "xlarge")
+
+
+def get_font_size() -> str:
+    val = str(ss.player.get("font_size", "default") or "default").strip().lower()
+    return val if val in VALID_FONT_SIZES else "default"
+
+
 def daily_done() -> bool:
     d = ss.player.get("daily")
     return isinstance(d, dict) and d.get("date") == today()
@@ -3761,7 +3769,7 @@ ALLOWED_PROFILE_KEYS = {
     "daily_forged_last", "daily_perfect_total",
     "archive_done", "packs_done", "packs_unl_done", "stats",
     "longest_streak", "longest_streak_tier", "longest_streak_holder",
-    "fast_pace", "low_power", "blur_bg", "colorblind", "simple_buttons", "button_style_chosen", "compact_home", "preview_corrections",
+    "fast_pace", "low_power", "blur_bg", "colorblind", "simple_buttons", "button_style_chosen", "compact_home", "font_size", "preview_corrections",
     "clear_rejected", "skip_unl_intro", "seen_ui_tour", "seen_features", "skip_feature_tips",
     "trials_sprite", "smith_skin", "recent_words",
     "gacha_skins", "gacha_spins", "gacha_pity", "gacha_daily_claimed",
@@ -4729,6 +4737,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
         if (
             passed
             and not gs.get("free_hint_rot_given")
+            and not gs.get("free_hint_punish_given")
             and len(alive_ids_now) >= 2
             and len(rot_passers_now) >= rot_needed
         ):
@@ -5318,6 +5327,7 @@ def _trials_resolve_timeout(
                     hints_cur.append(fh_p)
                     gs["hints"] = hints_cur
                     gs["free_hint_punish_given"] = True
+                    gs["free_hint_rot_given"] = True
                     punish_free_hint = "PUNISHMENT"
             fh_tag = " · FREE HINT REVEALED!" if punish_free_hint else ""
             ev_txt = f"MASTER STRUCK {victim['name']} ({dmg_txt}{quench_tag}{sd_end_tag}){fh_tag} · {nxt['name']}'s turn!"
@@ -6066,6 +6076,12 @@ def handle_event(ev: dict) -> None:
         begin_round()
     elif a == "pref":
         k = str(ev.get("key", ""))
+        if k == "font_size":
+            fs_val = str(ev.get("value", "default") or "default").strip().lower()
+            if fs_val in VALID_FONT_SIZES:
+                ss.player["font_size"] = fs_val
+                save_player(async_cloud=True)
+            return
         v = bool(ev.get("value"))
         if k == "admin_mode":
             if not is_admin_unlocked():
@@ -6809,6 +6825,7 @@ def build_state() -> dict:
             "simple_buttons": is_simple_buttons(),
             "button_style_chosen": is_button_style_chosen(),
             "compact_home": is_compact_home(),
+            "font_size": get_font_size(),
             "seen_features": ss.player.get("seen_features", {}) if isinstance(ss.player.get("seen_features"), dict) else {},
             "skip_feature_tips": bool(ss.player.get("skip_feature_tips", False)),
             "admin_unlocked": is_admin_unlocked(),
@@ -6918,6 +6935,7 @@ def build_state() -> dict:
         "simple_buttons": is_simple_buttons(),
         "button_style_chosen": is_button_style_chosen(),
         "compact_home": is_compact_home(),
+        "font_size": get_font_size(),
         "seen_ui_tour": bool(ss.player.get("seen_ui_tour", False)),
         "seen_features": ss.player.get("seen_features", {}) if isinstance(ss.player.get("seen_features"), dict) else {},
         "skip_feature_tips": bool(ss.player.get("skip_feature_tips", False)),
