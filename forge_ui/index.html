@@ -10069,6 +10069,111 @@ body.low-power .mt-sd-pill {animation:none !important; box-shadow:none !importan
     border-width:1px;
   }
 }
+
+/* ============================================================================
+   v15.69 POLISH: WIDER PC WORD LOG, SINGLE-LINE MODE SUBS, COMPACT MOBILE LOBBY HEADER
+   ============================================================================ */
+/* 1. Slightly wider default Word Log width on PC (Solo #words & Multiplayer #mt-word-log) */
+body:not(.mobile-mode) #hud-layer #words {
+  width:292px;
+}
+@media (min-width: 821px) {
+  #mt-word-log {
+    width:332px;
+  }
+}
+
+/* 2. Mode descriptions strictly in ONE horizontal line only */
+.mode-sub,
+.hc-desc {
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  max-width:100% !important;
+  line-height:1.25 !important;
+}
+body.compact-mode .mode-sub {
+  font-size:7.5px !important;
+}
+body.compact-mode #qpbtn .mode-sub,
+body.compact-mode #catbtn .mode-sub {
+  font-size:6.6px !important;
+}
+body.mobile-mode .mode-sub,
+body.mobile-mode #begin .mode-sub,
+body.mobile-mode #unl .mode-sub,
+body.mobile-mode #mtbtn .mode-sub {
+  font-size:5.8px !important;
+  letter-spacing:-0.15px !important;
+}
+body.mobile-mode #qpbtn .mode-sub,
+body.mobile-mode #catbtn .mode-sub {
+  font-size:4.9px !important;
+  letter-spacing:-0.25px !important;
+}
+body.mobile-mode .hc-desc {
+  font-size:5.6px !important;
+}
+
+/* 3. Mobile MoltenTrials Lobby: hide FORGUESS / MOLTENTRIALS header, move party code up & slightly smaller */
+@media (max-width: 720px) {
+  #trials-view.is-lobby .mt-topbar {
+    grid-template-columns:auto 1fr auto !important;
+    align-items:center !important;
+    padding:8px 10px 2px !important;
+    gap:6px !important;
+  }
+  #trials-view.is-lobby .mt-tb-center {
+    padding-top:0 !important;
+    gap:0 !important;
+  }
+  #trials-view.is-lobby .mt-hub-logo,
+  #trials-view.is-lobby .mt-brand,
+  #trials-view.is-lobby .mt-subline,
+  #trials-view.is-lobby .mt-lobby-kicker {
+    display:none !important;
+  }
+  #trials-view.is-lobby #mt-code-box {
+    margin-top:0 !important;
+    padding:4px 8px !important;
+    gap:6px !important;
+    border-width:1.5px !important;
+  }
+  #trials-view.is-lobby #mt-code-box .mt-code-k {
+    font-size:5.4px !important;
+    letter-spacing:.7px !important;
+  }
+  #trials-view.is-lobby #mt-code-box .mt-code-v {
+    font-size:11px !important;
+    letter-spacing:2px !important;
+  }
+  #trials-view.is-lobby #mt-code-box #mt-copy-code {
+    padding:4px 6px !important;
+    font-size:5.8px !important;
+    letter-spacing:.4px !important;
+  }
+  #trials-view.is-lobby #mt-code-box .mt-vis-tag {
+    font-size:5.5px !important;
+    padding:3px 5px !important;
+  }
+  #trials-view.is-lobby #mt-leave-btn {
+    height:28px !important;
+    padding:0 8px 0 6px !important;
+    gap:4px !important;
+    font-size:6.5px !important;
+  }
+  #trials-view.is-lobby #mt-leave-btn svg {
+    width:13px !important;
+    height:13px !important;
+  }
+  #trials-view.is-lobby #mt-ready-chip {
+    height:28px !important;
+    padding:0 7px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    font-size:7px !important;
+  }
+}
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -14618,7 +14723,7 @@ function clampWordsPos(x, y) {
   const wEl = $('words');
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
-  const ww = (wordsSize && wordsSize.w) || (wEl && wEl.offsetWidth) || (isMobile ? 210 : 248);
+  const ww = (wordsSize && wordsSize.w) || (wEl && wEl.offsetWidth) || (isMobile ? 210 : 292);
   const wh = (wordsSize && wordsSize.h) || (wEl && wEl.offsetHeight) || 220;
   return {
     x: clamp(Math.round(x), 6, Math.max(6, vw - ww - 6)),
@@ -14638,7 +14743,7 @@ function applyWordsPosition() {
     wEl.style.height = ch + 'px';
     wEl.classList.add('resized');
   }
-  const ww = wEl.offsetWidth || (isMobile ? 210 : 248);
+  const ww = wEl.offsetWidth || (isMobile ? 210 : 292);
   const wh = wEl.offsetHeight || 220;
   let pos;
   if (wordsDragPos) {
@@ -15065,18 +15170,18 @@ function renderHome() {
     const remTxt = S.daily_word_done ? 'DAILY QUICKPLAY READY' : 'DAILY WORD READY';
     b.innerHTML = `<div class="mode-main">DAILY</div><div class="mode-sub">1 / 2 DONE · ${remTxt}</div>`;
   } else {
-    b.innerHTML = `<div class="mode-main">DAILY</div><div class="mode-sub">DAILY WORD (30 TRIES) · DAILY QUICKPLAY</div>`;
+    b.innerHTML = `<div class="mode-main">DAILY</div><div class="mode-sub">DAILY WORD · DAILY QUICKPLAY</div>`;
   }
   const u = $('unl');
-  u.innerHTML = `<div class="mode-main">UNLIMITED</div><div class="mode-sub">DIFFICULTY MODES · STREAKS &amp; POWER-UPS</div>`;
+  u.innerHTML = `<div class="mode-main">UNLIMITED</div><div class="mode-sub">DIFFICULTY · STREAKS &amp; POWER-UPS</div>`;
   const qp = $('qpbtn');
   qp.innerHTML = `<div class="mode-main">QUICKPLAY</div><div class="mode-sub">ONE WORD OR 7 ROUNDS</div>`;
   const cb = $('catbtn');
   const nPacksH = (S.packs && S.packs.length) ? S.packs.length : 10;
-  cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">${nPacksH} REALMS · QP OR UNLIMITED</div>`;
+  cb.innerHTML = `<div class="mode-main">CATEGORIES</div><div class="mode-sub">${nPacksH} REALMS · QP OR UNL</div>`;
   const mtb = $('mtbtn');
   if (mtb) {
-    mtb.innerHTML = `<div class="mode-main">&#9874; MOLTENTRIALS</div><div class="mode-sub">MULTIPLAYER ARENA · PUBLIC &amp; PRIVATE LOBBIES</div>`;
+    mtb.innerHTML = `<div class="mode-main">&#9874; MOLTENTRIALS</div><div class="mode-sub">MULTIPLAYER ARENA · PUBLIC &amp; PRIVATE</div>`;
   }
 }
 
@@ -19990,7 +20095,7 @@ function mtClampWordLogPos(x, y) {
   const el = $('mt-word-log');
   const vw = window.innerWidth || 1280;
   const vh = window.innerHeight || 720;
-  const ww = (mtWordLogSize && mtWordLogSize.w) || (el && el.offsetWidth) || 292;
+  const ww = (mtWordLogSize && mtWordLogSize.w) || (el && el.offsetWidth) || 332;
   const wh = (mtWordLogSize && mtWordLogSize.h) || (el && el.offsetHeight) || 260;
   return {
     x: clamp(Math.round(x), 6, Math.max(6, vw - ww - 6)),
@@ -20010,7 +20115,7 @@ function mtApplyWordLogPos() {
     el.style.width = cw + 'px';
     el.style.height = ch + 'px';
   }
-  const ww = el.offsetWidth || 292;
+  const ww = el.offsetWidth || 332;
   const wh = el.offsetHeight || 260;
   let pos;
   if (mtWordLogDragPos) {

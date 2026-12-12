@@ -4097,7 +4097,7 @@ def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
 TRIALS_MAX_PASSES_PER_WORD = 3
 TRIALS_MAX_PUNISHMENTS_PER_CATEGORY = 2
 TRIALS_FREE_HINT_HEAT_GT = 85
-TRIALS_SUDDEN_DEATH_EXCHANGES = 2
+TRIALS_SUDDEN_DEATH_EXCHANGES = 5
 TRIALS_SIBLING_DECAY = 12
 TRIALS_BELLOWS_TEMPER_COST = 25.0
 TRIALS_BELLOWS_TIME_COST = 2.0
@@ -4836,7 +4836,7 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 "by": actor["name"],
                 "round_idx": int(gs.get("round_idx", 1)),
             }
-            # 2-Player Sudden Death progression: after 2 clean round exchanges with 2 alive players,
+            # 2-Player Sudden Death progression: after 5 clean round exchanges with 2 alive players,
             # trigger Sudden Death (easier word + 1 auto-hint + drastically shortened timer until someone is punished)!
             was_sd = bool(gs.get("sudden_death", False))
             if alive_cnt == 2:
