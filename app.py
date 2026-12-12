@@ -4106,6 +4106,7 @@ def _apply_trials_snapshot(snap: dict | None, sync_phase: bool = True) -> None:
 TRIALS_MAX_PASSES_PER_WORD = 3
 TRIALS_MAX_PUNISHMENTS_PER_CATEGORY = 2
 TRIALS_FREE_HINT_HEAT_GT = 85
+TRIALS_FREE_HINT_85_COUNT = 7
 TRIALS_SUDDEN_DEATH_EXCHANGES = 5
 TRIALS_SIBLING_DECAY = 12
 TRIALS_BELLOWS_TEMPER_COST = 25.0
@@ -4750,18 +4751,18 @@ def _trials_resolve_guess(code: str, actor_id: str, raw_word: str, prefetched_sn
                 gs["free_hint_rot_given"] = True
                 free_hints_granted.append("FULL ROTATION")
 
-        # Trigger 2: >= 3 guesses scoring >85 pts entered on this word!
+        # Trigger 2: >= 7 guesses scoring >85 pts entered on this word!
         if (
             not gs.get("free_hint_85_given")
-            and int(gs.get("high_heat_85_count", 0) or 0) >= 3
+            and int(gs.get("high_heat_85_count", 0) or 0) >= TRIALS_FREE_HINT_85_COUNT
         ):
-            fh2 = _trials_pick_free_hint(ctx, gs, "FREE · 3x >85°")
+            fh2 = _trials_pick_free_hint(ctx, gs, f"FREE · {TRIALS_FREE_HINT_85_COUNT}x >85°")
             if fh2:
                 hints_cur = list(gs.get("hints") or [])
                 hints_cur.append(fh2)
                 gs["hints"] = hints_cur
                 gs["free_hint_85_given"] = True
-                free_hints_granted.append("3× >85°")
+                free_hints_granted.append(f"{TRIALS_FREE_HINT_85_COUNT}× >85°")
 
     p_patch = {
         **t_patch,
