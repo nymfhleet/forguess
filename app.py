@@ -2849,6 +2849,7 @@ def is_compact_home() -> bool:
 
 
 VALID_FONT_SIZES = ("small", "default", "large", "xlarge")
+FONT_SIZE_SCALES = {"small": 0.98, "default": 1.13, "large": 1.24, "xlarge": 1.34}
 
 
 def get_font_size() -> str:
@@ -7167,6 +7168,12 @@ if len(engine["clues"]) < DAILY_ROUNDS:
 
 process_event()
 if ss.phase == "lab":
+    _lab_fs = FONT_SIZE_SCALES.get(get_font_size(), 1.13)
+    st.markdown(
+        f"<style>:root{{--fs:{_lab_fs};}} html{{font-size:{round(16 * _lab_fs, 2)}px !important;}} "
+        f".stApp, .stApp p, .stApp li, .stApp label, .stApp td, .stApp th{{font-size:calc(1rem * 1) !important;}}</style>",
+        unsafe_allow_html=True,
+    )
     linalg_lab.render_linalg_inspector(engine, build_ctx, score_guess, TIERS, ss)
 else:
     st.markdown(FULLSCREEN_CSS, unsafe_allow_html=True)
