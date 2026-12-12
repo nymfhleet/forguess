@@ -15266,7 +15266,7 @@ function post(type, data) {
 }
 let mtGuessLockUntil = 0;
 function send(action, extra) {
-  if (typeof TrialsRT !== 'undefined' && typeof action === 'string' && action.startsWith('trials_') && action !== 'trials_sync' && action !== 'trials_list') {
+  if (typeof action === 'string' && action.startsWith('trials_') && action !== 'trials_sync' && action !== 'trials_list' && typeof TrialsRT !== 'undefined') {
     TrialsRT.markLocalWrite(1800);
     if (action === 'trials_guess' || action === 'trials_bellows' || action === 'trials_start') {
       TrialsRT.cancelSync();
@@ -15518,11 +15518,7 @@ if (!IS_STANDALONE) {
     }
   });
 }
-announceReady();
-if (!IS_STANDALONE) {
-  readyTimer = setInterval(() => { if (!S) announceReady(); else { clearInterval(readyTimer); readyTimer = null; } }, 250);
-}
-window.addEventListener('load', () => { if (!S) announceReady(); fit(); });
+// Boot trigger deferred to the very end of <script> so all const/let modules (fit, TutEngine, TrialsRT, LabView) are initialized first!
 
 /* ---------- colors ---------- */
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
@@ -25403,6 +25399,15 @@ Temper Charge:    Δτ = τ_tier(H) × (1.25 if rising ≥ 2 else 1.00),   τ_ti
 
   return { open, hide, close, isOpen };
 })();
+
+
+/* ---------- Final Boot Trigger (runs AFTER all modules, fit(), TrialsRT, TutEngine & LabView are initialized) ---------- */
+fit();
+announceReady();
+if (!IS_STANDALONE) {
+  readyTimer = setInterval(() => { if (!S) announceReady(); else { clearInterval(readyTimer); readyTimer = null; } }, 250);
+}
+window.addEventListener('load', () => { fit(); if (!S) announceReady(); });
 
 </script>
 </body>
