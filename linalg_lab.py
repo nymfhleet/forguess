@@ -17,8 +17,12 @@ import html
 import math
 import time
 import numpy as np
-import streamlit as st
-import streamlit.components.v1 as components
+try:
+    import streamlit as st
+    import streamlit.components.v1 as components
+except Exception:
+    st = None
+    components = None
 
 try:
     import forge_data as _forge_data
@@ -953,3 +957,315 @@ def render_linalg_inspector(engine: dict, build_ctx_fn, score_guess_fn, tiers: l
         )
         with st.expander("Preview / Copy Sample Computation Markdown"):
             st.code(md_report, language="markdown")
+
+
+# ===========================================================================
+# 4. NATIVE WEB / FASTAPI JSON PAYLOAD BUILDER (FOR VERCEL WITHOUT STREAMLIT)
+# ===========================================================================
+def build_lab_payload(engine: dict, build_ctx_fn, score_guess_fn, tiers: list, ss, params: dict | None = None) -> dict:
+    """Build complete JSON data for all 5 tabs of the native HTML Linear Algebra Lab."""
+    p = params if isinstance(params, dict) else {}
+    ret_phase = str(ss.get("lab_return", "home") or "home")
+    game = ss.get("game")
+    active_round = ss.get("round")
+    sel_override = ss.get("lab_selected_round")
+
+    clues = engine["clues"]
+    V = engine["V"]
+    w2i = engine["w2i"]
+    n_vocab = len(engine["words"])
+    n_targets_total = sum(len(c["targets"]) for c in clues)
+    n_synth = int(engine.get("synthetic_count", 0) or 0)
+
+    mode = "sandbox"
+    ctx = None
+    guess_words = []
+    hide_target = False
+    round_options = []
+    selected_round_idx = 0
+    round_result_badge = ""
+    sandbox_cat_idx = 0
+    sandbox_target = clues[0]["targets"][0]
+    sandbox_seq_text = ""
+
+    # Determine source context: override round -> live play -> completed round -> final run -> sandbox
+    req_ridx = p.get("round_idx")
+    if sel_override is not None and game and game.get("results") and 0 <= int(sel_override) < len(game["results"]):
+        res_list = game["results"]
+        selected_round_idx = int(req_ridx) if (req_ridx is not None and 0 <= int(req_ridx) < len(res_list)) else int(sel_override)
+        mode = "run_round"
+    elif ret_phase == "final" and game and game.get("results"):
+        res_list = game["results"]
+        selected_round_idx = int(req_ridx) if (req_ridx is not None and 0 <= int(req_ridx) < len(res_list)) else 0
+        mode = "run_round"
+    elif ret_phase in ("reveal", "play") and active_round is not None and ss.get("ctx") is not None:
+        mode = "live"
+    elif ret_phase in ("result", "powerup") and active_round is not None and ss.get("ctx") is not None:
+        mode = "completed"
+    else:
+        mode = "sandbox"
+
+    if mode == "run_round":
+        res_list = game["results"]
+        round_options = [
+            {
+                "idx": i,
+                "label": f"Round {i + 1}: {r['target'].upper()} ({r['category']}) — {len(r.get('guess_words', []))} guesses",
+            }
+            for i, r in enumerate(res_list)
+        ]
+        chosen_r = res_list[selected_round_idx]
+        ci_found = 0
+        for ci, c_obj in enumerate(clues):
+            if chosen_r["target"] in c_obj["targets"]:
+                ci_found = ci
+                break
+        ctx = build_ctx_fn(engine, ci_found, chosen_r["target"])
+        guess_words = [w for w in chosen_r.get("guess_words", []) if get_phrase_vec(engine, w) is not None]
+        round_result_badge = "FORGED" if chosen_r["solved"] else f"Heat {chosen_r['best_heat']}"
+    elif mode == "live":
+        ctx = ss.ctx
+        guess_words = [g["word"] for g in active_round["guesses"] if get_phrase_vec(engine, g["word"]) is not None]
+        hide_target = not bool(p.get("reveal_live", False))
+        round_result_badge = f"Round {(game['idx'] + 1) if game else 1} · {len(guess_words)} guesses (Paused)"
+    elif mode == "completed":
+        ctx = ss.ctx
+        guess_words = [g["word"] for g in active_round["guesses"] if get_phrase_vec(engine, g["word"]) is not None]
+        round_result_badge = "FORGED" if active_round.get("solved") else f"Heat {active_round.get('best_heat', 0)}"
+    else:
+        try:
+            sandbox_cat_idx = max(0, min(len(clues) - 1, int(p.get("cat_idx", 0))))
+        except Exception:
+            sandbox_cat_idx = 0
+        c_targets = clues[sandbox_cat_idx]["targets"]
+        req_tgt = str(p.get("target_word", "") or "")
+        sandbox_target = req_tgt if req_tgt in c_targets else c_targets[0]
+        ctx = build_ctx_fn(engine, sandbox_cat_idx, sandbox_target)
+        default_sample = ", ".join((ctx["desc"][:2] + ctx["core"][:1] + ["metal"])[:4])
+        if p.get("custom_seq") is not None and str(p.get("cat_idx", "")) == str(sandbox_cat_idx) and (not req_tgt or req_tgt == sandbox_target):
+            sandbox_seq_text = str(p.get("custom_seq"))
+        else:
+            sandbox_seq_text = default_sample
+        raw_tokens = [tok.strip().lower() for tok in sandbox_seq_text.split(",") if tok.strip()]
+        seen_g = set()
+        for tok in raw_tokens:
+            if get_phrase_vec(engine, tok) is not None and tok != ctx["target"] and tok not in seen_g:
+                guess_words.append(tok)
+                seen_g.add(tok)
+
+    target_display = "TARGET [HIDDEN]" if hide_target else ctx["target"].upper()
+    v_t = ctx["v_t"].astype(np.float64) if ctx.get("v_t") is not None else get_phrase_vec(engine, ctx["target"])
+    v_c = ctx.get("v_c", v_t)
+    sim_mean = float(ctx.get("sim_mean", 0.0))
+    sim_std = max(float(ctx.get("sim_std", 0.12)), 1e-6)
+
+    scored_rows = []
+    for w in guess_words:
+        u = get_phrase_vec(engine, w)
+        raw_c = float(np.dot(u, v_c)) if (u is not None and v_c is not None) else 0.0
+        z_val = (raw_c - sim_mean) / sim_std if engine.get("status") == "glove" else None
+        if w == ctx["target"]:
+            scored_rows.append({
+                "word": w, "dot": float(np.dot(u, v_t)), "nu": float(np.linalg.norm(u)),
+                "nv": float(np.linalg.norm(v_t)), "cos": 1.0, "angle": 0.0,
+                "dist": 0.0, "rank_t": 0, "z_val": z_val, "heat": 100, "tier": len(tiers) - 1,
+                "relation": "exact", "tip": "Exact target vector",
+            })
+        else:
+            row_s = dict(score_guess_fn(engine, ctx, w))
+            row_s["z_val"] = z_val
+            scored_rows.append(row_s)
+
+    # Live word test
+    test_word_raw = str(p.get("test_word", "") or "").strip().lower()
+    test_result = None
+    if test_word_raw:
+        u_t = get_phrase_vec(engine, test_word_raw)
+        if u_t is not None:
+            if test_word_raw == ctx["target"] and not hide_target:
+                test_result = {
+                    "ok": True, "exact": True, "word": test_word_raw,
+                    "heat": 100, "tier_name": "Forged!", "dot": 1.0, "cos": 1.0,
+                    "angle": 0.0, "dist": 0.0, "z_val": 0.0, "relation": "exact",
+                }
+            else:
+                r_test = score_guess_fn(engine, ctx, test_word_raw)
+                z_t = (float(np.dot(u_t, v_c)) - sim_mean) / sim_std if engine.get("status") == "glove" else 0.0
+                test_result = {
+                    "ok": True, "exact": False, "word": test_word_raw,
+                    "heat": int(r_test["heat"]), "tier_name": tiers[r_test["tier"]][3],
+                    "dot": round(float(r_test["dot"]), 4), "cos": round(float(r_test["cos"]), 4),
+                    "angle": round(float(r_test["angle"]), 2), "dist": round(float(r_test["dist"]), 4),
+                    "z_val": round(float(z_t), 2), "relation": r_test["relation"] or "vector",
+                }
+        else:
+            test_result = {"ok": False, "word": test_word_raw, "error": f"“{test_word_raw}” is not in the {n_vocab:,}-word vocabulary."}
+
+    # First 12 dims breakdown of latest guess
+    comp_rows = []
+    latest_w = ""
+    if scored_rows:
+        latest_w = scored_rows[-1]["word"]
+        u_lat = get_phrase_vec(engine, latest_w)
+        if u_lat is not None:
+            for i in range(min(12, len(u_lat))):
+                comp_rows.append({
+                    "dim": f"x_{i + 1}",
+                    "u": round(float(u_lat[i]), 4),
+                    "v": round(float(v_t[i]), 4),
+                    "prod": round(float(u_lat[i] * v_t[i]), 5),
+                    "sqdiff": round(float((u_lat[i] - v_t[i]) ** 2), 5),
+                })
+
+    nearest_neighbors = []
+    if not hide_target and engine.get("status") == "glove" and "adj_sims" in ctx:
+        order = np.argsort(-ctx["adj_sims"])
+        nearest_neighbors = [engine["words"][int(i)] for i in order[:12]]
+
+    # Gram matrix, Determinant, Inverse & RREF Normal Equations
+    non_exact_guesses = [w for w in guess_words if w != ctx["target"]]
+    ne_res = None
+    gram_data = None
+    rref_data = None
+    if len(non_exact_guesses) >= 1:
+        A_mat = np.column_stack([get_phrase_vec(engine, w) for w in non_exact_guesses])
+        ne_res = solve_normal_equations(A_mat, v_t)
+        k = len(non_exact_guesses)
+        ident_err = float(np.linalg.norm(ne_res["G"] @ ne_res["G_inv"] - np.eye(k))) if (ne_res["invertible"] and ne_res["G_inv"] is not None) else None
+        gram_data = {
+            "k": k,
+            "shape": f"{V.shape[1]} × {k}",
+            "det": round(float(ne_res["det"]), 6),
+            "rank": int(ne_res["rank"]),
+            "invertible": bool(ne_res["invertible"]),
+            "swaps": int(ne_res["swaps"]),
+            "u_pivots": [round(float(x), 4) for x in ne_res["u_pivots"]],
+            "G_text": format_matrix_md(ne_res["G"], row_labels=non_exact_guesses, col_labels=non_exact_guesses),
+            "U_text": format_matrix_md(ne_res["U"], row_labels=[f"R{i+1}" for i in range(k)]),
+            "G_inv_text": format_matrix_md(ne_res["G_inv"], row_labels=non_exact_guesses, col_labels=non_exact_guesses) if (ne_res["invertible"] and ne_res["G_inv"] is not None) else "",
+            "ident_err": f"{ident_err:.2e}" if ident_err is not None else "",
+        }
+        col_lbls = non_exact_guesses + ["Aᵀv_t"]
+        row_lbls = [f"R{i+1}" for i in range(k)]
+        rref_data = {
+            "k": k,
+            "proj_cos": round(float(ne_res["proj_cos"]), 4),
+            "residual_norm": round(float(ne_res["residual_norm"]), 4),
+            "ortho_check": f"{ne_res['ortho_check']:.2e}",
+            "combo": " + ".join(f"({c:+.4f})·g_{w}" for c, w in zip(ne_res["coeffs"], non_exact_guesses)),
+            "steps": [
+                {
+                    "idx": idx_s,
+                    "op": stp["op"],
+                    "text": format_matrix_md(stp["matrix"], row_labels=row_lbls, col_labels=col_lbls, aug_split=k),
+                }
+                for idx_s, stp in enumerate(ne_res["steps"])
+            ],
+        }
+
+    # Eigenvalues, Corpus SVD & 2D PCA SVG
+    pca_res = None
+    pca_data = None
+    if engine.get("status") == "glove" and "adj_sims" in ctx:
+        order = np.argsort(-ctx["adj_sims"])
+        nb_words = []
+        for idx_w in order:
+            w = engine["words"][int(idx_w)]
+            if w != ctx["target"] and w not in non_exact_guesses:
+                nb_words.append(w)
+            if len(nb_words) >= 8:
+                break
+        cloud_vecs = [v_t, v_c]
+        cloud_meta = [
+            {"label": target_display, "kind": "target"},
+            {"label": "Centroid v_c", "kind": "centroid"},
+        ]
+        for w in nb_words:
+            cloud_vecs.append(V[w2i[w]].astype(np.float64))
+            cloud_meta.append({"label": "neighbor" if hide_target else w, "kind": "neighbor"})
+        for idx_g, w in enumerate(non_exact_guesses):
+            g_row = next((x for x in scored_rows if x["word"] == w), None)
+            h_val = g_row["heat"] if g_row else 0
+            col = "#FF4D4D" if h_val >= 83 else ("#FF8200" if h_val >= 68 else ("#FFD166" if h_val >= 50 else "#00E8FF"))
+            cloud_vecs.append(get_phrase_vec(engine, w))
+            cloud_meta.append({"label": f"{idx_g + 1}. {w} ({h_val})", "kind": "guess", "color": col})
+        X_cloud = np.vstack(cloud_vecs)
+        pca_res = pca_2d_transform(X_cloud)
+        ev = pca_res["eigenvalues"]
+        vr = pca_res["var_ratio"] * 100.0
+        pts = [{**meta, "x": float(xy[0]), "y": float(xy[1])} for meta, xy in zip(cloud_meta, pca_res["coords_2d"])]
+        top_k = min(6, len(ev))
+        pca_data = {
+            "ev1": round(float(ev[0]), 5),
+            "vr1": round(float(vr[0]), 1),
+            "ev2": round(float(ev[1]), 5) if len(ev) > 1 else 0.0,
+            "vr2": round(float(vr[1]), 1) if len(ev) > 1 else 0.0,
+            "var2d": round(float(np.sum(vr[:2])), 1),
+            "svg": render_pca_svg(pts, float(vr[0]), float(vr[1]) if len(vr) > 1 else 0.0),
+            "corpus_svd": engine.get("corpus_svd"),
+            "spectrum": [
+                {
+                    "comp": f"PC{i + 1} (w_{i + 1})",
+                    "ev": round(float(ev[i]), 5),
+                    "sv": round(float(math.sqrt(ev[i] * max(len(cloud_vecs) - 1, 1))), 5),
+                    "vr": round(float(vr[i]), 2),
+                    "cum": round(float(np.sum(vr[:i + 1])), 2),
+                }
+                for i in range(top_k)
+            ],
+        }
+
+    md_report = build_sample_computation_md(target_display, ctx["category"], scored_rows, ne_res, pca_res)
+
+    return {
+        "mode": mode,
+        "engine_status": engine.get("status", "fallback"),
+        "n_vocab": n_vocab,
+        "n_targets": n_targets_total,
+        "n_synth": n_synth,
+        "dim": int(V.shape[1]),
+        "category": ctx["category"],
+        "target_display": target_display,
+        "hide_target": hide_target,
+        "round_result_badge": round_result_badge,
+        "round_options": round_options,
+        "selected_round_idx": selected_round_idx,
+        "sandbox": {
+            "categories": [{"idx": i, "name": c["category"]} for i, c in enumerate(clues)] if mode == "sandbox" else [],
+            "cat_idx": sandbox_cat_idx,
+            "targets": list(clues[sandbox_cat_idx]["targets"]) if mode == "sandbox" else [],
+            "target_word": sandbox_target,
+            "custom_seq": sandbox_seq_text,
+        },
+        "metrics": {
+            "dim": f"R^{V.shape[1]}",
+            "vt_norm": round(float(np.linalg.norm(v_t)), 6),
+            "cos_vt_vc": round(float(np.dot(v_t, v_c)), 4) if v_c is not None else 1.0,
+        },
+        "test_word": test_word_raw,
+        "test_result": test_result,
+        "scored_rows": [
+            {
+                "word": g["word"],
+                "dot": round(float(g["dot"]), 4),
+                "nu": round(float(g["nu"]), 4),
+                "cos": round(float(g["cos"]), 4),
+                "angle": round(float(g["angle"]), 2),
+                "dist": round(float(g["dist"]), 4),
+                "z_val": round(float(g["z_val"]), 2) if g.get("z_val") is not None else None,
+                "rank_t": g.get("rank_t"),
+                "heat": int(g["heat"]),
+                "signal": g.get("relation") or "vector",
+            }
+            for g in scored_rows
+        ],
+        "latest_word": latest_w,
+        "comp_rows": comp_rows,
+        "desc": [] if hide_target else list(ctx.get("desc", [])),
+        "nearest_neighbors": nearest_neighbors,
+        "gram": gram_data,
+        "rref": rref_data,
+        "pca": pca_data,
+        "md_report": md_report,
+        "md_filename": f"forguess_sample_{ctx['target'] if not hide_target else 'round'}.md",
+    }

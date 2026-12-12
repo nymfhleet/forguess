@@ -32,6 +32,26 @@ import leaderboard_store
 
 _HTTP_SESSION = None
 _BG_POOL = ThreadPoolExecutor(max_workers=4)
+_BG_SCHEDULER = None
+
+
+def register_bg_scheduler(fn) -> None:
+    """Optional hook (used by FastAPI on Vercel) so background Supabase writes run before container freeze."""
+    global _BG_SCHEDULER
+    _BG_SCHEDULER = fn
+
+
+def _dispatch_bg(fn, *args, **kwargs) -> None:
+    if _BG_SCHEDULER is not None:
+        try:
+            if _BG_SCHEDULER(fn, *args, **kwargs):
+                return
+        except Exception:
+            pass
+    try:
+        _BG_POOL.submit(fn, *args, **kwargs)
+    except Exception:
+        threading.Thread(target=fn, args=args, kwargs=kwargs, daemon=True).start()
 
 
 def _get_session():
@@ -866,7 +886,7 @@ def create_room(
             _http("DELETE", f"{_url}/rest/v1/trial_rooms?updated_at=lt.{q_cut}&code=neq.{q_keep}", _key, timeout=3.5)
         except Exception:
             pass
-    threading.Thread(target=_bg_create_cleanup, daemon=True).start()
+    _dispatch_bg(_bg_create_cleanup)
 
     return {"room": room_row, "players": p_data if isinstance(p_data, list) else []}, ""
 
@@ -908,7 +928,7 @@ def _bump_room_async(code: str, cur_version: int, patch: dict | None = None) -> 
                 _http("PATCH", f"{_u}/rest/v1/trial_rooms?code=eq.{q}", _k, payload=_b, timeout=4.0)
             except Exception:
                 pass
-        threading.Thread(target=_run, daemon=True).start()
+        _dispatch_bg(_run)
     return body
 
 
@@ -1083,7 +1103,7 @@ def leave_room_async(code: str, player_id: str) -> None:
             leave_room(_c, _pid, creds=_creds)
         except Exception:
             pass
-    threading.Thread(target=_run, daemon=True).start()
+    _dispatch_bg(_run)
 
 
 def update_room_settings(
@@ -1285,10 +1305,7 @@ def remove_bot(
         except Exception:
             pass
 
-    try:
-        _BG_POOL.submit(_bg_del)
-    except Exception:
-        _bg_del()
+    _dispatch_bg(_bg_del)
 
     return {"room": room_out, "players": players}, ""
 
@@ -1332,10 +1349,7 @@ def update_player_game_state_async(code: str, player_id: str, patch: dict) -> No
     creds = _creds()
     if not creds[0] or not creds[1]:
         return
-    try:
-        _BG_POOL.submit(update_player_game_state, c, pid, body_copy, creds)
-    except Exception:
-        update_player_game_state(c, pid, body_copy, creds=creds)
+    _dispatch_bg(update_player_game_state, c, pid, body_copy, creds)
 
 
 def reset_room_players_for_match(code: str, start_hearts: int, mark_ready: bool = False) -> tuple:

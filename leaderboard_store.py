@@ -1,35 +1,45 @@
 # ---------------------------------------------------------------------------
 # leaderboard_store.py — Shared Global Leaderboard (Supabase) + Local Fallback
 #
-# Zero extra dependencies! Uses Python's standard urllib.request to talk to
-# Supabase PostgREST when SUPABASE credentials are configured in Streamlit
-# Secrets (.streamlit/secrets.toml or Streamlit Cloud Secrets) or env vars.
-# Falls back cleanly to local highscores.json when running offline.
+# Vercel FastAPI + Local + Optional Streamlit compatible.
+# Reads SUPABASE_URL and SUPABASE_KEY (or SUPABASE_ANON_KEY) from environment
+# variables first, with optional fallback to st.secrets if Streamlit is present.
 # ---------------------------------------------------------------------------
 import json
 import os
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-import streamlit as st
+try:
+    import streamlit as st
+except Exception:
+    st = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HIGHSCORE_FILE = os.path.join(HERE, "highscores.json")
+if os.environ.get("VERCEL"):
+    HIGHSCORE_FILE = "/tmp/forguess_highscores.json"
+else:
+    HIGHSCORE_FILE = os.path.join(HERE, "highscores.json")
+
+_CACHE_LOCK = threading.Lock()
+_REMOTE_CACHE = {"ts": 0.0, "data": None}
+_REMOTE_CACHE_TTL = 8.0
 
 
 def _supabase_creds():
-    """Return (url, anon_key) from st.secrets or env vars, or (None, None) if local-only."""
-    url, key = None, None
-    try:
-        if "supabase" in st.secrets:
-            url = str(st.secrets["supabase"].get("url", "")).strip().rstrip("/")
-            key = str(st.secrets["supabase"].get("key", "")).strip()
-    except Exception:
-        pass
-    if not url or not key:
-        url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
-        key = os.environ.get("SUPABASE_KEY", "").strip()
+    """Return (url, anon_key) from env vars or st.secrets, or (None, None) if local-only."""
+    url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+    key = (os.environ.get("SUPABASE_KEY") or os.environ.get("SUPABASE_ANON_KEY") or "").strip()
+    if (not url or not key) and st is not None:
+        try:
+            if "supabase" in st.secrets:
+                url = str(st.secrets["supabase"].get("url", "")).strip().rstrip("/")
+                key = str(st.secrets["supabase"].get("key", "")).strip()
+        except Exception:
+            pass
     if url and key and url.startswith("http"):
         return url, key
     return None, None
@@ -71,8 +81,13 @@ def _local_save(entry: dict) -> None:
         pass
 
 
-@st.cache_data(ttl=8, show_spinner=False)
 def _remote_fetch(url: str, key: str) -> list:
+    now = time.time()
+    with _CACHE_LOCK:
+        cached = _REMOTE_CACHE.get("data")
+        if isinstance(cached, list) and (now - float(_REMOTE_CACHE.get("ts", 0.0)) < _REMOTE_CACHE_TTL):
+            return list(cached)
+
     endpoint = (
         f"{url}/rest/v1/scores"
         "?select=id,name,score,time,rounds,solved,best_streak,best_streak_tier,date,day,mode,difficulty,settings"
@@ -92,7 +107,11 @@ def _remote_fetch(url: str, key: str) -> list:
             raw = resp.read().decode("utf-8")
             rows = json.loads(raw)
             if isinstance(rows, list):
-                return [d for d in rows if isinstance(d, dict) and {"name", "score", "time"} <= d.keys()]
+                clean = [d for d in rows if isinstance(d, dict) and {"name", "score", "time"} <= d.keys()]
+                with _CACHE_LOCK:
+                    _REMOTE_CACHE["data"] = list(clean)
+                    _REMOTE_CACHE["ts"] = time.time()
+                return clean
     except Exception:
         return []
     return []
@@ -106,10 +125,9 @@ def load_scores() -> list:
 
 
 def refresh_cache() -> None:
-    try:
-        _remote_fetch.clear()
-    except Exception:
-        pass
+    with _CACHE_LOCK:
+        _REMOTE_CACHE["ts"] = 0.0
+        _REMOTE_CACHE["data"] = None
 
 
 def save_score(entry: dict) -> bool:
