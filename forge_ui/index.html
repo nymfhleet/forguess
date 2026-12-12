@@ -21,7 +21,7 @@ body {font-family:'Press Start 2P','Courier New',monospace; color:#fff; -webkit-
 #stage-inner {position:absolute; inset:0;}
 #bg-canvas {position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none; z-index:4; image-rendering:pixelated;}
 #fx-canvas {position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none; z-index:90; image-rendering:pixelated;}
-body.loading #stage {opacity:0;}
+/* Opening screen shows Blacksmith first; buttons & HUD fade in once synced */
 body.blur-bg #stage, body.blur-bg .layer, body.blur-bg #hud-layer {filter:blur(11px) brightness(0.42); pointer-events:none;}
 #boot {position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center;
   font-size:20px; color:#00E8FF; text-shadow:3px 3px 0 #101B2D; pointer-events:none;}
@@ -9601,14 +9601,59 @@ body.simple-buttons .mt-vis-toggle-btn {
    v15.69 CHUNK 1: MOBILE WORDS-OPEN CLIPPING FIXES, SMOOTH BOOT FADE,
    SUBTLE DIFFICULTY HOVER (NO ZOOM) & CALM CUSTOM FORGE BORDER
    ============================================================================ */
-/* 1. Smooth initial reveal once saved button style & layout are synced */
-#stage, #hud-layer {
-  transition:opacity .22s ease-out !important;
+/* 1. Opening Screen: Blacksmith & warm forge show immediately; buttons & HUD fade in smoothly once synced */
+#boot {display:none !important;}
+#rules, #begin, #unl, #mtbtn, #qpbtn, #catbtn, #home-compact-dock, #hud-layer {
+  transition:opacity .44s ease-out, transform .44s cubic-bezier(0.22, 1, 0.36, 1);
 }
-body.loading #stage,
+body.loading #rules,
+body.loading #begin,
+body.loading #unl,
+body.loading #mtbtn,
+body.loading #qpbtn,
+body.loading #catbtn,
+body.loading #home-compact-dock,
 body.loading #hud-layer {
   opacity:0 !important;
   pointer-events:none !important;
+}
+body.loading #begin,
+body.loading #unl,
+body.loading #mtbtn,
+body.loading #qpbtn,
+body.loading #catbtn,
+body.loading #home-compact-dock {
+  transform:translateY(14px);
+}
+body.compact-home-ui:not(.compact-mode):not(.mobile-mode).loading #home-compact-dock {
+  transform:translate(-50%, 14px);
+}
+
+/* 1b. Solo Round-End: Category bar removed on round end, slides back in smoothly on Next Round */
+@keyframes soloCatSlideIn {
+  0%   {opacity:0; transform:translateY(-48px);}
+  65%  {opacity:1; transform:translateY(3px);}
+  100% {opacity:1; transform:translateY(0);}
+}
+@keyframes soloTrackSlideIn {
+  0%   {opacity:0; transform:translateY(-36px);}
+  70%  {opacity:1; transform:translateY(2px);}
+  100% {opacity:1; transform:translateY(0);}
+}
+#card.solo-cat-enter {
+  animation:soloCatSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+#track.solo-cat-enter {
+  animation:soloTrackSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both !important;
+}
+#tipbar.solo-cat-enter {
+  animation:soloTrackSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both !important;
+}
+body.low-power #card.solo-cat-enter,
+body.low-power #track.solo-cat-enter,
+body.low-power #tipbar.solo-cat-enter {
+  animation-duration:0.18s !important;
+  animation-delay:0s !important;
 }
 
 /* 2. Difficulty Picker: ZERO hover zoom/lift — crisp, instant subtle border highlight only! */
@@ -9965,15 +10010,15 @@ body.low-power .mt-sd-pill {animation:none !important; box-shadow:none !importan
 </head>
 <body class="loading" tabindex="-1">
 <div class="layer" id="bg-start"></div>
-<div class="layer" id="bg-cold"></div>
+<div class="layer" id="bg-cold" style="opacity:0"></div>
 <div class="layer" id="bg-hot" style="opacity:0"></div>
 <div class="layer" id="bg-cat" style="opacity:0"></div>
-<div class="layer" id="vig-cold"></div>
-<div class="layer" id="vig-hot" style="opacity:0"></div>
-<div class="layer" id="shade"></div>
+<div class="layer" id="vig-cold" style="display:none"></div>
+<div class="layer" id="vig-hot" style="opacity:0; display:none"></div>
+<div class="layer" id="shade" style="opacity:0.38"></div>
 <div id="crit-flash"></div>
 
-<div id="boot">HEATING THE FORGE...</div>
+<div id="boot" class="hide"></div>
 
 <div id="stage" tabindex="-1">
   <div id="stage-inner">
@@ -11773,7 +11818,12 @@ const LS_COMPACT_HOME_KEY = 'forguess_compact_home_v1';
 const LS_TUT_PROMPT_KEY = 'forguess_tut_prompt_v1';
 let tutWelcomeDismissedLocal = false;
 let mtHubEditingName = false;
+const bootStartMs = Date.now();
 let bootRevealTimer = null;
+let soloPendingCatSlide = false;
+let soloPrevPhaseForCat = '';
+let soloPrevIdxForCat = -1;
+let soloCatSlideTimer = null;
 function readLocalSavedBool(lsKey, guestField) {
   try {
     const raw = localStorage.getItem(lsKey);
@@ -12095,6 +12145,7 @@ function optimisticNextRound() {
     send('next');
     return;
   }
+  soloPendingCatSlide = true;
   const nextIdx = (S.idx || 0) + 1;
   const nowMs = Date.now() + offset;
   const tTot = Number(S.time_total || 0);
@@ -12131,6 +12182,7 @@ function optimisticPickPowerup(choice) {
   SmithTalk.say('powerup_pick', 'streak', 4, 2600);
   optimisticSfxGuard = { kind: 'powerup_pick', until: Date.now() + 4500 };
   try { SoundFX.playEvent({ kind: 'powerup_pick' }); } catch (_) {}
+  soloPendingCatSlide = true;
   const nextIdx = (S.idx || 0) + 1;
   const nowMs = Date.now() + offset;
   const tTot = Number(S.time_total || 0);
@@ -14303,13 +14355,17 @@ window.addEventListener('message', e => {
           localStorage.setItem(LS_COMPACT_HOME_KEY, d.args.state.compact_home ? '1' : '0');
         }
       } catch (_) {}
-      document.body.classList.remove('loading');
-      show('boot', false);
-    } else if (!bootRevealTimer) {
+      if (document.body.classList.contains('loading')) {
+        const waitMs = Math.max(40, 280 - (Date.now() - bootStartMs));
+        bootRevealTimer = setTimeout(() => {
+          bootRevealTimer = null;
+          requestAnimationFrame(() => document.body.classList.remove('loading'));
+        }, waitMs);
+      }
+    } else if (!bootRevealTimer && document.body.classList.contains('loading')) {
       bootRevealTimer = setTimeout(() => {
         bootRevealTimer = null;
-        document.body.classList.remove('loading');
-        show('boot', false);
+        requestAnimationFrame(() => document.body.classList.remove('loading'));
       }, 1500);
     }
     if (!initialFocusDone) {
@@ -14828,6 +14884,11 @@ function render() {
 
 
   if (p !== 'result') clearFinalRevealAutoAdvance();
+  if (p === 'home' || p === 'final') {
+    soloPendingCatSlide = false;
+    soloPrevPhaseForCat = p;
+    soloPrevIdxForCat = -1;
+  }
   if (p === 'home') {
     currentHeat = 55;
     smithBusyUntil = 0;
@@ -15411,6 +15472,15 @@ function updateForgeScene(hasInput, heat, res, solved, keepGold = false) {
     if (!res) $('smithy').classList.remove('st-quench');
   }
 }
+// Warm the opening Blacksmith hearth immediately so the smithy looks alive before buttons fade in!
+try {
+  const _rg = localStorage.getItem(LS_GUEST_KEY);
+  if (_rg) {
+    const _gp = JSON.parse(_rg);
+    if (_gp && _gp.smith_skin) applySmithSkin(_gp.smith_skin);
+  }
+} catch (_) {}
+updateForgeScene(true, 58, false, false);
 
 function renderMergedScoreStreak(res) {
   const box = $('scorebox');
@@ -15756,7 +15826,32 @@ function renderGame() {
     }
   }
 
-  show('trackcap', !res);
+  const hideCatBar = res || !!S.optimistic_loading;
+  show('card', !hideCatBar);
+  show('track', !hideCatBar);
+  show('tipbar', !hideCatBar);
+  show('trackcap', false);
+  const shouldSlideCatIn = !hideCatBar && (p === 'play' || p === 'reveal') && (
+    soloPendingCatSlide
+    || soloPrevPhaseForCat === 'result'
+    || soloPrevPhaseForCat === 'powerup'
+    || (soloPrevIdxForCat >= 0 && Number(S.idx || 0) > soloPrevIdxForCat)
+  );
+  if (shouldSlideCatIn) {
+    soloPendingCatSlide = false;
+    const els = [$('card'), $('track'), $('tipbar')];
+    els.forEach(el => { if (el) el.classList.remove('solo-cat-enter'); });
+    if ($('card')) void $('card').offsetWidth;
+    els.forEach(el => { if (el) el.classList.add('solo-cat-enter'); });
+    clearTimeout(soloCatSlideTimer);
+    soloCatSlideTimer = setTimeout(() => {
+      els.forEach(el => { if (el) el.classList.remove('solo-cat-enter'); });
+    }, 560);
+  }
+  if (!S.optimistic_loading) {
+    soloPrevPhaseForCat = p;
+    soloPrevIdxForCat = Number(S.idx || 0);
+  }
 
   if (hasInput) {
     const barRGB = heatRGB(shownHeat);
