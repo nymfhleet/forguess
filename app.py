@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# FORGUESS — Fan the Flames (a Linear Algebra word deduction game)
+# FORGUESS — Forge the Word (a Linear Algebra word deduction game)
 #
 #   pip install -r requirements.txt
 #   Run locally:  streamlit run app.py
@@ -36,7 +36,7 @@ _ANVIL_ICON = os.path.join(HERE, "forge_ui", "assets", "anvil_icon.png")
 
 GAME_NAME = "FORGUESS"
 st.set_page_config(
-    page_title="Forguess — Fan the Flames",
+    page_title="Forguess — Forge the Word",
     page_icon=_ANVIL_ICON if os.path.exists(_ANVIL_ICON) else "⚒️",
     layout="wide",
     initial_sidebar_state="collapsed",

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Forguess — Fan the Flames</title>
+<title>Forguess — Forge the Word</title>
 <link rel="icon" type="image/png" href="assets/anvil_icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Virtual 1920 x 1080 pixel stage scaled cleanly to any viewport */
 * {box-sizing:border-box; margin:0; padding:0;}
 html, body {width:100%; height:100%; overflow:hidden; background:#000; touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
-body {font-family:'Press Start 2P','Courier New',monospace; color:#fff; -webkit-font-smoothing:none;}
+body {font-family:'Silkscreen','Press Start 2P','Courier New',monospace; color:#fff; -webkit-font-smoothing:none;}
 :root {--acc:#00E8FF; --acc-dark:#00879F; --st-col:#8A7C78; --card-col:#726A70; --card-glow:transparent;}
 .layer {position:fixed; top:-10px; left:-10px; right:-10px; bottom:-10px; background-size:cover; background-position:center bottom; image-rendering:pixelated; transition:opacity 1.2s ease, filter .35s ease; will-change:transform;}
 #bg-start {background-image:url(assets/bg_home_lair.png);} #bg-cold {background-image:url(assets/bg_cold.png);} #bg-hot {background-image:url(assets/bg_hot.png);} #bg-cat {background-size:cover; background-position:center bottom;}
@@ -10174,6 +10174,252 @@ body.mobile-mode .hc-desc {
     font-size:7px !important;
   }
 }
+
+/* ============================================================================
+   v15.69 UI REFINEMENTS: ICON-ONLY MP EXIT, MATCHED HOME BUTTON FONTS,
+   NICKNAME CLIPPING FIX, SLIGHTLY NARROWER PIXEL WEIGHTS, TALL SLIM MENU/SETTINGS
+   ============================================================================ */
+/* 1. Bold display crispness for Silkscreen slightly-narrower pixel typography */
+#title, .k-title, .mt-hub-logo, .mode-main, .hc-lbl, .pu-title, #ftitle, #scoreval, .fbig {
+  font-weight:700;
+}
+
+/* 2. MoltenTrials Exit Button: clean square icon-only button on PC & Mobile */
+#mt-leave-btn,
+body.simple-buttons #mt-leave-btn {
+  width:38px !important;
+  height:38px !important;
+  padding:0 !important;
+  gap:0 !important;
+}
+#mt-leave-btn svg {
+  width:19px !important;
+  height:19px !important;
+}
+@media (max-width: 720px) {
+  #trials-view.is-lobby #mt-leave-btn,
+  #trials-view.is-play #mt-leave-btn,
+  body.simple-buttons #trials-view.is-lobby #mt-leave-btn,
+  body.simple-buttons #trials-view.is-play #mt-leave-btn {
+    width:28px !important;
+    height:28px !important;
+    padding:0 !important;
+    gap:0 !important;
+  }
+  #trials-view.is-lobby #mt-leave-btn svg,
+  #trials-view.is-play #mt-leave-btn svg {
+    width:15px !important;
+    height:15px !important;
+  }
+}
+
+/* 3. Match DAILY & UNLIMITED button font sizes identically to MOLTENTRIALS across ALL viewports */
+#begin .mode-main,
+#unl .mode-main,
+#mtbtn .mode-main {
+  font-size:20px !important;
+}
+#begin .mode-sub,
+#unl .mode-sub,
+#mtbtn .mode-sub {
+  font-size:9px !important;
+}
+body.compact-mode #begin .mode-main,
+body.compact-mode #unl .mode-main,
+body.compact-mode #mtbtn .mode-main {
+  font-size:15px !important;
+}
+body.compact-mode #begin .mode-sub,
+body.compact-mode #unl .mode-sub,
+body.compact-mode #mtbtn .mode-sub {
+  font-size:7.5px !important;
+}
+body.mobile-mode #begin .mode-main,
+body.mobile-mode #unl .mode-main,
+body.mobile-mode #mtbtn .mode-main {
+  font-size:clamp(10px, 3.2vw, 12.5px) !important;
+}
+body.mobile-mode #begin .mode-sub,
+body.mobile-mode #unl .mode-sub,
+body.mobile-mode #mtbtn .mode-sub {
+  font-size:6px !important;
+}
+
+/* 4. Fix top-edge clipping on Multiplayer Hub Nickname (NYMFHLEET) */
+.mt-name-display-row {
+  min-height:28px !important;
+  padding:3px 4px 2px !important;
+  overflow:visible !important;
+}
+.mt-name-display-row .mt-skin-player-name {
+  padding:3px 2px 2px !important;
+  line-height:1.45 !important;
+}
+
+/* 5. Tall, Slender MENU & SETTINGS Modals on PC (Matched to Reference 4 proportions) */
+#menu .kpanel,
+#settings .kpanel {
+  width:min(468px, 90vw) !important;
+  max-height:92vh !important;
+  min-height:min(640px, 86vh);
+  padding:20px 22px 18px !important;
+}
+#menu .kpanel::after,
+#settings .kpanel::after {
+  right:60px !important;
+}
+#menu .k-eyebrow,
+#settings .k-eyebrow {
+  font-size:9px;
+  margin-bottom:5px;
+}
+#menu .k-title,
+#settings .k-title {
+  font-size:23px;
+  margin-bottom:12px;
+}
+#menu .k-close,
+#settings .k-close {
+  right:16px;
+  top:16px;
+  width:36px;
+  height:36px;
+  font-size:13px;
+}
+#menu .k-divider,
+#settings .k-divider {
+  font-size:9px;
+  margin:11px 0 9px;
+}
+#menu .k-hr,
+#settings .k-hr {
+  margin:12px 0 9px;
+}
+#menu .k-grid {
+  gap:9px;
+}
+#menu .k-tile {
+  min-height:74px;
+  padding:11px 10px 10px;
+  gap:6px;
+}
+#menu .kt-ico {
+  width:22px;
+  height:22px;
+}
+#menu .kt-ico svg {
+  width:20px;
+  height:20px;
+}
+#menu .kt-lbl {
+  font-size:10px;
+  letter-spacing:.6px;
+  line-height:1.35;
+}
+#menu .kt-sub {
+  font-size:7.5px;
+}
+#menu .k-banner {
+  padding:10px 12px;
+  margin-top:8px !important;
+  gap:10px;
+}
+#menu .kb-left {gap:10px;}
+#menu .kb-t {font-size:10px; margin-bottom:3px;}
+#menu .kb-d {font-size:8px; line-height:1.45;}
+#menu .k-foot,
+#settings .k-foot {
+  margin-top:10px;
+  font-size:8px;
+}
+
+#settings .st-row-item {
+  padding:9px 11px;
+  margin-bottom:6px;
+  gap:12px;
+}
+#settings .st-name {
+  font-size:10px;
+  margin-bottom:4px;
+}
+#settings .st-desc {
+  font-size:8px;
+  line-height:1.5;
+}
+#settings .px-toggle {
+  width:78px;
+  height:34px;
+  padding:3px;
+}
+#settings .px-toggle .knob {
+  width:34px;
+  height:22px;
+  font-size:8px;
+}
+#settings .px-toggle.on .knob {
+  transform:translateX(32px);
+}
+#settings .k-cta {
+  height:40px;
+  font-size:10px;
+}
+
+/* 6. Compact Mobile MENU & SETTINGS Modals (Takes up noticeably less screen space & clears Manage app pill!) */
+@media (max-width: 640px) {
+  #menu.modal,
+  #settings.modal {
+    padding:14px 12px max(54px, env(safe-area-inset-bottom)) !important;
+  }
+  #menu .kpanel,
+  #settings .kpanel {
+    width:min(326px, 86vw) !important;
+    max-width:86vw !important;
+    min-height:0 !important;
+    max-height:76dvh !important;
+    padding:14px 12px 12px !important;
+    border-width:3px !important;
+  }
+  #menu .kpanel::before,
+  #settings .kpanel::before {top:7px; left:7px; width:7px; height:7px;}
+  #menu .kpanel::after,
+  #settings .kpanel::after {top:7px; right:48px !important; width:7px; height:7px;}
+  #menu .k-eyebrow,
+  #settings .k-eyebrow {font-size:7.5px; margin-bottom:4px;}
+  #menu .k-title,
+  #settings .k-title {font-size:17px; margin-bottom:8px;}
+  #menu .k-close,
+  #settings .k-close {
+    right:10px; top:10px; width:30px; height:30px; font-size:11px;
+  }
+  #menu .k-divider,
+  #settings .k-divider {font-size:7.5px; margin:8px 0 6px;}
+  #menu .k-hr,
+  #settings .k-hr {margin:8px 0 6px;}
+  #menu .k-grid {gap:6px;}
+  #menu .k-tile {
+    min-height:58px !important;
+    padding:8px 6px 7px !important;
+    gap:4px !important;
+    border-width:2px !important;
+  }
+  #menu .kt-ico {width:18px; height:18px;}
+  #menu .kt-ico svg {width:16px; height:16px;}
+  #menu .kt-lbl {font-size:8.5px; letter-spacing:.3px;}
+  #menu .kt-sub {font-size:6.4px;}
+  #menu .k-banner {padding:8px 9px; margin-top:6px !important; border-width:2px !important;}
+  #menu .kb-t {font-size:8.5px; margin-bottom:2px;}
+  #menu .kb-d {font-size:6.8px; line-height:1.4;}
+  #menu .k-foot,
+  #settings .k-foot {margin-top:8px; font-size:7px;}
+
+  #settings .st-row-item {padding:7px 8px; margin-bottom:5px; gap:8px;}
+  #settings .st-name {font-size:8.5px; margin-bottom:3px;}
+  #settings .st-desc {font-size:7px; line-height:1.45;}
+  #settings .px-toggle {width:66px; height:28px; padding:2px;}
+  #settings .px-toggle .knob {width:28px; height:18px; font-size:7px;}
+  #settings .px-toggle.on .knob {transform:translateX(28px);}
+  #settings .k-cta {height:34px; font-size:8.5px;}
+}
 </style>
 </head>
 <body class="loading" tabindex="-1">
@@ -10443,7 +10689,7 @@ body.mobile-mode .hc-desc {
     <!-- HOME -->
     <div id="home">
       <div class="abs center" id="title">FORGUESS</div>
-      <div class="abs center" id="subtitle">FAN THE FLAMES · FIND THE WORD</div>
+      <div class="abs center" id="subtitle">FORGE THE WORD</div>
       <div class="abs center" id="rules"></div>
       <div id="m-home-modes" class="desk-contents">
         <button class="abs btn red" id="begin"></button>
@@ -10689,11 +10935,10 @@ body.mobile-mode .hc-desc {
     <div class="mt-tb-left">
       <button class="mt-pill-btn" id="mt-back-btn">&larr; MAIN MENU</button>
       <button class="mt-pill-btn bad hide" id="mt-leave-btn" title="Exit to MoltenTrials Hub" aria-label="Exit">
-        <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">
           <path d="M2,2 H10 V5 H8 V4 H4 V14 H8 V13 H10 V16 H2 Z" fill="currentColor"/>
           <path d="M8,8 H13 V6 L17,9 L13,12 V10 H8 Z" fill="#FF9A8B"/>
         </svg>
-        <span>EXIT</span>
       </button>
       <button class="hide" id="mt-adm-btn" title="Open Live Admin Console">ADM</button>
     </div>
@@ -11500,7 +11745,7 @@ body.mobile-mode .hc-desc {
 
   <hr class="k-hr">
   <div class="k-foot">
-    <span>fan the flames · find the word.</span>
+    <span>forge the word.</span>
     <span id="enginenote" style="color:#fbbf24"></span>
   </div>
 </div></div>
@@ -21635,7 +21880,7 @@ function mtSwingPlayerInArena(playerId, playSound = true) {
 const MT_SPIRIT_CHEERS = [
   'YOU GOT THIS!',
   'STRIKE TRUE!',
-  'FAN THE FLAMES!',
+  'FORGE THE WORD!',
   'FORGE ON!',
   'KEEP IT HOT!',
   'NAIL THIS WORD!',
